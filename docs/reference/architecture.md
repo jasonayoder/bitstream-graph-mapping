@@ -45,3 +45,29 @@ bitstream-graph-mapping-claude/
 ├── runs/              (git-ignored) run directories
 └── legacy/            the current scripts (graph_asc.py, tone/*, grid_study.py, …), unchanged
 ```
+
+## Implementation status and data flow (2026-12-02)
+
+```
+config (YAML) ──► Runner ──ask──► Algorithm (DEAP GA family | pyribs QD)
+                    │                 ▲ tell(fitness, measures)
+                    ▼                 │
+          Task.stimulus(split, seed, generation)          Descriptors(Context)
+                    │                                       ▲
+                    ▼                                       │
+  Backend.evaluate(genomes, stimulus) ──► Evaluation(outs | segments, trace?) ──► Task.score_evaluation
+     sim:    Mode.decode → Phenotype → models.fast (output cone, compiled) / models.step (traces)
+     stream/tone: Mode.compile(template) → pack.write_bin → interlock.verify_file (S3+S4) → iCEFARM → parse
+```
+
+| Module | Content | Tested against |
+|---|---|---|
+| `chip.env`, `chip.tables`, `chip.template`, `chip.interlock` | icebox access (optional import), chip tables, IO template (package data, no arachne-pnr), output-pin IO bits, S3/S4 | legacy tables, template, interlock verdicts |
+| `route.nets`, `route.pins`, `route.pathfinder`, `route.local`, `route.tracer` | routing graph, collateral-free pin routes, deterministic PathFinder, local track solver, active-switch tracer | legacy routes/tracer; hash-seed independence |
+| `phenotype.model`, `phenotype.verify`, `phenotype.pack`, `phenotype.probe` | nodes with truth tables over sources (node/input/const); read-back verifier of compile netlists; .asc/.bin/colbuf; stream2 probe | every mode variant read back |
+| `models.step`, `models.fast` | Step() (settle, edge, settle; topological for loop-free cones; Gauss-Seidel otherwise), compiled cone model | each other; legacy fabric/cell models |
+| `modes.twoin`, `modes.thompson`, `modes.lutgrid` (`onein`, `zigzag`, `alt4`) | layouts, codecs, templates (cached in `~/.cache/bgm/templates`), compile | legacy templates bit for bit (twoin fabric8, thompson) |
+| `tasks.digital`, `tasks.tone_analog`, `tasks.references` | the user's suite, Thompson's tone task (noise-aware), reference circuits | targets, masks, fitness properties |
+| `algorithms.ga`, `algorithms.qd` | thompson_ga, mu_plus_lambda, one_plus_lambda, tournament_ga, microbial; map_elites, cma_mae, novelty, dns | OneMax, determinism, archives |
+| `backends.sim`, `backends.icefarm` | sim; stream (incl. stream2 `outs=`) and tone over iCEFARM, round robin, SafetyError | fake iCEFARM client |
+| `scheduler.runner`, `recorder.run`, `config.schema`, `cli` | run loop, checkpoints/resume, health checks, run directories, YAML validation, CLI | end-to-end sim runs, resume equality |
