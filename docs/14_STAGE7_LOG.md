@@ -194,3 +194,7 @@ report `THOMPSON_CHECK.md`), `tone/evolve.py` (DEAP loop), `tone/thompson_hw_con
   once); wire control identical to boards A/B (+5.2e-5 ± 1.4e-5). Either the board-A scores were
   drift/noise exploits, or the circuits are board-specific (Thompson's non-transfer). Deciding test:
   re-measure the same genomes on board A (needs a short pause of r2c).
+- **Check-in 2026-12-01 21:13** (245 gens each, runners alive, 8/8 chunk health checks PASS, no anomaly).
+  r2c: last-10 mean of best 0.21 (up from 0.17), median 2.2e-2 (rising); diversity: pairwise 0.064, 70 % loci
+  fixed, 44 oscillators + 6 "other" (first non-oscillator outputs). r2n flat (cal 7e-5, raw 3e-6), pairwise
+  0.085, 64 % fixed, 50/50 constant-high. Pending (user): pause for the `stream` image + r2c test on board A.
