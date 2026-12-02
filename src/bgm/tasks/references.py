@@ -11,8 +11,8 @@ def far_corner_gene(mode) -> list[int] | None:
 def delay_line(mode, d: int = 8) -> list[int]:
     """Path along row 0 and the last column from the input node (0, 0); the first d + 1 nodes after the input are
     registered (output = x(t - d) with sampling after the edge)."""
-    if mode.name != "twoin" or mode.in_node != (0, 0):
-        raise NotImplementedError("delay-line reference: twoin with the input at (0, 0)")
+    if mode.name not in ("twoin", "onein", "zigzag", "alt4") or mode.in_node != (0, 0):
+        raise NotImplementedError("delay-line reference: grid modes with the input at (0, 0)")
     path = [(u, 0) for u in range(mode.W)] + [(mode.W - 1, v) for v in range(1, mode.H)]
     if len(path) - 1 < d + 1:
         raise ValueError("grid too small for this delay")

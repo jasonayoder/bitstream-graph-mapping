@@ -31,7 +31,7 @@ descriptors or joint pulse-counter scoring on hardware, async scheduling for a G
 
 | Part | Available | Notes |
 |---|---|---|
-| Modes | `twoin` | presets `fabric8` (8×8 digital fabric, clamped input at (0,0)), full fabric (default, 22×30, RAM-column span crossings); `inputs: news \| news_own_zero`; `output: fixed \| pin_gene`. Thompson cell, zigzag, 1-input, alternating: next (M3) |
+| Modes | `twoin`, `thompson`, `onein`, `zigzag`, `alt4` | `twoin`: presets `fabric8` (8×8 digital fabric, clamped input at (0,0)) and full fabric (default, 22×30, RAM-column span crossings); `inputs: news \| news_own_zero`; `output: fixed \| pin_gene`. `thompson`: stage-7 cells (10×10 at (9,21), bit-identical to legacy). `onein`/`zigzag`/`alt4`: one logic island, dead-end edges, same I/O options (`onein` also own/0). Torus and multi-island layouts for these: later |
 | Tasks | `delay-line`, `seq-detect`, `pulse-counter`, `debounce`, `tone-discrim` | the user's suite protocol (seeds offsets, episodes, masks, fitness); Python RNG instead of ran1. Analog tone task: M6 |
 | Algorithms | `thompson_ga`, `mu_plus_lambda`, `one_plus_lambda`, `tournament_ga`, `microbial`, `map_elites`, `cma_mae`, `novelty`, `dns` | DEAP operators with private RNG state; pyribs 0.12.2 archives |
 | Backends | `sim` | compiled Step() model of the output cone (~14 ms per 2,048-cycle evaluation on 8×8). `stream`/`tone` (iCEFARM): M6 |

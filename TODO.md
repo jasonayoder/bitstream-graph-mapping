@@ -168,7 +168,7 @@ Hardware: 8 x pico2-ice (RP2350B + iCE40UP5K), on USB hubs, `/dev/ttyACM0-7`. Ho
 - [x] M1 skeleton: pyproject, MIT, package tree, CLI, ruff, pytest marks, CI + Pages workflows, mkdocs, docs restructure (history/, decisions/, guide/, reference/), refs/ out of docs.
 - [ ] **Host RAM fault (2026-12-02):** memtest86+ + replace DIMM, then resume r2c/r2n/d8a (docs/guide/operations.md).
 - [x] M2 chip/route/phenotype core: chip, route, pack, phenotype model, verifier (14 slow tests vs legacy + variants).
-- [~] M3 modes: `twoin` done (own/0, pin gene, full fabric, deterministic templates); Thompson cell, zigzag, 1-input, alternating open.
+- [x] M3 modes: `twoin` (own/0, pin gene, full fabric), `thompson` (= legacy), `onein`, `zigzag`, `alt4` (one island, dead-end). Later: torus/folded layouts and RAM crossings for the 4-input modes.
 - [~] M4 tasks: digital suite + references (delay line) + sim backend done; analog tone task, more references open.
 - [~] M5: GA family + QD + recorder + runner + CLI done (sync); multi-board pool/per-board + async QD come with M6.
 - [ ] Remaining: M3 modes; M4 tasks + sim; M5 algorithms/scheduler/recorder/CLI; M6 backends + HW stages; M7 firmware; M8 legacy move.

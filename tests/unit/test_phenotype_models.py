@@ -110,3 +110,45 @@ def test_pin_gene_mapping():
     assert m.pin_node([0, 0, 0, 1, 0, 0, 1, 1]) == (1, 0)  # row Gray 0001 = 1 -> 0; col Gray 0011 = 2 -> 1
     assert m.pin_node([0] * 8) == (1, 0)  # lands on the input node (0, 0): next node in row-major order
     assert len(m.output_candidates()) == 63  # every node except the input node
+
+
+@pytest.mark.parametrize("name", ["onein", "zigzag", "alt4"])
+def test_lutgrid_codecs(name):
+    from bgm.modes import get_mode
+
+    m = get_mode(name, clamp_input=False, output="pin_gene")
+    rnd = random.Random(2)
+    g = m.random_genome(rnd)
+    nodes, _ = m.decode_nodes(g)
+    assert m.encode_nodes(nodes, g[-8:]) == g
+    ph = m.decode(g)
+    assert len(ph.nodes) == 64 and all(len(n.inputs) == (1 if name == "onein" else 4) for n in ph.nodes.values())
+    # dead ends read the edge constant; corner (0, 0) of a 4-input grid: S and W missing, input on the S face
+    if name != "onein":
+        ins = ph.nodes[(0, 0)].inputs
+        assert ins[2] == ("input", "in") and ins[3] == ("const", 0)
+
+
+def test_zigzag_geometry():
+    from bgm.modes import get_mode
+
+    m = get_mode("zigzag")
+    # N step cycles top / tnl / tnr: dx of the north neighbour by row type
+    dx = [m.tile(3, v + 1)[0] - m.tile(3, v)[0] for v in range(6)]
+    assert dx == [0, -1, 1, 0, -1, 1]
+    with pytest.raises(ValueError):
+        get_mode("zigzag", x0=7)  # row type 2 would step into the RAM column
+
+
+def test_thompson_decode_semantics():
+    from bgm.modes import get_mode
+
+    m = get_mode("thompson")
+    ph = m.decode(m.wire_genome())
+    rnd = random.Random(0)
+    x = [rnd.randint(0, 1) for _ in range(50)]
+    out = simulate(ph, x, sample="before_edge").outputs["out"]
+    # wire: input cell (u=6) E-out, cells 7 and 8 E-out, output cell (u=9) N-out: 4 inverting multiplexers
+    assert out == x
+    ph_inv = m.decode(m.wire_genome(invert_func=True))
+    assert simulate(ph_inv, x, sample="before_edge").outputs["out"] == [1 - b for b in x]
