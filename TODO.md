@@ -169,8 +169,9 @@ Hardware: 8 x pico2-ice (RP2350B + iCE40UP5K), on USB hubs, `/dev/ttyACM0-7`. Ho
 - [ ] **Host RAM fault (2026-12-02):** memtest86+ + replace DIMM, then resume r2c/r2n/d8a (docs/guide/operations.md).
 - [x] M2 chip/route/phenotype core: chip, route, pack, phenotype model, verifier (14 slow tests vs legacy + variants).
 - [x] M3 modes: `twoin` (own/0, pin gene, full fabric), `thompson` (= legacy), `onein`, `zigzag`, `alt4` (one island, dead-end). Later: torus/folded layouts and RAM crossings for the 4-input modes.
-- [~] M4 tasks: digital suite + references (delay line) + sim backend done; analog tone task, more references open.
-- [~] M5: GA family + QD + recorder + runner + CLI done (sync); multi-board pool/per-board + async QD come with M6.
+- [x] M4 tasks: digital suite + analog tone task + delay-line reference + sim backend (more reference circuits: open).
+- [x] M5: GA family + QD + recorder + runner + CLI; pool/per-board (async QD scheduling: open, optional).
+- [~] M6: stream/tone backends + fake-client tests + hardware stages written (tests/hw); running them waits for the RAM fix.
 - [ ] Remaining: M3 modes; M4 tasks + sim; M5 algorithms/scheduler/recorder/CLI; M6 backends + HW stages; M7 firmware; M8 legacy move.
 - [ ] d8a: watch for SOLVED (held-out BA >= 0.95); then next digital tasks.
 - [x] Git: repo pushed to github.com/jasonayoder/bitstream-graph-mapping-claude (2026-12-01).

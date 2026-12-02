@@ -51,10 +51,20 @@ def _validate(a):
 
 
 def _run(a):
+    import subprocess
+
     from bgm.config import load_config
     from bgm.scheduler import Runner
 
     cfg = load_config(a.config, a.set)
+    if cfg.backend.name != "sim" and cfg.boards.strategy == "per_board" and len(cfg.boards.serials) > 1:
+        # one population per board: one process each (decision 13)
+        procs = []
+        for s in cfg.boards.serials:
+            sets = [*a.set, f"boards.serials=[{s}]", "boards.strategy=pool", f"name={cfg.name}-{s[-6:]}"]
+            cmd = [sys.executable, "-m", "bgm.cli", "run", a.config] + [x for kv in sets for x in ("--set", kv)]
+            procs.append(subprocess.Popen(cmd))
+        return max(p.wait() for p in procs)
     s = Runner.start(cfg).run()
     print(
         f"done: {s['generations']} generations, best train {s['best_train']:.4f}, held-out {s['heldout']:.4f}"

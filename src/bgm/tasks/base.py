@@ -87,6 +87,20 @@ class Task(ABC):
         seed = run_seed + self.train_offset if split == "train" else self.heldout_seed
         return self.make_episodes(seed, split)
 
+    def stimulus(self, split: str, run_seed: int, generation: int = 0):
+        """What the backend plays: digital tasks = the fixed episode list of the split (same every generation)."""
+        key = (split, run_seed)
+        cache = self.__dict__.setdefault("_stim_cache", {})
+        if key not in cache:
+            cache[key] = self.episodes(split, run_seed)
+        return cache[key]
+
+    def score_evaluation(self, stimulus, evaluation) -> Score:
+        return self.score(stimulus, evaluation.outs, evaluation.trace)
+
+    def heldout_evaluation(self, stimulus, evaluation) -> Score:
+        return self.heldout_score(stimulus, evaluation.outs)
+
     def score(self, episodes, outs, trace=None) -> Score:
         """Default: pooled balanced accuracy of the output over the scored cycles."""
         ba = balanced_accuracy(scored_pairs(episodes, outs))

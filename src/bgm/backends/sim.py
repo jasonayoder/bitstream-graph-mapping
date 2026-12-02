@@ -20,14 +20,41 @@ def _sim_one(args):
     return Evaluation(r.outputs["out"], r.trace, True, {"converged": r.converged})
 
 
+def tone_segments(outs, spans, hz) -> list[dict]:
+    segs = []
+    for t, start, n in spans:
+        o = outs[start : start + n]
+        segs.append(
+            {
+                "tone": t,
+                "dur_us": n * 1e6 / hz,
+                "high_us": sum(o) * 1e6 / hz,
+                "edges": sum(1 for a, b in zip(o, o[1:]) if a != b),
+            }
+        )
+    return segs
+
+
 @register_backend("sim")
 class SimBackend:
-    def __init__(self, mode, settle_iters: int = 20, workers: int = 1, clocked: bool = True):
-        self.mode, self.settle, self.workers, self.clocked = mode, settle_iters, workers, clocked
+    """Step() model. Digital tasks: the episode stream; analog tone task: the tone sampled at ``tone_hz`` clock
+    cycles (a digital approximation - clockless circuits cannot be predicted)."""
+
+    def __init__(self, mode, settle_iters: int = 20, workers: int = 1, clocked: bool = True, tone_hz: int = 100_000):
+        self.mode, self.settle, self.workers, self.clocked, self.tone_hz = mode, settle_iters, workers, clocked, tone_hz
         self._pool = ProcessPoolExecutor(workers) if workers > 1 else None
 
     def evaluate(self, genomes, episodes, need_trace: bool = False) -> list[Evaluation]:
-        bits = concat_inputs(episodes)
+        if getattr(episodes, "kind", None) == "tone":
+            bits, spans = episodes.bits(self.tone_hz)
+            evs = self._run(genomes, bits, False)
+            for e in evs:
+                e.info["segments"] = tone_segments(e.outs, spans, self.tone_hz)
+                e.outs = None
+            return evs
+        return self._run(genomes, concat_inputs(episodes), need_trace)
+
+    def _run(self, genomes, bits, need_trace):
         jobs = [(self.mode, list(map(int, g)), bits, self.settle, need_trace, self.clocked) for g in genomes]
         if self._pool:
             return list(self._pool.map(_sim_one, jobs, chunksize=max(1, len(jobs) // (4 * self.workers))))

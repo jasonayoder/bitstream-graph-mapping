@@ -22,9 +22,11 @@ class Runner:
         self.mode = get_mode(cfg.mode.name, **cfg.mode.params)
         self.task = get_task(cfg.task.name, **cfg.task.params)
         self.descs = get_descriptors(cfg.descriptors)
-        self.backend = get_backend(cfg.backend.name, mode=self.mode, clocked=cfg.clocked, **cfg.backend.params)
-        self.train = self.task.episodes("train", cfg.seed)
-        self.heldout = self.task.episodes("heldout", cfg.seed)
+        bkw = dict(cfg.backend.params)
+        if cfg.backend.name != "sim":
+            bkw.setdefault("serials", cfg.boards.serials)
+        self.backend = get_backend(cfg.backend.name, mode=self.mode, clocked=cfg.clocked, **bkw)
+        self.heldout = self.task.stimulus("heldout", cfg.seed)
         self.need_trace = any("trace" in d.needs for d in self.descs) or (
             cfg.backend.name == "sim" and self.task.name == "pulse-counter" and self.task.scoring in ("auto", "joint")
         )
@@ -71,13 +73,14 @@ class Runner:
         return r
 
     # ---------------------------------------------------------------- evaluation
-    def evaluate(self, genomes, episodes, record_split=None):
-        evs = self.backend.evaluate(genomes, episodes, need_trace=self.need_trace and record_split == "train")
+    def evaluate(self, genomes, stimulus, record_split=None):
+        evs = self.backend.evaluate(genomes, stimulus, need_trace=self.need_trace and record_split == "train")
         fits, meas, scores = [], [], []
+        episodes = stimulus if isinstance(stimulus, list) else None
         for g, e in zip(genomes, evs):
             if not e.ok:
                 raise RuntimeError(f"evaluation failed: {e.info}")
-            sc = self.task.score(episodes, e.outs, e.trace)
+            sc = self.task.score_evaluation(stimulus, e)
             fits.append(sc.fitness)
             scores.append(sc)
             if self.descs:
@@ -109,7 +112,8 @@ class Runner:
     def step(self) -> dict:
         t0 = time.time()
         genomes = self.alg.ask()
-        fits, meas, scores, evs = self.evaluate(genomes, self.train, "train")
+        stim = self.task.stimulus("train", self.cfg.seed, self.alg.generation)
+        fits, meas, scores, evs = self.evaluate(genomes, stim, "train")
         self.alg.tell(genomes, fits, meas)
         self.elapsed += time.time() - t0
         st = {
@@ -141,6 +145,29 @@ class Runner:
             self.rec.save_checkpoint({"algorithm": self.alg, "elapsed": self.elapsed})
 
     def run(self) -> dict:
+        """Run to the budget. Hardware: on any exception the reservation is released, the boards are health-checked
+        (recorded in health.json) and the exception propagates (the run stops at the first unexpected result)."""
+        try:
+            return self._run()
+        except BaseException:
+            self._finish_hardware("anomaly")
+            raise
+
+    def _finish_hardware(self, when: str):
+        if getattr(self, "_hw_finished", False):
+            return None
+        self._hw_finished = True
+        if hasattr(self.backend, "health_checks") and getattr(self.backend, "do_health", False):
+            hc = self.backend.health_checks()
+            self.log(f"health checks ({when}): {hc}")
+            if self.rec:
+                self.rec.append("health.jsonl", {"time": time.time(), "when": when, "result": hc})
+            return hc
+        if hasattr(self.backend, "close"):
+            self.backend.close()
+        return None
+
+    def _run(self) -> dict:
         cfg = self.cfg
         solved = False
         while not self.done():
@@ -177,6 +204,11 @@ class Runner:
             self.rec.append("validation.jsonl", v)
             self.rec.write_json("best.json", {"genome": v["genome"], "train": self.alg.best_fitness, "heldout": v})
             self.rec.write_json("summary.json", summary)
-        if hasattr(self.backend, "close"):
-            self.backend.close()
+        hc = self._finish_hardware("end")
+        if hc is not None:
+            summary["health"] = hc
+            if self.rec:
+                self.rec.write_json("summary.json", summary)
+            if not all(hc.values()):
+                raise RuntimeError(f"health check failed after the run: {hc}")
         return summary

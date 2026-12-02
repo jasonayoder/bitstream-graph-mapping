@@ -1,0 +1,226 @@
+"""Hardware backends on iCEFARM (decision 13/14; docs/guide/operations.md rules apply).
+
+``stream`` (digital tasks; firmware state ``stream``: stepped clock, one input bit per cycle, sampled output) and
+``tone`` (analog tone task; firmware state ``tone``). Per batch: extend the reservation (1 h leases), compile every
+genome, **verify every bitstream with S3 + S4** (``bgm.chip.interlock.verify_file``; any refusal stops the run),
+send them with the state's header line, check every result. Boards: ``strategy="pool"`` assigns evaluations round
+robin over the reserved boards (one population); ``per_board`` = one run per board (``bgm run --per-board``).
+Boards are never opened directly; the health check (firmware/health_check_serial.sh) runs at the end of a run and
+after any anomaly, after the reservation has been released.
+"""
+
+from __future__ import annotations
+
+import atexit
+import concurrent.futures as cf
+import logging
+import os
+import subprocess
+import tempfile
+import time
+
+from bgm.backends.base import Evaluation, register_backend
+from bgm.chip.interlock import verify_file
+from bgm.phenotype.pack import write_bin
+from bgm.tasks.base import concat_inputs
+
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
+HEALTH = os.path.join(ROOT, "firmware", "health_check_serial.sh")
+STREAM_HZ = (125000, 250000, 500000, 1000000)
+STREAM_MAX_N = 16384
+
+
+class SafetyError(RuntimeError):
+    """A bitstream failed the S3/S4 interlock: nothing was sent; the run must stop."""
+
+
+def stream_encode(bits) -> str:
+    out = []
+    for d in range((len(bits) + 3) // 4):
+        v = sum(1 << b for b in range(4) if 4 * d + b < len(bits) and bits[4 * d + b])
+        out.append("0123456789abcdef"[v])
+    return "".join(out)
+
+
+def stream_decode(hexs: str, n: int) -> list[int]:
+    return [(int(hexs[i // 4], 16) >> (i % 4)) & 1 for i in range(n)]
+
+
+def stream_header(bits, hz) -> str:
+    if hz not in STREAM_HZ or not 1 <= len(bits) <= STREAM_MAX_N:
+        raise ValueError(f"stream: hz in {STREAM_HZ}, 1..{STREAM_MAX_N} bits")
+    return f"S hz={hz} n={len(bits)} bits={stream_encode(bits)}\n"
+
+
+def _make_client(state: str, url: str, name: str, logger):
+    from icefarm.client.lib.BatchClient import BatchClient
+    from icefarm.client.lib.BatchClient import Evaluation as IfEval
+
+    class _Eval(IfEval):
+        def __init__(self, serials, filepath, header):
+            super().__init__(serials)
+            self.filepath, self.header = filepath, header
+
+        def _toJson(self):
+            with open(self.filepath, "rb") as f:
+                return {"files": {self.id: self.header.encode() + f.read()}}
+
+    class _Client(BatchClient):
+        def reserve_serials(self, serials):
+            return self.reserveSpecific(
+                serials, state, {"flush_interval_seconds": 10, "flush_at_bitstreams_remaining": 25}
+            )
+
+        def make_eval(self, serial, path, header):
+            return _Eval({serial}, path, header)
+
+    return _Client(url, name, logger)
+
+
+class _IcefarmBackend:
+    state = "?"
+
+    def __init__(
+        self,
+        mode,
+        serials=(),
+        clocked: bool = True,
+        url: str = "http://localhost:8080",
+        workers: int = 3,
+        result_timeout: int = 120,
+        reserve_tries: int = 20,
+        health_check: bool = True,
+        workdir=None,
+        client_factory=None,
+        **state_opts,
+    ):
+        if not serials:
+            raise ValueError("hardware backend: no boards (boards.serials)")
+        self.mode, self.serials, self.clocked, self.url = mode, list(serials), clocked, url
+        self.workers, self.result_timeout, self.reserve_tries, self.do_health = (
+            workers,
+            result_timeout,
+            reserve_tries,
+            health_check,
+        )
+        self.workdir = workdir or tempfile.mkdtemp(prefix="bgm_hw_")
+        self.template = mode.template()
+        self.client = None
+        self._factory = client_factory or _make_client
+        self._pool = cf.ProcessPoolExecutor(workers) if workers > 1 else None
+        self._rr = 0
+        self.counts = {"evaluations": 0, "batches": 0}
+        self.configure(**state_opts)
+
+    def configure(self, **opts):
+        if opts:
+            raise TypeError(f"unknown options {sorted(opts)}")
+
+    # ---------------------------------------------------------------- reservation
+    def start(self):
+        if self.client is not None:
+            return
+        lg = logging.getLogger("bgm.hw")
+        self.client = self._factory(self.state, self.url, f"bgm-{self.state}-{os.getpid()}", lg)
+        atexit.register(self.close)
+        got = None
+        for _ in range(self.reserve_tries):
+            got = self.client.reserve_serials(self.serials)
+            if got and sorted(got) == sorted(self.serials):
+                return
+            time.sleep(10)
+        self.close()
+        raise RuntimeError(f"could not reserve {self.serials}: {got!r}")
+
+    def close(self):
+        if self.client is not None:
+            try:
+                self.client.stop()
+            finally:
+                self.client = None
+
+    def health_checks(self) -> dict:
+        """Run the board health check on every serial (after close()). Returns {serial: passed}."""
+        self.close()
+        out = {}
+        for s in self.serials:
+            r = subprocess.run([HEALTH, s], capture_output=True, text=True, cwd=ROOT)
+            out[s] = "1/1 evaluations passed" in r.stdout
+        return out
+
+    # ---------------------------------------------------------------- evaluation
+    def _build(self, genomes, td):
+        paths = []
+        for i, g in enumerate(genomes):
+            ic, _ = self.mode.compile(self.template, list(map(int, g)), clocked=self.clocked)
+            paths.append(write_bin(ic, os.path.join(td, f"c{i:04d}")))
+        ver = list(self._pool.map(verify_file, paths)) if self._pool else [verify_file(p) for p in paths]
+        bad = [(p, v) for p, v in zip(paths, ver) if not v[0]]
+        if bad:
+            raise SafetyError(f"interlock refused {len(bad)} bitstream(s), e.g. {bad[0]}")
+        return paths
+
+    def _send(self, paths, header):
+        self.start()
+        ext = self.client.extend(self.serials)
+        if not ext or sorted(ext) != sorted(self.serials):
+            raise RuntimeError(f"reservation extension failed: {ext!r}")
+        evs, by_id = [], {}
+        for p in paths:
+            s = self.serials[self._rr % len(self.serials)]
+            self._rr += 1
+            e = self.client.make_eval(s, p, header)
+            evs.append(e)
+            by_id[e.id] = p
+        res = {}
+        for r in self.client.evaluateEvaluations(evs, result_timeout=self.result_timeout):
+            res[by_id[r.evaluation.id]] = (r.serial, r.value)
+        missing = [p for p in paths if p not in res]
+        if missing:
+            raise RuntimeError(f"{len(missing)} evaluation(s) without result")
+        self.counts["evaluations"] += len(paths)
+        self.counts["batches"] += 1
+        return [res[p] for p in paths]
+
+
+@register_backend("stream")
+class StreamBackend(_IcefarmBackend):
+    state = "stream"
+
+    def configure(self, hz: int = 1_000_000):
+        if hz not in STREAM_HZ:
+            raise ValueError(f"hz in {STREAM_HZ}")
+        self.hz = hz
+
+    def evaluate(self, genomes, episodes, need_trace: bool = False) -> list[Evaluation]:
+        if need_trace:
+            raise ValueError("hardware has no node traces")
+        bits = concat_inputs(episodes)
+        header = stream_header(bits, self.hz)
+        with tempfile.TemporaryDirectory(dir=self.workdir) as td:
+            out = []
+            for serial, v in self._send(self._build(genomes, td), header):
+                if not isinstance(v, dict) or v.get("status") != "ok" or v.get("n") != len(bits):
+                    raise RuntimeError(f"bad stream result from {serial}: {str(v)[:200]}")
+                out.append(Evaluation(stream_decode(v["out"], len(bits)), None, True, {"serial": serial}))
+            return out
+
+
+@register_backend("tone")
+class ToneBackend(_IcefarmBackend):
+    state = "tone"
+
+    def configure(self, tonesrc: str = "gpout", report: str = "high"):
+        self.tonesrc, self.report = tonesrc, report
+
+    def evaluate(self, genomes, stimulus, need_trace: bool = False) -> list[Evaluation]:
+        if getattr(stimulus, "kind", None) != "tone":
+            raise ValueError("tone backend: analog tone task only")
+        header = stimulus.header(self.clocked, report=self.report, tonesrc=self.tonesrc)
+        with tempfile.TemporaryDirectory(dir=self.workdir) as td:
+            out = []
+            for serial, v in self._send(self._build(genomes, td), header):
+                if not isinstance(v, dict) or v.get("status") != "ok" or not v.get("segments"):
+                    raise RuntimeError(f"bad tone result from {serial}: {str(v)[:200]}")
+                out.append(Evaluation(None, None, True, {"serial": serial, "segments": v["segments"]}))
+            return out

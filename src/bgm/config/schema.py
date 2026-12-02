@@ -90,6 +90,16 @@ class RunConfig(_Strict):
             and self.backend.name != "sim"
         ):
             raise ValueError("pulse-counter joint scoring is sim-only (decision 10: pin-only on hardware)")
+        from bgm.tasks import TASKS as _T
+
+        if _T[self.task.name].kind == "analog" and any(
+            set(d.needs) & {"outs", "trace"} for d in get_descriptors(self.descriptors)
+        ):
+            raise ValueError("analog tasks have no output stream: use genome-based descriptors only")
+        if _T[self.task.name].kind == "analog" and self.backend.name == "stream":
+            raise ValueError("analog tasks need the tone backend (or sim)")
+        if _T[self.task.name].kind == "digital" and self.backend.name == "tone":
+            raise ValueError("digital tasks need the stream backend (or sim)")
         if self.schedule == "async" and not alg.uses_measures:
             raise ValueError("async scheduling is for QD algorithms only (decision 14)")
         if self.backend.name != "sim" and not self.boards.serials:
