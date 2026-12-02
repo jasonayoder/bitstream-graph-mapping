@@ -48,3 +48,18 @@ Evaluating a circuit from Python: `ToneClient(...).reserveSpecific([S])`, then
 See `patches/icefarm_pulsecount_v2/APPLY.md`: `docker compose -p icefarm …`, `--dry-run` first, no reservations,
 rollback file ready, 8 `[ReadyState]` lines afterwards, health checks. **Restarting the worker re-flashes all 8
 boards** — stop running experiments first.
+
+
+## Host memory fault (2026-12-02)
+- **Symptoms:** at 01:25–01:29, 12 segfaults in unrelated programs (`journalctl -k | grep segfault`), with
+  bit-flip-like fault addresses. The S4 decoder died, so the verifier refused bitstreams (fail-safe) and r2n/d8a
+  stopped; r2c was stopped with its STOP file + SIGTERM. Health checks of boards A, B and D: PASS.
+- **Test:** `tools/memchk.py <GB>` (numpy, fill + compare patterns): 0 errors at 1 and 2 GB; 1,163 mismatches
+  at 6 GB (~19 GB resident with temporaries). Earlier isolated segfaults: Nov 13, Nov 23 (×3).
+- **Consequences:** results computed under high memory load may be corrupted. Git objects pass `git fsck`.
+  Board safety does not depend on host RAM: S3 (pin-26/35 OE bits, size, header) also runs in the RP2350
+  firmware.
+- **Before resuming runs:** boot memtest86+ (Ubuntu GRUB menu → "Memory test"), then remove or replace the
+  failing DIMM; rerun `tools/memchk.py 12` (expect 0) and a health check per board; then restart the runs from their
+  checkpoints (`tone/continuous*.sh`, remove `build/evolve/<run>/STOP`).
+- **Until then:** keep host memory use low (no parallel heavy jobs); code and offline tests are fine.

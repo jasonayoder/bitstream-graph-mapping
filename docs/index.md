@@ -11,6 +11,13 @@ changes. Task families: Thompson-style **analog tone discrimination** and the us
 [operations guide](guide/operations.md).** Detailed history of everything so far: [history/](history/00_START_HERE.md).
 
 ## Status (2026-12-02)
+- **⚠ Host RAM fault, all runs stopped (2026-12-02 01:25–01:33).** A burst of segfaults in unrelated programs
+  (arachne-pnr, icebox_vlog, iceunpack, python) made the S4 verifier refuse bitstreams, so r2n and d8a stopped
+  themselves; r2c was stopped by hand. All three boards passed their health checks afterwards. A userspace RAM
+  pattern test found **1,163 corrupted 64-bit words when ~19 GB of the 32 GB were in use** and none at 1–2 GB:
+  a bad physical-memory region (i5-2400, non-ECC). Hardware safety holds because S3 also runs in the RP2350
+  firmware, independent of host RAM. Runs stay stopped until the RAM is tested (memtest86+) and fixed; see
+  [operations](guide/operations.md#host-memory-fault-2026-12-02).
 - **bgm v1** in progress — milestones M1–M8 in [decisions/0001](decisions/0001-bgm-v1.md).
 - **Compiler foundations** (`graph_asc.py`, `span_route.py`, `tone/designs.py`): graph → .asc → .bin, local
   + span routing, any of the 10 RP2350-shared pins; verified offline (full fabric) and on hardware (`06`).
@@ -25,7 +32,7 @@ changes. Task families: Thompson-style **analog tone discrimination** and the us
 - **Digital task pilot** (`17`): delay line d = 8 on an 8×8 fabric, new **`stream` firmware** (stepped clock,
   bit per cycle, zero start). Worker image **`bmc/icefarm:v2-tone5-stream1` applied 2026-12-01**; hardware
   stages S0–S5 all PASS on board D (bit-for-bit = model; reference delay line BA 1.0); **evolution run d8a
-  running on board D since 21:59** (`tone/continuous_fabric.sh`).
+  ran on board D 2026-12-01 21:59 → 2026-12-02 01:29 (gen 119, best BA 0.517)** (`tone/continuous_fabric.sh`).
 - **Modular system → `bgm` v1**: all decisions made 2026-12-02 (`19`); implementation in milestones M1–M8 (full autonomy).
 - **Readout/analogue**: dithered digital readout default (`12`); integrator parts + solderless options and
   multi-circuit ADC map in `09` §11.1b/§11.5 (site visit).

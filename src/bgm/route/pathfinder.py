@@ -1,0 +1,116 @@
+"""Congestion-negotiating router (PathFinder) over span wires, for fixed template paths (e.g. RAM-column
+crossings, flat-torus wraps). Ported from legacy grid_study.py; graphs are restricted to the given tiles."""
+
+from __future__ import annotations
+
+import heapq
+from collections import defaultdict
+
+from bgm.chip.env import empty_chip
+from bgm.route.nets import net_id
+
+
+def _family(w: str):
+    if w.startswith(("sp4_h", "sp12_h")):
+        return "h"
+    if w.startswith(("sp4_v", "sp4_r_v", "sp12_v")):
+        return "v"
+    return None
+
+
+def region_graph(xs, ys, families=("h",), mixed=False) -> dict:
+    """Directed net graph: LC outputs -> spans (given families) -> spans -> local tracks.
+    Edge values are (dst net, step) with step = (x, y, kind, src name, dst name)."""
+    ic = empty_chip()
+    adj: dict = defaultdict(set)
+    for x in xs:
+        for y in ys:
+            if (x, y) not in ic.logic_tiles and (x, y) not in ic.ramb_tiles and (x, y) not in ic.ramt_tiles:
+                continue
+            for e in ic.tile_db(x, y):
+                if e[1] not in ("buffer", "routing"):
+                    continue
+                s, d = e[2], e[3]
+                fs, fd = _family(s), _family(d)
+                ok = (
+                    (s.startswith("lutff_") and s.endswith("/out") and fd in families)
+                    or (fs in families and fd in families and (fs == fd or mixed))
+                    or (fs in families and d.startswith("local_g"))
+                )
+                if not ok:
+                    continue
+                a, b = net_id(x, y, s), net_id(x, y, d)
+                adj[a].add((b, (x, y, e[1], s, d)))
+                if e[1] == "routing":
+                    adj[b].add((a, (x, y, e[1], d, s)))
+    return adj
+
+
+def pathfinder(adj, signals, blocked, iters=80, growth=1.6):
+    """signals: [(source net, [target nets])]; blocked: nets not usable (except as a signal's own target).
+    Returns [(nets, steps)] per signal with pairwise-disjoint nets, or None."""
+    hist: dict = defaultdict(float)
+    routes: list = [None] * len(signals)
+    for it in range(iters):
+        occ: dict = defaultdict(int)
+        for r in routes:
+            if r:
+                for n in r[0]:
+                    occ[n] += 1
+        pres = 0.5 * (growth**it)
+        for k, (src, targets) in enumerate(signals):
+            if routes[k]:
+                for n in routes[k][0]:
+                    occ[n] -= 1
+            tg = set(targets) - blocked
+            dist, prev, pq = {src: 0.0}, {}, [(0.0, src)]
+            found = None
+            while pq:
+                d, n = heapq.heappop(pq)
+                if d > dist.get(n, 1e18):
+                    continue
+                if n in tg:
+                    found = n
+                    break
+                for m, step in adj.get(n, ()):
+                    if m in blocked and m not in tg:
+                        continue
+                    c = d + 1 + hist[m] + pres * occ[m]
+                    if c < dist.get(m, 1e18):
+                        dist[m], prev[m] = c, (n, step)
+                        heapq.heappush(pq, (c, m))
+            if found is None:
+                return None
+            nets, steps, n = [found], [], found
+            while n != src:
+                n, st = prev[n]
+                steps.append(st)
+                nets.append(n)
+            routes[k] = (nets[:-1], steps[::-1])
+            for n in routes[k][0]:
+                occ[n] += 1
+        over = [n for n, c in occ.items() if c > 1]
+        if not over:
+            return routes
+        for n in over:
+            hist[n] += 1
+    return None
+
+
+def apply_steps(ic, steps) -> list:
+    """Write PathFinder steps into ic; returns the db entries used (for stray-switch accounting)."""
+    from bgm.chip.env import set_pattern, tile_dict
+
+    used = []
+    for x, y, kind, s_, d_ in steps:
+        ents = [
+            e
+            for e in ic.tile_db(x, y)
+            if e[1] == kind and ((e[2], e[3]) == (s_, d_) or (kind == "routing" and (e[2], e[3]) == (d_, s_)))
+        ]
+        if not ents:
+            raise RuntimeError(f"no switch {kind} {s_}->{d_} in tile {(x, y)}")
+        d = tile_dict(ic, x, y)
+        d[(x, y)] = set_pattern(d[(x, y)], ents[0][0])
+        used.append((x, y, ents[0]))
+    return used

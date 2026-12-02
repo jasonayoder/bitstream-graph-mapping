@@ -166,7 +166,8 @@ Hardware: 8 x pico2-ice (RP2350B + iCE40UP5K), on USB hubs, `/dev/ttyACM0-7`. Ho
 - [x] H1 hardware smoke of the QD connector PASS on board C (2026-12-02).
 - [x] bgm decisions recorded (docs/decisions/0001-bgm-v1.md).
 - [x] M1 skeleton: pyproject, MIT, package tree, CLI, ruff, pytest marks, CI + Pages workflows, mkdocs, docs restructure (history/, decisions/, guide/, reference/), refs/ out of docs.
-- [ ] M2 chip/route/phenotype core; M3 modes; M4 tasks + sim; M5 algorithms/scheduler/recorder/CLI; M6 backends + HW stages; M7 firmware; M8 legacy move.
+- [ ] **Host RAM fault (2026-12-02):** memtest86+ + replace DIMM, then resume r2c/r2n/d8a (docs/guide/operations.md).
+- [~] M2 chip/route/phenotype core (chip, route, pack ported; 7 slow equivalence tests vs legacy pass); M3 modes; M4 tasks + sim; M5 algorithms/scheduler/recorder/CLI; M6 backends + HW stages; M7 firmware; M8 legacy move.
 - [ ] d8a: watch for SOLVED (held-out BA >= 0.95); then next digital tasks.
 - [x] Git: repo pushed to github.com/jasonayoder/bitstream-graph-mapping-claude (2026-12-01).
 - [ ] Merge tone/evolve_grid.py into evolve.py when r2c/r2n are restarted.
