@@ -1,0 +1,6 @@
+# Thin overlay on the CURRENT worker image bmc/icefarm:v2-tone5-stream1 (bgm M7): the `stream` state flashes
+# stream2 firmware (multi-output header key outs=, temp_c in results; without outs= identical to stream + temp_c)
+# and the parser keeps o<pin>= hex strings / parses temp_c. Rollback = compose.override.stream.yml (stream1).
+FROM bmc/icefarm:v2-tone5-stream1
+COPY StreamState.py /usr/local/app/src/icefarm/worker/device/state/reservable/StreamState.py
+COPY stream2.uf2 /usr/local/app/src/icefarm/worker/firmware/stream/stream.uf2

@@ -29,7 +29,7 @@ def verify_netlist(ic, netlist: dict) -> list:
         if key == "_outputs":
             continue
         x, y, lc = key
-        if lut_of(ic, x, y, lc) != want["lut"]:
+        if want.get("lut") is not None and lut_of(ic, x, y, lc) != want["lut"]:
             bad.append((key, "lut", lut_of(ic, x, y, lc), want["lut"]))
         if dff_of(ic, x, y, lc) != want["dff"]:
             bad.append((key, "dff"))

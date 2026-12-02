@@ -172,6 +172,7 @@ Hardware: 8 x pico2-ice (RP2350B + iCE40UP5K), on USB hubs, `/dev/ttyACM0-7`. Ho
 - [x] M4 tasks: digital suite + analog tone task + delay-line reference + sim backend (more reference circuits: open).
 - [x] M5: GA family + QD + recorder + runner + CLI; pool/per-board (async QD scheduling: open, optional).
 - [~] M6: stream/tone backends + fake-client tests + hardware stages written (tests/hw); running them waits for the RAM fix.
+- [~] M7: stream2 firmware (multi-output `outs=`, `temp_c`) built + host/offline tests; image bmc/icefarm:v2-tone5-stream2 built, NOT applied (patches/icefarm_stream2/APPLY.md); H6 waits for the RAM fix.
 - [ ] Remaining: M3 modes; M4 tasks + sim; M5 algorithms/scheduler/recorder/CLI; M6 backends + HW stages; M7 firmware; M8 legacy move.
 - [ ] d8a: watch for SOLVED (held-out BA >= 0.95); then next digital tasks.
 - [x] Git: repo pushed to github.com/jasonayoder/bitstream-graph-mapping-claude (2026-12-01).

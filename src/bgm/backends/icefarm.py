@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import atexit
 import concurrent.futures as cf
+import functools
 import logging
 import os
 import subprocess
@@ -20,7 +21,7 @@ import tempfile
 import time
 
 from bgm.backends.base import Evaluation, register_backend
-from bgm.chip.interlock import verify_file
+from bgm.chip.interlock import output_cells, verify_file
 from bgm.phenotype.pack import write_bin
 from bgm.tasks.base import concat_inputs
 
@@ -46,10 +47,12 @@ def stream_decode(hexs: str, n: int) -> list[int]:
     return [(int(hexs[i // 4], 16) >> (i % 4)) & 1 for i in range(n)]
 
 
-def stream_header(bits, hz) -> str:
+def stream_header(bits, hz, outs=None) -> str:
+    """``outs``: FPGA output pins to sample (stream2 firmware); None = pin 27 only (stream and stream2)."""
     if hz not in STREAM_HZ or not 1 <= len(bits) <= STREAM_MAX_N:
         raise ValueError(f"stream: hz in {STREAM_HZ}, 1..{STREAM_MAX_N} bits")
-    return f"S hz={hz} n={len(bits)} bits={stream_encode(bits)}\n"
+    extra = f" outs={','.join(map(str, outs))}" if outs else ""
+    return f"S hz={hz} n={len(bits)} bits={stream_encode(bits)}{extra}\n"
 
 
 def _make_client(state: str, url: str, name: str, logger):
@@ -110,6 +113,7 @@ class _IcefarmBackend:
         self._pool = cf.ProcessPoolExecutor(workers) if workers > 1 else None
         self._rr = 0
         self.counts = {"evaluations": 0, "batches": 0}
+        self.verify_kw: dict = {}
         self.configure(**state_opts)
 
     def configure(self, **opts):
@@ -154,7 +158,8 @@ class _IcefarmBackend:
         for i, g in enumerate(genomes):
             ic, _ = self.mode.compile(self.template, list(map(int, g)), clocked=self.clocked)
             paths.append(write_bin(ic, os.path.join(td, f"c{i:04d}")))
-        ver = list(self._pool.map(verify_file, paths)) if self._pool else [verify_file(p) for p in paths]
+        check = functools.partial(verify_file, **self.verify_kw)
+        ver = list(self._pool.map(check, paths)) if self._pool else [check(p) for p in paths]
         bad = [(p, v) for p, v in zip(paths, ver) if not v[0]]
         if bad:
             raise SafetyError(f"interlock refused {len(bad)} bitstream(s), e.g. {bad[0]}")
@@ -187,22 +192,34 @@ class _IcefarmBackend:
 class StreamBackend(_IcefarmBackend):
     state = "stream"
 
-    def configure(self, hz: int = 1_000_000):
+    def configure(self, hz: int = 1_000_000, outs=None):
+        """outs: FPGA pins to sample (needs the stream2 firmware); the S4 check then allows exactly these outputs."""
         if hz not in STREAM_HZ:
             raise ValueError(f"hz in {STREAM_HZ}")
         self.hz = hz
+        self.outs = [str(p) for p in outs] if outs else None
+        if self.outs:
+            self.verify_kw = {"outputs": output_cells(self.outs)}
 
     def evaluate(self, genomes, episodes, need_trace: bool = False) -> list[Evaluation]:
         if need_trace:
             raise ValueError("hardware has no node traces")
         bits = concat_inputs(episodes)
-        header = stream_header(bits, self.hz)
+        header = stream_header(bits, self.hz, self.outs)
         with tempfile.TemporaryDirectory(dir=self.workdir) as td:
             out = []
             for serial, v in self._send(self._build(genomes, td), header):
                 if not isinstance(v, dict) or v.get("status") != "ok" or v.get("n") != len(bits):
                     raise RuntimeError(f"bad stream result from {serial}: {str(v)[:200]}")
-                out.append(Evaluation(stream_decode(v["out"], len(bits)), None, True, {"serial": serial}))
+                info = {"serial": serial}
+                if "temp_c" in v:
+                    info["temp_c"] = v["temp_c"]
+                if self.outs:
+                    missing = [p for p in self.outs if f"o{p}" not in v]
+                    if missing:
+                        raise RuntimeError(f"stream result from {serial} lacks outputs {missing} (stream2 firmware?)")
+                    info["outs"] = {p: stream_decode(str(v[f"o{p}"]), len(bits)) for p in self.outs}
+                out.append(Evaluation(stream_decode(str(v["out"]), len(bits)), None, True, info))
             return out
 
 

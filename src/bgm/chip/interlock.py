@@ -68,3 +68,17 @@ def verify_file(path: str, **kw) -> tuple[bool, str]:
         return False, f"S3: {why}"
     ok, why = client_check(path, **kw)
     return (ok, "ok") if ok else (False, f"S4: {why}")
+
+
+STREAM2_OUTPUT_PINS = ("27", "18", "19", "20", "21", "23", "25", "9", "11")  # stream2 firmware outs= (never 26/35)
+
+
+def output_cells(pins) -> frozenset:
+    """icebox_vlog port names (io_x_y_z) of FPGA output pins allowed by the stream2 firmware."""
+    from bgm.chip.env import pin_locations
+
+    bad = [p for p in map(str, pins) if p not in STREAM2_OUTPUT_PINS]
+    if bad:
+        raise ValueError(f"pins {bad} cannot be outputs (allowed: {STREAM2_OUTPUT_PINS})")
+    loc = pin_locations()
+    return frozenset("io_{}_{}_{}".format(*loc[str(p)]) for p in pins)

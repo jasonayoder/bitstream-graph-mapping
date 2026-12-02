@@ -21,8 +21,9 @@ changes. Task families: Thompson-style **analog tone discrimination** and the us
 - **bgm v1** in progress — milestones M1–M8 in [decisions/0001](decisions/0001-bgm-v1.md). Done: M1; M2 (chip,
   route, pack, phenotype layer, generic read-back verifier; equal to legacy); all five modes (`twoin` incl. own/0 and the pin gene, 8×8 bit-identical to the hardware-proven pilot; `thompson` bit-identical to stage 7; `onein`, `zigzag`, `alt4` verified offline); digital task suite;
   DEAP GA family + pyribs QD; sim backend (compiled Step model, ~40× faster); config/recorder/runner/CLI
-  ([using bgm](guide/using-bgm.md)). Next: analog tone task,
-  iCEFARM backends (M6, after the RAM fix).
+  ([using bgm](guide/using-bgm.md)). Also done: analog tone task, iCEFARM
+  stream/tone backends (fake-client tested), stream2 firmware (multi-output + temperature; image built, not applied).
+  Waiting for the RAM fix: hardware stages (tests/hw), applying stream2, M8 legacy move.
 - **Compiler foundations** (`graph_asc.py`, `span_route.py`, `tone/designs.py`): graph → .asc → .bin, local
   + span routing, any of the 10 RP2350-shared pins; verified offline (full fabric) and on hardware (`06`).
 - **Grid modes** (`13`): routability of 1-input, 2-input, 4-input alternating/zigzag (zigzag chosen over
