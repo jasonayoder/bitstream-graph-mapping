@@ -1,3 +1,8 @@
+# (History) START HERE as of 2026-12-01
+
+> Superseded by [docs/index.md](../index.md) (2026-12-02). Kept unchanged below as a record; paths such as
+> `docs/09` now mean `docs/history/09_…`.
+
 # START HERE: iCE40UP5K graph → bitstream project
 
 Project folder: `~/Desktop/bitstream-mapping-claude/` (all paths below are relative to it).

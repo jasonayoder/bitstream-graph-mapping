@@ -1,3 +1,6 @@
+> **2026-12-02:** the downloaded files listed here moved from `docs/` to the git-ignored `refs/` folder at the repo root
+> (e.g. `docs/pico2-ice/…` → `refs/pico2-ice/…`, `docs/references/thompson1996/…` → `refs/references/thompson1996/…`).
+
 # docs/
 
 **Knowledge base (read `00_START_HERE.md` first):**

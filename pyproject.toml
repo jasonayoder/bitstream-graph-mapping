@@ -1,0 +1,53 @@
+[build-system]
+requires = ["setuptools>=70"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bgm"
+version = "0.1.0.dev0"
+description = "Bitstream-graph mapping: direct-bitstream evolvable hardware on Lattice iCE40UP5K (pico2-ice / iCEFARM)"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.12,<3.13"
+authors = [{ name = "Jason Yoder" }]
+dependencies = [
+    "numpy==2.5.5",
+    "deap==1.4.4",
+    "ribs==0.12.2",
+    "pydantic>=2.8,<3",
+    "pyyaml>=6,<7",
+]
+
+[project.optional-dependencies]
+hw = ["icefarm"]                       # iCEFARM client (installed from the iCEFARM repository)
+plot = ["matplotlib>=3.8"]
+dev = ["pytest>=8", "ruff>=0.6"]
+docs = ["mkdocs-material>=9.5"]
+
+[project.scripts]
+bgm = "bgm.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+bgm = ["py.typed", "data/*.json"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+src = ["src", "tests"]
+extend-exclude = ["legacy", "docs", "firmware", "icefarm", "build", "runs", "slides*", "figures", "tone", "patches", "*.py.orig"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E741"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+markers = [
+    "slow: offline checks that need IceStorm/yosys and take seconds to minutes",
+    "hw: hardware tests (iCEFARM boards); never run automatically",
+]

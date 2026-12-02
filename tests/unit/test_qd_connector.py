@@ -1,16 +1,18 @@
 """Tests for the DEAP + pyribs connector (docs/18 test plan T1-T12).
 
-    .venv312/bin/python -m pytest -q tests/test_qd_connector.py
+.venv312/bin/python -m pytest -q tests/test_qd_connector.py
 """
+
 import os
-import pickle
 import random
 import sys
 
 import numpy as np
+
+sys.path.insert(0, "/usr/local/bin")  # icebox modules (IceStorm), used only by T12
 import pytest
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tone"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "tone"))
 import qd_connector as Q  # noqa: E402
 
 N = 32
@@ -25,15 +27,25 @@ def toy_measures(G):
 
 def toy_objective(G):
     G = np.asarray(G)
-    return (np.diff(G, axis=1) != 0).mean(1)          # alternation score
+    return (np.diff(G, axis=1) != 0).mean(1)  # alternation score
 
 
 def toy_eval(G):
     return toy_objective(G), toy_measures(G), None
 
 
-def new_run(seed_a=1, seed_e=2, batch=16, flips=2.0, cxpb=0.5, crossover="one_point", evaluate=toy_eval,
-            dims=(9, 9), repeats=1, extra_fields=None):
+def new_run(
+    seed_a=1,
+    seed_e=2,
+    batch=16,
+    flips=2.0,
+    cxpb=0.5,
+    crossover="one_point",
+    evaluate=toy_eval,
+    dims=(9, 9),
+    repeats=1,
+    extra_fields=None,
+):
     ar = Q.make_grid_archive(N, list(dims), [(0, 1), (0, 1)], seed=seed_a, extra_fields=extra_fields)
     em = Q.DeapBitEmitter(ar, batch_size=batch, flips=flips, cxpb=cxpb, crossover=crossover, seed=seed_e)
     return Q.QDRun(ar, [em], evaluate, repeats=repeats)
@@ -49,6 +61,7 @@ def archive_tuple(run):
 def test_T1_environment():
     import deap
     import ribs
+
     assert ribs.__version__ == "0.12.2"
     assert tuple(int(x) for x in deap.__version__.split(".")[:2]) >= (1, 4)
     ar = Q.make_grid_archive(N, [4, 4], [(0, 1), (0, 1)], seed=0)
@@ -63,7 +76,7 @@ def test_T2_mutation_rate(flips):
     parent = np.zeros(n, dtype=np.int8)
     ar.add(solution=parent[None], objective=[0.0], measures=[[0.5, 0.5]])
     em = Q.DeapBitEmitter(ar, batch_size=100, flips=flips, cxpb=0.0, seed=4)
-    counts = np.concatenate([em.ask().sum(1) for _ in range(20)])          # 2,000 children of the zero parent
+    counts = np.concatenate([em.ask().sum(1) for _ in range(20)])  # 2,000 children of the zero parent
     p = flips / n
     mean, var = n * p, n * p * (1 - p)
     se = np.sqrt(var / len(counts))
@@ -84,7 +97,7 @@ def _two_parent_archive(n=64):
 def test_T3_crossover_positions_from_parents(cx):
     ar = _two_parent_archive()
     em = Q.DeapBitEmitter(ar, batch_size=200, flips=0.0, cxpb=1.0, crossover=cx, seed=6)
-    kids = em.ask()                       # parents are all-0 and all-1: any 0/1 child is consistent; check structure
+    kids = em.ask()  # parents are all-0 and all-1: any 0/1 child is consistent; check structure
     for k in kids:
         changes = int((np.diff(k) != 0).sum())
         if cx == "one_point":
@@ -104,8 +117,11 @@ def test_T3_one_point_is_prefix_suffix():
     ar.add(solution=np.stack([a, b]), objective=[1.0, 1.0], measures=[[0.1, 0.5], [0.9, 0.5]])
     em = Q.DeapBitEmitter(ar, batch_size=300, flips=0.0, cxpb=1.0, seed=8)
     for k in em.ask():
-        ok = any((np.array_equal(k[:c], p[:c]) and np.array_equal(k[c:], q[c:]))
-                 for c in range(n + 1) for p, q in ((a, b), (b, a), (a, a), (b, b)))
+        ok = any(
+            (np.array_equal(k[:c], p[:c]) and np.array_equal(k[c:], q[c:]))
+            for c in range(n + 1)
+            for p, q in ((a, b), (b, a), (a, a), (b, b))
+        )
         assert ok
 
 
@@ -113,7 +129,7 @@ def test_T3_no_crossover_only_mutation():
     ar = _two_parent_archive()
     em = Q.DeapBitEmitter(ar, batch_size=200, flips=1.0, cxpb=0.0, seed=9)
     for k in em.ask():
-        assert min(int(k.sum()), int((1 - k).sum())) <= 8       # close to all-0 or all-1 (≈1 flip expected)
+        assert min(int(k.sum()), int((1 - k).sum())) <= 8  # close to all-0 or all-1 (≈1 flip expected)
 
 
 # ------------------------------------------------------------------ T4 dtype / shape / values
@@ -155,13 +171,13 @@ def test_T7_round_trip_and_insertion_rules():
     g[0, ::3] = 1
     m = [[0.1, 0.1]]
     sched = run.scheduler
-    sched.ask()                                            # scheduler requires ask before tell
+    sched.ask()  # scheduler requires ask before tell
     sched._last_n = None
     st = ar.add(solution=g, objective=[0.5], measures=m, tag=[7.0])["status"]
-    assert int(st[0]) == 2                                 # NEW
+    assert int(st[0]) == 2  # NEW
     d = ar.data()
     assert np.array_equal(d["solution"][0], g[0]) and d["tag"][0] == 7.0
-    assert int(ar.add(solution=g, objective=[0.4], measures=m, tag=[1.0])["status"][0]) == 0     # worse: NOT_ADDED
+    assert int(ar.add(solution=g, objective=[0.4], measures=m, tag=[1.0])["status"][0]) == 0  # worse: NOT_ADDED
     assert int(ar.add(solution=1 - g, objective=[0.9], measures=m, tag=[2.0])["status"][0]) == 1  # better: IMPROVE
     d = ar.data()
     assert len(ar) == 1 and np.array_equal(d["solution"][0], (1 - g)[0]) and d["tag"][0] == 2.0
@@ -174,7 +190,7 @@ def test_T8_determinism_and_global_random_isolation():
     r1 = new_run(1, 2).iterate(25)
     random.seed(12345)
     r2 = new_run(1, 2)
-    for _ in range(25):                                    # other code using the global random in between
+    for _ in range(25):  # other code using the global random in between
         random.random()
         r2.iterate(1)
     assert archive_tuple(r1) == archive_tuple(r2)
@@ -182,7 +198,7 @@ def test_T8_determinism_and_global_random_isolation():
     assert archive_tuple(r3) != archive_tuple(r1)
     state = random.getstate()
     new_run(5, 6).iterate(5)
-    assert random.getstate() == state                      # the connector does not consume global randomness
+    assert random.getstate() == state  # the connector does not consume global randomness
 
 
 # ------------------------------------------------------------------ T9 checkpoint / resume
@@ -205,7 +221,7 @@ def test_T9_checkpoint_resume_identical(tmp_path):
 # extreme corners occupied by very few genomes.
 @pytest.mark.parametrize("seed", [11, 31, 51])
 def test_T10_map_elites_beats_random_search(seed):
-    run = new_run(seed, seed + 1, batch=32, flips=1.5, cxpb=0.3, dims=(9, 9)).iterate(400)      # 12,800 evaluations
+    run = new_run(seed, seed + 1, batch=32, flips=1.5, cxpb=0.3, dims=(9, 9)).iterate(400)  # 12,800 evaluations
     s = run.stats()
     rnd = Q.make_grid_archive(N, [9, 9], [(0, 1), (0, 1)], seed=seed + 2)
     rng = np.random.default_rng(seed + 3)
@@ -221,9 +237,12 @@ def test_T10_map_elites_beats_random_search(seed):
 def test_T11_repeats_reduce_elite_inflation():
     def make_noisy(seed):
         rng = np.random.default_rng(seed)
+
         def ev(G):
             return toy_objective(G) + rng.normal(0, 0.1, len(G)), toy_measures(G), None
+
         return ev
+
     infl = {}
     for k in (1, 4):
         run = new_run(21, 22, batch=32, evaluate=make_noisy(23), repeats=k).iterate(60)
@@ -234,8 +253,10 @@ def test_T11_repeats_reduce_elite_inflation():
 
 # ------------------------------------------------------------------ T12 existing DEAP GA unaffected
 def test_T12_deap_ga_helpers_still_work():
-    from deap import base, creator, tools
+    pytest.importorskip("icebox", reason="legacy evolve.py needs the IceStorm python modules")
     import evolve
+    from deap import base, creator, tools
+
     tb = base.Toolbox()
     tb.register("mate", tools.cxOnePoint)
     tb.register("mutate", tools.mutFlipBit, indpb=0.05)
@@ -244,4 +265,4 @@ def test_T12_deap_ga_helpers_still_work():
         ind.fitness.values = (float(i),)
     nxt = evolve.next_generation(pop, tb, random)
     assert len(nxt) == 10 and all(len(x) == N for x in nxt)
-    new_run().iterate(3)                                    # both can run in one process
+    new_run().iterate(3)  # both can run in one process

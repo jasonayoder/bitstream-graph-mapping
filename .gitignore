@@ -5,15 +5,9 @@ __pycache__/
 *.pyc
 firmware/out/
 
-# Third-party downloads (re-download from the links in docs/README.md)
-docs/pico2-ice/
-docs/rp2350/
-docs/lattice-ice40up5k/
-docs/bitstream/
-docs/references/*
-!docs/references/user/
-!docs/references/xc6200/
-docs/references/xc6200/*.pdf
+# Third-party downloads (datasheets, data books, repository clones): kept in refs/, re-download from
+# docs/history/REFERENCES_INDEX.md
+refs/
 
 # Editor / OS noise
 *.swp

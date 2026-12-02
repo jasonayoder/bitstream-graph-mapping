@@ -1,0 +1,39 @@
+site_name: bitstream-graph-mapping (bgm)
+site_description: Direct-bitstream evolvable hardware on Lattice iCE40UP5K
+repo_url: https://github.com/jasonayoder/bitstream-graph-mapping-claude
+theme:
+  name: material
+  features: [navigation.sections, navigation.top, search.highlight, content.code.copy]
+markdown_extensions: [tables, admonition, toc, pymdownx.superfences]
+nav:
+  - Home: index.md
+  - Guide:
+      - Getting started: guide/getting-started.md
+      - Operations & safety: guide/operations.md
+  - Reference:
+      - Architecture: reference/architecture.md
+  - Decisions:
+      - "0001 bgm v1": decisions/0001-bgm-v1.md
+  - History:
+      - "00 Start here (2026-12-01)": history/00_START_HERE.md
+      - "01 Bitstream and tiles": history/01_ICE40_BITSTREAM_AND_TILES.md
+      - "02 Graph to .asc": history/02_GRAPH_TO_ASC_MAPPING.md
+      - "03 Span routing and IO": history/03_SPAN_ROUTING_AND_IO.md
+      - "04 Hardware and iCEFARM": history/04_HARDWARE_AND_ICEFARM.md
+      - "05 Firmware v2": history/05_FIRMWARE_V2.md
+      - "06 Results log": history/06_RESULTS_LOG.md
+      - "07 Decisions and open questions": history/07_DECISIONS_AND_OPEN_QUESTIONS.md
+      - "08 File index": history/08_FILE_INDEX.md
+      - "09 Tone discrimination": history/09_TONE_DISCRIMINATION_PLAN.md
+      - "10 VarMax survey": history/10_VARMAX_RESULTS_SURVEY.md
+      - "11 Digital vs analog readout": history/11_DIGITAL_VS_ANALOG_READOUT.md
+      - "12 Dithering": history/12_DITHERING.md
+      - "13 Grid modes": history/13_GRID_MODES.md
+      - "14 Stage 7 log": history/14_STAGE7_LOG.md
+      - "15 Two-input full fabric": history/15_TWO_INPUT_FULL_FABRIC.md
+      - "16 Modular design draft": history/16_MODULAR_SYSTEM_DESIGN.md
+      - "17 Digital task pilot": history/17_DIGITAL_TASK_PILOT_PLAN.md
+      - "18 QD library research": history/18_QD_LIBRARY_RESEARCH.md
+      - "References index": history/REFERENCES_INDEX.md
+      - "User task suite": references/user/BENCHMARKS_task_suite_2026-12-01.md
+      - "XC6200 notes": references/xc6200/NOTES.md
