@@ -90,20 +90,42 @@ def pulse_counter(mode, k: int = 2, scoring: str = "auto", reset: str = "stream"
 
 
 def debounce(mode, m: int = 2) -> list[int]:
-    """m = 2 (needs the own input): y' = majority(x(t), x(t-1), y). With b = register of x and the state register
-    z = y XOR b: z' = NOT z AND (x XOR b), y = z XOR b. Nodes: b (1,0), x copy (0,1), d = x XOR b (1,1),
-    z (2,1) with its own input, y = z XOR b (2,0), buffers to the far corner."""
-    if m != 2:
-        raise NotImplementedError("debounce reference: m = 2 only")
-    if "own" not in mode.codes:
-        raise NotImplementedError("debounce reference needs the own input (news_own_zero)")
+    """Debouncer references (output = y, invariant y = z XOR x(t) after edge t).
+
+    m = 2 (own input): y' = maj(x, x1, y) with z' = NOT z AND (x XOR x1), y = z XOR x1-register.
+    m = 3 (any input set): d1 = x XOR x1, d2 = x1 XOR x2, z' = (d1 OR d2) AND (z XOR d1), y = z XOR x."""
     fb = _Fabric(mode)
-    fb.set((1, 0), "W", "W", 0b1010, reg=1)  # b = x(t) after edge t
-    fb.set((0, 1), "S", "S", 0b1010)  # copy of x
-    fb.set((1, 1), "S", "W", 0b0110)  # d = b XOR x
-    fb.set((2, 1), "W", "own", 0b0010, reg=1)  # z' = d AND NOT z
-    fb.set((2, 0), "N", "W", 0b0110)  # y = z XOR b
-    fb.to_far_corner((2, 0))
+    if m == 2:
+        if "own" not in mode.codes:
+            raise NotImplementedError("debounce m = 2 reference needs the own input (news_own_zero)")
+        fb.set((1, 0), "W", "W", 0b1010, reg=1)  # b = x(t) after edge t
+        fb.set((0, 1), "S", "S", 0b1010)  # copy of x
+        fb.set((1, 1), "S", "W", 0b0110)  # d = b XOR x
+        fb.set((2, 1), "W", "own", 0b0010, reg=1)  # z' = d AND NOT z
+        fb.set((2, 0), "N", "W", 0b0110)  # y = z XOR b
+        fb.to_far_corner((2, 0))
+        return fb.genome()
+    if m != 3:
+        raise NotImplementedError("debounce reference: m = 2 or 3")
+    BUF, XOR, OR, AND = 0b1010, 0b0110, 0b1110, 0b1000
+    fb.set((1, 0), "W", "W", BUF, reg=1)  # x1 (pre-edge x(t-1))
+    fb.set((2, 0), "W", "W", BUF)  # x1 copy
+    fb.set((3, 0), "W", "W", BUF, reg=1)  # x2 (pre-edge x(t-2))
+    fb.set((2, 1), "S", "S", BUF)  # x1 copy up
+    fb.set((0, 1), "S", "S", BUF)  # x copy
+    fb.set((1, 1), "S", "W", XOR)  # d1 = x1 XOR x
+    fb.set((3, 1), "S", "W", XOR)  # d2 = x2 XOR x1
+    fb.set((1, 2), "S", "S", BUF)  # d1 up
+    fb.set((3, 2), "S", "S", BUF)  # d2 up
+    fb.set((2, 2), "W", "E", OR)  # o = d1 OR d2
+    fb.set((1, 3), "S", "E", XOR)  # w = d1 XOR z
+    fb.set((2, 3), "W", "S", AND, reg=1)  # z' = w AND o
+    for v in (2, 3, 4):
+        fb.set((0, v), "S", "S", BUF)  # x up the first column
+    fb.set((2, 4), "S", "S", BUF)  # z up
+    fb.set((1, 4), "W", "E", XOR)  # y = x XOR z
+    W, H = mode.W, mode.H
+    fb.route((1, 4), [(1, v) for v in range(5, H)] + [(u, H - 1) for u in range(2, W)])
     return fb.genome()
 
 

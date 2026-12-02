@@ -15,6 +15,8 @@ CASES = [
     *[("seq-detect", {"pattern": p}, m) for p in ("10", "101", "1101", "11010") for m in (NEWS, OWN0)],
     *[("pulse-counter", {"k": k, "reset": r}, OWN0) for k in (1, 2, 3) for r in ("stream", "episode")],
     ("debounce", {"m": 2}, OWN0),
+    ("debounce", {"m": 3}, NEWS),
+    ("debounce", {"m": 3}, OWN0),
 ]
 
 
