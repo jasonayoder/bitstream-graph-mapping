@@ -127,3 +127,10 @@ Tone task files: `tone/edge_pulse.py` (dithering test circuits ep_L*), `tone/rea
 | `tone/stream_client.py` | iCEFARM client for the `stream` state (header/encode/decode) | imported |
 | `firmware/stream_fw/` | stream firmware source (PIO stepped clock), `host_test.c` | `firmware/build_stream.sh` |
 | `patches/icefarm_pulsecount_v2/StreamState.py`, `Dockerfile.stream`, `compose.override.stream.yml`, `compose.override.rollback-v2-tone5.yml`, `stream.uf2` | iCEFARM `stream` state overlay (image `bmc/icefarm:v2-tone5-stream1`, not yet applied) | see APPLY.md |
+
+## Quality-diversity connector (docs/18)
+| File | Purpose | Run |
+|---|---|---|
+| `tone/qd_connector.py` | DEAP + pyribs connector: `make_grid_archive`, `DeapBitEmitter` (DEAP bit-flip/crossover, private RNG), `QDRun` (ask/tell loop, repeats, checkpoint) | imported |
+| `tests/test_qd_connector.py` | unit/integration tests T1-T12 | `.venv312/bin/python -m pytest -q tests/test_qd_connector.py` |
+| `tone/qd_fabric_check.py` | F1: MAP-Elites on the delay-line Step() model, elites -> bitstreams -> S4, resume | `.venv312/bin/python tone/qd_fabric_check.py` |

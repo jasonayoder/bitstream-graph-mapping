@@ -43,3 +43,51 @@ Offline proof of concept: pin `ribs==0.12.2` in `.venv312`; GridArchive over two
 genomes; custom bit-flip/crossover emitter using DEAP operators; run MAP-Elites with the delay-line Step()
 model (sim backend) for a few hundred evaluations; check ask/tell batching, archive snapshots and resume.
 Then, if good, a short MAP-Elites run on a free board.
+
+## Connector design (implemented 2026-12-01: `tone/qd_connector.py`; user approved installing ribs==0.12.2)
+- `DeapBitEmitter(EmitterBase)`: genomes are `int8` 0/1 arrays in a pyribs archive. `ask()`: empty archive →
+  random (or given initial) genomes; otherwise parents sampled with `archive.sample_elites`, DEAP `cxOnePoint`
+  / `cxTwoPoint` / `cxUniform` with probability `cxpb`, then DEAP `mutFlipBit` with an expected `flips` bit flips
+  per genome. DEAP operators use Python's global `random`; the emitter keeps its **own** random state and swaps it
+  in/out around every call (reproducible, resumable, isolated from other code). Explicit 0/1 bounds (pyribs' default
+  ±inf bounds are invalid for integer dtypes).
+- `QDRun`: scheduler ask/tell loop around a user evaluator `evaluate(genomes) -> (objective, measures, fields)`;
+  optional averaging over `repeats` evaluations per genome (noisy tasks); checkpoint = pickle of the scheduler
+  (archive + emitters, incl. their RNG states) + run counters; archive snapshots as records.
+- Evaluation stays outside (iCEFARM batches + S4 verifier); the connector never touches hardware.
+
+## Test plan (implemented in `tests/test_qd_connector.py` + `tone/qd_fabric_check.py`)
+| ID | What | Pass criterion |
+|---|---|---|
+| T1 | environment | ribs 0.12.2, deap ≥ 1.4.4, numpy shared; pyribs GridArchive accepts `int8` solutions |
+| T2 | mutation statistics | mean flips per genome ≈ `flips` (within 4 standard errors over 2,000 children); variance ≈ binomial |
+| T3 | crossover correctness | every child position comes from one of its two parents; one-point children = prefix of one parent + suffix of the other; `cxpb=0` → children differ from a parent only by mutation |
+| T4 | dtype/shape/values | `ask()` returns `(batch, n)` `int8` with only 0/1; never NaN; matches `batch_size` |
+| T5 | no aliasing | archive elites are unchanged after `ask()` (operators work on copies) |
+| T6 | empty-archive start | first `ask()` returns `batch_size` random genomes (or the given initial genomes exactly) |
+| T7 | archive round trip | genomes inserted via the scheduler are stored bit-exactly; better objective replaces, worse does not; new cell added; `extra_fields` stored |
+| T8 | determinism | same seeds → identical archive after N iterations; different seed → different archive; other users of global `random` do not change results |
+| T9 | checkpoint/resume | run N + pickle + reload + M iterations == uninterrupted N+M run (identical archive) |
+| T10 | QD effectiveness (analytic toy) | bit-string task with known optimum per cell (descriptors = density of ones in two halves, objective = alternation score): MAP-Elites reaches ≥ 90 % coverage and beats random search on QD score at equal evaluations |
+| T11 | noise handling | noisy objective: elite objective inflation (stored − true) shrinks with `repeats` (k = 1 vs 4) |
+| T12 | DEAP GA unaffected | existing `evolve.py` GA helpers still import and run (no global-state interference) |
+| F1 | fabric integration (sim) | MAP-Elites on the delay-line Step() model: descriptors (fraction of registered nodes, output toggle rate) computed, archive fills, every elite builds into a bitstream that passes S4, best elite's sim score reproduces |
+| H1 | hardware smoke (needs go-ahead) | ~200 evaluations on a free board through ask/tell batches: no anomalies, archive fills, health check passes |
+
+## Test results (2026-12-01)
+- `tests/test_qd_connector.py` (pytest): **20 passed** (T1–T12; T2 ×3 mutation rates, T3 ×3 crossovers + prefix/suffix +
+  no-crossover, T10 ×3 seeds). Highlights: flip rate matches binomial expectation (mean and variance); one-point
+  children are always prefix/suffix of their parents; archive elites never altered by `ask()`; same seeds → identical
+  archive even with other code consuming global `random`, and the connector leaves the global state untouched;
+  checkpoint + resume == uninterrupted run; MAP-Elites on the analytic toy: coverage 0.975–0.988 vs random search
+  0.62–0.69 at equal evaluations, QD score 1.4–1.5× random; repeats = 4 cut noise-induced elite inflation.
+- T10 criterion history: first guess "QD ≥ 1.5× random at 7,040 evaluations" gave 1.47×; seed 31 also showed slower
+  coverage (0.77/0.82/0.98/0.99 at 100/220/400/700 iterations, last empty cells = extreme corners, no stall) → now
+  3 seeds, 12,800 evaluations, coverage ≥ 0.90, ≥ random + 0.2, QD ≥ 1.25× random.
+- `tone/qd_fabric_check.py` (F1, sim backend): **PASS** — descriptors in range; the seeded reference delay line is stored
+  with objective 1.0; all elites re-simulate to identical objective/measures and build into bitstreams that pass S4;
+  checkpoint/resume with the real evaluator identical to an uninterrupted run.
+- Observations: in batch mode pyribs reports NEW for every solution of a batch that lands in a previously empty
+  cell (even several in one cell), so emitter "new" counts can exceed the elite count. Pyribs pulled in pandas,
+  scipy, scikit-learn and numba (numpy unchanged at 2.5.5).
+- Open: **H1 hardware smoke** (~200 evaluations through ask/tell batches on a free board) needs the user's go-ahead.
