@@ -1,0 +1,52 @@
+# Using bgm
+
+`bgm` runs evolution experiments from one YAML file: fabric mode × task × algorithm × backend.
+
+```bash
+.venv312/bin/bgm list                                   # registered modes, tasks, algorithms, backends, descriptors
+.venv312/bin/bgm validate configs/delay8_fabric8_sim_thompson.yaml
+.venv312/bin/bgm run configs/delay8_fabric8_sim_thompson.yaml --set seed=7 --set budget.generations=50
+.venv312/bin/bgm resume runs/2026-12-02_delay8-fabric8-sim   # continue from the last checkpoint
+```
+
+## Configuration
+
+```yaml
+name: delay8-fabric8-sim            # run directory runs/<date>_<name>
+seed: 1                             # also seeds the training corpus (task offset added)
+mode: {name: twoin, params: {preset: fabric8, inputs: news_own_zero, output: pin_gene}}
+task: {name: delay-line, params: {d: 8}}
+algorithm: {name: thompson_ga, params: {pop: 50, cxpb: 0.7, flips: 2.7}}
+backend: {name: sim, params: {settle_iters: 20, workers: 1}}
+descriptors: [registered_fraction, toggle_rate]   # required by QD algorithms
+budget: {generations: 300, evaluations: null, wall_hours: null, stop_when_solved: true}
+validate_every: 10                  # held-out score of the best genome
+seed_references: false              # put the task's reference circuit in the first population (control)
+```
+
+Invalid combinations are refused at load time (unknown names or keys, QD without descriptors, trace-based
+descriptors or joint pulse-counter scoring on hardware, async scheduling for a GA, hardware without boards).
+
+## What is available (v1 status)
+
+| Part | Available | Notes |
+|---|---|---|
+| Modes | `twoin` | presets `fabric8` (8×8 digital fabric, clamped input at (0,0)), full fabric (default, 22×30, RAM-column span crossings); `inputs: news \| news_own_zero`; `output: fixed \| pin_gene`. Thompson cell, zigzag, 1-input, alternating: next (M3) |
+| Tasks | `delay-line`, `seq-detect`, `pulse-counter`, `debounce`, `tone-discrim` | the user's suite protocol (seeds offsets, episodes, masks, fitness); Python RNG instead of ran1. Analog tone task: M6 |
+| Algorithms | `thompson_ga`, `mu_plus_lambda`, `one_plus_lambda`, `tournament_ga`, `microbial`, `map_elites`, `cma_mae`, `novelty`, `dns` | DEAP operators with private RNG state; pyribs 0.12.2 archives |
+| Backends | `sim` | compiled Step() model of the output cone (~14 ms per 2,048-cycle evaluation on 8×8). `stream`/`tone` (iCEFARM): M6 |
+| Descriptors | `toggle_rate`, `duty`, `registered_fraction`, `active_fraction`, `active_registered_fraction`, `comb_loops`, `node_activity` | `node_activity` needs traces (sim) |
+
+## Run directory
+
+`config.yaml` (resolved), `meta.json` (git hash, versions), `generations.jsonl`, `evaluations.jsonl` (every genome as
+`<bits>:<hex>`, fitness, measures), `validation.jsonl`, `checkpoint.pkl`, `best.json`, `summary.json`.
+`runs/` is not in git (decision 18); copy summaries worth keeping to `results/`.
+
+## Extending
+
+- **Task:** subclass `bgm.tasks.base.Task`, decorate with `@register_task("name")`, implement `make_episodes(seed,
+  split)` (and `score` if not pooled balanced accuracy). Import the module from `bgm/tasks/__init__.py`.
+- **Descriptor:** `@register_descriptor("name", (lo, hi), needs=("outs",))` on a function of a `Context`.
+- **Mode:** subclass `bgm.modes.base.Mode` (`decode` -> `Phenotype`, `build_template`, `compile` -> (iceconfig,
+  netlist)); the generic verifier (`bgm.phenotype.verify.verify_netlist`) checks read-back bitstreams.

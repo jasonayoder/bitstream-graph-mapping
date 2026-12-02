@@ -9,6 +9,7 @@ nav:
   - Home: index.md
   - Guide:
       - Getting started: guide/getting-started.md
+      - Using bgm: guide/using-bgm.md
       - Operations & safety: guide/operations.md
   - Reference:
       - Architecture: reference/architecture.md

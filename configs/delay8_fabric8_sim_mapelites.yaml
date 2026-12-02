@@ -1,0 +1,10 @@
+# Delay line d = 8, MAP-Elites over (registered fraction, output toggle rate), Step() model.
+name: delay8-fabric8-sim-me
+seed: 1
+mode: {name: twoin, params: {preset: fabric8}}
+task: {name: delay-line, params: {d: 8}}
+algorithm: {name: map_elites, params: {dims: [8, 8], batch_size: 32, flips: 4.0, cxpb: 0.3}}
+backend: {name: sim, params: {settle_iters: 20}}
+descriptors: [registered_fraction, toggle_rate]
+budget: {generations: 200}
+validate_every: 20

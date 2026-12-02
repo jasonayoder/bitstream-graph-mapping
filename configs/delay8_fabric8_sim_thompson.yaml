@@ -1,0 +1,9 @@
+# Delay line d = 8 on the 8x8 digital fabric (far-corner arm), Thompson GA, Step() model.
+name: delay8-fabric8-sim
+seed: 1
+mode: {name: twoin, params: {preset: fabric8}}
+task: {name: delay-line, params: {d: 8}}
+algorithm: {name: thompson_ga, params: {pop: 50, cxpb: 0.7, flips: 2.7}}
+backend: {name: sim, params: {settle_iters: 20, workers: 1}}
+budget: {generations: 300, stop_when_solved: true}
+validate_every: 10

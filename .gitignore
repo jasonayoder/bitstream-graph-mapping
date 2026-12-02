@@ -16,3 +16,4 @@ refs/
 # JavaScript dependencies of the slide generators
 node_modules/
 site/
+runs/

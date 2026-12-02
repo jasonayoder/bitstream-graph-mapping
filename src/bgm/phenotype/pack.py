@@ -29,12 +29,9 @@ def apply_colbuf(ic, workdir: str, name: str = "colbuf"):
     """Run icebox_colbuf (column-buffer repair) and return the repaired iceconfig."""
     a = write_asc(ic, os.path.join(workdir, f"{name}_in.asc"))
     b = os.path.join(workdir, f"{name}_out.asc")
-    out = run(f"icebox_colbuf -f {a} {b} 2>&1 || true")
-    src = b if os.path.exists(b) else a  # colbuf writes nothing if no fix is needed
-    if "rror" in out and not os.path.exists(b):
-        raise RuntimeError(out[-500:])
+    run(["icebox_colbuf", "-f", a, b])
     ic2 = icebox.iceconfig()
-    ic2.read_file(src)
+    ic2.read_file(b)
     return ic2
 
 

@@ -1,0 +1,182 @@
+"""The run loop: ask -> evaluate (backend) -> score (task) -> descriptors -> tell, with recording, checkpoints,
+held-out validation and budgets. Batch-synchronous (decision 14; async QD scheduling comes with the hardware
+backends in M6). ``Runner.resume(run_dir)`` continues a checkpointed run exactly."""
+
+from __future__ import annotations
+
+import time
+
+from bgm.algorithms import get_algorithm
+from bgm.backends import get_backend
+from bgm.config import RunConfig, dump_config
+from bgm.descriptors import Context, compute, get_descriptors
+from bgm.modes import get_mode
+from bgm.recorder import Recorder, genome_hex
+from bgm.tasks import get_task
+from bgm.tasks.references import reference
+
+
+class Runner:
+    def __init__(self, cfg: RunConfig, recorder: Recorder | None = None, log=print):
+        self.cfg, self.log = cfg, log
+        self.mode = get_mode(cfg.mode.name, **cfg.mode.params)
+        self.task = get_task(cfg.task.name, **cfg.task.params)
+        self.descs = get_descriptors(cfg.descriptors)
+        self.backend = get_backend(cfg.backend.name, mode=self.mode, clocked=cfg.clocked, **cfg.backend.params)
+        self.train = self.task.episodes("train", cfg.seed)
+        self.heldout = self.task.episodes("heldout", cfg.seed)
+        self.need_trace = any("trace" in d.needs for d in self.descs) or (
+            cfg.backend.name == "sim" and self.task.name == "pulse-counter" and self.task.scoring in ("auto", "joint")
+        )
+        self.rec = recorder
+        self.alg = None
+        self.elapsed = 0.0
+        self.history: list[dict] = []
+
+    # ---------------------------------------------------------------- setup
+    def new_algorithm(self):
+        cfg = self.cfg
+        init = []
+        if cfg.seed_references:
+            r = reference(self.task, self.mode)
+            if r is not None:
+                init.append(r)
+        kw = dict(cfg.algorithm.params)
+        alg_cls = __import__("bgm.algorithms", fromlist=["ALGORITHMS"]).ALGORITHMS[cfg.algorithm.name]
+        if alg_cls.uses_measures:
+            kw.setdefault("measure_ranges", [d.range for d in self.descs])
+        return get_algorithm(cfg.algorithm.name, n_bits=self.mode.genome_length, seed=cfg.seed, initial=init, **kw)
+
+    @classmethod
+    def start(cls, cfg: RunConfig, log=print) -> Runner:
+        rec = Recorder.create(cfg.recorder.root, cfg.name, dump_config(cfg))
+        r = cls(cfg, rec, log)
+        r.alg = r.new_algorithm()
+        log(f"run dir {rec.path}; genome {r.mode.genome_length} bits; task {r.task.name} {r.task.params()}")
+        return r
+
+    @classmethod
+    def resume(cls, run_dir: str, log=print) -> Runner:
+        from bgm.config import load_config
+
+        rec = Recorder(run_dir)
+        cfg = load_config(rec.file("config.yaml"))
+        r = cls(cfg, rec, log)
+        st = rec.load_checkpoint()
+        if st is None:
+            r.alg = r.new_algorithm()
+        else:
+            r.alg, r.elapsed = st["algorithm"], st["elapsed"]
+            log(f"resumed {run_dir} at generation {r.alg.generation}")
+        return r
+
+    # ---------------------------------------------------------------- evaluation
+    def evaluate(self, genomes, episodes, record_split=None):
+        evs = self.backend.evaluate(genomes, episodes, need_trace=self.need_trace and record_split == "train")
+        fits, meas, scores = [], [], []
+        for g, e in zip(genomes, evs):
+            if not e.ok:
+                raise RuntimeError(f"evaluation failed: {e.info}")
+            sc = self.task.score(episodes, e.outs, e.trace)
+            fits.append(sc.fitness)
+            scores.append(sc)
+            if self.descs:
+                ctx = Context(self.mode.decode(g, clocked=self.cfg.clocked), e.outs, e.trace, episodes)
+                meas.append(compute(self.descs, ctx))
+        return fits, (meas if self.descs else None), scores, evs
+
+    def validate(self, genome) -> dict:
+        evs = self.backend.evaluate([genome], self.heldout)
+        sc = self.task.heldout_score(self.heldout, evs[0].outs)
+        return {
+            "generation": self.alg.generation,
+            "fitness": sc.fitness,
+            **sc.metrics,
+            "solved": self.task.solved(sc),
+            "genome": genome_hex(genome),
+            "info": evs[0].info,
+        }
+
+    # ---------------------------------------------------------------- loop
+    def done(self) -> bool:
+        b, a = self.cfg.budget, self.alg
+        return bool(
+            (b.generations is not None and a.generation >= b.generations)
+            or (b.evaluations is not None and a.evaluations >= b.evaluations)
+            or (b.wall_hours is not None and self.elapsed >= b.wall_hours * 3600)
+        )
+
+    def step(self) -> dict:
+        t0 = time.time()
+        genomes = self.alg.ask()
+        fits, meas, scores, evs = self.evaluate(genomes, self.train, "train")
+        self.alg.tell(genomes, fits, meas)
+        self.elapsed += time.time() - t0
+        st = {
+            **self.alg.stats(),
+            "elapsed": round(self.elapsed, 2),
+            "batch": len(genomes),
+            "nonconverged": sum(1 for e in evs if not e.info.get("converged", True)),
+        }
+        if self.rec:
+            gen = self.alg.generation - 1
+            if self.cfg.recorder.record_evaluations:
+                for i, (g, f) in enumerate(zip(genomes, fits)):
+                    self.rec.append(
+                        "evaluations.jsonl",
+                        {
+                            "generation": gen,
+                            "i": i,
+                            "genome": genome_hex(g),
+                            "fitness": f,
+                            "measures": meas[i] if meas else None,
+                            "info": evs[i].info,
+                        },
+                    )
+            self.rec.append("generations.jsonl", {"time": time.time(), **st})
+        return st
+
+    def checkpoint(self):
+        if self.rec:
+            self.rec.save_checkpoint({"algorithm": self.alg, "elapsed": self.elapsed})
+
+    def run(self) -> dict:
+        cfg = self.cfg
+        solved = False
+        while not self.done():
+            st = self.step()
+            g = self.alg.generation
+            if self.rec and g % cfg.recorder.checkpoint_every == 0:
+                self.checkpoint()
+            line = f"gen {g:4d}: best {st['best']:.4f}"
+            if "median" in st:
+                line += f" median {st['median']:.4f}"
+            if "elites" in st:
+                line += f" elites {st['elites']} qd {st['qd_score']:.2f}"
+            self.log(line + f" | {st['elapsed']:.0f} s")
+            if cfg.validate_every and g % cfg.validate_every == 0 and self.alg.best_genome is not None:
+                v = self.validate(self.alg.best_genome)
+                solved = solved or v["solved"]
+                if self.rec:
+                    self.rec.append("validation.jsonl", v)
+                self.log(f"  held-out {v['fitness']:.4f}{' SOLVED' if v['solved'] else ''}")
+                if solved and cfg.budget.stop_when_solved:
+                    break
+        self.checkpoint()
+        v = self.validate(self.alg.best_genome)
+        summary = {
+            "generations": self.alg.generation,
+            "evaluations": self.alg.evaluations,
+            "best_train": self.alg.best_fitness,
+            "heldout": v["fitness"],
+            "solved": v["solved"] or solved,
+            "elapsed": self.elapsed,
+            "best_genome": v["genome"],
+        }
+        if self.rec:
+            self.rec.append("validation.jsonl", v)
+            self.rec.write_json("best.json", {"genome": v["genome"], "train": self.alg.best_fitness, "heldout": v})
+            self.rec.write_json("summary.json", summary)
+        if hasattr(self.backend, "close"):
+            self.backend.close()
+        return summary

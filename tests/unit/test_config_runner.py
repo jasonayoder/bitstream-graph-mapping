@@ -1,0 +1,99 @@
+"""Config validation, recorder, and an end-to-end sim run with checkpoint/resume."""
+
+import json
+import os
+
+import pytest
+import yaml
+
+from bgm.config import load_config
+from bgm.recorder import genome_hex, hex_genome
+from bgm.scheduler import Runner
+
+BASE = {
+    "name": "t",
+    "seed": 3,
+    "mode": {"name": "twoin", "params": {"preset": "fabric8"}},
+    "task": {"name": "delay-line", "params": {"d": 2}},
+    "algorithm": {"name": "thompson_ga", "params": {"pop": 8}},
+    "backend": {"name": "sim", "params": {"settle_iters": 10}},
+    "budget": {"generations": 4},
+    "validate_every": 2,
+}
+
+
+def write(tmp_path, cfg, name="c.yaml"):
+    p = tmp_path / name
+    p.write_text(yaml.safe_dump(cfg))
+    return str(p)
+
+
+def test_config_validation(tmp_path):
+    cfg = load_config(write(tmp_path, BASE), ["algorithm.params.pop=12", f"recorder.root={tmp_path}"])
+    assert cfg.algorithm.params["pop"] == 12
+    bad = [
+        dict(BASE, task={"name": "nope"}),
+        dict(BASE, algorithm={"name": "map_elites"}),  # QD without descriptors
+        dict(BASE, budget={}),
+        dict(BASE, backend={"name": "sim"}, descriptors=["no_such"]),
+        dict(BASE, unknown_key=1),
+        dict(BASE, schedule="async"),
+    ]
+    for b in bad:
+        with pytest.raises(ValueError):
+            load_config(write(tmp_path, b))
+
+
+def test_genome_hex_roundtrip():
+    for n in (1, 5, 64, 577):
+        g = [(i * 7) % 3 % 2 for i in range(n)]
+        assert hex_genome(genome_hex(g)) == g
+
+
+def test_run_and_resume_identical(tmp_path):
+    cfg = load_config(write(tmp_path, BASE), [f"recorder.root={tmp_path}/a"])
+    full = Runner.start(cfg, log=lambda s: None)
+    sf = full.run()
+    part_cfg = load_config(write(tmp_path, BASE), [f"recorder.root={tmp_path}/b", "budget.generations=2"])
+    part = Runner.start(part_cfg, log=lambda s: None)
+    part.run()
+    # extend the budget in the saved config and resume
+    p = os.path.join(part.rec.path, "config.yaml")
+    c = yaml.safe_load(open(p))
+    c["budget"]["generations"] = 4
+    yaml.safe_dump(c, open(p, "w"))
+    sr = Runner.resume(part.rec.path, log=lambda s: None).run()
+    assert sf["best_genome"] == sr["best_genome"] and sf["best_train"] == sr["best_train"]
+    files = set(os.listdir(full.rec.path))
+    assert {
+        "config.yaml",
+        "meta.json",
+        "generations.jsonl",
+        "evaluations.jsonl",
+        "validation.jsonl",
+        "checkpoint.pkl",
+        "best.json",
+        "summary.json",
+    } <= files
+    assert len(full.rec.read_jsonl("evaluations.jsonl")) == 4 * 8
+    assert json.load(open(os.path.join(full.rec.path, "summary.json")))["generations"] == 4
+
+
+def test_reference_seeded_run_solves(tmp_path):
+    cfg = load_config(
+        write(tmp_path, dict(BASE, seed_references=True)), [f"recorder.root={tmp_path}", "budget.generations=1"]
+    )
+    s = Runner.start(cfg, log=lambda s: None).run()
+    assert s["solved"] and s["heldout"] == 1.0
+
+
+def test_qd_run_with_descriptors(tmp_path):
+    c = dict(
+        BASE,
+        algorithm={"name": "map_elites", "params": {"dims": [4, 4], "batch_size": 8}},
+        descriptors=["registered_fraction", "toggle_rate"],
+    )
+    cfg = load_config(write(tmp_path, c), [f"recorder.root={tmp_path}"])
+    r = Runner.start(cfg, log=lambda s: None)
+    r.run()
+    assert r.alg.stats()["elites"] >= 1

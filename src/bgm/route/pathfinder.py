@@ -18,6 +18,36 @@ def _family(w: str):
     return None
 
 
+def _freeze(adj) -> dict:
+    """Sorted adjacency lists: deterministic routes (set order depends on the string hash seed)."""
+    return {k: sorted(v, key=repr) for k, v in adj.items()}
+
+
+def row_graph(y: int, x0: int, x1: int) -> dict:
+    """Net graph of row y, tiles x0..x1, horizontal spans only: LC outputs -> spans -> spans -> local tracks
+    (legacy grid_study.row_graph, made deterministic)."""
+    ic = empty_chip()
+    adj: dict = defaultdict(set)
+
+    def ok(w):
+        return w.startswith(("sp4_h", "sp12_h", "local_g", "lutff_"))
+
+    for x in range(x0, x1 + 1):
+        if (x, y) not in ic.logic_tiles and (x, y) not in ic.ramb_tiles and (x, y) not in ic.ramt_tiles:
+            continue
+        for e in ic.tile_db(x, y):
+            if e[1] not in ("buffer", "routing"):
+                continue
+            s, d = e[2], e[3]
+            if not (ok(s) and ok(d)) or s.startswith("local_g") or d.startswith("lutff_"):
+                continue
+            a, b = net_id(x, y, s), net_id(x, y, d)
+            adj[a].add((b, (x, y, e[1], s, d)))
+            if e[1] == "routing":
+                adj[b].add((a, (x, y, e[1], d, s)))
+    return _freeze(adj)
+
+
 def region_graph(xs, ys, families=("h",), mixed=False) -> dict:
     """Directed net graph: LC outputs -> spans (given families) -> spans -> local tracks.
     Edge values are (dst net, step) with step = (x, y, kind, src name, dst name)."""
@@ -43,10 +73,10 @@ def region_graph(xs, ys, families=("h",), mixed=False) -> dict:
                 adj[a].add((b, (x, y, e[1], s, d)))
                 if e[1] == "routing":
                     adj[b].add((a, (x, y, e[1], d, s)))
-    return adj
+    return _freeze(adj)
 
 
-def pathfinder(adj, signals, blocked, iters=80, growth=1.6):
+def pathfinder(adj, signals, blocked, iters=60, growth=1.6):
     """signals: [(source net, [target nets])]; blocked: nets not usable (except as a signal's own target).
     Returns [(nets, steps)] per signal with pairwise-disjoint nets, or None."""
     hist: dict = defaultdict(float)

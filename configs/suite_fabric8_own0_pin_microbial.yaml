@@ -1,0 +1,10 @@
+# The user's core arm: fabric contract inputs {N,E,S,W,own,0}, 8-bit Gray pin gene, microbial ring GA.
+# Pick the task with --set task.name=... --set task.params=...
+name: seq1101-fabric8-core-sim
+seed: 20263101
+mode: {name: twoin, params: {preset: fabric8, inputs: news_own_zero, output: pin_gene}}
+task: {name: seq-detect, params: {pattern: "1101"}}
+algorithm: {name: microbial, params: {pop: 32, radius: 2, infection: 0.5, flips: 2.0}}
+backend: {name: sim, params: {settle_iters: 20}}
+budget: {evaluations: 128000, stop_when_solved: true}
+validate_every: 50

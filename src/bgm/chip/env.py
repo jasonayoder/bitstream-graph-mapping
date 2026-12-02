@@ -14,7 +14,11 @@ import sys
 ICEBOX_PATH = os.environ.get("BGM_ICEBOX_PATH", "/usr/local/bin")
 if ICEBOX_PATH not in sys.path:
     sys.path.insert(0, ICEBOX_PATH)
-import icebox  # noqa: E402
+try:
+    import icebox  # noqa: E402
+except ImportError:  # decoding, models and tasks work without IceStorm; building bitstreams does not
+    icebox = None
+HAVE_ICEBOX = icebox is not None
 
 DEVICE = "5k"
 PACKAGE = "sg48"
@@ -32,6 +36,8 @@ BIT = re.compile(r"(!?)B(\d+)\[(\d+)\]")
 @functools.cache
 def empty_chip() -> icebox.iceconfig:
     """A shared, empty UP5K configuration (read-only use: tile databases, nets)."""
+    if icebox is None:
+        raise ImportError(f"icebox (Project IceStorm) not found; set BGM_ICEBOX_PATH (tried {ICEBOX_PATH})")
     ic = icebox.iceconfig()
     ic.setup_empty_5k()
     return ic

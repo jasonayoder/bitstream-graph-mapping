@@ -1,0 +1,108 @@
+"""QD descriptor registry (decision 12). A descriptor maps an evaluation context to a float in its declared range.
+
+    @register_descriptor("toggle_rate", (0.0, 1.0), needs=("outs",))
+    def toggle_rate(ctx): ...
+Contexts carry: ``phenotype``, ``outs`` (sampled output bits, train stream), ``trace`` (per-cycle node values, sim
+only), ``episodes``. ``needs`` lets the scheduler know what an evaluation must record (``trace`` -> sim backend).
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+from dataclasses import dataclass, field
+from typing import Any
+
+
+@dataclass(frozen=True)
+class Descriptor:
+    name: str
+    range: tuple[float, float]
+    fn: Callable
+    needs: tuple[str, ...] = ("phenotype",)
+    doc: str = ""
+
+
+DESCRIPTORS: dict[str, Descriptor] = {}
+
+
+def register_descriptor(name, range, needs=("phenotype",)):
+    def deco(fn):
+        DESCRIPTORS[name] = Descriptor(name, tuple(range), fn, tuple(needs), (fn.__doc__ or "").strip())
+        return fn
+
+    return deco
+
+
+def get_descriptors(names) -> list[Descriptor]:
+    missing = [n for n in names if n not in DESCRIPTORS]
+    if missing:
+        raise KeyError(f"unknown descriptors {missing}; known: {sorted(DESCRIPTORS)}")
+    return [DESCRIPTORS[n] for n in names]
+
+
+@dataclass
+class Context:
+    phenotype: Any
+    outs: list | None = None
+    trace: list | None = None
+    episodes: list | None = None
+    extra: dict = field(default_factory=dict)
+
+
+def compute(descs, ctx: Context) -> list[float]:
+    out = []
+    for d in descs:
+        v = float(d.fn(ctx))
+        lo, hi = d.range
+        out.append(min(max(v, lo), hi))
+    return out
+
+
+@register_descriptor("toggle_rate", (0.0, 1.0), needs=("outs",))
+def _toggle_rate(ctx):
+    """Fraction of cycles on which the output changes."""
+    o = ctx.outs
+    return sum(a != b for a, b in zip(o, o[1:])) / max(1, len(o) - 1)
+
+
+@register_descriptor("duty", (0.0, 1.0), needs=("outs",))
+def _duty(ctx):
+    """Fraction of cycles with output 1."""
+    return sum(ctx.outs) / max(1, len(ctx.outs))
+
+
+@register_descriptor("registered_fraction", (0.0, 1.0))
+def _registered_fraction(ctx):
+    """Fraction of nodes that are registered."""
+    n = ctx.phenotype.nodes
+    return sum(1 for x in n.values() if x.reg) / max(1, len(n))
+
+
+@register_descriptor("active_fraction", (0.0, 1.0))
+def _active_fraction(ctx):
+    """Fraction of nodes the output depends on (structurally)."""
+    return len(ctx.phenotype.reachable_from_outputs()) / max(1, len(ctx.phenotype.nodes))
+
+
+@register_descriptor("active_registered_fraction", (0.0, 1.0))
+def _active_registered(ctx):
+    """Fraction of the output's cone that is registered."""
+    act = ctx.phenotype.reachable_from_outputs()
+    return sum(1 for k in act if ctx.phenotype.nodes[k].reg) / max(1, len(act))
+
+
+@register_descriptor("comb_loops", (0.0, 1.0))
+def _comb_loops(ctx):
+    """1 if the phenotype has a combinational (unregistered) loop."""
+    return float(ctx.phenotype.combinational_loops())
+
+
+@register_descriptor("node_activity", (0.0, 1.0), needs=("trace",))
+def _node_activity(ctx):
+    """Mean toggle rate over all nodes (sim traces)."""
+    tr = ctx.trace
+    if not tr or len(tr) < 2:
+        return 0.0
+    n = len(tr[0])
+    ch = sum(1 for a, b in zip(tr, tr[1:]) for i in range(n) if a[i] != b[i])
+    return ch / (n * (len(tr) - 1))

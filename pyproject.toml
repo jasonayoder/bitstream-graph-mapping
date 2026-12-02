@@ -42,7 +42,7 @@ extend-exclude = ["legacy", "docs", "firmware", "icefarm", "build", "runs", "sli
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "B", "UP"]
-ignore = ["E741"]
+ignore = ["E741", "B905"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

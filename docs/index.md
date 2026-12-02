@@ -18,7 +18,12 @@ changes. Task families: Thompson-style **analog tone discrimination** and the us
   a bad physical-memory region (i5-2400, non-ECC). Hardware safety holds because S3 also runs in the RP2350
   firmware, independent of host RAM. Runs stay stopped until the RAM is tested (memtest86+) and fixed; see
   [operations](guide/operations.md#host-memory-fault-2026-12-02).
-- **bgm v1** in progress — milestones M1–M8 in [decisions/0001](decisions/0001-bgm-v1.md).
+- **bgm v1** in progress — milestones M1–M8 in [decisions/0001](decisions/0001-bgm-v1.md). Done: M1; M2 (chip,
+  route, pack, phenotype layer, generic read-back verifier; equal to legacy); mode `twoin` incl. own/0 inputs and
+  the pin gene (8×8 bit-identical to the hardware-proven pilot; full fabric verified offline); digital task suite;
+  DEAP GA family + pyribs QD; sim backend (compiled Step model, ~40× faster); config/recorder/runner/CLI
+  ([using bgm](guide/using-bgm.md)). Next: Thompson/zigzag/1-input/alternating modes, analog tone task,
+  iCEFARM backends (M6, after the RAM fix).
 - **Compiler foundations** (`graph_asc.py`, `span_route.py`, `tone/designs.py`): graph → .asc → .bin, local
   + span routing, any of the 10 RP2350-shared pins; verified offline (full fabric) and on hardware (`06`).
 - **Grid modes** (`13`): routability of 1-input, 2-input, 4-input alternating/zigzag (zigzag chosen over
