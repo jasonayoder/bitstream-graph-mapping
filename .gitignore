@@ -1,0 +1,23 @@
+# Regenerable outputs and environments
+build/
+.venv312/
+__pycache__/
+*.pyc
+firmware/out/
+
+# Third-party downloads (re-download from the links in docs/README.md)
+docs/pico2-ice/
+docs/rp2350/
+docs/lattice-ice40up5k/
+docs/bitstream/
+docs/references/*
+!docs/references/user/
+!docs/references/xc6200/
+docs/references/xc6200/*.pdf
+
+# Editor / OS noise
+*.swp
+.DS_Store
+
+# JavaScript dependencies of the slide generators
+node_modules/

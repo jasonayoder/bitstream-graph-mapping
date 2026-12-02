@@ -1,0 +1,9 @@
+# Thin overlay on the running image: adds the pulsecount_v2 state, one config line and the v2
+# firmware file. The base image is not modified; rollback = run the worker on the base image again.
+FROM evolvablehardware/icefarm:all
+COPY PulseCountV2State.py /usr/local/app/src/icefarm/worker/device/state/reservable/PulseCountV2State.py
+COPY reservable__init__.py /usr/local/app/src/icefarm/worker/device/state/reservable/__init__.py
+COPY Config.py /usr/local/app/src/icefarm/worker/Config.py
+COPY pulse_count_v2.uf2 /usr/local/app/src/icefarm/worker/firmware/pulse_count_v2/pulse_count_v2.uf2
+COPY ToneState.py /usr/local/app/src/icefarm/worker/device/state/reservable/ToneState.py
+COPY tone.uf2 /usr/local/app/src/icefarm/worker/firmware/tone/tone.uf2

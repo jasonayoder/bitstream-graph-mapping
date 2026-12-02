@@ -1,0 +1,10 @@
+; Count rising edges on one input pin (relative to the state machine's IN pin base).
+; X starts at 0 and is decremented once per rising edge; count = -X (mod 2^32).
+; Same instruction sequence as iCEFARM's pulse_count.pio, but pin-relative ("pin 0")
+; instead of hard-coded "gpio 20", so one program serves every channel.
+.program count_pulses
+start:
+    wait 0 pin 0
+    wait 1 pin 0
+    jmp x-- start
+    jmp start

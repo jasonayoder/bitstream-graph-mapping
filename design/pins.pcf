@@ -1,0 +1,3 @@
+# UP5K SG48 package: pin 35 is a global-buffer input (12 MHz osc on UPduino)
+set_io clk 35
+set_io q 39

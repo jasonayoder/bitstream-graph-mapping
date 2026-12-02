@@ -1,0 +1,9 @@
+# Use with the compose file the stack was started from:
+#   docker compose -f ~/Desktop/claude-swarm-icefarm/iCEFARM/docker/compose.yml \
+#                  -f compose.override.yml up -d --no-deps worker
+services:
+  worker:
+    image: bmc/icefarm:v2-tone5
+    environment:
+      ICEFARM_PULSE_COUNT_V2: src/icefarm/worker/firmware/pulse_count_v2/pulse_count_v2.uf2
+      ICEFARM_TONE: src/icefarm/worker/firmware/tone/tone.uf2

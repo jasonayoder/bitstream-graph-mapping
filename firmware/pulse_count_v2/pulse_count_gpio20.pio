@@ -1,0 +1,7 @@
+; Stage 0: iCEFARM's original counting program, unchanged except for its name.
+.program count_pulses_gpio20
+start:
+wait 0 gpio 20;
+wait 1 gpio 20;
+jmp X-- start;
+jmp start;

@@ -1,0 +1,8 @@
+# Worker with the `stream` state (docs/17). Rollback: compose.override.rollback-v2-tone5.yml
+services:
+  worker:
+    image: bmc/icefarm:v2-tone5-stream1
+    environment:
+      ICEFARM_PULSE_COUNT_V2: src/icefarm/worker/firmware/pulse_count_v2/pulse_count_v2.uf2
+      ICEFARM_TONE: src/icefarm/worker/firmware/tone/tone.uf2
+      ICEFARM_STREAM: src/icefarm/worker/firmware/stream/stream.uf2

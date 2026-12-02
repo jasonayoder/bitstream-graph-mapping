@@ -1,0 +1,546 @@
+/*
+ * stream_fw - cycle-synchronous digital-task firmware for pico2-ice (docs/17). Forked from tone_fw
+ * (same USB/bitstream protocol, watchdog -> USB-bootloader safety net, interlock, loader).
+ *
+ * Per bitstream, a one-shot header line
+ *   S hz=<125000|250000|500000|1000000> n=<cycles> bits=<hex, LSB-first nibbles>
+ * gives the input bit for every FPGA clock cycle. After the load, a PIO state machine (pio0) steps the
+ * FPGA clock (GPIO 21 -> FPGA pin 35): bit t on GPIO 24 (-> pin 26) before rising edge t, pin 27 (GPIO 20)
+ * sampled after edge t. Result:  pulses: <ones> stream: ok n=<n> hz=<hz> armed=<0|1> out=<hex>
+ * ZERO START: the 48 MHz clock that ice_fpga_init() starts on GPIO 21 is stopped (pin held low) BEFORE the
+ * bitstream is written, so the configured fabric sees no clock edge before stream cycle 0.
+ *
+ * SAFETY (docs/09 section 3, unchanged rules):
+ *  S1 GPIO 24 is driven only after the interlock passed, the load succeeded and CDONE reads high; it is
+ *     released (SIO input, pull-down) after the run and on every error path. GPIO 21 is left low.
+ *  S2 GPIO 24 at 2 mA drive, slow slew.
+ *  S3 interlock_check(): size, header, output-enable bits of FPGA pins 26 and 35 off, else not loaded.
+ *  STREAM_ARMED=0 builds never run the stream (interlock tests on hardware, rule S8).
+ */
+#ifndef STREAM_ARMED
+#define STREAM_ARMED 0
+#endif
+#ifndef STREAM_DIAG
+#define STREAM_DIAG 0
+#endif
+#include <stdio.h>
+#include <stdlib.h>
+#include "pico/stdlib.h"
+#include "pico/stdio.h"
+#include "pico/bootrom.h"
+#include "hardware/pio.h"
+#include "hardware/clocks.h"
+#include "hardware/gpio.h"
+#include "hardware/sync.h"
+#include "hardware/watchdog.h"
+#include "hardware/adc.h"
+#include "boards.h"
+#include "ice_cram.h"
+#include "ice_fpga.h"
+#include "ice_led.h"
+#include "stream.pio.h"
+#include "stream_parse.h"
+
+static const unsigned long bitstreamSizeLengthBytes = 104090;
+uint8_t bitstream[bitstreamSizeLengthBytes] = {};
+
+long long watchdogTimout_us = 2'000'000; // bitstream receive timeout (not the HW watchdog)
+uint32_t numReceivedBitstreamBytes = 0;
+
+#include "ice_usb.h"
+#include "leds_helpers.hpp"
+
+#ifndef FPGA_DATA
+#define FPGA_DATA pico2_fpga
+#endif
+
+static const uint32_t WATCHDOG_MS = 3000;
+static inline void feed(void) { watchdog_update(); }
+
+static const uint OUT_GPIO = 20, CLK_GPIO = 21, IN_GPIO = 24, CDONE_GPIO = 40;
+
+// CDONE (ICE_DONE|ADC0, GPIO 40) has a 2.2k pull-up AND the "FPGA done" LED D3 straight to ground, so a
+// released (configured) CDONE sits at the LED forward voltage (~1.8-2.1 V), near the digital input
+// threshold. pico-ice-sdk only initialises the pin in ice_fpga_configured(), which the load path never
+// calls (an uninitialised RP2350 pad reads 0). Read it with the ADC instead: configured = > 1000 mV.
+static uint32_t cdone_mv(void)
+{
+    adc_init();
+    adc_gpio_init(CDONE_GPIO);                 // GPIO 40 = ADC input 0 on RP2350B (input only)
+    adc_select_input(CDONE_GPIO - 40);
+    uint32_t acc = 0;
+    for (int i = 0; i < 16; i++) acc += adc_read();
+    return (acc / 16) * 3300u / 4095u;
+}
+static StreamCfg cfg;                     // one-shot: cleared after every bitstream
+
+// ---------------------------------------------------------------- output helpers
+static void cdc_write_all(const char *s)
+{
+    size_t len = strlen(s);
+    while (len) {
+        uint32_t n = tud_cdc_n_write(0, s, len);
+        s += n;
+        len -= n;
+        tud_cdc_n_write_flush(0);
+        tud_task();
+        feed();
+    }
+}
+
+// ---------------------------------------------------------------- header line ("H", "S ...")
+static char hline[STREAM_HDR_MAX + 8];
+
+static bool try_read_header(void)
+{
+    uint8_t first;
+    if (!tud_cdc_n_peek(0, &first) || (first != 'S' && first != 'H'))
+        return false;
+    uint n = 0;
+    absolute_time_t deadline = make_timeout_time_ms(3000);
+    bool eol = false;
+    while (n < sizeof(hline) - 1 && absolute_time_diff_us(get_absolute_time(), deadline) > 0) {
+        feed();
+        tud_task();
+        if (tud_cdc_n_available(0) <= 0)
+            continue;
+        uint8_t c;
+        tud_cdc_n_read(0, &c, 1);
+        if (c == '\n') { eol = true; break; }
+        hline[n++] = (char)c;
+    }
+    hline[n] = 0;
+    if (hline[0] == 'H') {
+        cdc_write_all("Recovery test: hanging without feeding the watchdog\r\n");
+        absolute_time_t t = make_timeout_time_ms(200);
+        while (absolute_time_diff_us(get_absolute_time(), t) > 0)
+            tud_task();
+        while (true)
+            tight_loop_contents();      // watchdog fires -> reboot -> USB bootloader
+    }
+    if (!eol) {
+        memset(&cfg, 0, sizeof(cfg));
+        cfg.present = 1;
+        cfg.valid = 0;
+        snprintf(cfg.err, sizeof(cfg.err), "header line too long or timed out");
+    } else {
+        stream_parse(hline, &cfg);
+    }
+    char buf[96];
+    snprintf(buf, sizeof(buf), "Stream header %s%s\r\n", cfg.valid ? "accepted" : "rejected: ", cfg.valid ? "" : cfg.err);
+    cdc_write_all(buf);
+    return true;
+}
+
+// ---------------------------------------------------------------- pins
+static void pins_release(void)                // S1: always safe to call
+{
+    gpio_init(IN_GPIO);                       // SIO input with pull-down
+    gpio_set_dir(IN_GPIO, GPIO_IN);
+    gpio_pull_down(IN_GPIO);
+    gpio_init(CLK_GPIO);                      // FPGA pin 35 is an input (interlock): hold the clock low
+    gpio_set_dir(CLK_GPIO, GPIO_OUT);
+    gpio_put(CLK_GPIO, 0);
+}
+
+// ---------------------------------------------------------------- the stream (pio0)
+static uint32_t outw[STREAM_MAX_N / 32];
+static char res[STREAM_MAX_N / 4 + 256];
+
+static bool run_stream(void)
+{
+    const uint nw = (cfg.n + 31) / 32;
+    if (!pio_can_add_program(pio0, &stream_program)) return false;
+    uint off = pio_add_program(pio0, &stream_program);
+    int smi = pio_claim_unused_sm(pio0, false);
+    if (smi < 0) { pio_remove_program(pio0, &stream_program, off); return false; }
+    uint sm = (uint)smi;
+    pio_sm_config c = stream_program_get_default_config(off);
+    sm_config_set_out_pins(&c, IN_GPIO, 1);
+    sm_config_set_sideset_pins(&c, CLK_GPIO);
+    sm_config_set_in_pins(&c, OUT_GPIO);
+    sm_config_set_out_shift(&c, true, true, 32);         // shift right, autopull at 32
+    sm_config_set_in_shift(&c, true, true, 32);          // shift right, autopush at 32
+    sm_config_set_clkdiv(&c, (float)clock_get_hz(clk_sys) / (30.0f * (float)cfg.hz));
+    gpio_init(OUT_GPIO);
+    gpio_disable_pulls(OUT_GPIO);
+    gpio_set_dir(OUT_GPIO, GPIO_IN);
+    gpio_set_drive_strength(IN_GPIO, GPIO_DRIVE_STRENGTH_2MA);   // S2
+    gpio_set_slew_rate(IN_GPIO, GPIO_SLEW_RATE_SLOW);
+    gpio_put(CLK_GPIO, 0);
+    pio_gpio_init(pio0, IN_GPIO);
+    pio_gpio_init(pio0, CLK_GPIO);
+    pio_sm_set_pins_with_mask(pio0, sm, 0, (1u << IN_GPIO) | (1u << CLK_GPIO));     // both low first
+    pio_sm_set_consecutive_pindirs(pio0, sm, IN_GPIO, 1, true);
+    pio_sm_set_consecutive_pindirs(pio0, sm, CLK_GPIO, 1, true);
+    pio_sm_init(pio0, sm, off, &c);
+    pio_sm_clear_fifos(pio0, sm);
+    pio_sm_set_enabled(pio0, sm, true);
+    uint wi = 0, ri = 0;
+    absolute_time_t deadline = make_timeout_time_ms(2000);     // 16384 cycles at 125 kHz = 131 ms
+    bool ok = true;
+    while (ri < nw) {
+        feed();
+        while (wi < nw && !pio_sm_is_tx_fifo_full(pio0, sm))
+            pio_sm_put(pio0, sm, cfg.words[wi++]);
+        while (ri < nw && !pio_sm_is_rx_fifo_empty(pio0, sm))
+            outw[ri++] = pio_sm_get(pio0, sm);
+        if (absolute_time_diff_us(get_absolute_time(), deadline) <= 0) { ok = false; break; }
+    }
+    pio_sm_set_enabled(pio0, sm, false);
+    pio_sm_unclaim(pio0, sm);
+    pio_remove_program(pio0, &stream_program, off);
+    pins_release();                                         // S1
+    return ok;
+}
+
+static void evaluate_and_report(void)
+{
+    if (!cfg.present) {
+        cdc_write_all("pulses: 0 stream: none\r\n");
+        return;
+    }
+#if STREAM_ARMED
+    if (!run_stream()) {
+        cdc_write_all("pulses: 0 stream: error pio\r\n");
+        return;
+    }
+    uint32_t ones = 0;
+    for (uint32_t i = 0; i < cfg.n; i++) ones += (outw[i / 32] >> (i % 32)) & 1u;
+    int k = snprintf(res, sizeof(res), "pulses: %lu stream: ok n=%lu hz=%lu armed=1 out=",
+                     (unsigned long)ones, (unsigned long)cfg.n, (unsigned long)cfg.hz);
+    stream_hex(outw, cfg.n, res + k);
+    strcat(res, "\r\n");
+    cdc_write_all(res);
+#else
+    char buf[96];
+    snprintf(buf, sizeof(buf), "pulses: 0 stream: ok n=%lu hz=%lu armed=0 out=\r\n", (unsigned long)cfg.n, (unsigned long)cfg.hz);
+    cdc_write_all(buf);
+#endif
+}
+
+static void flash_and_evaluate(void);
+
+// ---------------------------------------------------------------- flashing (unchanged)
+enum STATES
+{
+    INIT,
+    WAIT_FOR_USB_CONNECTION,
+    USB_CONNECTED,
+    USB_DISCONNECTED,
+    WAIT_FOR_BITSTREAM_TRANSFER,
+    TRANSFER_BITSTREAM,
+    FLASH_FPGA,
+    IDLE
+};
+enum STATES currentState = INIT;
+enum STATES previousState = INIT;
+
+struct FlashTimePacket
+{
+    long long initTime;
+    long long startTime;
+    long long openTime;
+    long long writeTime;
+    long long closeTime;
+};
+
+FlashTimePacket benchmarkFlashTime(const uint8_t *bitstream, uint32_t size)
+{
+    FlashTimePacket r;
+    auto t1 = get_absolute_time();
+    r.initTime = ice_fpga_init(FPGA_DATA, 48) != 0 ? -1 : absolute_time_diff_us(t1, get_absolute_time());
+    t1 = get_absolute_time();
+    r.startTime = ice_fpga_start(FPGA_DATA) != 0 ? -1 : absolute_time_diff_us(t1, get_absolute_time());
+    t1 = get_absolute_time();
+    r.openTime = ice_cram_open(FPGA_DATA) != true ? -1 : absolute_time_diff_us(t1, get_absolute_time());
+    t1 = get_absolute_time();
+    r.writeTime = ice_cram_write(bitstream, size) != 0 ? -1 : absolute_time_diff_us(t1, get_absolute_time());
+    t1 = get_absolute_time();
+    r.closeTime = ice_cram_close() != true ? -1 : absolute_time_diff_us(t1, get_absolute_time());
+    return r;
+}
+
+// NOT FOR PICO1-ice board
+int main(void)
+{
+    // --- safety net: a previous hang/panic -> go straight to the ROM USB bootloader
+    if (watchdog_enable_caused_reboot())
+        reset_usb_boot(0, 0);
+    watchdog_enable(WATCHDOG_MS, true);
+
+    absolute_time_t startTime;
+
+    ice_led_init();
+    bool green_status = true;
+    bool blue_status = false;
+    bool red_status = true;
+    ice_led_red(red_status);
+    ice_led_green(green_status);
+
+    ice_usb_init();
+    stdio_init_all();
+
+    pins_release();                 // GPIO 24 input/pull-down, clock pin low (S1)
+
+    feed();
+
+    while (1) {
+        startTime = get_absolute_time();
+        currentState = WAIT_FOR_USB_CONNECTION;
+        while (!tud_cdc_connected())
+        {
+            feed();
+            tud_task();
+            sleep_ms(10);
+        }
+        tud_cdc_write_str("USB Connected :)\r\n");
+        tud_cdc_n_write_flush(0);
+        currentState = USB_CONNECTED;
+        green_status = true;
+        ice_led_green(green_status);
+        red_status = false;
+        ice_led_red(red_status);
+
+        startTime = get_absolute_time();
+        auto numBytesAvailable = -1;
+        auto bitstreamStartTime = get_absolute_time();
+        bool done = false;
+        while (1)
+        {
+            feed();
+            if (done)
+                break;
+            tud_task();
+            switch (currentState)
+            {
+            case USB_CONNECTED:
+                if (previousState != currentState && previousState != INIT)
+                {
+                    red_status = false;
+                    ice_led_red(red_status);
+                    green_status = true;
+                    ice_led_green(green_status);
+                    tud_cdc_n_write_str(0, "USB Reconnected :)\r\n");
+                    tud_cdc_n_write_flush(0);
+                    previousState = currentState;
+                }
+                currentState = WAIT_FOR_BITSTREAM_TRANSFER;
+                break;
+            case USB_DISCONNECTED:
+                if (!tud_cdc_connected())
+                {
+                    if (previousState != currentState)
+                    {
+                        red_status = true;
+                        ice_led_red(red_status);
+                        green_status = false;
+                        ice_led_green(green_status);
+                        tud_cdc_n_write_str(0, "USB Disconnected :(\r\n");
+                        previousState = currentState;
+                    }
+                    else if (absolute_time_diff_us(startTime, get_absolute_time()) > blinkPeriod_us / 2)
+                    {
+                        red_status = !red_status;
+                        ice_led_red(red_status);
+                        startTime = get_absolute_time();
+                    }
+                }
+                else
+                {
+                    previousState = currentState;
+                    currentState = USB_CONNECTED;
+                }
+                break;
+
+            case WAIT_FOR_BITSTREAM_TRANSFER:
+                if (previousState != currentState)
+                {
+                    tud_cdc_n_write_str(0, "Waiting for bitstream transfer\r\n");
+                    tud_cdc_n_write_flush(0);
+                    previousState = currentState;
+                }
+                if (absolute_time_diff_us(startTime, get_absolute_time()) > blinkPeriod_us / 2)
+                {
+                    green_status = !green_status;
+                    ice_led_green(green_status);
+                    startTime = get_absolute_time();
+                }
+                if (tud_cdc_available())
+                {
+                    if (try_read_header())
+                        break;
+                    tud_cdc_n_write_str(0, "Bitstream transfer started\r\n");
+                    tud_cdc_n_write_flush(0);
+                    currentState = TRANSFER_BITSTREAM;
+                }
+                if (!tud_cdc_connected())
+                    currentState = USB_DISCONNECTED;
+                break;
+            case TRANSFER_BITSTREAM:
+                if (previousState != currentState)
+                {
+                    numReceivedBitstreamBytes = 0;
+                    bitstreamStartTime = get_absolute_time();
+                    green_status = false;
+                    ice_led_green(green_status);
+                    blue_status = true;
+                    ice_led_blue(blue_status);
+                    tud_cdc_n_write_str(0, "Receiving bitstream\r\n");
+                    tud_cdc_n_write_flush(0);
+                    previousState = currentState;
+                }
+                if (!tud_cdc_connected())
+                {
+                    previousState = currentState;
+                    currentState = USB_DISCONNECTED;
+                    blue_status = false;
+                    ice_led_blue(blue_status);
+                    numReceivedBitstreamBytes = 0;
+                    break;
+                }
+                if (absolute_time_diff_us(startTime, get_absolute_time()) > blinkPeriod_us / 2)
+                {
+                    blue_status = !blue_status;
+                    ice_led_blue(blue_status);
+                    startTime = get_absolute_time();
+                }
+                if (absolute_time_diff_us(bitstreamStartTime, get_absolute_time()) > watchdogTimout_us)
+                {
+                    char buf[64];
+                    snprintf(buf, 64, "Watchdog timeout, %lu bytes received of %lu\r\n",
+                             (unsigned long)numReceivedBitstreamBytes, (unsigned long)bitstreamSizeLengthBytes);
+                    tud_cdc_n_write_str(0, buf);
+                    tud_cdc_n_write_flush(0);
+                    previousState = currentState;
+                    currentState = WAIT_FOR_BITSTREAM_TRANSFER;
+                    blue_status = false;
+                    ice_led_blue(blue_status);
+                    bitstreamStartTime = get_absolute_time();
+                }
+                numBytesAvailable = tud_cdc_n_available(0);
+                if (numBytesAvailable > 0)
+                {
+                    int numToRead = numBytesAvailable;
+                    if (numReceivedBitstreamBytes + numBytesAvailable > bitstreamSizeLengthBytes)
+                        numToRead = bitstreamSizeLengthBytes - numReceivedBitstreamBytes;
+                    uint32_t count = tud_cdc_n_read(0, &bitstream[numReceivedBitstreamBytes], numToRead);
+                    numReceivedBitstreamBytes += count;
+                }
+                if (numReceivedBitstreamBytes >= bitstreamSizeLengthBytes)
+                {
+                    char buf[64];
+                    snprintf(buf, 64, "Received bitstream in %lu us :)\r\n",
+                             (unsigned long)absolute_time_diff_us(bitstreamStartTime, get_absolute_time()));
+                    tud_cdc_n_write_str(0, buf);
+                    tud_cdc_n_write_flush(0);
+                    previousState = currentState;
+                    currentState = FLASH_FPGA;
+                }
+                break;
+            case FLASH_FPGA:
+                if (previousState != currentState)
+                {
+                    blue_status = true;
+                    ice_led_blue(blue_status);
+                    red_status = true;
+                    ice_led_red(red_status);
+                    tud_cdc_n_write_str(0, "Flashing FPGA\r\n");
+                    tud_cdc_n_write_flush(0);
+                    previousState = currentState;
+                }
+                flash_and_evaluate();
+                currentState = IDLE;
+                break;
+            case IDLE:
+                if (previousState != currentState)
+                {
+                    blue_status = true;
+                    ice_led_blue(blue_status);
+                    green_status = true;
+                    ice_led_green(green_status);
+                    red_status = true;
+                    ice_led_red(red_status);
+                    tud_cdc_n_write_str(0, "IDLE\r\n");
+                    tud_cdc_n_write_flush(0);
+                    previousState = currentState;
+                }
+                done = true;
+                break;
+            default:
+                blue_status = false;
+                ice_led_blue(blue_status);
+                green_status = false;
+                ice_led_green(green_status);
+                red_status = true;
+                ice_led_red(red_status);
+                if (absolute_time_diff_us(startTime, get_absolute_time()) > blinkPeriod_us * 2)
+                {
+                    tud_cdc_n_write_str(0, "UNKNOWN STATE\r\n");
+                    tud_cdc_n_write_flush(0);
+                    startTime = get_absolute_time();
+                }
+                break;
+            }
+        }
+    }
+    return 0;
+}
+
+
+// ---------------------------------------------------------------- load + evaluate (S1, S3)
+static FlashTimePacket load_with_clock_stopped(const uint8_t *bs, uint32_t size)
+{
+    // like benchmarkFlashTime(), but the 48 MHz clock that ice_fpga_init() starts on GPIO 21 is stopped
+    // before the bitstream is written: zero start, no clock edge before stream cycle 0 (docs/17)
+    FlashTimePacket r;
+    auto t1 = get_absolute_time();
+    r.initTime = ice_fpga_init(FPGA_DATA, 48) != 0 ? -1 : absolute_time_diff_us(t1, get_absolute_time());
+    pins_release();                                     // clock pin -> SIO output low
+    t1 = get_absolute_time();
+    r.startTime = ice_fpga_start(FPGA_DATA) != 0 ? -1 : absolute_time_diff_us(t1, get_absolute_time());
+    t1 = get_absolute_time();
+    r.openTime = ice_cram_open(FPGA_DATA) != true ? -1 : absolute_time_diff_us(t1, get_absolute_time());
+    t1 = get_absolute_time();
+    r.writeTime = ice_cram_write(bs, size) != 0 ? -1 : absolute_time_diff_us(t1, get_absolute_time());
+    t1 = get_absolute_time();
+    r.closeTime = ice_cram_close() != true ? -1 : absolute_time_diff_us(t1, get_absolute_time());
+    pins_release();                                     // and again, in case the loader touched it
+    return r;
+}
+
+static void flash_and_evaluate(void)
+{
+    char buf[160];
+    const char *bad = interlock_check(bitstream, bitstreamSizeLengthBytes);
+    if (bad) {                                          // S3: never load, never drive
+        snprintf(buf, sizeof(buf), "pulses: 0 stream: rejected interlock %s\r\n", bad);
+        cdc_write_all(buf);
+        memset(&cfg, 0, sizeof(cfg));
+        return;
+    }
+    if (cfg.present && !cfg.valid) {                   // invalid parameters: do not run anything
+        snprintf(buf, sizeof(buf), "pulses: 0 stream: rejected params %s\r\n", cfg.err);
+        cdc_write_all(buf);
+        memset(&cfg, 0, sizeof(cfg));
+        return;
+    }
+    pins_release();                                     // S1 before (re)loading
+    FlashTimePacket ft = load_with_clock_stopped(bitstream, bitstreamSizeLengthBytes);
+    feed();
+    uint32_t mv = cdone_mv();
+    bool cdone = mv > 1000;
+    snprintf(buf, sizeof(buf),
+             "FPGA Flash times (us): init %lld, start %lld, open %lld, write %lld, close %lld, cdone %lu mV\r\n",
+             ft.initTime, ft.startTime, ft.openTime, ft.writeTime, ft.closeTime, (unsigned long)mv);
+    cdc_write_all(buf);
+    if (!cdone || ft.initTime < 0 || ft.startTime < 0 || ft.openTime < 0 || ft.writeTime < 0 || ft.closeTime < 0) {
+        snprintf(buf, sizeof(buf), "pulses: %lu stream: error fpga not configured\r\n", STREAM_DIAG ? 93000000ul + mv : 0ul);
+        cdc_write_all(buf);
+        memset(&cfg, 0, sizeof(cfg));
+        return;
+    }
+    evaluate_and_report();
+    pins_release();                                     // belt and braces
+    memset(&cfg, 0, sizeof(cfg));                       // one-shot header
+}

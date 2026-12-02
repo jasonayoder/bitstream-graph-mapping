@@ -1,0 +1,7 @@
+# Thin overlay on the CURRENT worker image bmc/icefarm:v2-tone5 (docs/17): adds only the `stream` state,
+# one config line, one import and the stream firmware. Rollback = run the worker on v2-tone5 again.
+FROM bmc/icefarm:v2-tone5
+COPY StreamState.py /usr/local/app/src/icefarm/worker/device/state/reservable/StreamState.py
+COPY reservable__init__.py /usr/local/app/src/icefarm/worker/device/state/reservable/__init__.py
+COPY Config.py /usr/local/app/src/icefarm/worker/Config.py
+COPY stream.uf2 /usr/local/app/src/icefarm/worker/firmware/stream/stream.uf2

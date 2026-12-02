@@ -1,0 +1,9 @@
+# Rollback from v2-tone4 (counters read at the switch edge) to v2-tone3.
+#   docker compose -p icefarm -f ~/Desktop/claude-swarm-icefarm/iCEFARM/docker/compose.yml \
+#                  -f compose.override.rollback-v2-tone.yml up -d --no-deps --no-build --pull never worker
+services:
+  worker:
+    image: bmc/icefarm:rollback-v2-tone3
+    environment:
+      ICEFARM_PULSE_COUNT_V2: src/icefarm/worker/firmware/pulse_count_v2/pulse_count_v2.uf2
+      ICEFARM_TONE: src/icefarm/worker/firmware/tone/tone.uf2
