@@ -47,8 +47,9 @@ model; `seed_references: true` puts it in the first population). Mode `twoin` wi
 | `delay-line` d | path along row 0 and the last column, first d + 1 nodes registered | news, news_own_zero (also onein/zigzag/alt4) |
 | `seq-detect` P (len ≤ 7) | register chain on row 0, AND accumulator on row 1 (tap polarity from P), buffers to the far corner | news, news_own_zero |
 | `pulse-counter` k ≤ 4 | synchronous counter: staircase of registered XOR stages (own input) with AND carries | news_own_zero |
+| `debounce` m = 2 | y' = maj(x(t), x(t−1), y) via state z = y ⊕ x(t−1): z' = ¬z ∧ (x ⊕ x(t−1)), y = z ⊕ x(t−1) | news_own_zero |
 
-Not yet: `debounce` (majority of x(t), x(t-1), y from 2-input nodes), `tone-discrim`.
+Not yet: `debounce` m ≥ 3, `tone-discrim`.
 
 **Pulse counter and episodes:** a stream is played after one zero start, so registers cannot be reset between
 episodes on hardware. `reset: stream` (default) counts from the start of the stream; `reset: episode` (the user's

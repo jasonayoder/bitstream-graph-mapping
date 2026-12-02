@@ -89,7 +89,25 @@ def pulse_counter(mode, k: int = 2, scoring: str = "auto", reset: str = "stream"
     return fb.genome()
 
 
-REFERENCES = {"delay-line": delay_line, "seq-detect": seq_detect, "pulse-counter": pulse_counter}
+def debounce(mode, m: int = 2) -> list[int]:
+    """m = 2 (needs the own input): y' = majority(x(t), x(t-1), y). With b = register of x and the state register
+    z = y XOR b: z' = NOT z AND (x XOR b), y = z XOR b. Nodes: b (1,0), x copy (0,1), d = x XOR b (1,1),
+    z (2,1) with its own input, y = z XOR b (2,0), buffers to the far corner."""
+    if m != 2:
+        raise NotImplementedError("debounce reference: m = 2 only")
+    if "own" not in mode.codes:
+        raise NotImplementedError("debounce reference needs the own input (news_own_zero)")
+    fb = _Fabric(mode)
+    fb.set((1, 0), "W", "W", 0b1010, reg=1)  # b = x(t) after edge t
+    fb.set((0, 1), "S", "S", 0b1010)  # copy of x
+    fb.set((1, 1), "S", "W", 0b0110)  # d = b XOR x
+    fb.set((2, 1), "W", "own", 0b0010, reg=1)  # z' = d AND NOT z
+    fb.set((2, 0), "N", "W", 0b0110)  # y = z XOR b
+    fb.to_far_corner((2, 0))
+    return fb.genome()
+
+
+REFERENCES = {"delay-line": delay_line, "seq-detect": seq_detect, "pulse-counter": pulse_counter, "debounce": debounce}
 
 
 def reference(task, mode) -> list[int] | None:
