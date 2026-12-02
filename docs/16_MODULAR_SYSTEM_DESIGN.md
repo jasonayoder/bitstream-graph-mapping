@@ -95,6 +95,7 @@ Validation: a schema (e.g. pydantic or jsonschema) rejects unknown keys/invalid 
 anything runs (e.g. torus + thompson_cell requires layout flat; zigzag + center → max 11 × 30).
 
 ## 4. QD support (what it needs from the rest)
+**Library research and recommendation: docs/18 (DEAP operators + pyribs archives/schedulers via a thin adapter; qdpy to watch).**
 - **Behaviour descriptors** computed by the task/evaluator from measurements we already have or can add:
   duty per tone, duty difference sign, edge rate (log), oscillation frequency, response latency (if a
   stepped stimulus is added), fraction of active cells (from the genome/phenotype), loop count, analogue

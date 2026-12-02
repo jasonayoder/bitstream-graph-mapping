@@ -103,6 +103,7 @@ Evaluating a circuit from Python: `ToneClient(...).reserveSpecific([S])`, then
 | `14_STAGE7_LOG.md` | Stage 7 evolution: design as built, issues + fixes (lessons for other modes), run results |
 | `15_TWO_INPUT_FULL_FABRIC.md` | Mode 1 (2-input, per-node choice, full fabric): design, offline verification, hardware test plan |
 | `16_MODULAR_SYSTEM_DESIGN.md` | DRAFT: configuration-driven modular system (DEAP + QD), digital task suite assessment, questions |
+| `18_QD_LIBRARY_RESEARCH.md` | QD libraries vs DEAP: candidates, release data, recommendation (DEAP + pyribs) |
 | `17_DIGITAL_TASK_PILOT_PLAN.md` | Digital task pilot (delay line, `stream` firmware): plan, decisions, progress |
 | `README.md` | Index of downloaded references (pico2-ice, Lattice, RP2350, IceStorm, Thompson 1996, XC6200) |
 Also: `../TODO.md` (living checklist; in the project root), `../FIRMWARE_TEST_PLAN.md` (v2 trial log),
