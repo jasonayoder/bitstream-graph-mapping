@@ -81,6 +81,15 @@ def _resume(a):
     return 0
 
 
+def _report(a):
+    from bgm.recorder.report import plot, summarize
+
+    print(summarize(a.run_dir))
+    if a.plot:
+        print("plot:", plot(a.run_dir))
+    return 0
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(prog="bgm", description="bitstream graph mapping: evolvable hardware on the iCE40UP5K")
     p.add_argument("--version", action="version", version=f"bgm {__version__}")
@@ -92,6 +101,10 @@ def main(argv=None) -> int:
         s.add_argument("config")
         s.add_argument("--set", action="append", default=[], metavar="KEY=VALUE", help="override (dotted key)")
         s.set_defaults(fn=fn)
+    s = sub.add_parser("report", help="summary of a run directory (--plot: fitness.png)")
+    s.add_argument("run_dir")
+    s.add_argument("--plot", action="store_true")
+    s.set_defaults(fn=_report)
     s = sub.add_parser("resume", help="continue a checkpointed run")
     s.add_argument("run_dir")
     s.set_defaults(fn=_resume)

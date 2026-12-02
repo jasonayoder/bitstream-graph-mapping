@@ -97,3 +97,16 @@ def test_qd_run_with_descriptors(tmp_path):
     r = Runner.start(cfg, log=lambda s: None)
     r.run()
     assert r.alg.stats()["elites"] >= 1
+
+
+def test_report(tmp_path):
+    pytest.importorskip("matplotlib")
+    from bgm.recorder.report import plot, summarize
+
+    cfg = load_config(write(tmp_path, BASE), [f"recorder.root={tmp_path}"])
+    r = Runner.start(cfg, log=lambda s: None)
+    r.run()
+    text = summarize(r.rec.path)
+    assert "task: delay-line" in text and "generations 4" in text and "held-out" in text
+    out = plot(r.rec.path)
+    assert os.path.getsize(out) > 1000
