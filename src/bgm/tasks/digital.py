@@ -71,32 +71,44 @@ class SeqDetect(Task):
 
 @register_task("pulse-counter")
 class PulseCounter(Task):
-    """Target: bit k of the number of 1s since reset (current cycle included). Zero start in both splits.
-    Selection fitness: ``scoring="joint"`` (needs per-node traces: sim backend) or ``"pin"`` (hardware, decision 10)."""
+    """Target: bit k of the number of 1s since reset (current cycle included).
+    ``reset="stream"`` (default): the count runs from the start of the stream (episodes are played back to back after
+    one zero start - the only option on hardware); ``reset="episode"``: registers return to zero at every episode
+    (the user's suite; sim backend only, step model). Selection fitness: ``scoring="joint"`` (per-node traces: sim)
+    or ``"pin"`` (hardware, decision 10)."""
 
     train_offset, heldout_seed = 130363, 2026111504
 
     def __init__(
-        self, k: int = 2, scoring: str = "auto", train_episodes: int = 16, heldout_episodes: int = 64, cycles: int = 128
+        self,
+        k: int = 2,
+        scoring: str = "auto",
+        reset: str = "stream",
+        train_episodes: int = 16,
+        heldout_episodes: int = 64,
+        cycles: int = 128,
     ):
-        if not 0 <= k <= 5 or scoring not in ("auto", "joint", "pin"):
-            raise ValueError("k in 0..5, scoring auto|joint|pin")
-        self.k, self.scoring, self.ntr, self.nho, self.cycles = k, scoring, train_episodes, heldout_episodes, cycles
+        if not 0 <= k <= 5 or scoring not in ("auto", "joint", "pin") or reset not in ("stream", "episode"):
+            raise ValueError("k in 0..5, scoring auto|joint|pin, reset stream|episode")
+        self.k, self.scoring, self.reset = k, scoring, reset
+        self.ntr, self.nho, self.cycles = train_episodes, heldout_episodes, cycles
 
     def params(self):
-        return {"k": self.k, "scoring": self.scoring}
+        return {"k": self.k, "scoring": self.scoring, "reset": self.reset}
 
     def make_episodes(self, seed, split):
         rnd = random.Random(seed)
-        out = []
+        out, c = [], 0
         for _ in range(self.ntr if split == "train" else self.nho):
             x = bernoulli_stream(self.cycles, rnd)
-            c, q = 0, []
+            if self.reset == "episode":
+                c = 0
+            q = []
             for b in x:
                 c += b
                 q.append(c)
             tgt = [(v >> self.k) & 1 for v in q]
-            out.append(Episode(x, tgt, [True] * self.cycles, {"count": q, "reset": True}))
+            out.append(Episode(x, tgt, [True] * self.cycles, {"count": q, "reset": self.reset == "episode"}))
         return out
 
     def score(self, episodes, outs, trace=None):

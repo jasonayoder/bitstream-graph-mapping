@@ -204,6 +204,8 @@ class StreamBackend(_IcefarmBackend):
     def evaluate(self, genomes, episodes, need_trace: bool = False) -> list[Evaluation]:
         if need_trace:
             raise ValueError("hardware has no node traces")
+        if any(ep.meta.get("reset") for ep in episodes):
+            raise ValueError("per-episode register reset is not possible in one stream (use reset=stream)")
         bits = concat_inputs(episodes)
         header = stream_header(bits, self.hz, self.outs)
         with tempfile.TemporaryDirectory(dir=self.workdir) as td:

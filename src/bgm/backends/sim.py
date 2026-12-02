@@ -52,6 +52,20 @@ class SimBackend:
                 e.info["segments"] = tone_segments(e.outs, spans, self.tone_hz)
                 e.outs = None
             return evs
+        if any(ep.meta.get("reset") for ep in episodes):  # registers back to zero at every episode (step model)
+            lens = [len(ep.inputs) for ep in episodes]
+            bits = concat_inputs(episodes)
+            out = []
+            for g in genomes:
+                r = simulate(
+                    self.mode.decode(list(map(int, g)), clocked=self.clocked),
+                    bits,
+                    settle_iters=self.settle,
+                    trace=need_trace,
+                    episodes=lens,
+                )
+                out.append(Evaluation(r.outputs["out"], r.trace, True, {"converged": r.converged}))
+            return out
         return self._run(genomes, concat_inputs(episodes), need_trace)
 
     def _run(self, genomes, bits, need_trace):

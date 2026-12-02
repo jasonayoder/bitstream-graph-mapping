@@ -37,6 +37,23 @@ descriptors or joint pulse-counter scoring on hardware, async scheduling for a G
 | Backends | `sim`, `stream`, `tone` | `sim`: compiled Step() model of the output cone (~14 ms per 2,048-cycle evaluation on 8×8; tone task sampled at `tone_hz`). `stream`/`tone`: iCEFARM; every bitstream passes S3 + S4 before sending, reservation extended per batch, boards `pool` (round robin) or `per_board` (one process per board), health checks at the end and after any anomaly. Hardware stages: `tests/hw` (`BGM_HW_SERIAL=… pytest -m hw tests/hw -x`) |
 | Descriptors | `toggle_rate`, `duty`, `registered_fraction`, `active_fraction`, `active_registered_fraction`, `comb_loops`, `node_activity` | `node_activity` needs traces (sim) |
 
+## Reference circuits (controls)
+
+`bgm.tasks.references.reference(task, mode)` returns a hand-built genome that solves the task (held-out 1.0 in the
+model; `seed_references: true` puts it in the first population). Mode `twoin` with the clamped input at (0, 0):
+
+| Task | Reference | Input sets |
+|---|---|---|
+| `delay-line` d | path along row 0 and the last column, first d + 1 nodes registered | news, news_own_zero (also onein/zigzag/alt4) |
+| `seq-detect` P (len ≤ 7) | register chain on row 0, AND accumulator on row 1 (tap polarity from P), buffers to the far corner | news, news_own_zero |
+| `pulse-counter` k ≤ 4 | synchronous counter: staircase of registered XOR stages (own input) with AND carries | news_own_zero |
+
+Not yet: `debounce` (majority of x(t), x(t-1), y from 2-input nodes), `tone-discrim`.
+
+**Pulse counter and episodes:** a stream is played after one zero start, so registers cannot be reset between
+episodes on hardware. `reset: stream` (default) counts from the start of the stream; `reset: episode` (the user's
+suite) resets at every episode and works in the sim backend only (step model).
+
 ## Run directory
 
 `config.yaml` (resolved), `meta.json` (git hash, versions), `generations.jsonl`, `evaluations.jsonl` (every genome as
