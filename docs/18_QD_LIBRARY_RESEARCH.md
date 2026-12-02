@@ -90,4 +90,7 @@ Then, if good, a short MAP-Elites run on a free board.
 - Observations: in batch mode pyribs reports NEW for every solution of a batch that lands in a previously empty
   cell (even several in one cell), so emitter "new" counts can exceed the elite count. Pyribs pulled in pandas,
   scipy, scikit-learn and numba (numpy unchanged at 2.5.5).
-- Open: **H1 hardware smoke** (~200 evaluations through ask/tell batches on a free board) needs the user's go-ahead.
+- **H1 hardware smoke PASS** (2026-12-02, board C 0DD72323B12CBB01, user go-ahead, `tone/qd_hw_smoke.py 10 20`, health checks
+  before/after PASS): 200 evaluations in 10 ask/tell batches, no anomaly (one reservation retry), 13 elites (coverage 0.20 of
+  an 8×8 grid), reference delay line stored with 1.0, **all 13 elites' hardware outputs == Step() model bit for bit**;
+  ~43 s per batch of 20 (build + S4 + board). Checkpoint per iteration in `build/qd_smoke/`.

@@ -163,7 +163,8 @@ Hardware: 8 x pico2-ice (RP2350B + iCE40UP5K), on USB hubs, `/dev/ttyACM0-7`. Ho
 - [x] Digital pilot P1 template + P1v offline checks, P2 stream firmware, P3 image built, P4/P5 scripts (docs/17).
 - [x] Digital pilot: image applied, r2c/r2n resumed, S0-S5 PASS on board D, run d8a started (2026-12-01).
 - [x] pyribs 0.12.2 installed; DEAP+pyribs connector + tests (20 pass) + F1 fabric check PASS (docs/18).
-- [ ] H1 hardware smoke of the QD connector (needs go-ahead).
+- [x] H1 hardware smoke of the QD connector PASS on board C (2026-12-02).
+- [ ] Fresh modular design: decisions (docs/16) + repo restructure, then implementation.
 - [ ] d8a: watch for SOLVED (held-out BA >= 0.95); then next digital tasks.
 - [x] Git: repo pushed to github.com/jasonayoder/bitstream-graph-mapping-claude (2026-12-01).
 - [ ] Merge tone/evolve_grid.py into evolve.py when r2c/r2n are restarted.

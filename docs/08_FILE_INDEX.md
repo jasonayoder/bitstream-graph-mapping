@@ -133,4 +133,5 @@ Tone task files: `tone/edge_pulse.py` (dithering test circuits ep_L*), `tone/rea
 |---|---|---|
 | `tone/qd_connector.py` | DEAP + pyribs connector: `make_grid_archive`, `DeapBitEmitter` (DEAP bit-flip/crossover, private RNG), `QDRun` (ask/tell loop, repeats, checkpoint) | imported |
 | `tests/test_qd_connector.py` | unit/integration tests T1-T12 | `.venv312/bin/python -m pytest -q tests/test_qd_connector.py` |
+| `tone/qd_hw_smoke.py` | H1: connector on hardware (ask/tell batches, stream state), elites vs model | `ICEFARM_SERIAL=... .venv312/bin/python tone/qd_hw_smoke.py 10 20` |
 | `tone/qd_fabric_check.py` | F1: MAP-Elites on the delay-line Step() model, elites -> bitstreams -> S4, resume | `.venv312/bin/python tone/qd_fabric_check.py` |
