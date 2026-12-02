@@ -51,7 +51,16 @@ def score(segs):
 
 rows = [json.loads(l) for l in open(os.path.join(rd, "gens.jsonl"))]
 cands = []
-for mode in ("clocked", "clockless"):
+FIXED = [c for c in os.environ.get("CASES", "").split(",") if c]     # e.g. CASES=clocked_g130_i3,... (exact genomes)
+if FIXED:
+    byname = {}
+    for r in rows:
+        for i, h in enumerate(r["genomes"]):
+            byname[f"{r['mode']}_g{r['gen']}_i{i}"] = (h, 1 if r["mode"] == "clocked" else 0, score(r["segments"][i]))
+    for c in FIXED:
+        h, clk, sc = byname[c]
+        cands.append((c, h, clk, sc))
+for mode in (() if FIXED else ("clocked", "clockless")):
     scored = sorted(((score(segs), r["gen"], i, r["genomes"][i]) for r in rows if r["mode"] == mode
                      for i, segs in enumerate(r["segments"])), reverse=True)
     seen = set()

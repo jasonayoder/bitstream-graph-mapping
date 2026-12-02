@@ -123,6 +123,7 @@ Tone task files: `tone/edge_pulse.py` (dithering test circuits ep_L*), `tone/rea
 | `tone/fabric_check.py` | offline checks incl. per-cycle pin simulation == model -> `FABRIC_CHECK.md`, `build/fabric/template.pkl` | `.venv312/bin/python tone/fabric_check.py` |
 | `tone/fabric_hw_tests.py` | staged hardware tests S0-S5 (`--dry-run` offline) | one stage at a time on board D |
 | `tone/evolve_fabric.py` | DEAP GA for the delay line (`--backend hw|sim`) | `ICEFARM_SERIAL=... .venv312/bin/python tone/evolve_fabric.py --run NAME --until HH:MM` |
+| `tone/continuous_fabric.sh` | Continuous digital-task evolution on one board (3 h chunks + health checks; STOP file) | `setsid nohup tone/continuous_fabric.sh RUN SERIAL &` |
 | `tone/stream_client.py` | iCEFARM client for the `stream` state (header/encode/decode) | imported |
 | `firmware/stream_fw/` | stream firmware source (PIO stepped clock), `host_test.c` | `firmware/build_stream.sh` |
 | `patches/icefarm_pulsecount_v2/StreamState.py`, `Dockerfile.stream`, `compose.override.stream.yml`, `compose.override.rollback-v2-tone5.yml`, `stream.uf2` | iCEFARM `stream` state overlay (image `bmc/icefarm:v2-tone5-stream1`, not yet applied) | see APPLY.md |

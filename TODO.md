@@ -159,9 +159,10 @@ Hardware: 8 x pico2-ice (RP2350B + iCE40UP5K), on USB hubs, `/dev/ttyACM0-7`. Ho
 - [ ] Modular configurable system: design draft docs/16 (user to be closely involved; Q1-Q20).
 - [x] Diversity metrics for r2c/r2n (tone/diversity.py, in the 6-hourly check-in).
 - [x] r2c re-tested on board C: top genomes do not discriminate there.
-- [ ] r2c deciding test on board A (pause r2c briefly).
+- [x] r2c deciding test on board A: sign-random large variance, not discrimination (2026-12-01).
 - [x] Digital pilot P1 template + P1v offline checks, P2 stream firmware, P3 image built, P4/P5 scripts (docs/17).
-- [ ] Digital pilot: apply image (stop/resume r2c/r2n), P4 hardware stages S0-S5 on board D, P5 evolution.
+- [x] Digital pilot: image applied, r2c/r2n resumed, S0-S5 PASS on board D, run d8a started (2026-12-01).
+- [ ] d8a: watch for SOLVED (held-out BA >= 0.95); then next digital tasks.
 - [x] Git: repo pushed to github.com/jasonayoder/bitstream-graph-mapping-claude (2026-12-01).
 - [ ] Merge tone/evolve_grid.py into evolve.py when r2c/r2n are restarted.
 - [ ] Order integrator parts (docs/09 §11.1b) for the next site visit; wire board C47D0549D1C3DCA2 (§11.1).

@@ -20,11 +20,12 @@ modular system (docs/16) with DEAP and quality-diversity algorithms.
   followed readout noise. **Continuous runs since 2026-11-30 20:37:** r2c clocked on board A, r2n clockless
   on board B, calibrated fitness, `tone/continuous.sh`, 6-hourly check-ins with diversity metrics
   (`tone/diversity.py`). r2c rose to ~0.17 (best 0.39) but its top genomes do **not** discriminate on board C
-  (board-specific or drift; deciding test on board A pending); both populations converged by gen ~40.
+  and not on board A either (sign-random, large variance): noise selection, not discrimination; both populations converged by gen ~40.
 - **Mode 1, 2-input full fabric** (`15`): built, verified offline, **hardware H0–H5 PASS on board C**.
 - **Digital task pilot** (`17`): delay line d = 8 on an 8×8 fabric, new **`stream` firmware** (stepped clock,
-  bit per cycle, zero start) — template, firmware, iCEFARM image, tests and evolution loop all built and
-  verified offline; **image `bmc/icefarm:v2-tone5-stream1` built but not applied** (needs pausing r2c/r2n).
+  bit per cycle, zero start). Worker image **`bmc/icefarm:v2-tone5-stream1` applied 2026-12-01**; hardware
+  stages S0–S5 all PASS on board D (bit-for-bit = model; reference delay line BA 1.0); **evolution run d8a
+  running on board D since 21:59** (`tone/continuous_fabric.sh`).
 - **Modular system** (`16`): design draft with questions Q1–Q20, user to be closely involved.
 - **Readout/analogue**: dithered digital readout default (`12`); integrator parts + solderless options and
   multi-circuit ADC map in `09` §11.1b/§11.5 (site visit).
@@ -36,7 +37,7 @@ modular system (docs/16) with DEAP and quality-diversity algorithms.
 | A | C47D0549D1C3DCA2 | r2c (Thompson cell, clocked), continuous |
 | B | EFB54F1CAC02552B | r2n (Thompson cell, clockless), continuous |
 | C | 0DD72323B12CBB01 | mode-1 hardware tests, r2c re-test; free |
-| D | 776AD2A4E188A95A | reserved for the digital-task pilot (`stream`) |
+| D | 776AD2A4E188A95A | d8a (digital delay line, `stream`), continuous |
 Unused so far: 34F650D6EEA51406, 800CE6BD9F87C6F5, B6E59229BFBEB098, BD034A15C6F8EA5C (unused).
 
 ## Repository

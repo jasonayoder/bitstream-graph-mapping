@@ -1,6 +1,6 @@
 # Route B: `pulsecount_v2` (APPLIED 2026-11-27 08:38) + `tone` (APPLIED 2026-11-27 21:32 EST)
 
-**Pending (2026-12-01, built, NOT applied): `bmc/icefarm:v2-tone5-stream1`** = v2-tone5 + `stream` state
+**Current worker image (APPLIED 2026-12-01 ~21:45): `bmc/icefarm:v2-tone5-stream1`** = v2-tone5 + `stream` state
 (StreamState.py, ICEFARM_STREAM config line, import, stream.uf2 = stream_t1 sha 1c1bbac9…), docs/17.
 Apply: `$C -f compose.override.stream.yml up -d --no-deps --no-build --pull never --dry-run worker` first;
 rollback: `compose.override.rollback-v2-tone5.yml`. Applying restarts the worker = re-flashes all 8 boards

@@ -198,3 +198,14 @@ report `THOMPSON_CHECK.md`), `tone/evolve.py` (DEAP loop), `tone/thompson_hw_con
   r2c: last-10 mean of best 0.21 (up from 0.17), median 2.2e-2 (rising); diversity: pairwise 0.064, 70 % loci
   fixed, 44 oscillators + 6 "other" (first non-oscillator outputs). r2n flat (cal 7e-5, raw 3e-6), pairwise
   0.085, 64 % fixed, 50/50 constant-high. Pending (user): pause for the `stream` image + r2c test on board A.
+- **Pause 2026-12-01 21:32–21:50 (user-approved) for the `stream` image.** r2c stopped cleanly (SIGTERM →
+  checkpoint gen 248, health check PASS); **r2n hung on the first SIGTERM** (blocked in its verifier pool, whose
+  workers were killed too) and exited on a second SIGTERM (checkpoint gen 248 intact, health check PASS) →
+  lesson 12: signal only the main evolve process (`pgrep -f "evolve[.]py --run X"` matches pool workers too),
+  and use the STOP file when waiting for a chunk end is acceptable.
+- **r2c deciding test on board A** (same 5 genomes as on board C, 5 repeats × fresh sequences): large but
+  **sign-random** ΔH (±0.02…0.08; wire control +5.1e-5 as everywhere) → not discriminators on their own board
+  either; board A makes them highly variable, board C quiet. r2c's fitness is selection on large variance that
+  happens to align with each generation's sequence (the r1 noise problem, amplified).
+- Image `bmc/icefarm:v2-tone5-stream1` applied 21:4x (8 ReadyState, health checks A/B/D PASS); r2c/r2n resumed
+  at gen 249 (21:50).

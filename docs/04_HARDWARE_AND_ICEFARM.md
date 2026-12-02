@@ -59,7 +59,7 @@
 ## `tone` and `stream` states (2026-11-27 / 2026-12-01)
 - `tone` (deployed, image v2-tone5): tone sequences on pin 26, clock on/off/÷n, per-segment high time/edges
   (+ ADC); client `tone/tone_client.py`; docs/09, docs/12.
-- `stream` (**built, not yet applied**, image v2-tone5-stream1): stepped clock on pin 35 driven by PIO, one
+- `stream` (**deployed 2026-12-01**, image v2-tone5-stream1): stepped clock on pin 35 driven by PIO, one
   input bit per cycle on pin 26, pin 27 sampled after each edge, zero start (clock stopped before the load);
   header `S hz= n= bits=`; client `tone/stream_client.py`; firmware `firmware/stream_fw`; docs/17.
 - Reservations last **1 hour**: long clients call `client.extend([serial])` (sets end = now + 1 h); a stale
