@@ -166,15 +166,18 @@ Hardware: 8 x pico2-ice (RP2350B + iCE40UP5K), on USB hubs, `/dev/ttyACM0-7`. Ho
 - [x] H1 hardware smoke of the QD connector PASS on board C (2026-12-02).
 - [x] bgm decisions recorded (docs/decisions/0001-bgm-v1.md).
 - [x] M1 skeleton: pyproject, MIT, package tree, CLI, ruff, pytest marks, CI + Pages workflows, mkdocs, docs restructure (history/, decisions/, guide/, reference/), refs/ out of docs.
-- [ ] **Host RAM fault (2026-12-02):** memtest86+ + replace DIMM, then resume r2c/r2n/d8a (docs/guide/operations.md).
+- [ ] **Host RAM fault (2026-12-02):** user: memtest86+ + replace the failing module; then `tools/memchk.py 12` = 0, health checks, decide which runs restart (docs/history/19). After a reboot: `tools/icefarm_up.sh --go`.
 - [x] M2 chip/route/phenotype core: chip, route, pack, phenotype model, verifier (14 slow tests vs legacy + variants).
 - [x] M3 modes: `twoin` (own/0, pin gene, full fabric), `thompson` (= legacy), `onein`, `zigzag`, `alt4` (one island, dead-end). Later: torus/folded layouts and RAM crossings for the 4-input modes.
-- [x] M4 tasks: digital suite + analog tone task + delay-line reference + sim backend (more reference circuits: open).
-- [x] M5: GA family + QD + recorder + runner + CLI; pool/per-board (async QD scheduling: open, optional).
+- [x] M4 tasks: digital suite + analog tone task + sim backend; references: delay line, seq-detect (≤ 7), pulse counter (k ≤ 4, own input), debounce m = 2. Open: debounce m ≥ 3, tone-discrim reference.
+- [x] M5: GA family + QD + recorder + runner + CLI (`run/resume/validate/report/list/info`); pool/per-board. Open (optional): async QD scheduling.
 - [~] M6: stream/tone backends + fake-client tests + hardware stages written (tests/hw); running them waits for the RAM fix.
 - [~] M7: stream2 firmware (multi-output `outs=`, `temp_c`) built + host/offline tests; image bmc/icefarm:v2-tone5-stream2 built, NOT applied (patches/icefarm_stream2/APPLY.md); H6 waits for the RAM fix.
-- [ ] Remaining: M3 modes; M4 tasks + sim; M5 algorithms/scheduler/recorder/CLI; M6 backends + HW stages; M7 firmware; M8 legacy move.
-- [ ] d8a: watch for SOLVED (held-out BA >= 0.95); then next digital tasks.
+- [ ] M6 hardware stages (tests/hw H0–H5) and M7 H6 + applying stream2 — after the RAM fix, with the user's go-ahead.
+- [ ] M8: legacy move to `legacy/` + reproduce a legacy result with bgm — after the user decides on r2c/r2n/d8a.
+- [ ] Enable CI + Pages: needs a token with `workflow` (and Pages) scope; then move `ci/github-workflows/*.yml` to `.github/workflows/`.
+- [ ] Hardware check of the evolved seq-detect 1101 genome (results/2026-12-02_seq1101_fabric8_core_sim) against the model.
+- [ ] d8a: stopped at gen 119 (best 0.517) by the RAM fault; restart or replace with a bgm run (user decision).
 - [x] Git: repo pushed to github.com/jasonayoder/bitstream-graph-mapping-claude (2026-12-01).
 - [ ] Merge tone/evolve_grid.py into evolve.py when r2c/r2n are restarted.
 - [ ] Order integrator parts (docs/09 §11.1b) for the next site visit; wire board C47D0549D1C3DCA2 (§11.1).

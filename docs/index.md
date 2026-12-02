@@ -10,26 +10,38 @@ changes. Task families: Thompson-style **analog tone discrimination** and the us
 **New session? Read this page, then [decisions/0001](decisions/0001-bgm-v1.md), then the
 [operations guide](guide/operations.md).** Detailed history of everything so far: [history/](history/00_START_HERE.md).
 
-## Status (2026-12-02)
-- **⚠ Host RAM fault, all runs stopped (2026-12-02 01:25–01:33).** A burst of segfaults in unrelated programs
-  (arachne-pnr, icebox_vlog, iceunpack, python) made the S4 verifier refuse bitstreams, so r2n and d8a stopped
-  themselves; r2c was stopped by hand. All three boards passed their health checks afterwards. A userspace RAM
-  pattern test found **1,163 corrupted 64-bit words when ~19 GB of the 32 GB were in use** and none at 1–2 GB:
-  a bad physical-memory region (i5-2400, non-ECC). Hardware safety holds because S3 also runs in the RP2350
-  firmware, independent of host RAM. Runs stay stopped until the RAM is tested (memtest86+) and fixed; see
-  [operations](guide/operations.md#host-memory-fault-2026-12-02).
-- **bgm v1** in progress — milestones M1–M8 in [decisions/0001](decisions/0001-bgm-v1.md). Done: M1; M2 (chip,
-  route, pack, phenotype layer, generic read-back verifier; equal to legacy); all five modes (`twoin` incl. own/0 and the pin gene, 8×8 bit-identical to the hardware-proven pilot; `thompson` bit-identical to stage 7; `onein`, `zigzag`, `alt4` verified offline); digital task suite;
-  DEAP GA family + pyribs QD; sim backend (compiled Step model, ~40× faster); config/recorder/runner/CLI
-  ([using bgm](guide/using-bgm.md)). Also done: analog tone task, iCEFARM
-  stream/tone backends (fake-client tested), stream2 firmware (multi-output + temperature; image built, not applied).
-  Waiting for the RAM fix: hardware stages (tests/hw), applying stream2, M8 legacy move.
+## Status (2026-12-02, 13:30)
+- **⚠ Host RAM fault — all hardware runs stopped since 01:30.** Evidence and next steps:
+  [history/19](history/19_HOST_RAM_FAULT.md) (12 segfaults in unrelated programs 01:25–01:29, user-space test:
+  corrupted words only at ~19 GB in use; none since). Waiting for the user: memtest86+, module replacement, then
+  `tools/memchk.py 12` = 0. iCEFARM is up and idle (all 8 boards `available`).
+- **After a reboot:** bring iCEFARM back with `tools/icefarm_up.sh --go` → [iCEFARM startup](guide/icefarm-startup.md).
+- **bgm v1** (package `src/bgm/`, [using bgm](guide/using-bgm.md), [architecture](reference/architecture.md)):
+
+  | Milestone | State |
+  |---|---|
+  | M1 skeleton, docs, licence, tests layout | done (CI/Pages workflows parked in `ci/`: token lacks `workflow`/`pages` scopes) |
+  | M2 chip / route / phenotype core | done — equal to the legacy code (tables, IO template, routes, tracer, interlock) |
+  | M3 modes | done — `twoin` (own/0 inputs, pin gene, full fabric; 8×8 bit-identical to the hardware-proven pilot), `thompson` (bit-identical to stage 7), `onein`, `zigzag`, `alt4` (one island, dead-end); torus/folded layouts: later |
+  | M4 tasks + sim | done — digital suite, analog tone task (noise-aware fitness, counterbalanced sequences), references for delay line, seq-detect (any pattern ≤ 7), pulse counter (k ≤ 4), debounce (m = 2); compiled Step model (~14 ms per 2,048-cycle evaluation) |
+  | M5 algorithms, runner, recorder, CLI | done — DEAP GA family + pyribs QD (map_elites, cma_mae, novelty, dns); `bgm run/resume/validate/report/list/info`; async QD scheduling: optional, open |
+  | M6 iCEFARM backends + hardware stages | code done (stream/tone backends, S3+S4 before every send, pool/per-board, health checks; fake-client tests); **hardware stages `tests/hw` wait for the RAM fix** |
+  | M7 firmware | stream2 (multi-output `outs=`, RP2350 `temp_c`) built + offline-tested; image `bmc/icefarm:v2-tone5-stream2` **built, not applied** ([APPLY](https://github.com/jasonayoder/bitstream-graph-mapping-claude/blob/main/patches/icefarm_stream2/APPLY.md)) |
+  | M8 legacy move + reproduction | waiting: tied to restarting (or retiring) r2c/r2n/d8a — user decision after the RAM fix |
+
+  Tests: 101 fast (no IceStorm needed), 29 slow (offline: equivalence with legacy, read-back verification of every
+  mode variant, firmware host tests, yosys probe simulation), hardware stages H0–H6 (marker `hw`).
+- **First bgm result (simulation):** seq-detect 1101 on the 8×8 core arm (own/0 + pin gene, microbial GA) solved,
+  held-out 0.974 after 24,372 evaluations (`results/2026-12-02_seq1101_fabric8_core_sim/`). Delay line d = 8 with
+  the Thompson GA (pop 50, 300 generations): not solved (0.51), like d8a on hardware.
+
+### Research history (legacy code, `docs/history/`)
 - **Compiler foundations** (`graph_asc.py`, `span_route.py`, `tone/designs.py`): graph → .asc → .bin, local
   + span routing, any of the 10 RP2350-shared pins; verified offline (full fabric) and on hardware (`06`).
 - **Grid modes** (`13`): routability of 1-input, 2-input, 4-input alternating/zigzag (zigzag chosen over
   skewed), Thompson cell; regions center/full, folded torus, RAM-column span crossings (chip tables).
 - **Thompson-cell mode** (`14`): built, verified, hardware controls PASS. Run r1 (raw fitness): selection
-  followed readout noise. **Continuous runs since 2026-11-30 20:37:** r2c clocked on board A, r2n clockless
+  followed readout noise. **Continuous runs 2026-11-30 20:37 → 2026-12-02 01:30:** r2c clocked on board A, r2n clockless
   on board B, calibrated fitness, `tone/continuous.sh`, 6-hourly check-ins with diversity metrics
   (`tone/diversity.py`). r2c rose to ~0.17 (best 0.39) but its top genomes do **not** discriminate on board C
   and not on board A either (sign-random, large variance): noise selection, not discrimination; both populations converged by gen ~40.
@@ -38,26 +50,33 @@ changes. Task families: Thompson-style **analog tone discrimination** and the us
   bit per cycle, zero start). Worker image **`bmc/icefarm:v2-tone5-stream1` applied 2026-12-01**; hardware
   stages S0–S5 all PASS on board D (bit-for-bit = model; reference delay line BA 1.0); **evolution run d8a
   ran on board D 2026-12-01 21:59 → 2026-12-02 01:29 (gen 119, best BA 0.517)** (`tone/continuous_fabric.sh`).
-- **Modular system → `bgm` v1**: all decisions made 2026-12-02 (`19`); implementation in milestones M1–M8 (full autonomy).
+- **Modular system → `bgm` v1**: all decisions made 2026-12-02 ([decisions/0001](decisions/0001-bgm-v1.md)); implementation in milestones M1–M8 (full autonomy).
 - **Readout/analogue**: dithered digital readout default (`12`); integrator parts + solderless options and
   multi-circuit ADC map in `09` §11.1b/§11.5 (site visit).
-- **Git**: repository created 2026-12-01, pushed to `github.com/jasonayoder/bitstream-graph-mapping-claude` (see "Repository").
+- **Git**: repository created 2026-12-01, pushed to `github.com/jasonayoder/bitstream-graph-mapping-claude` (private; push with the gh credential helper, see `CLAUDE.md`).
 
 ## Boards
-| Board | Serial | Use |
+All eight are in the iCEFARM worker; **none is in use** (runs stopped for the RAM fault).
+| Board | Serial | Last use |
 |---|---|---|
-| A | C47D0549D1C3DCA2 | r2c (Thompson cell, clocked), continuous |
-| B | EFB54F1CAC02552B | r2n (Thompson cell, clockless), continuous |
-| C | 0DD72323B12CBB01 | mode-1 hardware tests, r2c re-test; free |
-| D | 776AD2A4E188A95A | d8a (digital delay line, `stream`), continuous |
-Unused so far: 34F650D6EEA51406, 800CE6BD9F87C6F5, B6E59229BFBEB098, BD034A15C6F8EA5C (unused).
+| A | C47D0549D1C3DCA2 | r2c (Thompson cell, clocked) until 2026-12-02 01:30, checkpoint gen 280 |
+| B | EFB54F1CAC02552B | r2n (Thompson cell, clockless) until 01:27, checkpoint gen 280 |
+| C | 0DD72323B12CBB01 | mode-1 hardware tests, r2c re-test |
+| D | 776AD2A4E188A95A | d8a (digital delay line, `stream`) until 01:29, checkpoint gen 119 |
+| E–H | 34F650D6EEA51406, 800CE6BD9F87C6F5, B6E59229BFBEB098, BD034A15C6F8EA5C | unused (allowed for bgm, decision 24) |
+
+Worker image: **`bmc/icefarm:v2-tone5-stream1`** (states `pulsecount`, `pulsecount_v2`, `tone`, `stream`).
 
 ## Where things are
 | Area | Location |
 |---|---|
-| New package | `src/bgm/` (layout in [reference/architecture](reference/architecture.md)) |
-| Research code (to move to `legacy/`) | repo root `*.py`, `tone/`, `firmware/`, `patches/` |
+| New package | `src/bgm/` ([architecture](reference/architecture.md), [using bgm](guide/using-bgm.md)); configs in `configs/` |
+| Tests | `tests/unit` (fast), `tests/slow` (offline checks), `tests/hw` (hardware stages) |
+| Research code (to move to `legacy/`, M8) | repo root `*.py`, `tone/` |
+| Firmware | `firmware/` (`tone_fw`, `stream_fw`, `stream2_fw`, build scripts, health checks) |
+| iCEFARM overlays | `patches/icefarm_pulsecount_v2/` (applied chain), `patches/icefarm_stream2/` (staged) |
+| Tools | `tools/icefarm_up.sh` (start iCEFARM), `tools/memchk.py` (RAM check) |
 | Decisions | [docs/decisions/](decisions/0001-bgm-v1.md) |
-| History (numbered docs 00–18, logs) | [docs/history/](history/00_START_HERE.md) |
-| Run data | `build/` (legacy runs), `runs/` (bgm), not in git |
+| History (numbered docs 00–19, logs) | [docs/history/](history/00_START_HERE.md) |
+| Run data | `build/` (legacy runs), `runs/` (bgm), not in git; summaries in `results/` |
 | Checklist | `TODO.md` (repo root) |

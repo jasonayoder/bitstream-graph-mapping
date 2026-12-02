@@ -11,6 +11,7 @@ nav:
       - Getting started: guide/getting-started.md
       - Using bgm: guide/using-bgm.md
       - Operations & safety: guide/operations.md
+      - Starting iCEFARM: guide/icefarm-startup.md
   - Reference:
       - Architecture: reference/architecture.md
   - Decisions:
@@ -35,6 +36,7 @@ nav:
       - "16 Modular design draft": history/16_MODULAR_SYSTEM_DESIGN.md
       - "17 Digital task pilot": history/17_DIGITAL_TASK_PILOT_PLAN.md
       - "18 QD library research": history/18_QD_LIBRARY_RESEARCH.md
+      - "19 Host memory fault": history/19_HOST_RAM_FAULT.md
       - "References index": history/REFERENCES_INDEX.md
       - "User task suite": references/user/BENCHMARKS_task_suite_2026-12-01.md
       - "XC6200 notes": references/xc6200/NOTES.md

@@ -44,13 +44,26 @@ Evaluating a circuit from Python: `ToneClient(...).reserveSpecific([S])`, then
   evolve process only (not its verifier pool), then wait for the runner's exit health check.
 - Monitoring: `build/evolve/RUN/run.log`, `continuous.log`, `gens.jsonl`; `python3 tone/diversity.py RUN`.
 
+## Starting iCEFARM (reboot, crash)
+`tools/icefarm_up.sh` (plan) → `tools/icefarm_up.sh --go` (starts the existing db → control → worker containers,
+waits for 8 ready boards) → `--go --health` adds the board health checks. Details and the fallback when the
+containers are gone: [iCEFARM startup](icefarm-startup.md).
+
 ## iCEFARM worker changes
-See `patches/icefarm_pulsecount_v2/APPLY.md`: `docker compose -p icefarm …`, `--dry-run` first, no reservations,
-rollback file ready, 8 `[ReadyState]` lines afterwards, health checks. **Restarting the worker re-flashes all 8
-boards** — stop running experiments first.
+| Image | State |
+|---|---|
+| `bmc/icefarm:v2-tone5-stream1` | **applied** 2026-12-01 (override `patches/icefarm_pulsecount_v2/compose.override.stream.yml`) |
+| `bmc/icefarm:v2-tone5-stream2` | built 2026-12-02, **not applied** (`patches/icefarm_stream2/APPLY.md`; stream2 firmware) |
+| `bmc/icefarm:v2-tone5` and `rollback-*` | rollback chain (`patches/icefarm_pulsecount_v2/APPLY.md`) |
+
+Procedure: `docker compose -p icefarm …`, `--dry-run` first, no reservations, rollback file ready, 8 `[ReadyState]`
+lines afterwards, health checks. **Restarting the worker re-flashes all 8 boards** — stop running experiments first.
+When a new image is applied, update `ICEFARM_OVERRIDE` in `tools/icefarm_up.sh` and the table in
+[iCEFARM startup](icefarm-startup.md).
 
 
 ## Host memory fault (2026-12-02)
+Full evidence report: [history/19](../history/19_HOST_RAM_FAULT.md).
 - **Symptoms:** at 01:25–01:29, 12 segfaults in unrelated programs (`journalctl -k | grep segfault`), with
   bit-flip-like fault addresses. The S4 decoder died, so the verifier refused bitstreams (fail-safe) and r2n/d8a
   stopped; r2c was stopped with its STOP file + SIGTERM. Health checks of boards A, B and D: PASS.
