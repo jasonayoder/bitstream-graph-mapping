@@ -1,0 +1,41 @@
+name: seq1101-fabric8-core-sim
+seed: 20263101
+mode:
+  name: twoin
+  params:
+    preset: fabric8
+    inputs: news_own_zero
+    output: pin_gene
+task:
+  name: seq-detect
+  params:
+    pattern: '1101'
+algorithm:
+  name: microbial
+  params:
+    pop: 32
+    radius: 2
+    infection: 0.5
+    flips: 2.0
+backend:
+  name: sim
+  params:
+    settle_iters: 20
+budget:
+  generations: null
+  evaluations: 40000
+  wall_hours: null
+  stop_when_solved: true
+descriptors: []
+clocked: true
+seed_references: false
+validate_every: 100
+schedule: sync
+boards:
+  serials: []
+  strategy: pool
+recorder:
+  root: /tmp/bgmruns
+  checkpoint_every: 1
+  record_evaluations: true
+notes: ''
