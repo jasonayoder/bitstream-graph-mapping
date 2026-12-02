@@ -162,7 +162,7 @@ Hardware: 8 x pico2-ice (RP2350B + iCE40UP5K), on USB hubs, `/dev/ttyACM0-7`. Ho
 - [ ] r2c deciding test on board A (pause r2c briefly).
 - [x] Digital pilot P1 template + P1v offline checks, P2 stream firmware, P3 image built, P4/P5 scripts (docs/17).
 - [ ] Digital pilot: apply image (stop/resume r2c/r2n), P4 hardware stages S0-S5 on board D, P5 evolution.
-- [ ] Git: local repo done; add the user's remote and push.
+- [x] Git: repo pushed to github.com/jasonayoder/bitstream-graph-mapping-claude (2026-12-01).
 - [ ] Merge tone/evolve_grid.py into evolve.py when r2c/r2n are restarted.
 - [ ] Order integrator parts (docs/09 §11.1b) for the next site visit; wire board C47D0549D1C3DCA2 (§11.1).
 - [ ] (old) User decisions: region and M x N per experiment, edge mode (dead-end constant per side), I/O placement, algorithm. (Zigzag chosen over skew 2026-11-29.)

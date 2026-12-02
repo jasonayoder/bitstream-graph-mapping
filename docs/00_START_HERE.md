@@ -28,7 +28,7 @@ modular system (docs/16) with DEAP and quality-diversity algorithms.
 - **Modular system** (`16`): design draft with questions Q1–Q20, user to be closely involved.
 - **Readout/analogue**: dithered digital readout default (`12`); integrator parts + solderless options and
   multi-circuit ADC map in `09` §11.1b/§11.5 (site visit).
-- **Git**: local repository created 2026-12-01 (see "Repository" below); remote to be provided by the user.
+- **Git**: repository created 2026-12-01, pushed to `github.com/jasonayoder/bitstream-graph-mapping-claude` (see "Repository").
 
 ## Boards (serials) and what they do
 | Board | Serial | Use |
@@ -40,7 +40,8 @@ modular system (docs/16) with DEAP and quality-diversity algorithms.
 Unused so far: 34F650D6EEA51406, 800CE6BD9F87C6F5, B6E59229BFBEB098, BD034A15C6F8EA5C (unused).
 
 ## Repository
-Local git repo in this folder. Not tracked (see `.gitignore`): `build/` (regenerable run data and
+Git repo in this folder, remote `origin` = https://github.com/jasonayoder/bitstream-graph-mapping-claude.git
+(branch `main`; push via the gh credential helper: `git push`). Commit docs/code changes as work progresses. Not tracked (see `.gitignore`): `build/` (regenerable run data and
 bitstreams), `.venv312/`, `__pycache__/`, `firmware/out/` (rebuild with `firmware/build_*.sh`; deployed
 firmware files are tracked in `patches/`), and third-party downloads in `docs/` (datasheets, data books,
 repository clones — re-download from the links in `docs/README.md`).
