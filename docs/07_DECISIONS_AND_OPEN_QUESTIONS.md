@@ -31,6 +31,7 @@
 | Continuous Thompson runs (2026-11-30) | Calibrated fitness (per board), raw logged; check in every 6 h; diversity metrics added 2026-12-01 |
 | Digital task pilot (2026-12-01) | Delay line d = 8 first; Q-a approved (new `stream` firmware, iCEFARM image change, board D); Q-b DEAP GA; Q-c zero start (episodes back to back); Q-d 1 MHz stepped clock; Q-e no C++ simulator comparison yet (docs/17) |
 | Modular system (2026-12-01) | Wanted: config-file driven, DEAP + QD support, user's digital tasks + new behaviours; user wants to be closely involved in design and code (docs/16 draft) |
+| bgm v1 (2026-12-02) | 24 decisions for the modular system and repo restructure: docs/19 (authoritative) |
 | Git (2026-12-01) | Local repo now; the user creates the remote and provides it |
 | Thompson cell mode (2026-11-29) | Add a mode matching Thompson's XC6216 cells (function unit + 4 directional outputs with pass-through), torus optional so it can match or not match Thompson. Implemented as 5 LCs per tile; routability verified (docs/13) |
 | Stage 7 first experiment (2026-11-29) | **Thompson cell** mode, **10 × 10**, **top of center island, right-aligned** (x 9–18, y 21–30); **dead-end** edges reading **0 on all sides**; output = top-right cell's N-out (local to pin 27, IO tile (18,31)); input = pin 26 into a top-edge cell's N face a few cells left (exact cell to fix in the template) |

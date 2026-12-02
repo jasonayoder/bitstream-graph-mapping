@@ -26,7 +26,7 @@ modular system (docs/16) with DEAP and quality-diversity algorithms.
   bit per cycle, zero start). Worker image **`bmc/icefarm:v2-tone5-stream1` applied 2026-12-01**; hardware
   stages S0–S5 all PASS on board D (bit-for-bit = model; reference delay line BA 1.0); **evolution run d8a
   running on board D since 21:59** (`tone/continuous_fabric.sh`).
-- **Modular system** (`16`): design draft with questions Q1–Q20, user to be closely involved.
+- **Modular system → `bgm` v1**: all decisions made 2026-12-02 (`19`); implementation in milestones M1–M8 (full autonomy).
 - **Readout/analogue**: dithered digital readout default (`12`); integrator parts + solderless options and
   multi-circuit ADC map in `09` §11.1b/§11.5 (site visit).
 - **Git**: repository created 2026-12-01, pushed to `github.com/jasonayoder/bitstream-graph-mapping-claude` (see "Repository").
@@ -103,6 +103,7 @@ Evaluating a circuit from Python: `ToneClient(...).reserveSpecific([S])`, then
 | `14_STAGE7_LOG.md` | Stage 7 evolution: design as built, issues + fixes (lessons for other modes), run results |
 | `15_TWO_INPUT_FULL_FABRIC.md` | Mode 1 (2-input, per-node choice, full fabric): design, offline verification, hardware test plan |
 | `16_MODULAR_SYSTEM_DESIGN.md` | DRAFT: configuration-driven modular system (DEAP + QD), digital task suite assessment, questions |
+| `19_BGM_V1_DECISIONS.md` | **bgm v1: the user's 24 decisions, target repo layout, milestones (authoritative)** |
 | `18_QD_LIBRARY_RESEARCH.md` | QD libraries vs DEAP: candidates, release data, recommendation (DEAP + pyribs) |
 | `17_DIGITAL_TASK_PILOT_PLAN.md` | Digital task pilot (delay line, `stream` firmware): plan, decisions, progress |
 | `README.md` | Index of downloaded references (pico2-ice, Lattice, RP2350, IceStorm, Thompson 1996, XC6200) |
