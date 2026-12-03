@@ -28,8 +28,8 @@ changes. Task families: Thompson-style **analog tone discrimination** and the us
   | M3 modes | done — `twoin` (own/0 inputs, pin gene, full fabric; 8×8 bit-identical to the hardware-proven pilot), `thompson` (bit-identical to stage 7), `onein`, `zigzag`, `alt4` (one island, dead-end); torus/folded layouts: later |
   | M4 tasks + sim | done — digital suite, analog tone task (noise-aware fitness, counterbalanced sequences), references for delay line, seq-detect (any pattern ≤ 7), pulse counter (k ≤ 4), debounce (m = 2, 3), tone-discrim (T = 2, 4, 8); compiled Step model (~14 ms per 2,048-cycle evaluation) |
   | M5 algorithms, runner, recorder, CLI | done — DEAP GA family + pyribs QD (map_elites, cma_mae, novelty, dns); `bgm run/resume/validate/report/list/info`; async QD scheduling: optional, open |
-  | M6 iCEFARM backends + hardware stages | code done (stream/tone backends, S3+S4 before every send, pool/per-board, health checks; fake-client tests); **hardware stages `tests/hw` wait for the RAM fix** |
-  | M7 firmware | stream2 (multi-output `outs=`, RP2350 `temp_c`) built + offline-tested; image `bmc/icefarm:v2-tone5-stream2` **built, not applied** ([APPLY](https://github.com/jasonayoder/bitstream-graph-mapping-claude/blob/main/patches/icefarm_stream2/APPLY.md)) |
+  | M6 iCEFARM backends + hardware stages | done — H0–H14 PASS on hardware 2026-12-03 ([history/20](history/20_BGM_HARDWARE_ROLLOUT.md)) |
+  | M7 firmware | done — stream2 (multi-output `outs=`, RP2350 `temp_c`) **applied 2026-12-03**; H6 multi-output probe and H1 regression PASS on hardware |
   | M8 legacy move + reproduction | waiting: tied to restarting (or retiring) r2c/r2n/d8a — user decision after the RAM fix |
 
   Tests: 101 fast (no IceStorm needed), 29 slow (offline: equivalence with legacy, read-back verification of every
@@ -68,7 +68,8 @@ All eight are in the iCEFARM worker; **none is in use** (runs stopped for the RA
 | D | 776AD2A4E188A95A | d8a (digital delay line, `stream`) until 01:29, checkpoint gen 119 |
 | E–H | 34F650D6EEA51406, 800CE6BD9F87C6F5, B6E59229BFBEB098, BD034A15C6F8EA5C | unused (allowed for bgm, decision 24) |
 
-Worker image: **`bmc/icefarm:v2-tone5-stream1`** (states `pulsecount`, `pulsecount_v2`, `tone`, `stream`).
+Worker image: **`bmc/icefarm:v2-tone5-stream2`** since 2026-12-03 04:18 (states `pulsecount`, `pulsecount_v2`, `tone`,
+`stream` = stream2 firmware: multi-output `outs=`, `temp_c`); rollback `v2-tone5-stream1`.
 
 ## Where things are
 | Area | Location |

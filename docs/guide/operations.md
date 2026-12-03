@@ -52,8 +52,8 @@ containers are gone: [iCEFARM startup](icefarm-startup.md).
 ## iCEFARM worker changes
 | Image | State |
 |---|---|
-| `bmc/icefarm:v2-tone5-stream1` | **applied** 2026-12-01 (override `patches/icefarm_pulsecount_v2/compose.override.stream.yml`) |
-| `bmc/icefarm:v2-tone5-stream2` | built 2026-12-02, **not applied** (`patches/icefarm_stream2/APPLY.md`; stream2 firmware) |
+| `bmc/icefarm:v2-tone5-stream2` | **applied** 2026-12-03 04:18 (override `patches/icefarm_stream2/compose.override.stream2.yml`; stream2 firmware: `outs=`, `temp_c`) |
+| `bmc/icefarm:v2-tone5-stream1` | rollback (override `patches/icefarm_pulsecount_v2/compose.override.stream.yml`) |
 | `bmc/icefarm:v2-tone5` and `rollback-*` | rollback chain (`patches/icefarm_pulsecount_v2/APPLY.md`) |
 
 Procedure: `docker compose -p icefarm …`, `--dry-run` first, no reservations, rollback file ready, 8 `[ReadyState]`

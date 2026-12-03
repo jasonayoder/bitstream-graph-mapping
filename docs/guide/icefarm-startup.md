@@ -20,15 +20,16 @@ Expected at the end: 4 lines for `icefarm-*` (db healthy, control up, worker up;
 | `icefarm-db-1` | `postgres` | database (port **5433**); data in an anonymous volume on `/var/lib/postgresql` | host |
 | `icefarm-flyway-1` | `flyway/flyway` | database migrations; runs once and exits (exit 0 is normal) | host |
 | `icefarm-control-1` | `evolvablehardware/icefarm:all` | control server, **:8080** (clients talk to this) | host |
-| `icefarm-worker-1` | **`bmc/icefarm:v2-tone5-stream1`** (applied 2026-12-01) | worker, **:8081**; owns `/dev/ttyACM0-7` (privileged, `/dev` + `/run/udev` mounted) | host |
+| `icefarm-worker-1` | **`bmc/icefarm:v2-tone5-stream2`** (applied 2026-12-03 04:18) | worker, **:8081**; owns `/dev/ttyACM0-7` (privileged, `/dev` + `/run/udev` mounted) | host |
 
 - Compose project **`icefarm`**, base file `~/Desktop/claude-swarm-icefarm/iCEFARM/docker/compose.yml`, plus the
-  **applied override** `patches/icefarm_pulsecount_v2/compose.override.stream.yml` (it sets the worker image and the
-  firmware paths of the `pulsecount_v2`, `tone` and `stream` states).
+  **applied override** `patches/icefarm_stream2/compose.override.stream2.yml` (it sets the worker image and the
+  firmware paths of the `pulsecount_v2`, `tone` and `stream` states; `stream` = stream2 firmware). Rollback:
+  `patches/icefarm_pulsecount_v2/compose.override.stream.yml` (stream1).
 - Unrelated containers on this machine (not iCEFARM; leave alone): `minikube`, `ctlptl-registry`.
 - Worker states used by this project: `pulsecount` (health check), `pulsecount_v2`, `tone` (analog tone task),
-  `stream` (digital tasks). Images and rollbacks: `patches/icefarm_pulsecount_v2/APPLY.md`; the staged, **not
-  applied** stream2 image: `patches/icefarm_stream2/APPLY.md`.
+  `stream` (digital tasks; stream2: `outs=` multi-output, `temp_c`). Images and rollbacks:
+  `patches/icefarm_pulsecount_v2/APPLY.md`, `patches/icefarm_stream2/APPLY.md`.
 
 ## Step by step (what the script does)
 1. **USB:** `ls /dev/ttyACM* | wc -l` → 8 and `lsusb | grep -c 2e8a:` → 8. If fewer: replug the hub / power
@@ -57,8 +58,8 @@ tools/icefarm_up.sh --compose --go     # compose up -d --no-build --pull never
   `tone`/`stream` states). Never `--build` or `--pull`.
 - The database is re-created empty if its volume is gone; flyway migrates it and the worker re-registers the
   boards (no project data lives in the iCEFARM database; reservations are short-lived).
-- The images are local only (`docker images bmc/icefarm`): `v2-tone5-stream1` (applied), `v2-tone5-stream2`
-  (staged), `v2-tone5`, `rollback-*`. If an image is missing, rebuild it from `patches/icefarm_pulsecount_v2/`
+- The images are local only (`docker images bmc/icefarm`): `v2-tone5-stream2` (applied), `v2-tone5-stream1`
+  (rollback), `v2-tone5`, `rollback-*`. If an image is missing, rebuild it from `patches/icefarm_pulsecount_v2/`
   (`Dockerfile.overlay`, `Dockerfile.stream`) — with the user's go-ahead.
 
 ## After iCEFARM is up

@@ -28,6 +28,15 @@ the pool, while the run occupies C (`tests/hw/test_more_hw.py`):
 | H13 checkpoint/resume of a hardware run | **PASS** |
 | H14 MAP-Elites on hardware (seeded reference, 3 iterations) | **PASS** |
 
+| Later stages | Result |
+|---|---|
+| per-board strategy (CLI, boards E + F, one process each) | **PASS** |
+| clockless tone through bgm (thompson, `clocked: false`) | **PASS** (registers disabled by design: the registered wire copies the tone too) |
+| seq-detect 10 hardware evolution run (board C, 3 h, 408 generations, 5,879 evaluations) | **not solved**: held-out 0.837 (plateau 0.835 from gen ~170); health PASS; `results/2026-12-03_hw_seq10_fabric8_core/` |
+| 04:18 stream2 image applied (APPLY.md procedure) | 8 ReadyState, 0 worker errors, health 8/8 PASS |
+| H6 stream2 multi-output probe (board E) | **PASS** — pins 27 = x, 18 = NOT x, 9 = x, 19 = x(t-1) bit for bit; temp_c 27.4 °C |
+| H1 regression on stream2 | **PASS** |
+
 Memory stayed at ~7 GB used, 23.6 GB available throughout; no segfaults. Fix found on the way: the hardware
 backend's verifier pool now uses `forkserver` (fork from the threaded iCEFARM client could deadlock).
 Per-stage records: `results/hw_references.jsonl`.

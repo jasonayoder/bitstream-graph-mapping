@@ -12,7 +12,7 @@ set -u
 ICEFARM_DIR=${ICEFARM_DIR:-$HOME/Desktop/claude-swarm-icefarm/iCEFARM/docker}
 REPO=$(cd "$(dirname "$0")/.." && pwd)
 # The applied worker image is defined by this override (keep in sync with docs/guide/icefarm-startup.md):
-ICEFARM_OVERRIDE=${ICEFARM_OVERRIDE:-$REPO/patches/icefarm_pulsecount_v2/compose.override.stream.yml}
+ICEFARM_OVERRIDE=${ICEFARM_OVERRIDE:-$REPO/patches/icefarm_stream2/compose.override.stream2.yml}
 C="docker compose -p icefarm -f $ICEFARM_DIR/compose.yml -f $ICEFARM_OVERRIDE"
 SERIALS="C47D0549D1C3DCA2 EFB54F1CAC02552B 0DD72323B12CBB01 776AD2A4E188A95A 34F650D6EEA51406 800CE6BD9F87C6F5 B6E59229BFBEB098 BD034A15C6F8EA5C"
 MODE=start; GO=0; HEALTH=0

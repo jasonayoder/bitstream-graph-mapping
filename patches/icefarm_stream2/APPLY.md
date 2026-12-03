@@ -1,4 +1,7 @@
-# stream2 worker image (bgm M7) — NOT applied yet
+# stream2 worker image (bgm M7) — APPLIED 2026-12-03 04:18
+
+Applied per the procedure below (no reservations, dry-run, rollback dry-run OK): 8 ReadyState, no worker errors, health
+check 8/8, H6 multi-output probe PASS (pins 27/18/9/19 bit for bit), H1 regression PASS, temp_c reported (27.4 °C).
 
 `bmc/icefarm:v2-tone5-stream2` = `v2-tone5-stream1` + stream2 firmware in the `stream` state + parser update.
 Built 2026-12-02 (`docker build -f Dockerfile.stream2 -t bmc/icefarm:v2-tone5-stream2 .`), stream2.uf2 =
