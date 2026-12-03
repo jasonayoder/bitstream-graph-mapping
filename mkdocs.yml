@@ -37,6 +37,7 @@ nav:
       - "17 Digital task pilot": history/17_DIGITAL_TASK_PILOT_PLAN.md
       - "18 QD library research": history/18_QD_LIBRARY_RESEARCH.md
       - "19 Host memory fault": history/19_HOST_RAM_FAULT.md
+      - "20 bgm hardware rollout": history/20_BGM_HARDWARE_ROLLOUT.md
       - "References index": history/REFERENCES_INDEX.md
       - "User task suite": references/user/BENCHMARKS_task_suite_2026-12-01.md
       - "XC6200 notes": references/xc6200/NOTES.md

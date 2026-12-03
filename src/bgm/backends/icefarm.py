@@ -15,6 +15,7 @@ import atexit
 import concurrent.futures as cf
 import functools
 import logging
+import multiprocessing
 import os
 import subprocess
 import tempfile
@@ -110,7 +111,9 @@ class _IcefarmBackend:
         self.template = mode.template()
         self.client = None
         self._factory = client_factory or _make_client
-        self._pool = cf.ProcessPoolExecutor(workers) if workers > 1 else None
+        # forkserver: the iCEFARM client runs threads, and fork() from a threaded process can deadlock
+        ctx = multiprocessing.get_context("forkserver")
+        self._pool = cf.ProcessPoolExecutor(workers, mp_context=ctx) if workers > 1 else None
         self._rr = 0
         self.counts = {"evaluations": 0, "batches": 0}
         self.verify_kw: dict = {}

@@ -1,0 +1,12 @@
+{"task": "delay-line", "params": {"d": 8}, "mode": {"preset": "fabric8", "inputs": "news_own_zero", "output": "pin_gene"}, "serial": "0DD72323B12CBB01", "heldout_hw": 1.0, "equal_model": true, "temp_c": null}
+{"task": "seq-detect", "params": {"pattern": "10"}, "mode": {"preset": "fabric8", "inputs": "news_own_zero", "output": "pin_gene"}, "serial": "0DD72323B12CBB01", "heldout_hw": 1.0, "equal_model": true, "temp_c": null}
+{"task": "seq-detect", "params": {"pattern": "101"}, "mode": {"preset": "fabric8", "inputs": "news_own_zero", "output": "pin_gene"}, "serial": "0DD72323B12CBB01", "heldout_hw": 1.0, "equal_model": true, "temp_c": null}
+{"task": "seq-detect", "params": {"pattern": "1101"}, "mode": {"preset": "fabric8", "inputs": "news_own_zero", "output": "pin_gene"}, "serial": "0DD72323B12CBB01", "heldout_hw": 1.0, "equal_model": true, "temp_c": null}
+{"task": "seq-detect", "params": {"pattern": "11010"}, "mode": {"preset": "fabric8", "inputs": "news_own_zero", "output": "pin_gene"}, "serial": "0DD72323B12CBB01", "heldout_hw": 1.0, "equal_model": true, "temp_c": null}
+{"task": "pulse-counter", "params": {"k": 1}, "mode": {"preset": "fabric8", "inputs": "news_own_zero", "output": "pin_gene"}, "serial": "0DD72323B12CBB01", "heldout_hw": 1.0, "equal_model": true, "temp_c": null}
+{"task": "pulse-counter", "params": {"k": 2}, "mode": {"preset": "fabric8", "inputs": "news_own_zero", "output": "pin_gene"}, "serial": "0DD72323B12CBB01", "heldout_hw": 1.0, "equal_model": true, "temp_c": null}
+{"task": "pulse-counter", "params": {"k": 3}, "mode": {"preset": "fabric8", "inputs": "news_own_zero", "output": "pin_gene"}, "serial": "0DD72323B12CBB01", "heldout_hw": 1.0, "equal_model": true, "temp_c": null}
+{"task": "debounce", "params": {"m": 2}, "mode": {"preset": "fabric8", "inputs": "news_own_zero", "output": "pin_gene"}, "serial": "0DD72323B12CBB01", "heldout_hw": 1.0, "equal_model": true, "temp_c": null}
+{"task": "debounce", "params": {"m": 3}, "mode": {"preset": "fabric8"}, "serial": "0DD72323B12CBB01", "heldout_hw": 1.0, "equal_model": true, "temp_c": null}
+{"task": "tone-discrim", "params": {"target": 8}, "mode": {"preset": "fabric8"}, "serial": "0DD72323B12CBB01", "heldout_hw": 1.0, "equal_model": true, "temp_c": null}
+{"task": "seq-detect evolved", "serial": "0DD72323B12CBB01", "heldout_hw": 0.9739907346128391, "heldout_sim": 0.9739907346128391, "converged": false, "equal_model": true}
