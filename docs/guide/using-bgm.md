@@ -67,6 +67,9 @@ suite) resets at every episode and works in the sim backend only (step model).
 `<bits>:<hex>`, fitness, measures), `validation.jsonl`, `checkpoint.pkl`, `best.json`, `summary.json`.
 `runs/` is not in git (decision 18); copy summaries worth keeping to `results/`.
 
+Note for scripts that use the `stream`/`tone` backends directly: the verifier pool starts processes with
+`forkserver`, so put the script's work under `if __name__ == "__main__":` (the `bgm` CLI and pytest already do).
+
 ## Extending
 
 - **Task:** subclass `bgm.tasks.base.Task`, decorate with `@register_task("name")`, implement `make_episodes(seed,

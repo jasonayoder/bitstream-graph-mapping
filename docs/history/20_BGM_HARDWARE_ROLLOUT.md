@@ -46,6 +46,12 @@ oscillator behaviour that the model cannot predict; one seed per arm says nothin
 Option for later: a config switch to penalise or exclude non-settling genomes in sim runs (sim-to-hardware transfer),
 and a hardware re-test of oscillating elites (noise).
 
+**Re-test of elites (10:20, boards C and E):** the 12 best distinct genomes of the seq-detect 10 run (8 whose model
+output does not settle, 4 that settle) re-evaluated 3× on board C and 1× on board E: every one scores its recorded
+0.835 every time, on both boards (`results/2026-12-03_hw_seq10_fabric8_core/oscillating_retest.json`). For these elites
+the hardware is deterministic and board-independent; the model's "oscillating" flag is pessimistic for them (their
+loops likely settle into a stable state on silicon, or the oscillation never reaches the output).
+
 Memory stayed at ~7 GB used, 23.6 GB available throughout; no segfaults. Fix found on the way: the hardware
 backend's verifier pool now uses `forkserver` (fork from the threaded iCEFARM client could deadlock).
 Per-stage records: `results/hw_references.jsonl`.

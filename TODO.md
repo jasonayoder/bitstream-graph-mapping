@@ -153,7 +153,7 @@ Hardware: 8 x pico2-ice (RP2350B + iCE40UP5K), on USB hubs, `/dev/ttyACM0-7`. Ho
 - [x] Stage 7 configuration decided (2026-11-29, docs/07).
 - [x] DEAP installed; Thompson-cell template + I/O; offline checks; DEAP loop; pilot; overnight run r1 (2026-11-30, docs/14).
 - [ ] User decision: fitness fix (noise-aware / dead-band / ...), sequence counterbalancing, then run r2.
-- [ ] Optional: RP2350 temperature in the tone firmware (needs go-ahead); matplotlib in .venv312.
+- [~] RP2350 temperature: in stream2 (applied); tone firmware: open. matplotlib installed (`.[plot]`).
 - [x] Mode 1 (2-input full fabric): template + offline checks PASS (docs/15).
 - [x] Mode 1 hardware stages H0-H5 PASS on board C 0DD72323B12CBB01 (2026-12-01, docs/15).
 - [ ] Modular configurable system: design draft docs/16 (user to be closely involved; Q1-Q20).
@@ -173,12 +173,12 @@ Hardware: 8 x pico2-ice (RP2350B + iCE40UP5K), on USB hubs, `/dev/ttyACM0-7`. Ho
 - [x] M5: GA family + QD + recorder + runner + CLI (`run/resume/validate/report/list/info`); pool/per-board. Open (optional): async QD scheduling.
 - [~] M6: stream/tone backends + fake-client tests + hardware stages written (tests/hw); running them waits for the RAM fix.
 - [~] M7: stream2 firmware (multi-output `outs=`, `temp_c`) built + host/offline tests; image bmc/icefarm:v2-tone5-stream2 built, NOT applied (patches/icefarm_stream2/APPLY.md); H6 waits for the RAM fix.
-- [ ] M6 hardware stages (tests/hw H0–H5) and M7 H6 + applying stream2 — after the RAM fix, with the user's go-ahead.
+- [x] M6 hardware stages H0–H14 and M7 (stream2 applied, H6) — done 2026-12-03 (docs/history/20).
 - [ ] M8: legacy move to `legacy/` + reproduce a legacy result with bgm — after the user decides on r2c/r2n/d8a.
 - [ ] Enable CI + Pages: needs a token with `workflow` (and Pages) scope; then move `ci/github-workflows/*.yml` to `.github/workflows/`.
 - [x] Hardware check of the evolved seq-detect 1101 genome: 0.974 on hardware = sim (2026-12-03).
 - [x] Oscillation policy option (`oscillation: {policy: penalize, value: …}`, sim). Settled genomes: hardware = model (718/718).
-- [ ] Re-test oscillating elites on hardware (noise, board-to-board).
+- [x] Re-test oscillating elites on hardware: seq10 elites repeatable 3× on C and = on E (2026-12-03). Larger sample / other tasks: open.
 - [ ] Multi-seed hardware vs sim comparison (one seed each so far: seq10 hw 0.837, sim 0.942).
 - [ ] d8a: stopped at gen 119 (best 0.517) by the RAM fault; restart or replace with a bgm run (user decision).
 - [x] Git: repo pushed to github.com/jasonayoder/bitstream-graph-mapping-claude (2026-12-01).
