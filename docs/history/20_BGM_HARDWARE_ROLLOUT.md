@@ -37,6 +37,15 @@ the pool, while the run occupies C (`tests/hw/test_more_hw.py`):
 | H6 stream2 multi-output probe (board E) | **PASS** — pins 27 = x, 18 = NOT x, 9 = x, 19 = x(t-1) bit for bit; temp_c 27.4 °C |
 | H1 regression on stream2 | **PASS** |
 
+**Hardware vs model at scale (offline analysis of the seq-detect 10 run):** the same configuration and seed in
+simulation reached held-out 0.942 (hardware 0.837). The runs are identical until generation 3, evaluation 6: a genome
+whose output cone contains an oscillating combinational loop scored 0.488 on hardware and 0.500 in the model; from
+there selection differs. In a random sample of 800 hardware evaluations, **all 718 genomes whose model settles score
+exactly the same on hardware**; of the 82 with oscillating loops, 74 differ. So hardware evolution meets real
+oscillator behaviour that the model cannot predict; one seed per arm says nothing about which arm is better.
+Option for later: a config switch to penalise or exclude non-settling genomes in sim runs (sim-to-hardware transfer),
+and a hardware re-test of oscillating elites (noise).
+
 Memory stayed at ~7 GB used, 23.6 GB available throughout; no segfaults. Fix found on the way: the hardware
 backend's verifier pool now uses `forkserver` (fork from the threaded iCEFARM client could deadlock).
 Per-stage records: `results/hw_references.jsonl`.

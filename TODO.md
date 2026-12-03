@@ -176,7 +176,9 @@ Hardware: 8 x pico2-ice (RP2350B + iCE40UP5K), on USB hubs, `/dev/ttyACM0-7`. Ho
 - [ ] M6 hardware stages (tests/hw H0–H5) and M7 H6 + applying stream2 — after the RAM fix, with the user's go-ahead.
 - [ ] M8: legacy move to `legacy/` + reproduce a legacy result with bgm — after the user decides on r2c/r2n/d8a.
 - [ ] Enable CI + Pages: needs a token with `workflow` (and Pages) scope; then move `ci/github-workflows/*.yml` to `.github/workflows/`.
-- [ ] Hardware check of the evolved seq-detect 1101 genome (results/2026-12-02_seq1101_fabric8_core_sim) against the model.
+- [x] Hardware check of the evolved seq-detect 1101 genome: 0.974 on hardware = sim (2026-12-03).
+- [ ] Oscillation policy option: penalise/exclude non-settling genomes in sim; re-test oscillating elites on hardware (noise). Settled genomes: hardware = model (718/718).
+- [ ] Multi-seed hardware vs sim comparison (one seed each so far: seq10 hw 0.837, sim 0.942).
 - [ ] d8a: stopped at gen 119 (best 0.517) by the RAM fault; restart or replace with a bgm run (user decision).
 - [x] Git: repo pushed to github.com/jasonayoder/bitstream-graph-mapping-claude (2026-12-01).
 - [ ] Merge tone/evolve_grid.py into evolve.py when r2c/r2n are restarted.
