@@ -52,6 +52,10 @@ output does not settle, 4 that settle) re-evaluated 3× on board C and 1× on bo
 the hardware is deterministic and board-independent; the model's "oscillating" flag is pessimistic for them (their
 loops likely settle into a stable state on silicon, or the oscillation never reaches the output).
 
+**Multi-seed comparison, seq-detect 10 (13:20):** simulation, same configuration and budget (5,879 evaluations),
+5 seeds: held-out 0.942, 0.498, 0.942, 0.500, 0.942 (3/5 reach 0.94, 2/5 stay at chance; none ≥ 0.95). Hardware seed
+20261203: 0.837. A second hardware seed (20261204) started 13:18 on board C (`runs/hw-seq10-s2.log`).
+
 Memory stayed at ~7 GB used, 23.6 GB available throughout; no segfaults. Fix found on the way: the hardware
 backend's verifier pool now uses `forkserver` (fork from the threaded iCEFARM client could deadlock).
 Per-stage records: `results/hw_references.jsonl`.
