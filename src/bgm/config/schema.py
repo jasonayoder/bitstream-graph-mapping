@@ -37,6 +37,14 @@ class Boards(_Strict):
     strategy: Literal["pool", "per_board"] = "pool"
 
 
+class Oscillation(_Strict):
+    """Genomes whose output cone does not settle in the model (oscillating combinational loops; sim backend only).
+    ``keep``: use the model's (order-dependent) output; ``penalize``: fitness = ``value`` (sim-to-hardware transfer)."""
+
+    policy: Literal["keep", "penalize"] = "keep"
+    value: float = 0.0
+
+
 class Recorder(_Strict):
     root: str = "runs"
     checkpoint_every: int = 1
@@ -58,6 +66,7 @@ class RunConfig(_Strict):
     schedule: Literal["sync", "async"] = "sync"
     boards: Boards = Field(default_factory=Boards)
     recorder: Recorder = Field(default_factory=Recorder)
+    oscillation: Oscillation = Field(default_factory=Oscillation)
     notes: str = ""
 
     @model_validator(mode="after")

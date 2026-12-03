@@ -129,3 +129,31 @@ def test_tone_analog_full_run_in_sim(tmp_path):
     cfg = load_config(write(tmp_path, c), [f"recorder.root={tmp_path}"])
     s = Runner.start(cfg, log=lambda s: None).run()
     assert s["generations"] == 2 and "heldout" in s
+
+
+def test_oscillation_penalty(tmp_path):
+    c = dict(
+        BASE,
+        algorithm={"name": "thompson_ga", "params": {"pop": 16}},
+        budget={"generations": 2},
+        oscillation={"policy": "penalize", "value": -1.0},
+        mode={"name": "twoin", "params": {"preset": "fabric8", "inputs": "news_own_zero"}},
+    )
+    cfg = load_config(write(tmp_path, c), [f"recorder.root={tmp_path}"])
+    r = Runner.start(cfg, log=lambda s: None)
+    r.run()
+    ev = r.rec.read_jsonl("evaluations.jsonl")
+    osc = [e for e in ev if e["info"].get("converged") is False]
+    assert osc and all(e["fitness"] == -1.0 and "unpenalized" in e["metrics"] for e in osc)
+    assert all(e["fitness"] != -1.0 for e in ev if e["info"].get("converged"))
+
+
+def test_analog_digital_backend_checks(tmp_path):
+    ta = dict(BASE, mode={"name": "thompson"}, task={"name": "tone-analog"}, boards={"serials": ["X"]})
+    for bad in (
+        dict(ta, backend={"name": "stream"}),
+        dict(ta, backend={"name": "sim"}, descriptors=["toggle_rate"]),
+        dict(BASE, backend={"name": "tone"}, boards={"serials": ["X"]}),
+    ):
+        with pytest.raises(ValueError):
+            load_config(write(tmp_path, bad))

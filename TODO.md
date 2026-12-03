@@ -177,7 +177,8 @@ Hardware: 8 x pico2-ice (RP2350B + iCE40UP5K), on USB hubs, `/dev/ttyACM0-7`. Ho
 - [ ] M8: legacy move to `legacy/` + reproduce a legacy result with bgm — after the user decides on r2c/r2n/d8a.
 - [ ] Enable CI + Pages: needs a token with `workflow` (and Pages) scope; then move `ci/github-workflows/*.yml` to `.github/workflows/`.
 - [x] Hardware check of the evolved seq-detect 1101 genome: 0.974 on hardware = sim (2026-12-03).
-- [ ] Oscillation policy option: penalise/exclude non-settling genomes in sim; re-test oscillating elites on hardware (noise). Settled genomes: hardware = model (718/718).
+- [x] Oscillation policy option (`oscillation: {policy: penalize, value: …}`, sim). Settled genomes: hardware = model (718/718).
+- [ ] Re-test oscillating elites on hardware (noise, board-to-board).
 - [ ] Multi-seed hardware vs sim comparison (one seed each so far: seq10 hw 0.837, sim 0.942).
 - [ ] d8a: stopped at gen 119 (best 0.517) by the RAM fault; restart or replace with a bgm run (user decision).
 - [x] Git: repo pushed to github.com/jasonayoder/bitstream-graph-mapping-claude (2026-12-01).

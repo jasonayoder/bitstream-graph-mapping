@@ -23,6 +23,7 @@ descriptors: [registered_fraction, toggle_rate]   # required by QD algorithms
 budget: {generations: 300, evaluations: null, wall_hours: null, stop_when_solved: true}
 validate_every: 10                  # held-out score of the best genome
 seed_references: false              # put the task's reference circuit in the first population (control)
+oscillation: {policy: keep, value: 0.0}   # sim: 'penalize' scores genomes whose output never settles
 ```
 
 Invalid combinations are refused at load time (unknown names or keys, QD without descriptors, trace-based

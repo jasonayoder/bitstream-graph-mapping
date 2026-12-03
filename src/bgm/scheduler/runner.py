@@ -81,6 +81,9 @@ class Runner:
             if not e.ok:
                 raise RuntimeError(f"evaluation failed: {e.info}")
             sc = self.task.score_evaluation(stimulus, e)
+            if self.cfg.oscillation.policy == "penalize" and e.info.get("converged") is False:
+                sc.metrics["unpenalized"] = sc.fitness
+                sc.fitness = self.cfg.oscillation.value
             fits.append(sc.fitness)
             scores.append(sc)
             if self.descs:
@@ -134,6 +137,7 @@ class Runner:
                             "genome": genome_hex(g),
                             "fitness": f,
                             "measures": meas[i] if meas else None,
+                            "metrics": scores[i].metrics,
                             "info": evs[i].info,
                         },
                     )
