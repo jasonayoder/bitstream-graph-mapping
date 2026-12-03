@@ -140,6 +140,7 @@ def test_extend_failure_stops():
 
     m = get_mode("twoin", preset="fabric8")
     be = _backend("stream", m, extend_ok=False)
+    be.extend_tries = 1
     with pytest.raises(RuntimeError, match="extension"):
         be.evaluate([m.constant_genome(0)], get_task("delay-line", cycles=16, train_episodes=1).stimulus("train", 1))
     assert not FakeClient.instances[-1].sent

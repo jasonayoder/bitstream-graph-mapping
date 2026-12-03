@@ -117,6 +117,7 @@ class _IcefarmBackend:
         self._rr = 0
         self.counts = {"evaluations": 0, "batches": 0}
         self.verify_kw: dict = {}
+        self.extend_tries = 12
         self.configure(**state_opts)
 
     def configure(self, **opts):
@@ -170,8 +171,15 @@ class _IcefarmBackend:
 
     def _send(self, paths, header):
         self.start()
-        ext = self.client.extend(self.serials)
-        if not ext or sorted(ext) != sorted(self.serials):
+        ext = None
+        for _ in range(self.extend_tries):  # a board that is still flashing its state's firmware is not listed yet
+            # one call per board: iCEFARM's ControlDatabase.extend returns only the first row (data[0]), so a
+            # multi-serial call extends every board but lists just one (upstream bug, noted in docs/history/20)
+            ext = [x for x in self.serials if x in (self.client.extend([x]) or [])]
+            if sorted(ext) == sorted(self.serials):
+                break
+            time.sleep(5)
+        else:
             raise RuntimeError(f"reservation extension failed: {ext!r}")
         evs, by_id = [], {}
         for p in paths:

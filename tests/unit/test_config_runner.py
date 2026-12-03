@@ -110,3 +110,22 @@ def test_report(tmp_path):
     assert "task: delay-line" in text and "generations 4" in text and "held-out" in text
     out = plot(r.rec.path)
     assert os.path.getsize(out) > 1000
+
+
+def test_tone_analog_full_run_in_sim(tmp_path):
+    c = {
+        "name": "ta",
+        "seed": 1,
+        "mode": {"name": "thompson"},
+        "task": {
+            "name": "tone-analog",
+            "params": {"blocks": 1, "seg_us": 20000, "settle_us": 1000, "heldout_blocks": 2},
+        },
+        "algorithm": {"name": "thompson_ga", "params": {"pop": 4}},
+        "backend": {"name": "sim", "params": {"tone_hz": 50000}},
+        "budget": {"generations": 2},
+        "validate_every": 1,
+    }
+    cfg = load_config(write(tmp_path, c), [f"recorder.root={tmp_path}"])
+    s = Runner.start(cfg, log=lambda s: None).run()
+    assert s["generations"] == 2 and "heldout" in s

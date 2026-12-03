@@ -1,0 +1,11 @@
+# First bgm hardware evolution run (rollout 2026-12-03): seq-detect 10 (falling edge) on board C, core arm
+# (own/0 inputs + pin gene), microbial ring GA, stream firmware at 1 MHz. Every bitstream passes S3 + S4.
+name: hw-seq10-fabric8-core
+seed: 20261203
+mode: {name: twoin, params: {preset: fabric8, inputs: news_own_zero, output: pin_gene}}
+task: {name: seq-detect, params: {pattern: "10"}}
+algorithm: {name: microbial, params: {pop: 32, radius: 2, infection: 0.5, flips: 2.0}}
+backend: {name: stream, params: {hz: 1000000, workers: 2}}
+boards: {serials: [0DD72323B12CBB01], strategy: pool}
+budget: {wall_hours: 3, stop_when_solved: true}
+validate_every: 25

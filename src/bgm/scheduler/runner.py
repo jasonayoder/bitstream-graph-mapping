@@ -90,7 +90,7 @@ class Runner:
 
     def validate(self, genome) -> dict:
         evs = self.backend.evaluate([genome], self.heldout)
-        sc = self.task.heldout_score(self.heldout, evs[0].outs)
+        sc = self.task.heldout_evaluation(self.heldout, evs[0])
         return {
             "generation": self.alg.generation,
             "fitness": sc.fitness,
