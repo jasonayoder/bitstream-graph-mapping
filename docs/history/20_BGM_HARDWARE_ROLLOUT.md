@@ -56,6 +56,11 @@ loops likely settle into a stable state on silicon, or the oscillation never rea
 5 seeds: held-out 0.942, 0.498, 0.942, 0.500, 0.942 (3/5 reach 0.94, 2/5 stay at chance; none ≥ 0.95). Hardware seed
 20261203: 0.837. A second hardware seed (20261204) started 13:18 on board C (`runs/hw-seq10-s2.log`).
 
+**Second hardware seed (20261204, 13:18–16:20, board C):** 411 generations, held-out 0.490 (best 0.518): stuck at
+chance like the two failing sim seeds; health PASS (`results/2026-12-03_hw_seq10_fabric8_core_s2/`). Tally at the
+same budget: hardware 1/2 seeds leave chance (0.837), sim 3/5 reach 0.942. **Third hardware run (seed 20261205, which
+reaches 0.942 in sim) started 16:25, 5.5 h wall budget** (`runs/hw-seq10-s3.log`).
+
 Memory stayed at ~7 GB used, 23.6 GB available throughout; no segfaults. Fix found on the way: the hardware
 backend's verifier pool now uses `forkserver` (fork from the threaded iCEFARM client could deadlock).
 Per-stage records: `results/hw_references.jsonl`.
