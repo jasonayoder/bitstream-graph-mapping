@@ -17,6 +17,7 @@ CASES = [
     ("debounce", {"m": 2}, OWN0),
     ("debounce", {"m": 3}, NEWS),
     ("debounce", {"m": 3}, OWN0),
+    *[("tone-discrim", {"target": T}, m) for T in (2, 4, 8) for m in (NEWS, OWN0)],
 ]
 
 

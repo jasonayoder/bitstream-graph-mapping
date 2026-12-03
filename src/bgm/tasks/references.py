@@ -129,7 +129,41 @@ def debounce(mode, m: int = 2) -> list[int]:
     return fb.genome()
 
 
-REFERENCES = {"delay-line": delay_line, "seq-detect": seq_detect, "pulse-counter": pulse_counter, "debounce": debounce}
+def tone_discrim(mode, target: int = 8) -> list[int]:
+    """Period detector for target T (D = T/2 <= 5): c = x(t) XOR x(t-D) is always 1 for period T, always 0 for periods
+    dividing D, and 1 only in runs of D for longer periods; output = AND of c over the last D + 1 cycles.
+    Register chain R1..R(D+1) on row 0 (R1 = x(t) after edge t), copies of R1 on row 1, c at (D+1, 1), copies of c on
+    row 2, AND accumulator Q1..QD on row 3 (Qk = c(t-1) & ... & c(t-k)), y = c AND QD at (D+2, 3)."""
+    D = int(target) // 2
+    if D < 1 or D > 5 or 2 * D != int(target) or mode.W < D + 3 or mode.H < 4:
+        raise NotImplementedError("tone-discrim reference: target period 2, 4 or 8 (16 does not fit 8x8)")
+    BUF, XOR, AND = 0b1010, 0b0110, 0b1000
+    fb = _Fabric(mode)
+    for u in range(1, D + 2):
+        fb.set((u, 0), "W", "W", BUF, reg=1)  # R_u = x(t - u + 1) after edge t
+    fb.set((1, 1), "S", "S", BUF)  # copy of R1
+    for u in range(2, D + 1):
+        fb.set((u, 1), "W", "W", BUF)
+    fb.set((D + 1, 1), "S", "W", XOR)  # c = R(D+1) XOR R1
+    fb.set((D + 1, 2), "S", "S", BUF)  # copies of c
+    for u in range(D, 1, -1):
+        fb.set((u, 2), "E", "E", BUF)
+    fb.set((D + 2, 2), "W", "W", BUF)
+    fb.set((2, 3), "S", "S", BUF, reg=1)  # Q1 = c(t-1)
+    for u in range(3, D + 2):
+        fb.set((u, 3), "S", "W", AND, reg=1)  # Q_k = c(t-1) & Q_(k-1) delayed
+    fb.set((D + 2, 3), "S", "W", AND)  # y = c AND QD
+    fb.to_far_corner((D + 2, 3))
+    return fb.genome()
+
+
+REFERENCES = {
+    "tone-discrim": tone_discrim,
+    "delay-line": delay_line,
+    "seq-detect": seq_detect,
+    "pulse-counter": pulse_counter,
+    "debounce": debounce,
+}
 
 
 def reference(task, mode) -> list[int] | None:

@@ -50,8 +50,11 @@ model; `seed_references: true` puts it in the first population). Mode `twoin` wi
 | `pulse-counter` k ≤ 4 | synchronous counter: staircase of registered XOR stages (own input) with AND carries | news_own_zero |
 | `debounce` m = 2 | y' = maj(x(t), x(t−1), y) via state z = y ⊕ x(t−1): z' = ¬z ∧ (x ⊕ x(t−1)), y = z ⊕ x(t−1) | news_own_zero |
 | `debounce` m = 3 | y = z ⊕ x(t); d1 = x(t) ⊕ x(t−1), d2 = x(t−1) ⊕ x(t−2); z' = (d1 ∨ d2) ∧ (z ⊕ d1) (16 nodes, no own input) | news, news_own_zero |
+| `tone-discrim` T = 2, 4, 8 | c = x(t) ⊕ x(t − T/2) (1 for the target period, 0 for periods dividing T/2, runs of T/2 for longer ones); output = AND of c over the last T/2 + 1 cycles (register chain + registered AND accumulator) | news, news_own_zero |
 
-Not yet: `debounce` m ≥ 4, `tone-discrim`.
+The user's suite lists no reference for seq-detect 1101/11010, pulse counter 3 at 8×8 or tone-discrim; bgm has
+model-verified ones for all of them (hardware check pending). Not yet: debounce m ≥ 4, tone-discrim T = 16 (needs
+a larger grid).
 
 **Pulse counter and episodes:** a stream is played after one zero start, so registers cannot be reset between
 episodes on hardware. `reset: stream` (default) counts from the start of the stream; `reset: episode` (the user's

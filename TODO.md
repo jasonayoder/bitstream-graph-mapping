@@ -169,7 +169,7 @@ Hardware: 8 x pico2-ice (RP2350B + iCE40UP5K), on USB hubs, `/dev/ttyACM0-7`. Ho
 - [ ] **Host RAM fault (2026-12-02):** user: memtest86+ + replace the failing module; then `tools/memchk.py 12` = 0, health checks, decide which runs restart (docs/history/19). After a reboot: `tools/icefarm_up.sh --go`.
 - [x] M2 chip/route/phenotype core: chip, route, pack, phenotype model, verifier (14 slow tests vs legacy + variants).
 - [x] M3 modes: `twoin` (own/0, pin gene, full fabric), `thompson` (= legacy), `onein`, `zigzag`, `alt4` (one island, dead-end). Later: torus/folded layouts and RAM crossings for the 4-input modes.
-- [x] M4 tasks: digital suite + analog tone task + sim backend; references: delay line, seq-detect (≤ 7), pulse counter (k ≤ 4, own input), debounce m = 2 (own input) and m = 3. Open: debounce m ≥ 4, tone-discrim reference.
+- [x] M4 tasks: digital suite + analog tone task + sim backend; references: delay line, seq-detect (≤ 7), pulse counter (k ≤ 4, own input), debounce m = 2 (own input) and m = 3, tone-discrim T = 2/4/8. Open: debounce m ≥ 4, tone-discrim T = 16.
 - [x] M5: GA family + QD + recorder + runner + CLI (`run/resume/validate/report/list/info`); pool/per-board. Open (optional): async QD scheduling.
 - [~] M6: stream/tone backends + fake-client tests + hardware stages written (tests/hw); running them waits for the RAM fix.
 - [~] M7: stream2 firmware (multi-output `outs=`, `temp_c`) built + host/offline tests; image bmc/icefarm:v2-tone5-stream2 built, NOT applied (patches/icefarm_stream2/APPLY.md); H6 waits for the RAM fix.
