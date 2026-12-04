@@ -1,0 +1,10 @@
+{
+ "bgm": "0.1.0.dev0",
+ "git": "e126e2bcae90ce22257e1e8efd533d622244d0c0",
+ "python": "3.12.11",
+ "host": "yatima",
+ "numpy": "2.5.5",
+ "deap": "1.4",
+ "ribs": "0.12.2",
+ "started": "2026-12-03T16:19:32"
+}

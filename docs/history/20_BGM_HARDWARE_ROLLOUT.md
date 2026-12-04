@@ -61,6 +61,27 @@ chance like the two failing sim seeds; health PASS (`results/2026-12-03_hw_seq10
 same budget: hardware 1/2 seeds leave chance (0.837), sim 3/5 reach 0.942. **Third hardware run (seed 20261205, which
 reaches 0.942 in sim) started 16:25, 5.5 h wall budget** (`runs/hw-seq10-s3.log`).
 
+**Third hardware seed (20261205, 16:25–21:55, board C):** 750 generations, 10,810 evaluations; held-out 0.942 from
+generation 50 on (train 0.946 plateau) — the same value as the sim run of this seed; not solved (< 0.95); health PASS
+(`results/2026-12-03_hw_seq10_fabric8_core_s3/`).
+
+## Final summary (2026-12-03 22:20)
+- **All hardware implementations of the plan pass on real boards:** H0–H14 + H6 (every mode = model; full fabric with
+  RAM crossings; all 63 pin-gene routes; tone controls clocked and clockless; analog task through the runner; pool,
+  per-board, resume, MAP-Elites), all 11 reference circuits held-out 1.0 on hardware, stream2 firmware applied (M7)
+  with multi-output + temperature verified.
+- **Hardware = model** for every genome whose model settles (718/718 sampled); model-"oscillating" elites are
+  repeatable on hardware and across boards.
+- **seq-detect 10, core arm, microbial, same budget:** hardware seeds 0.837 / 0.490 / 0.942 (third with 2× budget);
+  sim seeds 0.942 / 0.498 / 0.942 / 0.500 / 0.942. Same picture on both: a run either reaches a ~0.94 plateau or stays
+  at chance; nobody reached 0.95 in this budget. The sim-successful seed was also successful on hardware.
+- Fixes found by hardware testing: runner held-out step for analog tasks; iCEFARM multi-serial `extend` returns one
+  row (workaround: per board); forkserver verifier pool (scripts need a `__main__` guard).
+- Host: no segfault since 2026-12-02 01:29 under the low-memory regime (~7.5 GB used); the RAM fault is still
+  unresolved (memtest86+ pending). Legacy runs r2c/r2n/d8a remain stopped (user decision, M8).
+- Suggested next steps: a plateau-breaking change for seq-detect 10 (larger population, MAP-Elites, or the
+  oscillation penalty in sim followed by hardware confirmation); the remaining suite tasks on hardware; M8.
+
 Memory stayed at ~7 GB used, 23.6 GB available throughout; no segfaults. Fix found on the way: the hardware
 backend's verifier pool now uses `forkserver` (fork from the threaded iCEFARM client could deadlock).
 Per-stage records: `results/hw_references.jsonl`.

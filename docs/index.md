@@ -15,9 +15,10 @@ changes. Task families: Thompson-style **analog tone discrimination** and the us
   [history/19](history/19_HOST_RAM_FAULT.md) (12 segfaults in unrelated programs 01:25–01:29, user-space test:
   corrupted words only at ~19 GB in use; none since). Waiting for the user: memtest86+, module replacement, then
   `tools/memchk.py 12` = 0. iCEFARM is up and idle (all 8 boards `available`).
-- **Hardware rollout (2026-12-03, user-approved, low memory, board C):** H0–H4 and H7 PASS — every bgm mode equals
-  the model on hardware; all 11 reference circuits score 1.0 on hardware; the evolved seq-detect 1101 genome scores
-  0.974 on hardware = sim ([history/20](history/20_BGM_HARDWARE_ROLLOUT.md)).
+- **Hardware rollout done (2026-12-03, user-approved, low memory):** H0–H14 + H6 PASS — every bgm mode and backend
+  works on hardware and equals the model (718/718 settling genomes); all 11 reference circuits score 1.0 on hardware;
+  stream2 image applied (M7). Hardware evolution, seq-detect 10: seeds 0.837 / 0.490 / 0.942 vs sim 3/5 at 0.942
+  (plateau below 0.95). Details: [history/20](history/20_BGM_HARDWARE_ROLLOUT.md).
 - **After a reboot:** bring iCEFARM back with `tools/icefarm_up.sh --go` → [iCEFARM startup](guide/icefarm-startup.md).
 - **bgm v1** (package `src/bgm/`, [using bgm](guide/using-bgm.md), [architecture](reference/architecture.md)):
 
