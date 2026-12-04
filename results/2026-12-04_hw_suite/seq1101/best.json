@@ -1,0 +1,15 @@
+{
+ "genome": "712:fb6e74dd9d17fe83e5eddb7bc8cab17fbcb8ebcc89d343a74b48e71c3a7eb4a824b057058a1939202f56ca650422e380a53684c35ceeb28e051123a91beca7824b6660ca6c2ac41ddf4021c0ce378724c165696eae30fd7933",
+ "train": 0.8544,
+ "heldout": {
+  "generation": 32,
+  "fitness": 0.856585043017869,
+  "balanced_accuracy": 0.856585043017869,
+  "solved": false,
+  "genome": "712:fb6e74dd9d17fe83e5eddb7bc8cab17fbcb8ebcc89d343a74b48e71c3a7eb4a824b057058a1939202f56ca650422e380a53684c35ceeb28e051123a91beca7824b6660ca6c2ac41ddf4021c0ce378724c165696eae30fd7933",
+  "info": {
+   "serial": "800CE6BD9F87C6F5",
+   "temp_c": 28.8
+  }
+ }
+}

@@ -1,0 +1,45 @@
+name: hw-suite-delay8-microbial128
+seed: 20261204
+mode:
+  name: twoin
+  params:
+    inputs: news_own_zero
+    output: pin_gene
+    preset: fabric8
+task:
+  name: delay-line
+  params:
+    d: 8
+algorithm:
+  name: microbial
+  params:
+    flips: 2.0
+    infection: 0.5
+    pop: 128
+    radius: 2
+backend:
+  name: stream
+  params:
+    workers: 2
+budget:
+  generations: null
+  evaluations: null
+  wall_hours: 2.5
+  stop_when_solved: true
+descriptors: []
+clocked: true
+seed_references: false
+validate_every: 25
+schedule: sync
+boards:
+  serials:
+  - 34F650D6EEA51406
+  strategy: pool
+recorder:
+  root: runs
+  checkpoint_every: 1
+  record_evaluations: true
+oscillation:
+  policy: keep
+  value: 0.0
+notes: ''
