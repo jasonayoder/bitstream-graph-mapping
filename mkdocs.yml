@@ -14,6 +14,7 @@ nav:
       - Starting iCEFARM: guide/icefarm-startup.md
   - Reference:
       - Architecture: reference/architecture.md
+      - J3 wiring evidence: reference/j3-wiring-evidence.md
   - Decisions:
       - "0001 bgm v1": decisions/0001-bgm-v1.md
   - History:
