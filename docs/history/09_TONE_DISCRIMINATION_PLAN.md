@@ -297,6 +297,9 @@ checks 2/2. A pin-35 negative test was deliberately NOT run on hardware: the RP2
   readouts on the same circuits.
 
 ### 11.1 Wiring procedure (board C47D0549D1C3DCA2 only)
+Annotated pinout (wires ①–③ and keep-clear pins): [figures/pico2ice_J3_wiring.png](../figures/pico2ice_J3_wiring.png)
+(SVG: `docs/figures/pico2ice_J3_wiring.svg`, based on the user's pinout drawing).
+
 Location (manufacturing position file + assembly drawing): with the component side up and USB-C at
 the bottom, **J3 is the row of 2×20 holes along the right-hand long edge**; **pin 1 is at the end away
 from USB-C** (chamfered corner of the outline; usually a square pad). Odd pins form one column (the one
