@@ -15,6 +15,10 @@ the suite (`seed: 20261204`). Pulse counters are scored at the pin (no node trac
 | seq-detect 1101 | F | 1,910 | 0.857 | no | |
 | seq-detect 11010 | G | 1,910 | 0.753 | no | |
 | debounce m = 2 | H | 1,910 | 0.900 | no | partial-credit level noted by the suite (copying the input late ≈ 0.90) |
+| pulse counter k = 1 (pin scoring) | C | 2,429 | 0.501 | no | at chance |
+| seq-detect 101 | E | 2,429 | 0.881 | no | |
+| pulse counter k = 2 (pin scoring) | F | 2,429 | 0.492 | no | at chance |
+| pulse counter k = 3 (pin scoring) | G | 2,429 | 0.506 | no | at chance (pin-only scoring gives no credit for partial counters, as the suite notes) |
 
 Throughput: five parallel runs share the host CPU (compile + S3/S4 per bitstream), so each run reached only ~1,900
 evaluations in 2.5 h (one board alone: ~5,900 in 3 h). All health checks PASS; no segfaults; ~10 GB memory used.
@@ -35,7 +39,9 @@ evaluations in 2.5 h (one board alone: ~5,900 in 3 h). All health checks PASS; n
 |---|---|---|---|
 | microbial pop 128 | **1.000**, 0.942, 0.942 | 0.961 | **1/3** |
 | microbial pop 32 | 0.942, 0.498, 0.942 | 0.794 | 0/3 |
-| MAP-Elites (descriptors: output duty, toggle rate) | pending | | |
+| MAP-Elites (descriptors: output duty, toggle rate) | 0.942, 0.490, 0.498 | 0.643 | 0/3 |
 
 First evidence: the plateau **can** be passed — with population 128 and a ~7× larger budget (1 of 3 seeds solved).
-Structure-based QD descriptors do not help at all on this task.
+Structure-based QD descriptors do not help at all on this task; behaviour descriptors (duty, toggle rate) do no
+better than the microbial GA at the same budget. **Decision:** no QD hardware follow-up; the lever that worked is
+population 128 with a larger budget (≈ 40,000 evaluations ≈ 18 h on one board — after the planned reboot).
