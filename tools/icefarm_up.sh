@@ -14,11 +14,12 @@ REPO=$(cd "$(dirname "$0")/.." && pwd)
 # The applied worker image is defined by this override (keep in sync with docs/guide/icefarm-startup.md):
 ICEFARM_OVERRIDE=${ICEFARM_OVERRIDE:-$REPO/patches/icefarm_stream2/compose.override.stream2.yml}
 C="docker compose -p icefarm -f $ICEFARM_DIR/compose.yml -f $ICEFARM_OVERRIDE"
-SERIALS="C47D0549D1C3DCA2 EFB54F1CAC02552B 0DD72323B12CBB01 776AD2A4E188A95A 34F650D6EEA51406 800CE6BD9F87C6F5 B6E59229BFBEB098 BD034A15C6F8EA5C"
+SERIALS="C47D0549D1C3DCA2 EFB54F1CAC02552B 0DD72323B12CBB01 776AD2A4E188A95A 34F650D6EEA51406 800CE6BD9F87C6F5 B6E59229BFBEB098 BD034A15C6F8EA5C 28D025075881B72E"
+NB=$(echo $SERIALS | wc -w)   # boards expected (9 since 2026-12-05: board I, analog-wired)
 MODE=start; GO=0; HEALTH=0
 for a in "$@"; do case $a in --go) GO=1;; --health) HEALTH=1;; --compose) MODE=compose;; *) echo "unknown option $a"; exit 2;; esac; done
 
-echo "== boards on USB: $(ls /dev/ttyACM* 2>/dev/null | wc -l) serial ports, $(lsusb | grep -c 2e8a:) RP2350 devices (expect 8 and 8)"
+echo "== boards on USB: $(ls /dev/ttyACM* 2>/dev/null | wc -l) serial ports, $(lsusb | grep -c 2e8a:) RP2350 devices (expect $NB and $NB)"
 systemctl is-active --quiet docker || { echo "docker is not running: sudo systemctl start docker"; exit 1; }
 echo "== containers"
 docker ps -a --filter name=icefarm- --format '   {{.Names}}\t{{.Image}}\t{{.Status}}'
@@ -28,15 +29,15 @@ have=$(docker inspect -f '{{.Config.Image}}' icefarm-worker-1 2>/dev/null || ech
 [ "$have" = "$want" ] || echo "!! worker container image ($have) differs from the override ($want): check before starting"
 
 wait_ready() {
-  echo "== waiting for the worker (8 ReadyState boards and 8 devices available, max 5 min)"
+  echo "== waiting for the worker ($NB ReadyState boards and $NB devices available, max 5 min)"
   local since=$1 n=0 a=0
   for i in $(seq 1 100); do
     n=$(docker logs --since "$since" icefarm-worker-1 2>&1 | grep -c "state is now ReadyState")
     a=$(docker exec icefarm-db-1 psql -U postgres -p 5433 -At -c "select count(*) from device where device_status='available';" 2>/dev/null || echo 0)
-    [ "$n" -ge 8 ] && [ "${a:-0}" -ge 8 ] && break
+    [ "$n" -ge $NB ] && [ "${a:-0}" -ge $NB ] && break
     sleep 3
   done
-  echo "ReadyState lines since start: $n (expect 8); devices available: $a (expect 8)"
+  echo "ReadyState lines since start: $n (expect $NB); devices available: $a (expect $NB)"
   docker exec icefarm-db-1 psql -U postgres -p 5433 -At -c "select id, device_status from device order by id;"
 }
 

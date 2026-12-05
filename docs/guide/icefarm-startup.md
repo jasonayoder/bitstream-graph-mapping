@@ -70,6 +70,17 @@ tools/icefarm_up.sh --compose --go     # compose up -d --no-build --pull never
 - A stale reservation from a killed client blocks a board for up to 1 h; it shows as `reserved` in the device
   table. Ending it: `BaseAPI.end` from the client package, or wait for the lease to expire.
 
+## Adding a board / foreign boards on the hub (2026-12-05)
+- The worker only adopts devices whose udev `ID_MODEL` is `RP2350` (bootloader), `Pico` (iCEFARM firmware) or `pico-ice`
+  (`iCEFARM/src/icefarm/utils/dev.py`). A new pico2-ice with tinyVision's factory firmware (`1209:b1c0`
+  "Board_in_FS_mode") is ignored: hold its BOOT button (SW1) while plugging it in; the worker flashes the default
+  firmware and adds it to the device table (board I, 28D025075881B72E, was added this way).
+- **Do not plug an RP2040 pico-ice into this host while the worker runs:** its `pico-ice` model name is accepted, the
+  worker reboots it into the RP2040 bootloader and tries to flash the RP2350 firmware, which times out → `broken`
+  (happened 2026-12-05 with DE644812475F3937; flash not written). Unplug it; delete its row from the `device` table if
+  wanted (`docker exec icefarm-db-1 psql -U postgres -p 5433 -c "delete from device where id='<serial>'"`).
+- Boards not based on an RP2350 (e.g. iCEBreaker, FTDI `0403:6010`) are ignored by the worker.
+
 ## Optional: start automatically at boot (not done — user decision)
 `docker update --restart unless-stopped icefarm-db-1 icefarm-control-1 icefarm-worker-1` would make Docker start
 them at boot. Not applied: after a crash or power loss the boards should be checked before the worker
