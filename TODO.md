@@ -179,6 +179,7 @@ Hardware: 8 x pico2-ice (RP2350B + iCE40UP5K), on USB hubs, `/dev/ttyACM0-7`. Ho
 - [x] Hardware check of the evolved seq-detect 1101 genome: 0.974 on hardware = sim (2026-12-03).
 - [x] Oscillation policy option (`oscillation: {policy: penalize, value: …}`, sim). Settled genomes: hardware = model (718/718).
 - [x] Re-test oscillating elites on hardware: seq10 elites repeatable 3× on C and = on E (2026-12-03). Larger sample / other tasks: open.
+- [ ] Add the analog-wired 9th board to iCEFARM (user, 2026-12-05): meter checks (27–~1 ≈ 0 Ω; 27–26, ~1–G, 26/~1–shell open), plug in, worker flashes default firmware; then add its serial to `tools/icefarm_up.sh` (SERIALS, the 8-board counts) and docs/index Boards, and run the ADC1 readout check (const0 ≈ 0 mV, const1 ≈ 3300 mV, toggle ≈ 1650 mV; before wiring ~44 mV noise).
 - [ ] Multi-seed hardware vs sim comparison (one seed each so far: seq10 hw 0.837, sim 0.942).
 - [ ] d8a: stopped at gen 119 (best 0.517) by the RAM fault; restart or replace with a bgm run (user decision).
 - [x] Git: repo pushed to github.com/jasonayoder/bitstream-graph-mapping-claude (2026-12-01).
