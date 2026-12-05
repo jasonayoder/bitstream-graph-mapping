@@ -71,6 +71,7 @@ All eight are in the iCEFARM worker; **none is in use** (runs stopped for the RA
 | C | 0DD72323B12CBB01 | mode-1 hardware tests, r2c re-test |
 | D | 776AD2A4E188A95A | d8a (digital delay line, `stream`) until 01:29, checkpoint gen 119 |
 | E–H | 34F650D6EEA51406, 800CE6BD9F87C6F5, B6E59229BFBEB098, BD034A15C6F8EA5C | unused (allowed for bgm, decision 24) |
+| (9th, new) | to be added 2026-12-05 | **analog-wired board**: right-angle 2×6 header soldered on J3 rows 27/26 … ~1/G, wire J3-9 (ICE_27) → J3-19 (ADC1); integrator not fitted yet ([wiring](figures/pico2ice_J3_wiring.png)) |
 
 Worker image: **`bmc/icefarm:v2-tone5-stream2`** since 2026-12-03 04:18 (states `pulsecount`, `pulsecount_v2`, `tone`,
 `stream` = stream2 firmware: multi-output `outs=`, `temp_c`); rollback `v2-tone5-stream1`.
