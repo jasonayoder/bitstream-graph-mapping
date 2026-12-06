@@ -380,7 +380,7 @@ def cmd_auto(a):
         ct.save_plan(scope="confirm", levels=a.levels)
         ct.open()
         try:
-            run_individuals(ct, todo, a.seed + 2, sham_every=5)
+            run_individuals(ct, todo, a.seed + 2, sham_every=3)  # many shams: the effect floor matters most here
         finally:
             ct.close()
     write_report(a.out)

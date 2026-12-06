@@ -1,0 +1,26 @@
+{
+ "flagged": [
+  "conn_6_1_A",
+  "node_5_1_c1",
+  "node_5_1_c0",
+  "node_5_0_c1",
+  "conn_6_3_B",
+  "conn_5_2_A",
+  "conn_6_1_B",
+  "node_5_0_c0",
+  "node_5_2_c1",
+  "node_5_3_c0",
+  "conn_5_1_A",
+  "node_6_1_c0",
+  "node_6_1_c1",
+  "conn_5_0_A",
+  "node_5_2_c0",
+  "group_unconnected_c0"
+ ],
+ "negative_controls": [
+  "group_unconnected_c1",
+  "node_6_3_c1",
+  "conn_5_1_B",
+  "node_5_3_c1"
+ ]
+}

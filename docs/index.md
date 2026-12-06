@@ -25,6 +25,9 @@ changes. Task families: Thompson-style **analog tone discrimination** and the us
 - **Input-free, clockless VarMax (2026-12-05/06, board I):** tone2 firmware (`tonesrc=none` + ADC1 variance), `no_input`
   layout; 3 h microbial run: best circuit re-measured 767–776 counts (fitness ≈ 0.19, repeatable), an 8-node
   autonomous oscillator ([history/22](history/22_VARMAX_INPUT_FREE.md)).
+- **Ablation (2026-12-06):** `tools/ablation.py auto` (no agent needed; twoin + thompson; varmax, tone and digital
+  tasks). VarMax oscillator: besides the 2 core nodes, 4 logically dead components change it by 8–12 % and 4 by ≈ 1 %
+  (all wired to the core); 56 unconnected nodes: nothing reliable ([history/23](history/23_ABLATION_VARMAX.md)).
 - **After a reboot:** bring iCEFARM back with `tools/icefarm_up.sh --go` → [iCEFARM startup](guide/icefarm-startup.md).
 - **bgm v1** (package `src/bgm/`, [using bgm](guide/using-bgm.md), [architecture](reference/architecture.md)):
 
