@@ -52,7 +52,8 @@ containers are gone: [iCEFARM startup](icefarm-startup.md).
 ## iCEFARM worker changes
 | Image | State |
 |---|---|
-| `bmc/icefarm:v2-tone5-stream2` | **applied** 2026-12-03 04:18 (override `patches/icefarm_stream2/compose.override.stream2.yml`; stream2 firmware: `outs=`, `temp_c`) |
+| `bmc/icefarm:v2-tone5-stream2-tone2` | **applied** 2026-12-05 (override `patches/icefarm_tone2/compose.override.tone2.yml`): stream2 + tone2 firmware (`tonesrc=none`, ADC1 variance) |
+| `bmc/icefarm:v2-tone5-stream2` | rollback (override `patches/icefarm_stream2/compose.override.stream2.yml`) |
 | `bmc/icefarm:v2-tone5-stream1` | rollback (override `patches/icefarm_pulsecount_v2/compose.override.stream.yml`) |
 | `bmc/icefarm:v2-tone5` and `rollback-*` | rollback chain (`patches/icefarm_pulsecount_v2/APPLY.md`) |
 

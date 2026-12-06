@@ -61,6 +61,7 @@ class TwoIn(Mode):
         out_node=None,
         edge_const: int = 0,
         clamp_input: bool = False,
+        no_input: bool = False,
         inputs: str = "news",
         input_codes=("N", "S", "E", "W", "own", "0", "0", "0"),
         output: str = "fixed",
@@ -72,6 +73,9 @@ class TwoIn(Mode):
             in_node, out_node, clamp_input = (0, 0), out_node or (n - 1, n - 1), True
         elif preset is not None:
             raise ValueError(f"unknown preset {preset!r}")
+        self.no_input = bool(no_input)
+        if self.no_input:  # input-free experiments (e.g. variance maximisation): no pin-26 route, nothing clamped
+            clamp_input = False
         self.cols = tuple(cols)
         self.rows = tuple(rows) if rows is not None else tuple(range(1, 31))
         self.W, self.H = len(self.cols), len(self.rows)
@@ -105,6 +109,7 @@ class TwoIn(Mode):
             "out_node": self.out_node if self.output == "fixed" else None,
             "edge_const": self.edge_const,
             "clamp_input": self.clamp_input,
+            "no_input": self.no_input,
             "inputs": self.inputs,
             "codes": self.codes,
             "output": self.output,
@@ -131,7 +136,7 @@ class TwoIn(Mode):
         for d, (du, dv) in DV.items():
             nu, nv = u + du, v + dv
             out[d] = ("node", (nu, nv)) if 0 <= nu < self.W and 0 <= nv < self.H else None
-        if (u, v) == self.in_node:
+        if (u, v) == self.in_node and not self.no_input:
             out[self.input_face()] = ("input", None)
         return out
 
@@ -305,7 +310,10 @@ class TwoIn(Mode):
         fixed, switches = self._route_crossings(ic, log)
         pins = pin_locations()
         bx, by = self.tile(*self.in_node)
-        k, in_path = route_from_pin(ic, pins[IN_PIN], (bx, by, self.buf_lc))
+        if self.no_input:
+            k, in_path = None, []
+        else:
+            k, in_path = route_from_pin(ic, pins[IN_PIN], (bx, by, self.buf_lc))
         out_routes = {}
         if self.output == "fixed":
             ox, oy = self.tile(*self.out_node)
@@ -426,7 +434,7 @@ class TwoIn(Mode):
             dff = bool(n["reg"]) and clocked
             rows[r][c] = "1" if dff else "0"
             netlist[(tl[0], tl[1], lc)] = {"lut": table, "dff": dff, "pins": drivers}
-            if (u, v) == self.in_node:
+            if (u, v) == self.in_node and not self.no_input:
                 bl, kin = self.buf_lc, template["in_k"]
                 tb = sum(1 << kk for kk in range(16) if (kk >> kin) & 1)
                 for kk in range(16):

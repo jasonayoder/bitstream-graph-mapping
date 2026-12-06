@@ -63,3 +63,43 @@ def test_sim_pipeline_wire_and_constant():
     sw, sc = t.score_evaluation(stim, wire), t.score_evaluation(stim, const)
     # a wire copies both tones (duty 0.5 each) and a constant does not separate: neither discriminates
     assert abs(sw.metrics["diff"]) < 0.05 and sc.metrics["diff"] == 0
+
+
+def test_varmax_task_and_config(tmp_path):
+    import yaml
+
+    from bgm.backends.base import Evaluation
+    from bgm.config import load_config
+
+    t = get_task("varmax")
+    st = t.stimulus("train", 1, 0)
+    sc = t.score_evaluation(st, Evaluation(None, None, True, {"variance": 409.5}))
+    assert sc.fitness == pytest.approx(0.1) and sc.metrics["variance_counts"] == 409.5
+    base = {
+        "name": "v",
+        "mode": {"name": "twoin", "params": {"preset": "fabric8"}},
+        "task": {"name": "varmax"},
+        "algorithm": {"name": "microbial"},
+        "budget": {"generations": 1},
+        "boards": {"serials": ["X"]},
+    }
+    p = tmp_path / "c.yaml"
+    p.write_text(yaml.safe_dump(dict(base, backend={"name": "varmax"})))
+    assert load_config(str(p)).backend.name == "varmax"
+    for bad in (
+        dict(base, backend={"name": "sim"}),
+        dict(base, backend={"name": "stream"}),
+        dict(base, task={"name": "delay-line"}, backend={"name": "varmax"}),
+    ):
+        p.write_text(yaml.safe_dump(bad))
+        with pytest.raises(ValueError):
+            load_config(str(p))
+
+
+def test_varmax_stimulus_header():
+    t = get_task("varmax", seg_us=150000, settle_us=50000, vdec=10)
+    st = t.stimulus("train", 1, 0)
+    assert st.kind == "varmax"
+    h = st.header(clocked=False)
+    assert h.startswith("T clk=0 ") and "tonesrc=none" in h and "vdec=10" in h and "settle_us=50000" in h
+    assert h.endswith("seq=A150000\n")

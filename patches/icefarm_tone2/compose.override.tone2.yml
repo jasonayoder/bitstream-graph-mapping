@@ -1,0 +1,8 @@
+# Worker with stream2 (`stream`) and tone2 (`tone`) firmware (bgm 2026-12-05). Rollback: ../icefarm_stream2/compose.override.stream2.yml
+services:
+  worker:
+    image: bmc/icefarm:v2-tone5-stream2-tone2
+    environment:
+      ICEFARM_PULSE_COUNT_V2: src/icefarm/worker/firmware/pulse_count_v2/pulse_count_v2.uf2
+      ICEFARM_TONE: src/icefarm/worker/firmware/tone/tone.uf2
+      ICEFARM_STREAM: src/icefarm/worker/firmware/stream/stream.uf2

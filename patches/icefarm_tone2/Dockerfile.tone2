@@ -1,0 +1,6 @@
+# Thin overlay on bmc/icefarm:v2-tone5-stream2 (bgm, 2026-12-05): the `tone` state flashes the tone2 firmware
+# (tone_fw + tonesrc=none for input-free experiments + per-segment ADC1 variance), parser knows the two new fields.
+# Rollback = patches/icefarm_stream2/compose.override.stream2.yml (v2-tone5-stream2).
+FROM bmc/icefarm:v2-tone5-stream2
+COPY ToneState.py /usr/local/app/src/icefarm/worker/device/state/reservable/ToneState.py
+COPY tone2.uf2 /usr/local/app/src/icefarm/worker/firmware/tone/tone.uf2

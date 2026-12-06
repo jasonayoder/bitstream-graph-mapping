@@ -105,8 +105,20 @@ class RunConfig(_Strict):
             set(d.needs) & {"outs", "trace"} for d in get_descriptors(self.descriptors)
         ):
             raise ValueError("analog tasks have no output stream: use genome-based descriptors only")
+        if (_T[self.task.name].kind == "varmax") != (self.backend.name == "varmax") and not (
+            _T[self.task.name].kind == "varmax" and self.backend.name == "tone"
+        ):
+            raise ValueError("the varmax task runs on the tone (tone2 firmware) or varmax backend only")
+        if _T[self.task.name].kind == "varmax" and any(
+            set(d.needs) & {"outs", "trace"} for d in get_descriptors(self.descriptors)
+        ):
+            raise ValueError("varmax has no output stream: use genome-based descriptors only")
         if _T[self.task.name].kind == "analog" and self.backend.name == "stream":
             raise ValueError("analog tasks need the tone backend (or sim)")
+        if _T[self.task.name].kind == "varmax" and self.clocked and self.backend.name == "tone":
+            import warnings
+
+            warnings.warn("varmax with clocked: true is for testing only", stacklevel=2)
         if _T[self.task.name].kind == "digital" and self.backend.name == "tone":
             raise ValueError("digital tasks need the stream backend (or sim)")
         if self.schedule == "async" and not alg.uses_measures:

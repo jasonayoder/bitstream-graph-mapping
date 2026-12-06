@@ -1,0 +1,12 @@
+# Variance maximisation, input-free and clockless (the user's experiment, 2026-12-05) on the analog-wired board I.
+# tone2 firmware (`tone` state, tonesrc=none): ADC1 variance of FPGA pin 27, 10 kS/s, 100 ms scored per evaluation.
+name: hw-varmax-fabric8-noinput-clockless
+seed: 20261205
+mode: {name: twoin, params: {preset: fabric8, inputs: news_own_zero, output: pin_gene, no_input: true}}
+task: {name: varmax, params: {seg_us: 200000, settle_us: 100000, vdec: 25}}
+clocked: false
+algorithm: {name: microbial, params: {pop: 32, radius: 2, infection: 0.5, flips: 2.0}}
+backend: {name: tone, params: {workers: 2}}
+boards: {serials: [28D025075881B72E], strategy: pool}
+budget: {wall_hours: 3}
+validate_every: 25

@@ -71,9 +71,10 @@ def _make_client(state: str, url: str, name: str, logger):
 
     class _Client(BatchClient):
         def reserve_serials(self, serials):
-            return self.reserveSpecific(
-                serials, state, {"flush_interval_seconds": 10, "flush_at_bitstreams_remaining": 25}
-            )
+            args = {"flush_interval_seconds": 10, "flush_at_bitstreams_remaining": 25}
+            if state == "variance":
+                args["send_waveform"] = False
+            return self.reserveSpecific(serials, state, args)
 
         def make_eval(self, serial, path, header):
             return _Eval({serial}, path, header)
@@ -236,6 +237,29 @@ class StreamBackend(_IcefarmBackend):
             return out
 
 
+@register_backend("varmax")
+class VarMaxBackend(_IcefarmBackend):
+    """iCEFARM `variance` state: raw bitstream (no header), result = VarMax fitness (mean |Δ| of 500 ADC1 samples).
+    The variance firmware has no on-board interlock: the client S3 + S4 check (always run here) is the protection."""
+
+    state = "variance"
+
+    def configure(self):
+        pass
+
+    def evaluate(self, genomes, stimulus, need_trace: bool = False) -> list[Evaluation]:
+        if getattr(stimulus, "kind", None) != "varmax":
+            raise ValueError("varmax backend: varmax task only")
+        with tempfile.TemporaryDirectory(dir=self.workdir) as td:
+            out = []
+            for serial, v in self._send(self._build(genomes, td), ""):
+                val = v[0] if isinstance(v, (tuple, list)) else v
+                if not isinstance(val, (int, float)):
+                    raise RuntimeError(f"bad varmax result from {serial}: {str(v)[:200]}")
+                out.append(Evaluation(None, None, True, {"serial": serial, "variance": float(val)}))
+            return out
+
+
 @register_backend("tone")
 class ToneBackend(_IcefarmBackend):
     state = "tone"
@@ -244,13 +268,22 @@ class ToneBackend(_IcefarmBackend):
         self.tonesrc, self.report = tonesrc, report
 
     def evaluate(self, genomes, stimulus, need_trace: bool = False) -> list[Evaluation]:
-        if getattr(stimulus, "kind", None) != "tone":
-            raise ValueError("tone backend: analog tone task only")
+        kind = getattr(stimulus, "kind", None)
+        if kind not in ("tone", "varmax"):
+            raise ValueError("tone backend: analog tone task or varmax only")
         header = stimulus.header(self.clocked, report=self.report, tonesrc=self.tonesrc)
         with tempfile.TemporaryDirectory(dir=self.workdir) as td:
             out = []
             for serial, v in self._send(self._build(genomes, td), header):
                 if not isinstance(v, dict) or v.get("status") != "ok" or not v.get("segments"):
                     raise RuntimeError(f"bad tone result from {serial}: {str(v)[:200]}")
-                out.append(Evaluation(None, None, True, {"serial": serial, "segments": v["segments"]}))
+                info = {"serial": serial, "segments": v["segments"]}
+                if kind == "varmax":  # tone2 firmware: per-segment ADC1 mean |delta| x 100 (decimated, raw)
+                    seg = v["segments"][0]
+                    if "var1_dec_x100" not in seg:
+                        raise RuntimeError(f"no variance field from {serial}: tone2 firmware/parser not deployed?")
+                    info["variance"] = seg["var1_dec_x100"] / 100.0
+                    info["variance_raw"] = seg.get("var1_raw_x100", 0) / 100.0
+                    info["adc1_mv"] = seg.get("adc1_01mv", 0) / 10.0
+                out.append(Evaluation(None, None, True, info))
             return out

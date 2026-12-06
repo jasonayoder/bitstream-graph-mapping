@@ -20,10 +20,10 @@ Expected at the end: 4 lines for `icefarm-*` (db healthy, control up, worker up;
 | `icefarm-db-1` | `postgres` | database (port **5433**); data in an anonymous volume on `/var/lib/postgresql` | host |
 | `icefarm-flyway-1` | `flyway/flyway` | database migrations; runs once and exits (exit 0 is normal) | host |
 | `icefarm-control-1` | `evolvablehardware/icefarm:all` | control server, **:8080** (clients talk to this) | host |
-| `icefarm-worker-1` | **`bmc/icefarm:v2-tone5-stream2`** (applied 2026-12-03 04:18) | worker, **:8081**; owns `/dev/ttyACM0-7` (privileged, `/dev` + `/run/udev` mounted) | host |
+| `icefarm-worker-1` | **`bmc/icefarm:v2-tone5-stream2-tone2`** (applied 2026-12-05) | worker, **:8081**; owns `/dev/ttyACM0-7` (privileged, `/dev` + `/run/udev` mounted) | host |
 
 - Compose project **`icefarm`**, base file `~/Desktop/claude-swarm-icefarm/iCEFARM/docker/compose.yml`, plus the
-  **applied override** `patches/icefarm_stream2/compose.override.stream2.yml` (it sets the worker image and the
+  **applied override** `patches/icefarm_tone2/compose.override.tone2.yml` (it sets the worker image and the
   firmware paths of the `pulsecount_v2`, `tone` and `stream` states; `stream` = stream2 firmware). Rollback:
   `patches/icefarm_pulsecount_v2/compose.override.stream.yml` (stream1).
 - Unrelated containers on this machine (not iCEFARM; leave alone): `minikube`, `ctlptl-registry`.
