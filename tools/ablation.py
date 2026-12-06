@@ -574,6 +574,30 @@ def write_report(out):
         "- Files: `screen/` and `confirm/` hold plan.json, measurements.jsonl (every evaluation), summary.csv, analysis.json.",
         "",
     ]
+    confirmed = [i for i, v in conf.items() if v == "CONFIRMED"]
+    missed = [i for i, v in conf.items() if v.startswith("EFFECT FOUND")]
+    L += [
+        "## Optional: prompt for a follow-up by an AI agent",
+        "",
+        "This study ran without any AI agent. If you want one to interpret the results, give it this prompt:",
+        "",
+        "```text",
+        f"Read {os.path.join(out, 'report.md')} and the summary.csv / measurements.jsonl files in its screen/ and confirm/",
+        "folders (an ablation study of an evolved FPGA circuit made by tools/ablation.py; read that script's docstring",
+        "for the protocol). Source run: " + plan["source"] + ".",
+        f"Confirmed effects outside the functional core: {', '.join(confirmed) or 'none'}.",
+        f"Effects found only in confirmation: {', '.join(missed) or 'none'}.",
+        "1. For each confirmed component, explain how it is wired relative to the core nodes (use",
+        "   tools/plot_twoin_circuit.py and bgm.analysis.ablation.classify) and propose physical mechanisms",
+        "   (loading of a core node's output, input-dependent LUT delay, activity of neighbours, supply/crosstalk).",
+        "2. Check the measurements for drift and carry-over before trusting small effects.",
+        "3. Propose and, if hardware access is approved, run follow-ups: replicate on a second board with the digital",
+        "   metrics (edges_per_ms, duty), knock out pairs of confirmed components, and test the constant level (0 vs 1).",
+        "4. Write the findings to docs/history with the numbers, and say clearly what is established and what is a",
+        "   hypothesis.",
+        "```",
+        "",
+    ]
     open(os.path.join(out, "report.md"), "w").write("\n".join(L) + "\n")
     try:
         figure(out, plan, table, conf)
