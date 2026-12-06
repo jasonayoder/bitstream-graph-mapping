@@ -1,0 +1,351 @@
+{
+ "source": "results/2026-12-05_hw_varmax_noinput_clockless",
+ "serial": "28D025075881B72E",
+ "k": 10,
+ "baseline": 100,
+ "scope": "cone",
+ "levels": "0,1",
+ "what": "nodes,connections",
+ "items": [
+  {
+   "id": "node_6_3_c0",
+   "kind": "node",
+   "node": [
+    6,
+    3
+   ],
+   "cls": "dead",
+   "detail": "const 0",
+   "tiles_changed": 1
+  },
+  {
+   "id": "conn_6_1_A",
+   "kind": "connection",
+   "node": [
+    6,
+    1
+   ],
+   "cls": "dead",
+   "detail": "A <- S cut",
+   "tiles_changed": 1
+  },
+  {
+   "id": "node_5_1_c1",
+   "kind": "node",
+   "node": [
+    5,
+    1
+   ],
+   "cls": "dead",
+   "detail": "const 1",
+   "tiles_changed": 1
+  },
+  {
+   "id": "node_5_1_c0",
+   "kind": "node",
+   "node": [
+    5,
+    1
+   ],
+   "cls": "dead",
+   "detail": "const 0",
+   "tiles_changed": 1
+  },
+  {
+   "id": "node_5_3_c1",
+   "kind": "node",
+   "node": [
+    5,
+    3
+   ],
+   "cls": "dead",
+   "detail": "const 1",
+   "tiles_changed": 1
+  },
+  {
+   "id": "sham_0",
+   "kind": "sham",
+   "node": null,
+   "cls": "sham",
+   "detail": "original"
+  },
+  {
+   "id": "node_5_0_c1",
+   "kind": "node",
+   "node": [
+    5,
+    0
+   ],
+   "cls": "dead",
+   "detail": "const 1",
+   "tiles_changed": 1
+  },
+  {
+   "id": "conn_6_0_A",
+   "kind": "connection",
+   "node": [
+    6,
+    0
+   ],
+   "cls": "core",
+   "detail": "A <- E cut",
+   "tiles_changed": 1
+  },
+  {
+   "id": "conn_6_3_B",
+   "kind": "connection",
+   "node": [
+    6,
+    3
+   ],
+   "cls": "dead",
+   "detail": "B <- own cut",
+   "tiles_changed": 1
+  },
+  {
+   "id": "node_7_0_c0",
+   "kind": "node",
+   "node": [
+    7,
+    0
+   ],
+   "cls": "core",
+   "detail": "const 0",
+   "tiles_changed": 1
+  },
+  {
+   "id": "conn_5_2_A",
+   "kind": "connection",
+   "node": [
+    5,
+    2
+   ],
+   "cls": "dead",
+   "detail": "A <- own cut",
+   "tiles_changed": 1
+  },
+  {
+   "id": "conn_7_0_A",
+   "kind": "connection",
+   "node": [
+    7,
+    0
+   ],
+   "cls": "core",
+   "detail": "A <- W cut",
+   "tiles_changed": 1
+  },
+  {
+   "id": "node_6_3_c1",
+   "kind": "node",
+   "node": [
+    6,
+    3
+   ],
+   "cls": "dead",
+   "detail": "const 1",
+   "tiles_changed": 1
+  },
+  {
+   "id": "conn_6_1_B",
+   "kind": "connection",
+   "node": [
+    6,
+    1
+   ],
+   "cls": "dead",
+   "detail": "B <- W cut",
+   "tiles_changed": 1
+  },
+  {
+   "id": "conn_5_1_B",
+   "kind": "connection",
+   "node": [
+    5,
+    1
+   ],
+   "cls": "dead",
+   "detail": "B <- N cut",
+   "tiles_changed": 1
+  },
+  {
+   "id": "node_5_0_c0",
+   "kind": "node",
+   "node": [
+    5,
+    0
+   ],
+   "cls": "dead",
+   "detail": "const 0",
+   "tiles_changed": 1
+  },
+  {
+   "id": "sham_1",
+   "kind": "sham",
+   "node": null,
+   "cls": "sham",
+   "detail": "original"
+  },
+  {
+   "id": "node_5_2_c1",
+   "kind": "node",
+   "node": [
+    5,
+    2
+   ],
+   "cls": "dead",
+   "detail": "const 1",
+   "tiles_changed": 1
+  },
+  {
+   "id": "node_5_3_c0",
+   "kind": "node",
+   "node": [
+    5,
+    3
+   ],
+   "cls": "dead",
+   "detail": "const 0",
+   "tiles_changed": 1
+  },
+  {
+   "id": "conn_6_0_B",
+   "kind": "connection",
+   "node": [
+    6,
+    0
+   ],
+   "cls": "core",
+   "detail": "B <- N cut",
+   "tiles_changed": 1
+  },
+  {
+   "id": "conn_5_1_A",
+   "kind": "connection",
+   "node": [
+    5,
+    1
+   ],
+   "cls": "dead",
+   "detail": "A <- S cut",
+   "tiles_changed": 1
+  },
+  {
+   "id": "conn_5_2_B",
+   "kind": "connection",
+   "node": [
+    5,
+    2
+   ],
+   "cls": "dead",
+   "detail": "B <- N cut",
+   "tiles_changed": 1
+  },
+  {
+   "id": "node_6_1_c0",
+   "kind": "node",
+   "node": [
+    6,
+    1
+   ],
+   "cls": "dead",
+   "detail": "const 0",
+   "tiles_changed": 1
+  },
+  {
+   "id": "node_6_1_c1",
+   "kind": "node",
+   "node": [
+    6,
+    1
+   ],
+   "cls": "dead",
+   "detail": "const 1",
+   "tiles_changed": 1
+  },
+  {
+   "id": "node_6_0_c0",
+   "kind": "node",
+   "node": [
+    6,
+    0
+   ],
+   "cls": "core",
+   "detail": "const 0",
+   "tiles_changed": 1
+  },
+  {
+   "id": "node_7_0_c1",
+   "kind": "node",
+   "node": [
+    7,
+    0
+   ],
+   "cls": "core",
+   "detail": "const 1",
+   "tiles_changed": 1
+  },
+  {
+   "id": "conn_5_0_A",
+   "kind": "connection",
+   "node": [
+    5,
+    0
+   ],
+   "cls": "dead",
+   "detail": "A <- E cut",
+   "tiles_changed": 1
+  },
+  {
+   "id": "sham_2",
+   "kind": "sham",
+   "node": null,
+   "cls": "sham",
+   "detail": "original"
+  },
+  {
+   "id": "conn_5_3_A",
+   "kind": "connection",
+   "node": [
+    5,
+    3
+   ],
+   "cls": "dead",
+   "detail": "A <- E cut",
+   "skipped": "bitstream identical to the original"
+  },
+  {
+   "id": "conn_5_3_B",
+   "kind": "connection",
+   "node": [
+    5,
+    3
+   ],
+   "cls": "dead",
+   "detail": "B <- E cut",
+   "tiles_changed": 1
+  },
+  {
+   "id": "node_5_2_c0",
+   "kind": "node",
+   "node": [
+    5,
+    2
+   ],
+   "cls": "dead",
+   "detail": "const 0",
+   "tiles_changed": 1
+  },
+  {
+   "id": "node_6_0_c1",
+   "kind": "node",
+   "node": [
+    6,
+    0
+   ],
+   "cls": "core",
+   "detail": "const 1",
+   "tiles_changed": 1
+  }
+ ]
+}

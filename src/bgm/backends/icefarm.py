@@ -182,22 +182,20 @@ class _IcefarmBackend:
             time.sleep(5)
         else:
             raise RuntimeError(f"reservation extension failed: {ext!r}")
-        evs, by_id = [], {}
-        for p in paths:
+        evs = []
+        for p in paths:  # the same file may appear several times (repeated measurements): results keyed by id
             s = self.serials[self._rr % len(self.serials)]
             self._rr += 1
-            e = self.client.make_eval(s, p, header)
-            evs.append(e)
-            by_id[e.id] = p
+            evs.append(self.client.make_eval(s, p, header))
         res = {}
         for r in self.client.evaluateEvaluations(evs, result_timeout=self.result_timeout):
-            res[by_id[r.evaluation.id]] = (r.serial, r.value)
-        missing = [p for p in paths if p not in res]
+            res[r.evaluation.id] = (r.serial, r.value)
+        missing = [e for e in evs if e.id not in res]
         if missing:
             raise RuntimeError(f"{len(missing)} evaluation(s) without result")
         self.counts["evaluations"] += len(paths)
         self.counts["batches"] += 1
-        return [res[p] for p in paths]
+        return [res[e.id] for e in evs]
 
 
 @register_backend("stream")
@@ -266,6 +264,17 @@ class ToneBackend(_IcefarmBackend):
 
     def configure(self, tonesrc: str = "gpout", report: str = "high"):
         self.tonesrc, self.report = tonesrc, report
+
+    def measure_files(self, paths, stimulus) -> list[tuple[str, list]]:
+        """Send already built AND VERIFIED bitstream files (repeats allowed); -> [(serial, segments)] in order.
+        The caller must have passed every file through bgm.chip.interlock.verify_file (ablation studies)."""
+        header = stimulus.header(self.clocked, report=self.report, tonesrc=self.tonesrc)
+        out = []
+        for serial, v in self._send(list(paths), header):
+            if not isinstance(v, dict) or v.get("status") != "ok" or not v.get("segments"):
+                raise RuntimeError(f"bad tone result from {serial}: {str(v)[:200]}")
+            out.append((serial, v["segments"]))
+        return out
 
     def evaluate(self, genomes, stimulus, need_trace: bool = False) -> list[Evaluation]:
         kind = getattr(stimulus, "kind", None)
