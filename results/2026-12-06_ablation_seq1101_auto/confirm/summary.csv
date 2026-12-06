@@ -1,0 +1,3 @@
+id,class,kind,detail,role,decision,n_ko,score_ko,score_ref,score_rel,score_p,score_q,mismatch_ko,mismatch_ref,mismatch_rel,mismatch_p,mismatch_q,duty_ko,duty_ref,duty_rel,duty_p,duty_q,toggle_ko,toggle_ref,toggle_rel,toggle_p,toggle_q,significant,effect,carry_over
+group_unconnected_c1,unconnected,group,54 unconnected nodes -> const 1,negative control,,20,0.9755543681538871,0.9755543681538871,0.0,1.0,1.0,0.0,0.0,0.0,1.0,1.0,0.10986328125,0.10986328125,0.0,1.0,1.0,0.2197802197802198,0.2197802197802198,0.0,1.0,1.0,,,
+group_unconnected_c0,unconnected,group,54 unconnected nodes -> const 0,negative control,,20,0.9755543681538871,0.9755543681538871,0.0,1.0,1.0,0.0,0.0,0.0,1.0,1.0,0.10986328125,0.10986328125,0.0,1.0,1.0,0.2197802197802198,0.2197802197802198,0.0,1.0,1.0,,,

@@ -104,3 +104,70 @@ def test_group_knockout():
     assert all(n0[k] == n1[k] for k in n0 if k not in unc)  # core and dead nodes untouched
     cls0, cls1 = classify(m, g)[0], classify(m, g1)[0]
     assert [k for k in cls0 if cls0[k] == "core"] == [k for k in cls1 if cls1[k] == "core"]
+
+
+def test_thompson_adapter_and_generic_classify():
+    import random
+
+    from bgm.analysis.ablation import Adapter
+
+    m = get_mode("thompson")
+    g = m.wire_genome()
+    ad = Adapter(m, clocked=False)
+    cls, out = classify(m, g)
+    assert out == m.out_cell and cls[m.in_cell] == "core" and cls[m.out_cell] == "core"
+    assert cls[(7, 9)] == "core" and cls[(0, 0)] == "unconnected"  # the wire runs along the top row
+    cone = ad.individual(g, "cone", (0, 1), ("nodes", "functions"))
+    assert cone and all(it["cls"] != "unconnected" for it in cone)
+    assert {it["kind"] for it in cone} <= {"node", "function"} and all(
+        len(it["genome"]) == m.genome_length for it in cone
+    )
+    # a cell knockout changes exactly that cell
+    c0 = m.decode_cells(g)
+    for it in cone[:6]:
+        c1 = m.decode_cells(it["genome"])
+        assert [k for k in c0 if c0[k] != c1[k]] == [tuple(it["node"])]
+    unc = ad.units(g, "unconnected")
+    gk = ad.group(g, unc, 1)
+    c1 = m.decode_cells(gk)
+    assert all(c1[k]["y2"] == 3 and c1[k]["y3"] == 3 for k in unc) and all(c0[k] == c1[k] for k in c0 if k not in unc)
+    assert ad.tile((0, 0)) == m.tile(0, 0)
+    rnd = random.Random(1)
+    assert set(classify(m, m.random_genome(rnd))[0].values()) <= {"core", "dead", "unconnected"}
+
+
+def test_twoin_without_zero_code_and_same_source_inputs():
+    m = get_mode("twoin", preset="fabric8")  # plain N/E/S/W inputs: no constant-0 code
+    g = m.constant_genome(0)
+    items = knockouts(m, g, scope="all", levels=(1,))
+    assert items and all(it["kind"] == "node" for it in items)  # no connection knockouts possible
+    # XOR of the same source twice is constant: the source is not core
+    m2 = get_mode("twoin", preset="fabric8", inputs="news_own_zero", output="pin_gene", no_input=True)
+    z = m2.code("0")
+    nodes = {(u, v): {"A": z, "B": z, "f": 0, "reg": 0} for u in range(8) for v in range(8)}
+    nodes[(7, 7)] = {"A": m2.code("W"), "B": m2.code("W"), "f": 0b0110, "reg": 0}
+    cls, out = classify(m2, m2.encode_nodes(nodes, [1, 0, 0, 0, 1, 0, 0, 0]))
+    assert out == (7, 7) and cls[(7, 7)] == "core" and cls[(6, 7)] == "dead"
+
+
+def test_measurer_selection_and_analyze_generic_metrics():
+    from bgm.analysis.ablation import StreamMeasurer, ToneMeasurer, VarmaxMeasurer, get_measurer
+    from bgm.tasks import get_task
+
+    m = get_mode("twoin", preset="fabric8")
+    for task, cls_ in (("varmax", VarmaxMeasurer), ("tone-analog", ToneMeasurer), ("delay-line", StreamMeasurer)):
+        assert isinstance(get_measurer(None, m, get_task(task), "S", "/tmp"), cls_)
+    rows = []
+    for item, block, score, mm in (
+        ("baseline", "base", 1.0, 0.0),
+        ("node_1_1_c0", "ko", 0.5, 0.4),
+        ("node_1_1_c0", "post", 1.0, 0.0),
+    ):
+        rows += [
+            {"seq": len(rows) + i, "item": item, "block": block, "bidx": 0, "score": score, "mismatch": mm}
+            for i in range(10)
+        ]
+    res = analyze(rows)
+    it = res["items"][0]
+    assert res["metrics"] == ["score", "mismatch"] and it["score"]["rel"] == -0.5
+    assert it["mismatch"]["rel"] == 0.4 and it["mismatch"]["p"] < 0.001  # absolute, the reference is 0

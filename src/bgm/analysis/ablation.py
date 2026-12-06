@@ -24,24 +24,54 @@ def _depends(f: int, vals, i: int) -> bool:
     return False
 
 
-def classify(mode, genome, clocked: bool = False) -> dict:
-    """{node: 'core' | 'dead' | 'unconnected'} and the output node."""
-    ph = mode.decode(genome, clocked=clocked)
-    out = ph.outputs["out"][1]
-    cone = ph.reachable_from_outputs()
-    core, todo = set(), [out]
+def _core_nodes(ph) -> set:
+    """Phenotype nodes the output logically depends on (truth tables evaluated with constant inputs fixed; inputs wired
+    to the same source are one variable)."""
+    out = ph.outputs["out"]
+    core, todo = set(), [out[1]] if out[0] == "node" else []
     while todo:
         k = todo.pop()
         if k in core:
             continue
         core.add(k)
         n = ph.nodes[k]
-        vals = [s[1] if s[0] == "const" else None for s in n.inputs]
-        for i in (0, 1):
-            s = n.inputs[i]
-            if s[0] == "node" and _depends(n.func, vals, i):
-                todo.append(s[1])
-    return {k: "core" if k in core else "dead" if k in cone else "unconnected" for k in ph.nodes}, out
+        srcs = [s for s in dict.fromkeys(n.inputs) if s[0] != "const"]
+        for var in srcs:
+            others = [s for s in srcs if s != var]
+            dep = False
+            for mask in range(1 << len(others)):
+                val = {o: (mask >> q) & 1 for q, o in enumerate(others)}
+                res = []
+                for x in (0, 1):
+                    val[var] = x
+                    idx = sum((s[1] if s[0] == "const" else val[s]) << b for b, s in enumerate(n.inputs))
+                    res.append((n.func >> idx) & 1)
+                if res[0] != res[1]:
+                    dep = True
+                    break
+            if dep and var[0] == "node":
+                todo.append(var[1])
+    return core
+
+
+def unit_of(key):
+    """Phenotype node key -> ablation unit (grid position): (u, v) for twoin, (role, u, v) -> (u, v) for thompson."""
+    return tuple(key[-2:])
+
+
+def classify(mode, genome, clocked: bool = False) -> dict:
+    """({unit: 'core' | 'dead' | 'unconnected'}, output unit). A unit (node / Thompson cell) takes the strongest class
+    of its phenotype nodes."""
+    ph = mode.decode(genome, clocked=clocked)
+    cone, core = ph.reachable_from_outputs(), _core_nodes(ph)
+    rank = {"unconnected": 0, "dead": 1, "core": 2}
+    cls = {}
+    for k in ph.nodes:
+        c = "core" if k in core else "dead" if k in cone else "unconnected"
+        u = unit_of(k)
+        if rank[c] >= rank.get(cls.get(u), -1):
+            cls[u] = c
+    return cls, unit_of(ph.outputs["out"][1])
 
 
 def knockouts(mode, genome, scope: str = "all", levels=(0, 1), what=("nodes", "connections"), clocked: bool = False):
@@ -49,7 +79,7 @@ def knockouts(mode, genome, scope: str = "all", levels=(0, 1), what=("nodes", "c
     nodes, _ = mode.decode_nodes(genome)
     cls, _out = classify(mode, genome, clocked)
     gene = list(genome[-8:]) if mode.output == "pin_gene" else None
-    zero = mode.code("0")
+    zero = mode.code("0") if "0" in mode.codes else None  # plain N/E/S/W inputs: no constant to rewire to
     items = []
     for k in sorted(nodes, key=lambda p: (p[1], p[0])):
         if scope == "cone" and cls[k] == "unconnected":
@@ -58,18 +88,24 @@ def knockouts(mode, genome, scope: str = "all", levels=(0, 1), what=("nodes", "c
         if "nodes" in what:
             for c in levels:
                 nn = {q: dict(v) for q, v in nodes.items()}
-                nn[k] = {"A": zero, "B": zero, "f": 0b1111 if c else 0, "reg": nodes[k]["reg"]}
+                keep = zero is None  # no constant-0 code: the node keeps its input wiring
+                nn[k] = {
+                    "A": nodes[k]["A"] if keep else zero,
+                    "B": nodes[k]["B"] if keep else zero,
+                    "f": 0b1111 if c else 0,
+                    "reg": nodes[k]["reg"],
+                }
                 items.append(
                     {
                         "id": f"node_{k[0]}_{k[1]}_c{c}",
                         "kind": "node",
                         "node": list(k),
                         "cls": cls[k],
-                        "detail": f"const {c}",
+                        "detail": f"const {c}" + (" (inputs stay wired)" if zero is None else ""),
                         "genome": mode.encode_nodes(nn, gene),
                     }
                 )
-        if "connections" in what:
+        if "connections" in what and zero is not None:
             for inp in ("A", "B"):
                 src = mode.codes[nodes[k][inp]]
                 if src == "0" or (src in faces and faces[src] is None):
@@ -135,7 +171,10 @@ def bh(pvals) -> list[float]:
     return q.tolist()
 
 
-def analyze(records: list[dict], k_base_block: int = 10) -> dict:
+META_KEYS = {"seq", "t", "item", "block", "bidx", "serial"}
+
+
+def analyze(records: list[dict], metrics=None) -> dict:
     """records: measurement rows in sequence order with keys item, block ('base' | 'ko' | 'post'), metrics.
     Each knockout block is compared with the original blocks directly before and after it."""
     blocks = []  # (item, block, rows)
@@ -145,7 +184,10 @@ def analyze(records: list[dict], k_base_block: int = 10) -> dict:
             blocks.append((key, []))
         blocks[-1][1].append(r)
     base = [r for key, rows in blocks if key[1] == "base" for r in rows]
-    res = {"baseline": {}, "items": []}
+    if metrics is None:
+        metrics = tuple(k for k in records[0] if k not in META_KEYS) if records else ()
+    METRICS = tuple(metrics)  # noqa: N806  (shadows the module default on purpose)
+    res = {"baseline": {}, "items": [], "metrics": list(METRICS)}
     for m in METRICS:
         x = np.array([r[m] for r in base])
         if len(x):
@@ -173,7 +215,8 @@ def analyze(records: list[dict], k_base_block: int = 10) -> dict:
                 "ko": float(ko.mean()),
                 "ref": float(ref.mean()),
                 "diff": float(ko.mean() - ref.mean()),
-                "rel": float((ko.mean() - ref.mean()) / ref.mean()) if ref.mean() else 0.0,
+                # relative change; the absolute difference when the reference is 0 (e.g. output mismatches)
+                "rel": float((ko.mean() - ref.mean()) / abs(ref.mean())) if ref.mean() else float(ko.mean()),
                 "p": perm_test(ko, ref, seed=i),
                 "carry_diff": float(a.mean() - b.mean()),
                 "carry_p": perm_test(a, b, seed=i + 7919),
@@ -191,14 +234,212 @@ def analyze(records: list[dict], k_base_block: int = 10) -> dict:
 def group_knockout(mode, genome, nodes_out, level: int) -> list[int]:
     """Genome with every node of ``nodes_out`` forced to the constant ``level`` and its inputs disconnected."""
     nodes, _ = mode.decode_nodes(genome)
-    zero = mode.code("0")
+    zero = mode.code("0") if "0" in mode.codes else None
     nn = {q: dict(v) for q, v in nodes.items()}
     for k in nodes_out:
         k = tuple(k)
-        nn[k] = {"A": zero, "B": zero, "f": 0b1111 if level else 0, "reg": nodes[k]["reg"]}
+        keep = zero is None
+        nn[k] = {
+            "A": nodes[k]["A"] if keep else zero,
+            "B": nodes[k]["B"] if keep else zero,
+            "f": 0b1111 if level else 0,
+            "reg": nodes[k]["reg"],
+        }
     return mode.encode_nodes(nn, list(genome[-8:]) if mode.output == "pin_gene" else None)
 
 
 def nodes_of_class(mode, genome, cls_name: str, clocked: bool = False) -> list:
     cls, _ = classify(mode, genome, clocked)
     return sorted((k for k, c in cls.items() if c == cls_name), key=lambda p: (p[1], p[0]))
+
+
+# ---------------------------------------------------------------------------------------------- Thompson cells
+def thompson_knockouts(mode, genome, scope="all", levels=(0, 1), what=("nodes", "functions"), clocked: bool = False):
+    """Cell knockouts (`node`: function unit constant and all four outputs = that constant) and function knockouts
+    (`function`: function unit constant, the output multiplexers keep routing)."""
+    cells = mode.decode_cells(genome)
+    cls, _ = classify(mode, genome, clocked)
+    items = []
+    for k in sorted(cells, key=lambda p: (p[1], p[0])):
+        if scope == "cone" and cls[k] == "unconnected":
+            continue
+        for c in levels:
+            y = 3 if c else 2
+            if "nodes" in what:
+                cc = {q: {**v, "o": dict(v["o"])} for q, v in cells.items()}
+                cc[k] = {**cc[k], "y2": y, "y3": y, "o": {d: 0 for d in "NSEW"}}
+                items.append(
+                    {
+                        "id": f"node_{k[0]}_{k[1]}_c{c}",
+                        "kind": "node",
+                        "node": list(k),
+                        "cls": cls[k],
+                        "detail": f"cell: F = {c}, all outputs = F",
+                        "genome": mode.encode_cells(cc),
+                    }
+                )
+            if "functions" in what:
+                cc = {q: {**v, "o": dict(v["o"])} for q, v in cells.items()}
+                cc[k] = {**cc[k], "y2": y, "y3": y}
+                items.append(
+                    {
+                        "id": f"func_{k[0]}_{k[1]}_c{c}",
+                        "kind": "function",
+                        "node": list(k),
+                        "cls": cls[k],
+                        "detail": f"F = {c}, routing kept",
+                        "genome": mode.encode_cells(cc),
+                    }
+                )
+    return [it for it in items if it["genome"] != list(genome)]
+
+
+def thompson_group(mode, genome, units, level: int) -> list[int]:
+    cells = mode.decode_cells(genome)
+    cc = {q: {**v, "o": dict(v["o"])} for q, v in cells.items()}
+    y = 3 if level else 2
+    for k in units:
+        k = tuple(k)
+        cc[k] = {**cc[k], "y2": y, "y3": y, "o": {d: 0 for d in "NSEW"}}
+    return mode.encode_cells(cc)
+
+
+class Adapter:
+    """What a fabric mode must provide for ablation: single knockouts, group knockouts, classes."""
+
+    def __init__(self, mode, clocked):
+        self.mode, self.clocked = mode, clocked
+        if mode.name not in ("twoin", "thompson"):
+            raise NotImplementedError(f"ablation: no knockout definition for mode {mode.name!r} yet (twoin, thompson)")
+
+    def individual(self, genome, scope, levels, what):
+        fn = knockouts if self.mode.name == "twoin" else thompson_knockouts
+        return fn(self.mode, genome, scope=scope, levels=levels, what=what, clocked=self.clocked)
+
+    def group(self, genome, units, level):
+        fn = group_knockout if self.mode.name == "twoin" else thompson_group
+        return fn(self.mode, genome, units, level)
+
+    def units(self, genome, cls_name):
+        return nodes_of_class(self.mode, genome, cls_name, self.clocked)
+
+    def tile(self, unit):
+        return self.mode.tile(*unit)
+
+
+# ---------------------------------------------------------------------------------------------- measurers
+class Measurer:
+    """Turns one hardware evaluation of a bitstream file into a dict of metrics. `primary`: the metrics used for
+    decisions. The stimulus is identical for every evaluation of a study."""
+
+    metrics: tuple = ()
+    primary: tuple = ()
+
+    def __init__(self, cfg, mode, task, serial, out):
+        self.cfg, self.mode, self.task, self.serial, self.out = cfg, mode, task, serial, out
+        self.be = None
+
+    def close(self):
+        if self.be:
+            self.be.close()
+            self.be = None
+
+
+class VarmaxMeasurer(Measurer):
+    """Free-running circuits (varmax task, tone2 firmware): ADC1 variance + digital edge rate of pin 27."""
+
+    metrics, primary = METRICS, ("var10k", "edges_per_ms")
+
+    def open(self):
+        from bgm.backends import get_backend
+
+        self.be = get_backend(
+            "tone", mode=self.mode, serials=[self.serial], clocked=self.cfg.clocked, health_check=False, workers=1
+        )
+        self.stim = self.task.stimulus("train", 1)
+
+    def measure(self, path, n):
+        return [metrics_of(segs[0]) for _, segs in self.be.measure_files([path] * n, self.stim)]
+
+
+class ToneMeasurer(Measurer):
+    """Analog tone task (tone backend): the same held-out sequence every time; signed level difference A - B,
+    Thompson fitness, noise-aware fitness, overall duty and edge rate."""
+
+    metrics, primary = ("diff", "thompson_raw", "noise_aware", "duty", "edges_per_ms"), ("diff", "edges_per_ms")
+
+    def open(self):
+        from bgm.backends import get_backend
+
+        self.be = get_backend(
+            "tone", mode=self.mode, serials=[self.serial], clocked=self.cfg.clocked, health_check=False, workers=1
+        )
+        self.stim = self.task.stimulus("heldout", self.cfg.seed)
+
+    def measure(self, path, n):
+        out = []
+        for _, segs in self.be.measure_files([path] * n, self.stim):
+            sc = self.task.score_segments(segs).metrics
+            dur = max(1, sum(s["dur_us"] for s in segs))
+            out.append(
+                {
+                    "diff": sc["diff"],
+                    "thompson_raw": sc["thompson_raw"],
+                    "noise_aware": sc["noise_aware"],
+                    "duty": sum(s["high_us"] for s in segs) / dur,
+                    "edges_per_ms": sum(s["edges"] for s in segs) * 1000.0 / dur,
+                }
+            )
+        return out
+
+
+class StreamMeasurer(Measurer):
+    """Digital tasks (stream backend): task score on the fixed training stream, fraction of output bits that differ
+    from the original circuit's first recorded output (`mismatch`), duty and toggle rate."""
+
+    metrics, primary = ("score", "mismatch", "duty", "toggle"), ("score", "mismatch")
+
+    def open(self):
+        import json
+        import os
+
+        from bgm.backends import get_backend
+
+        hz = {k: v for k, v in self.cfg.backend.params.items() if k == "hz"}
+        self.be = get_backend(
+            "stream",
+            mode=self.mode,
+            serials=[self.serial],
+            clocked=self.cfg.clocked,
+            health_check=False,
+            workers=1,
+            **hz,
+        )
+        self.stim = self.task.stimulus("train", self.cfg.seed)
+        self.ref_path = os.path.join(self.out, "reference_output.json")
+        self.ref = json.load(open(self.ref_path)) if os.path.exists(self.ref_path) else None
+
+    def measure(self, path, n):
+        import json
+
+        out = []
+        for _, outs in self.be.measure_files([path] * n, self.stim):
+            if self.ref is None:  # the first evaluation of a study is the original circuit (baseline)
+                self.ref = list(outs)
+                json.dump(self.ref, open(self.ref_path, "w"))
+            L = max(1, len(outs))
+            out.append(
+                {
+                    "score": self.task.score(self.stim, outs).fitness,
+                    "mismatch": sum(a != b for a, b in zip(outs, self.ref)) / L,
+                    "duty": sum(outs) / L,
+                    "toggle": sum(a != b for a, b in zip(outs, outs[1:])) / max(1, L - 1),
+                }
+            )
+        return out
+
+
+def get_measurer(cfg, mode, task, serial, out) -> Measurer:
+    kind = getattr(task, "kind", "digital")
+    cls = {"varmax": VarmaxMeasurer, "analog": ToneMeasurer, "digital": StreamMeasurer}[kind]
+    return cls(cfg, mode, task, serial, out)

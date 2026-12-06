@@ -211,6 +211,18 @@ class StreamBackend(_IcefarmBackend):
         if self.outs:
             self.verify_kw = {"outputs": output_cells(self.outs)}
 
+    def measure_files(self, paths, episodes) -> list[tuple[str, list]]:
+        """Send already built AND VERIFIED bitstream files (repeats allowed); -> [(serial, sampled output bits)]."""
+        if any(ep.meta.get("reset") for ep in episodes):
+            raise ValueError("per-episode register reset is not possible in one stream (use reset=stream)")
+        bits = concat_inputs(episodes)
+        out = []
+        for serial, v in self._send(list(paths), stream_header(bits, self.hz, None)):
+            if not isinstance(v, dict) or v.get("status") != "ok" or v.get("n") != len(bits):
+                raise RuntimeError(f"bad stream result from {serial}: {str(v)[:200]}")
+            out.append((serial, stream_decode(str(v["out"]), len(bits))))
+        return out
+
     def evaluate(self, genomes, episodes, need_trace: bool = False) -> list[Evaluation]:
         if need_trace:
             raise ValueError("hardware has no node traces")

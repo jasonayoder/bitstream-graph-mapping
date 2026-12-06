@@ -1,0 +1,7 @@
+{
+ "flagged": [],
+ "negative_controls": [
+  "group_unconnected_c0",
+  "group_unconnected_c1"
+ ]
+}

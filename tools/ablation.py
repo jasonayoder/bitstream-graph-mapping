@@ -7,7 +7,7 @@ every decision below is a fixed rule with its threshold on the command line.
              1 baseline (original circuit)
              2 individual knockouts of every node and connection in the output's cone (k per block)
              3 GROUP knockout of all nodes not connected to the output (per level); if a group changes the output
-               (p < --alpha-group on var10k or edges_per_ms) it is split in halves and tested again (bisection)
+               (p < --alpha-group on a decision metric and larger than every sham) it is split in halves and tested again (bisection)
                down to single nodes; a group without effect clears all its members at once
              4 confirmation (--k-confirm per block) of everything flagged (q < --alpha) outside the core, plus
                negative controls; verdict CONFIRMED = significant again with the same sign
@@ -32,7 +32,15 @@ import sys
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-PRIMARY = ("var10k", "edges_per_ms")
+PRIMARY = ("var10k", "edges_per_ms")  # decision metrics of the current study (set by use_metrics)
+M1, M2 = PRIMARY[0], PRIMARY[-1]
+
+
+def use_metrics(primary):
+    """Select the study's decision metrics (from the measurer or from plan.json)."""
+    global PRIMARY, M1, M2
+    PRIMARY = tuple(primary)
+    M1, M2 = PRIMARY[0], PRIMARY[-1]
 
 
 def health(serial):
@@ -59,10 +67,8 @@ def load(run):
 def sham_floor(res) -> dict:
     """Largest |relative change| of a sham knockout per metric: the empirical null of this stage (slow drift of the
     oscillator makes the permutation test alone over-confident for tiny differences). 0 with fewer than 3 shams."""
-    from bgm.analysis.ablation import METRICS
-
     sh = [it for it in res["items"] if it["item"].startswith("sham")]
-    return {m: (max(abs(it[m]["rel"]) for it in sh) if len(sh) >= 3 else 0.0) for m in METRICS}
+    return {m: (max(abs(it[m]["rel"]) for it in sh) if len(sh) >= 3 else 0.0) for m in res["metrics"]}
 
 
 def is_effect(r, floor, alpha, key="q"):
@@ -78,7 +84,12 @@ class Study:
         from bgm.phenotype.pack import write_bin
 
         self.source, self.serial, self.out, self.k, self.n_baseline = source, serial, out, k, baseline
+        from bgm.analysis.ablation import Adapter, get_measurer
+
         self.cfg, self.m, self.task, self.g = load(source)
+        self.ad = Adapter(self.m, self.cfg.clocked)
+        self.meas = get_measurer(self.cfg, self.m, self.task, serial, out)
+        use_metrics(self.meas.primary)
         os.makedirs(os.path.join(out, "bits"), exist_ok=True)
         self.tmpl = self.m.template(log=lambda s: None)
         self.ic0, _ = self.m.compile(self.tmpl, self.g, clocked=self.cfg.clocked)
@@ -90,7 +101,8 @@ class Study:
         ppath = os.path.join(out, "plan.json")
         if os.path.exists(ppath):
             self.items = {it["id"]: it for it in json.load(open(ppath))["items"]}
-        self.be = self.f = None
+        self.f = None
+        self.opened = False
         self.since_guard = 0
         self.t0 = time.time()
 
@@ -103,6 +115,8 @@ class Study:
                 "serial": self.serial,
                 "k": self.k,
                 "baseline": self.n_baseline,
+                "metrics": list(self.meas.metrics),
+                "primary": list(self.meas.primary),
                 **self.params,
                 "items": list(self.items.values()),
             },
@@ -120,7 +134,7 @@ class Study:
         if it["kind"] != "sham":
             ic, _ = self.m.compile(self.tmpl, genome, clocked=self.cfg.clocked)
             diff = changed_tiles(self.ic0, ic)
-            allowed = {self.m.tile(*n) for n in (it.get("nodes") or [it["node"]])}
+            allowed = {self.ad.tile(n) for n in (it.get("nodes") or [it["node"]])}
             if not diff:
                 it["skipped"] = "bitstream identical to the original"
             else:
@@ -134,14 +148,10 @@ class Study:
 
     # ------------------------------------------------------------ hardware
     def open(self):
-        from bgm.backends import get_backend
-
         assert guard(), "hw_guard STOP"
         assert health(self.serial), "health check failed before the stage"
-        self.be = get_backend(
-            "tone", mode=self.m, serials=[self.serial], clocked=self.cfg.clocked, health_check=False, workers=1
-        )
-        self.stim = self.task.stimulus("train", 1)
+        self.meas.open()
+        self.opened = True
         # drop an incomplete last item (it is measured again from its start)
         cnt = {}
         for r in self.rows:
@@ -165,17 +175,15 @@ class Study:
         return self.items.get(item_id, {}).get("k", self.k)
 
     def _block(self, path, item, kind, n, bidx=0):
-        from bgm.analysis.ablation import metrics_of
-
-        for serial, segs in self.be.measure_files([path] * n, self.stim):
+        for mt in self.meas.measure(path, n):
             r = {
                 "seq": len(self.rows),
                 "t": time.time(),
                 "item": item,
                 "block": kind,
                 "bidx": bidx,
-                "serial": serial,
-                **metrics_of(segs[0]),
+                "serial": self.serial,
+                **mt,
             }
             self.rows.append(r)
             self.f.write(json.dumps(r) + "\n")
@@ -208,17 +216,15 @@ class Study:
     def close(self):
         if self.f:
             self.f.close()
-        if self.be:
-            self.be.close()
-            self.be = None
+        if self.opened:
+            self.meas.close()
+            self.opened = False
             print("  health after:", health(self.serial), flush=True)
 
 
 # ---------------------------------------------------------------------------------------------- stages
 def individual_items(st, scope, levels, what, only=None):
-    from bgm.analysis.ablation import knockouts
-
-    items = knockouts(st.m, st.g, scope=scope, levels=levels, what=what, clocked=st.cfg.clocked)
+    items = st.ad.individual(st.g, scope, levels, what)
     if only:
         items = [it for it in items if it["id"] in only]
     return items
@@ -247,9 +253,7 @@ def run_individuals(st, items, seed, sham_every=10):
 
 def run_groups(st, levels, k_group, alpha):
     """Group knockout of all unconnected nodes with bisection. Returns the decision tree entries."""
-    from bgm.analysis.ablation import group_knockout, nodes_of_class
-
-    unc = nodes_of_class(st.m, st.g, "unconnected", st.cfg.clocked)
+    unc = st.ad.units(st.g, "unconnected")
     for c in levels:
         queue = [(f"group_unconnected_c{c}", unc)]
         while queue:
@@ -267,7 +271,7 @@ def run_groups(st, levels, k_group, alpha):
                         "k": k_group,
                         "detail": f"const {c}" if single else f"{len(nodes)} unconnected nodes -> const {c}",
                     },
-                    group_knockout(st.m, st.g, nodes, c),
+                    st.ad.group(st.g, nodes, c),
                 )
                 st.save_plan()
             it = st.items[iid]
@@ -281,9 +285,8 @@ def run_groups(st, levels, k_group, alpha):
             it["p"] = {m: r[m]["p"] for m in PRIMARY}
             it["rel"] = {m: r[m]["rel"] for m in PRIMARY}
             print(
-                f"  -> {iid}: {'EFFECT' if sig else 'no effect'} "
-                f"(var10k {100 * r['var10k']['rel']:+.2f} % p={r['var10k']['p']:.4f}; "
-                f"edges {100 * r['edges_per_ms']['rel']:+.2f} % p={r['edges_per_ms']['p']:.4f})",
+                f"  -> {iid}: {'EFFECT' if sig else 'no effect'}: "
+                + "; ".join(f"{m} {100 * r[m]['rel']:+.2f} % p={r[m]['p']:.4f}" for m in PRIMARY),
                 flush=True,
             )
             if sig and not single:
@@ -313,14 +316,14 @@ def cmd_run(a):
 
 
 def cmd_auto(a):
-    from bgm.analysis.ablation import analyze, group_knockout
+    from bgm.analysis.ablation import analyze
 
     levels = [int(x) for x in a.levels.split(",")]
     sdir, cdir = os.path.join(a.out, "screen"), os.path.join(a.out, "confirm")
     # ---- stage 1-3: screen (cone individuals + groups)
     print("== screen: cone knockouts + group knockouts of the unconnected nodes", flush=True)
     st = Study(a.source, a.serial, sdir, a.k, a.baseline)
-    cone = individual_items(st, "cone", levels, ["nodes", "connections"])
+    cone = individual_items(st, "cone", levels, ["nodes", "connections", "functions"])
     genomes = {it["id"]: it["genome"] for it in cone}
     st.save_plan(scope="auto", levels=a.levels, k_group=a.k_group, alpha=a.alpha, alpha_group=a.alpha_group)
     st.open()
@@ -366,7 +369,7 @@ def cmd_auto(a):
         todo = []
         for iid in flagged + negatives:
             src = st.items[iid]
-            g = genomes.get(iid) or group_knockout(st.m, st.g, src["nodes"], int(iid.split("_c")[1][0]))
+            g = genomes.get(iid) or st.ad.group(st.g, src["nodes"], int(iid.split("_c")[1][0]))
             todo.append(
                 {
                     **{k: v for k, v in src.items() if k not in ("k", "decision", "p", "rel", "tiles_changed")},
@@ -385,11 +388,13 @@ def cmd_auto(a):
 
 # ---------------------------------------------------------------------------------------------- analysis / report
 def stage_tables(sdir):
-    from bgm.analysis.ablation import METRICS, analyze
+    from bgm.analysis.ablation import analyze
 
     plan = json.load(open(os.path.join(sdir, "plan.json")))
+    use_metrics(plan.get("primary", ("var10k", "edges_per_ms")))
     rows = [json.loads(x) for x in open(os.path.join(sdir, "measurements.jsonl"))]
     res = analyze(rows)
+    METRICS = res["metrics"]  # noqa: N806
     floor = sham_floor(res)
     res["sham_floor"] = floor
     meta = {it["id"]: it for it in plan["items"]}
@@ -421,8 +426,7 @@ def stage_tables(sdir):
 
 
 def baseline_lines(res, k):
-    from bgm.analysis.ablation import METRICS
-
+    METRICS = res["metrics"]  # noqa: N806
     L = [
         "| Metric | n | mean | sd | min | max | 2nd half − 1st half | detectable Δ at this k |",
         "|---|---|---|---|---|---|---|---|",
@@ -439,28 +443,29 @@ def baseline_lines(res, k):
 
 
 def row_line(t):
-    return (
-        f"| {t['id']} | {t['detail']} | {t['n_ko']} | {t['var10k_ko']:.1f} / {t['var10k_ref']:.1f} | "
-        f"{100 * t['var10k_rel']:+.2f} | {t['var10k_p']:.4f} | {t['edges_per_ms_ko']:.1f} / {t['edges_per_ms_ref']:.1f} | "
-        f"{100 * t['edges_per_ms_rel']:+.2f} | {t['edges_per_ms_p']:.4f} | {t['adc1_mv_ko']:.0f} / {t['adc1_mv_ref']:.0f} | "
-        f"{t['effect'] or '–'} | {t['significant'] or '–'} |"
+    cells = " | ".join(
+        f"{t[m + '_ko']:.4g} / {t[m + '_ref']:.4g} | {100 * t[m + '_rel']:+.2f} | {t[m + '_p']:.4f}" for m in PRIMARY
     )
+    return f"| {t['id']} | {t['detail']} | {t['n_ko']} | {cells} | {t['effect'] or '–'} | {t['significant'] or '–'} |"
 
 
-HEAD = [
-    "| Knockout | Change | n | var10k ko / ref | Δ % | p | edges/ms ko / ref | Δ % | p | ADC1 mV ko / ref | EFFECT (q < 0.05 and > shams) | q < 0.05 only |",
-    "|---|---|---|---|---|---|---|---|---|---|---|---|",
-]
+def head():
+    cols = " | ".join(f"{m} ko / ref | Δ % | p" for m in PRIMARY)
+    return [
+        f"| Knockout | Change | n | {cols} | EFFECT (q < 0.05 and > shams) | q < 0.05 only |",
+        "|" + "---|" * (5 + 3 * len(PRIMARY)),
+        "",
+        "(Δ % is the relative change; for a metric whose reference is 0, e.g. `mismatch`, it is the absolute value × 100.)",
+    ][:2]
 
 
 def sham_line(table):
     sh = [t for t in table if t["class"] == "sham"]
-    mx = {m: max((abs(100 * t[f"{m}_rel"]) for t in sh), default=0.0) for m in PRIMARY}
+    mx = "; ".join(f"{m} {max((abs(100 * t[m + '_rel']) for t in sh), default=0.0):.2f} %" for m in PRIMARY)
+    fp = "; ".join(f"{m}: {sum(1 for t in sh if t[m + '_p'] < 0.05)}" for m in PRIMARY)
     return (
-        f"Largest sham change (effect floor): var10k {mx['var10k']:.2f} %, edges_per_ms {mx['edges_per_ms']:.2f} %. "
-        f"Sham knockouts (original re-uploaded): {len(sh)}; p < 0.05 on var10k: "
-        f"{sum(1 for t in sh if t['var10k_p'] < 0.05)}, on edges_per_ms: {sum(1 for t in sh if t['edges_per_ms_p'] < 0.05)} "
-        "(about 5 % expected by chance)."
+        f"Sham knockouts (original re-uploaded): {len(sh)}. Largest sham change (the effect floor): {mx}. "
+        f"Shams with p < 0.05: {fp} (about 5 % expected by chance; more means drift)."
     )
 
 
@@ -472,13 +477,13 @@ def class_sections(table, limit_unconnected=25):
             continue
         L += [
             f"### Class `{cls}`: {len(sub)} knockouts, {sum(1 for t in sub if t['effect'])} with an effect "
-            "(q < 0.05 and larger than every sham, on var10k or edges_per_ms)",
+            f"(q < 0.05 and larger than every sham, on {' or '.join(PRIMARY)})",
             "",
-        ] + HEAD
+        ] + head()
         show = (
             sub
             if cls != "unconnected"
-            else sorted(sub, key=lambda t: min(t["var10k_p"], t["edges_per_ms_p"]))[:limit_unconnected]
+            else sorted(sub, key=lambda t: min(t[m + "_p"] for m in PRIMARY))[:limit_unconnected]
         )
         L += [row_line(t) for t in show]
         if len(show) < len(sub):
@@ -530,13 +535,14 @@ def write_report(out):
         L += [
             f"## 3 Group knockouts of the unconnected nodes (k = {plan.get('k_group')} per block, bisection on effect)",
             "",
-            "| Group / node | Members | var10k Δ % | p | edges/ms Δ % | p | Decision |",
-            "|---|---|---|---|---|---|---|",
+            "| Group / node | Members | " + " | ".join(f"{m} Δ % | p" for m in PRIMARY) + " | Decision |",
+            "|" + "---|" * (3 + 2 * len(PRIMARY)),
         ]
         for t in groups:
             L.append(
-                f"| {t['id']} | {t['detail']} | {100 * t['var10k_rel']:+.2f} | {t['var10k_p']:.4f} | "
-                f"{100 * t['edges_per_ms_rel']:+.2f} | {t['edges_per_ms_p']:.4f} | {t['decision']} |"
+                f"| {t['id']} | {t['detail']} | "
+                + " | ".join(f"{100 * t[m + '_rel']:+.2f} | {t[m + '_p']:.4f}" for m in PRIMARY)
+                + f" | {t['decision']} |"
             )
         meta = {it["id"]: it for it in plan["items"]}
         cleared = sorted(
@@ -560,8 +566,10 @@ def write_report(out):
                 "",
                 sham_line(ctable),
                 "",
-                "| Knockout | Class | Role | Change | screen edges Δ % | confirm var10k Δ % | p | confirm edges Δ % | p | Verdict |",
-                "|---|---|---|---|---|---|---|---|---|---|",
+                f"| Knockout | Class | Role | Change | screen {M2} Δ % | "
+                + " | ".join(f"confirm {m} Δ % | p" for m in PRIMARY)
+                + " | Verdict |",
+                "|" + "---|" * (6 + 2 * len(PRIMARY)),
             ]
         )
         for t in ctable:
@@ -577,8 +585,9 @@ def write_report(out):
             conf[t["id"]] = verdict
             L.append(
                 f"| {t['id']} | {t['class']} | {t['role']} | {t['detail']} | "
-                f"{100 * s['edges_per_ms_rel'] if s else float('nan'):+.2f} | {100 * t['var10k_rel']:+.2f} | "
-                f"{t['var10k_p']:.4f} | {100 * t['edges_per_ms_rel']:+.3f} | {t['edges_per_ms_p']:.4f} | {verdict} |"
+                f"{100 * s[M2 + '_rel'] if s else float('nan'):+.2f} | "
+                + " | ".join(f"{100 * t[m + '_rel']:+.3f} | {t[m + '_p']:.4f}" for m in PRIMARY)
+                + f" | {verdict} |"
             )
         n_conf = sum(1 for v in conf.values() if v == "CONFIRMED")
         L += ["", f"**{n_conf} knockouts outside the functional core have a confirmed effect on the output.**", ""]
@@ -612,7 +621,7 @@ def write_report(out):
         "   (loading of a core node's output, input-dependent LUT delay, activity of neighbours, supply/crosstalk).",
         "2. Check the measurements for drift and carry-over before trusting small effects.",
         "3. Propose and, if hardware access is approved, run follow-ups: replicate on a second board with the digital",
-        "   metrics (edges_per_ms, duty), knock out pairs of confirmed components, and test the constant level (0 vs 1).",
+        "   metrics, knock out pairs of confirmed components, and test the constant level (0 vs 1).",
         "4. Write the findings to docs/history with the numbers, and say clearly what is established and what is a",
         "   hypothesis.",
         "```",
@@ -662,10 +671,10 @@ def figure(out, plan, table, conf):
                 k = (u, v)
                 t = vals.get(k)
                 if t is not None:
-                    rel = abs(100 * t["edges_per_ms_rel"])
+                    rel = abs(100 * t[M2 + "_rel"])
                     fc = cmap(min(1.0, (rel / 12.0) ** 0.5)) if rel < 99 else "#0b0b0b"
-                    label = "stops" if rel >= 99 else f"{100 * t['edges_per_ms_rel']:+.1f}%"
-                    sig = t["edges_per_ms_p"] < 0.01
+                    label = "stops" if rel >= 99 else f"{100 * t[M2 + '_rel']:+.1f}%"
+                    sig = t[M2 + "_p"] < 0.01
                 elif k in cleared:
                     fc, label, sig = "#f1f0ec", "·", False
                 else:
@@ -676,7 +685,7 @@ def figure(out, plan, table, conf):
                         (u - 0.42, v - 0.42), 0.84, 0.84, boxstyle="round,pad=0,rounding_size=0.1", fc=fc, ec=ec, lw=lw
                     )
                 )
-                dark = t is not None and (abs(100 * t["edges_per_ms_rel"]) > 5)
+                dark = t is not None and (abs(100 * t[M2 + "_rel"]) > 5)
                 ax.text(
                     u,
                     v,
@@ -697,9 +706,7 @@ def figure(out, plan, table, conf):
         ax.tick_params(colors=INK2, labelsize=7, length=0)
         for s in ax.spines.values():
             s.set_visible(False)
-        ax.set_title(
-            f"Node forced to constant {c}: change of the output's edge rate", loc="left", fontsize=9, color=INK
-        )
+        ax.set_title(f"Unit forced to constant {c}: change of {M2}", loc="left", fontsize=9, color=INK)
     fig.text(
         0.01,
         0.015,
@@ -727,7 +734,7 @@ def main():
         r.add_argument("--seed", type=int, default=1)
         if name == "run":
             r.add_argument("--scope", choices=["cone", "all"], default="all")
-            r.add_argument("--what", default="nodes,connections")
+            r.add_argument("--what", default="nodes,connections,functions", help="twoin: nodes,connections; thompson: nodes,functions")
             r.add_argument("--only", default="")
         else:
             r.add_argument("--k-group", type=int, default=30, help="evaluations per block for group knockouts")
