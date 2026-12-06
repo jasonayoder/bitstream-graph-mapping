@@ -56,6 +56,20 @@ def load(run):
     return cfg, m, get_task(cfg.task.name, **cfg.task.params), g
 
 
+def sham_floor(res) -> dict:
+    """Largest |relative change| of a sham knockout per metric: the empirical null of this stage (slow drift of the
+    oscillator makes the permutation test alone over-confident for tiny differences). 0 with fewer than 3 shams."""
+    from bgm.analysis.ablation import METRICS
+
+    sh = [it for it in res["items"] if it["item"].startswith("sham")]
+    return {m: (max(abs(it[m]["rel"]) for it in sh) if len(sh) >= 3 else 0.0) for m in METRICS}
+
+
+def is_effect(r, floor, alpha, key="q"):
+    """Rule: significant (q or p < alpha) AND larger than every sham, on var10k or edges_per_ms."""
+    return [m for m in PRIMARY if r[m].get(key, r[m]["p"]) < alpha and abs(r[m]["rel"]) > floor.get(m, 0.0)]
+
+
 class Study:
     """One measurement stage in its own directory (bits/, plan.json, measurements.jsonl)."""
 
@@ -185,10 +199,11 @@ class Study:
     def result(self, item_id):
         from bgm.analysis.ablation import analyze
 
-        for it in analyze(self.rows)["items"]:
+        res = analyze(self.rows)
+        for it in res["items"]:
             if it["item"] == item_id:
-                return it
-        return None
+                return it, sham_floor(res)
+        return None, sham_floor(res)
 
     def close(self):
         if self.f:
@@ -260,8 +275,8 @@ def run_groups(st, levels, k_group, alpha):
                 it["decision"] = "identical"
                 continue
             st.measure(iid)
-            r = st.result(iid)
-            sig = any(r[m]["p"] < alpha for m in PRIMARY)
+            r, floor = st.result(iid)
+            sig = bool(is_effect(r, floor, alpha, key="p"))
             it["decision"] = "effect" if sig else "cleared"
             it["p"] = {m: r[m]["p"] for m in PRIMARY}
             it["rel"] = {m: r[m]["rel"] for m in PRIMARY}
@@ -310,11 +325,12 @@ def cmd_auto(a):
     st.save_plan(scope="auto", levels=a.levels, k_group=a.k_group, alpha=a.alpha, alpha_group=a.alpha_group)
     st.open()
     try:
-        run_individuals(st, cone, a.seed)
+        run_individuals(st, cone, a.seed, sham_every=4)
         run_groups(st, levels, a.k_group, a.alpha_group)
     finally:
         st.close()
     res = analyze(st.rows)
+    floor = sham_floor(res)
     by = {it["item"]: it for it in res["items"]}
     # ---- stage 4: what to confirm (rules)
     flagged, negatives = [], []
@@ -329,11 +345,7 @@ def cmd_auto(a):
             elif it.get("decision") == "cleared" and iid.count("L") + iid.count("R") == 0:
                 negatives.append(iid)  # top-level group without effect: confirm the null with more power
             continue
-        sig = (
-            any(r[m].get("q", 1) < a.alpha for m in PRIMARY)
-            if it.get("decision") is None
-            else it["decision"] == "effect"
-        )
+        sig = bool(is_effect(r, floor, a.alpha)) if it.get("decision") is None else it["decision"] == "effect"
         if sig and (it["cls"] != "core" or a.confirm_core):
             flagged.append(iid)
         elif not sig and it["cls"] != "core":
@@ -378,6 +390,8 @@ def stage_tables(sdir):
     plan = json.load(open(os.path.join(sdir, "plan.json")))
     rows = [json.loads(x) for x in open(os.path.join(sdir, "measurements.jsonl"))]
     res = analyze(rows)
+    floor = sham_floor(res)
+    res["sham_floor"] = floor
     meta = {it["id"]: it for it in plan["items"]}
     table = []
     for it in res["items"]:
@@ -393,6 +407,7 @@ def stage_tables(sdir):
                 "n_ko": it["n_ko"],
                 **{f"{mn}_{x}": it[mn].get(x, float("nan")) for mn in METRICS for x in ("ko", "ref", "rel", "p", "q")},
                 "significant": ",".join(mn for mn in METRICS if it[mn].get("q", 1) < 0.05),
+                "effect": ",".join(is_effect(it, floor, 0.05)) if not it["item"].startswith("sham") else "",
                 "carry_over": ",".join(mn for mn in METRICS if it[mn].get("carry_q", 1) < 0.05),
             }
         )
@@ -428,19 +443,21 @@ def row_line(t):
         f"| {t['id']} | {t['detail']} | {t['n_ko']} | {t['var10k_ko']:.1f} / {t['var10k_ref']:.1f} | "
         f"{100 * t['var10k_rel']:+.2f} | {t['var10k_p']:.4f} | {t['edges_per_ms_ko']:.1f} / {t['edges_per_ms_ref']:.1f} | "
         f"{100 * t['edges_per_ms_rel']:+.2f} | {t['edges_per_ms_p']:.4f} | {t['adc1_mv_ko']:.0f} / {t['adc1_mv_ref']:.0f} | "
-        f"{t['significant'] or '–'} | {t['carry_over'] or '–'} |"
+        f"{t['effect'] or '–'} | {t['significant'] or '–'} |"
     )
 
 
 HEAD = [
-    "| Knockout | Change | n | var10k ko / ref | Δ % | p | edges/ms ko / ref | Δ % | p | ADC1 mV ko / ref | q < 0.05 on | carry-over |",
+    "| Knockout | Change | n | var10k ko / ref | Δ % | p | edges/ms ko / ref | Δ % | p | ADC1 mV ko / ref | EFFECT (q < 0.05 and > shams) | q < 0.05 only |",
     "|---|---|---|---|---|---|---|---|---|---|---|---|",
 ]
 
 
 def sham_line(table):
     sh = [t for t in table if t["class"] == "sham"]
+    mx = {m: max((abs(100 * t[f"{m}_rel"]) for t in sh), default=0.0) for m in PRIMARY}
     return (
+        f"Largest sham change (effect floor): var10k {mx['var10k']:.2f} %, edges_per_ms {mx['edges_per_ms']:.2f} %. "
         f"Sham knockouts (original re-uploaded): {len(sh)}; p < 0.05 on var10k: "
         f"{sum(1 for t in sh if t['var10k_p'] < 0.05)}, on edges_per_ms: {sum(1 for t in sh if t['edges_per_ms_p'] < 0.05)} "
         "(about 5 % expected by chance)."
@@ -454,7 +471,8 @@ def class_sections(table, limit_unconnected=25):
         if not sub:
             continue
         L += [
-            f"### Class `{cls}`: {len(sub)} knockouts, {sum(1 for t in sub if t['significant'])} with q < 0.05 on any metric",
+            f"### Class `{cls}`: {len(sub)} knockouts, {sum(1 for t in sub if t['effect'])} with an effect "
+            "(q < 0.05 and larger than every sham, on var10k or edges_per_ms)",
             "",
         ] + HEAD
         show = (
@@ -487,7 +505,7 @@ def cmd_analyze(a):
     print("\n".join(L[:14]))
     for cls in ("core", "dead", "unconnected"):
         sub = [t for t in table if t["class"] == cls]
-        print(f"{cls}: {len(sub)} knockouts; significant: {[t['id'] for t in sub if t['significant']]}")
+        print(f"{cls}: {len(sub)} knockouts; effect: {[t['id'] for t in sub if t['effect']]}")
 
 
 def write_report(out):
@@ -550,7 +568,7 @@ def write_report(out):
             if t["class"] == "sham":
                 continue
             s = screen.get(t["id"])
-            sig = [mn for mn in PRIMARY if t[f"{mn}_q"] < 0.05]
+            sig = t["effect"].split(",") if t["effect"] else []
             same = s is not None and any((t[f"{mn}_rel"] > 0) == (s[f"{mn}_rel"] > 0) for mn in sig)
             if t["role"] == "flagged":
                 verdict = "CONFIRMED" if sig and same else "not confirmed"
@@ -569,6 +587,8 @@ def write_report(out):
         "",
         "- Classes come from the genome: `core` = the output logically depends on the node; `dead` = wired into the "
         "output's cone but without logical effect; `unconnected` = no wired path to the output.",
+        "- EFFECT = significant after false-discovery correction AND larger than the largest change produced by any sham "
+        "knockout of the same stage (the oscillator's slow drift makes significance alone over-confident).",
         "- Carry-over flags compare the original after a knockout with the original before it; a slow drift of the "
         "oscillator frequency also triggers them.",
         "- Files: `screen/` and `confirm/` hold plan.json, measurements.jsonl (every evaluation), summary.csv, analysis.json.",
