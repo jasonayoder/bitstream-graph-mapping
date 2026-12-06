@@ -34,6 +34,13 @@ genome 0.178–0.199; health PASS (`results/2026-12-05_hw_varmax_noinput_clockle
 Re-measured 3× afterwards: **767, 772, 776 counts (fitness 0.187–0.190)**, ADC1 mean ≈ 1,730 mV — repeatable; the
 training best (0.209) was the luckiest measurement of a noisy objective (selection keeps the maximum). The best circuit:
 output at node (6, 0), an 8-node output cone with combinational loops (an autonomous oscillator, no clock, no input).
+**Structure** ([figure](../figures/varmax_best_circuit.png), `tools/plot_twoin_circuit.py`): of the 8 nodes in the
+output's structural cone only **2 matter** — node (6, 0) (output, = its A input) and node (7, 0) (= NOT (6, 0); its B is
+the constant 0): a **2-node ring oscillator** with one inversion. The other 6 are dead branches (their output never
+reaches the core, or the truth table ignores that input), including a 1-node self-oscillator at (5, 2).
+
+![Evolved VarMax circuit](../figures/varmax_best_circuit.png)
+
 The population median rose from 0 to ≈ 0.19 by generation ~50 and then plateaued.
 
 ## Notes / next
