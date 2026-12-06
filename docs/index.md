@@ -22,6 +22,9 @@ changes. Task families: Thompson-style **analog tone discrimination** and the us
 - **Task suite on hardware (2026-12-04):** all 11 settings run on 5 boards (microbial pop 128, 2.5 h each): none solved;
   best held-out falling edge 0.942, debounce-2 0.900, seq 101 0.881, seq 1101 0.857. Sim: pop 128 + 40k evaluations
   solves the falling edge (1/3 seeds); QD did not help ([history/21](history/21_SUITE_ON_HARDWARE.md)).
+- **Input-free, clockless VarMax (2026-12-05/06, board I):** tone2 firmware (`tonesrc=none` + ADC1 variance), `no_input`
+  layout; 3 h microbial run: best circuit re-measured 767–776 counts (fitness ≈ 0.19, repeatable), an 8-node
+  autonomous oscillator ([history/22](history/22_VARMAX_INPUT_FREE.md)).
 - **After a reboot:** bring iCEFARM back with `tools/icefarm_up.sh --go` → [iCEFARM startup](guide/icefarm-startup.md).
 - **bgm v1** (package `src/bgm/`, [using bgm](guide/using-bgm.md), [architecture](reference/architecture.md)):
 

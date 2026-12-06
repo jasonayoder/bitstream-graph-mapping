@@ -1,0 +1,65 @@
+{
+ "remeasure": [
+  {
+   "serial": "28D025075881B72E",
+   "segments": [
+    {
+     "tone": "A",
+     "dur_us": 99998,
+     "high_us": 71578,
+     "edges": 1712521,
+     "tone_edges": 0,
+     "adc1_01mv": 17237,
+     "adc3_01mv": 33000,
+     "high_ns": 71578306,
+     "var1_dec_x100": 76696,
+     "var1_raw_x100": 110567
+    }
+   ],
+   "variance": 766.96,
+   "variance_raw": 1105.67,
+   "adc1_mv": 1723.7
+  },
+  {
+   "serial": "28D025075881B72E",
+   "segments": [
+    {
+     "tone": "A",
+     "dur_us": 99980,
+     "high_us": 71621,
+     "edges": 1711745,
+     "tone_edges": 0,
+     "adc1_01mv": 17405,
+     "adc3_01mv": 33000,
+     "high_ns": 71621013,
+     "var1_dec_x100": 77199,
+     "var1_raw_x100": 112286
+    }
+   ],
+   "variance": 771.99,
+   "variance_raw": 1122.86,
+   "adc1_mv": 1740.5
+  },
+  {
+   "serial": "28D025075881B72E",
+   "segments": [
+    {
+     "tone": "A",
+     "dur_us": 99976,
+     "high_us": 71583,
+     "edges": 1719085,
+     "tone_edges": 0,
+     "adc1_01mv": 17331,
+     "adc3_01mv": 33000,
+     "high_ns": 71583093,
+     "var1_dec_x100": 77599,
+     "var1_raw_x100": 75730
+    }
+   ],
+   "variance": 775.99,
+   "variance_raw": 757.3,
+   "adc1_mv": 1733.1
+  }
+ ],
+ "cone_nodes": 8
+}
