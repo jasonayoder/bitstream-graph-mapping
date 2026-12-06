@@ -186,3 +186,19 @@ def analyze(records: list[dict], k_base_block: int = 10) -> dict:
         for it, q in zip(real, bh([it[m]["carry_p"] for it in real]) if real else []):
             it[m]["carry_q"] = q
     return res
+
+
+def group_knockout(mode, genome, nodes_out, level: int) -> list[int]:
+    """Genome with every node of ``nodes_out`` forced to the constant ``level`` and its inputs disconnected."""
+    nodes, _ = mode.decode_nodes(genome)
+    zero = mode.code("0")
+    nn = {q: dict(v) for q, v in nodes.items()}
+    for k in nodes_out:
+        k = tuple(k)
+        nn[k] = {"A": zero, "B": zero, "f": 0b1111 if level else 0, "reg": nodes[k]["reg"]}
+    return mode.encode_nodes(nn, list(genome[-8:]) if mode.output == "pin_gene" else None)
+
+
+def nodes_of_class(mode, genome, cls_name: str, clocked: bool = False) -> list:
+    cls, _ = classify(mode, genome, clocked)
+    return sorted((k for k, c in cls.items() if c == cls_name), key=lambda p: (p[1], p[0]))

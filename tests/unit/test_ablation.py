@@ -88,3 +88,19 @@ def test_analyze_detects_effect_and_ignores_sham():
     assert by["node_0_0_c0"]["var10k"]["q"] > 0.05
     assert by["node_1_1_c1"]["var10k"]["q"] < 0.01  # a 4 % drop with sd 5 is detected
     assert "q" not in by["sham_0"]["var10k"] and by["sham_0"]["var10k"]["p"] > 0.01
+
+
+def test_group_knockout():
+    from bgm.analysis.ablation import group_knockout, nodes_of_class
+
+    m = get_mode("twoin", preset="fabric8", inputs="news_own_zero", output="pin_gene", no_input=True)
+    g = ring_genome(m)
+    unc = nodes_of_class(m, g, "unconnected")
+    assert len(unc) == 61 and (5, 0) in unc and (6, 0) not in unc
+    g1 = group_knockout(m, g, unc, 1)
+    n0, o0 = m.decode_nodes(g)
+    n1, o1 = m.decode_nodes(g1)
+    assert o0 == o1 and all(n1[k]["f"] == 0b1111 for k in unc)
+    assert all(n0[k] == n1[k] for k in n0 if k not in unc)  # core and dead nodes untouched
+    cls0, cls1 = classify(m, g)[0], classify(m, g1)[0]
+    assert [k for k in cls0 if cls0[k] == "core"] == [k for k in cls1 if cls1[k] == "core"]

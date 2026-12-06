@@ -1,15 +1,25 @@
 #!/usr/bin/env python3
-"""Ablation study of an evolved `twoin` circuit on hardware (tone2 firmware, analog-wired board).
+"""Ablation study of an evolved `twoin` circuit on hardware (tone2 firmware, analog-wired board). No LLM involved:
+every decision below is a fixed rule with its threshold on the command line.
 
-    .venv312/bin/python tools/ablation.py run <run or results dir> <serial> --out runs/ablation_x
-        [--scope cone|all] [--levels 0,1] [--what nodes,connections] [--k 10] [--baseline 100] [--only id,id] [--seed 1]
-    .venv312/bin/python tools/ablation.py analyze runs/ablation_x
+  auto     the whole study, unattended:
+           .venv312/bin/python tools/ablation.py auto <run or results dir> <serial> --out runs/ablation_x
+             1 baseline (original circuit)
+             2 individual knockouts of every node and connection in the output's cone (k per block)
+             3 GROUP knockout of all nodes not connected to the output (per level); if a group changes the output
+               (p < --alpha-group on var10k or edges_per_ms) it is split in halves and tested again (bisection)
+               down to single nodes; a group without effect clears all its members at once
+             4 confirmation (--k-confirm per block) of everything flagged (q < --alpha) outside the core, plus
+               negative controls; verdict CONFIRMED = significant again with the same sign
+             5 report.md, figure.png, summary files
+  run      individual screen only (as before):  ... run <source> <serial> --out DIR [--scope cone|all] [--only ids]
+  analyze  recompute tables/report from the measurement files (no hardware):  ... analyze DIR
 
-Protocol: baseline (original circuit, blocks of k) -> for every knockout in random order: k evaluations of the knockout,
-then k of the original again. A knockout is compared with the original blocks directly before and after it (drift);
-"after" vs "before" tests carry-over. Sham knockouts (the original under another name) estimate false positives.
-Every bitstream passes S3 + S4 and must differ from the original only in the knocked-out node's tile.
-Resumable: rerun the same command. Guard (tools/hw_guard.sh) every 10 items; health check before and after.
+Protocol per knockout: k evaluations of the knockout, then k of the original again; the knockout is compared with the
+original blocks directly before and after it (cancels drift); "after" vs "before" tests carry-over (note: confounded by
+slow drift). Sham knockouts (the original under another name) estimate false positives. Every bitstream passes S3 + S4
+and must differ from the original only in the knocked-out nodes' tiles. Resumable: rerun the same command.
+tools/hw_guard.sh every 10 items; board health check before and after each stage.
 """
 
 import argparse
@@ -22,13 +32,12 @@ import sys
 import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PRIMARY = ("var10k", "edges_per_ms")
 
 
 def health(serial):
-    r = subprocess.run(
-        [os.path.join(ROOT, "firmware", "health_check_serial.sh"), serial], capture_output=True, text=True
-    )
-    return "1/1 evaluations passed" in r.stdout
+    cmd = [os.path.join(ROOT, "firmware", "health_check_serial.sh"), serial]
+    return "1/1 evaluations passed" in subprocess.run(cmd, capture_output=True, text=True).stdout
 
 
 def guard():
@@ -47,99 +56,106 @@ def load(run):
     return cfg, m, get_task(cfg.task.name, **cfg.task.params), g
 
 
-def cmd_run(a):
-    from bgm.analysis.ablation import changed_tiles, knockouts, metrics_of
-    from bgm.backends import get_backend
-    from bgm.chip.interlock import verify_file
-    from bgm.phenotype.pack import write_bin
+class Study:
+    """One measurement stage in its own directory (bits/, plan.json, measurements.jsonl)."""
 
-    cfg, m, task, g = load(a.source)
-    os.makedirs(os.path.join(a.out, "bits"), exist_ok=True)
-    plan_path = os.path.join(a.out, "plan.json")
-    tmpl = m.template(log=lambda s: None)
-    ic0, _ = m.compile(tmpl, g, clocked=cfg.clocked)
-    orig = write_bin(ic0, os.path.join(a.out, "bits", "original"))
-    assert verify_file(orig) == (True, "ok")
-    if os.path.exists(plan_path):
-        plan = json.load(open(plan_path))
-    else:
-        items = knockouts(
-            m,
-            g,
-            scope=a.scope,
-            levels=[int(x) for x in a.levels.split(",")],
-            what=a.what.split(","),
-            clocked=cfg.clocked,
+    def __init__(self, source, serial, out, k, baseline):
+        from bgm.chip.interlock import verify_file
+        from bgm.phenotype.pack import write_bin
+
+        self.source, self.serial, self.out, self.k, self.n_baseline = source, serial, out, k, baseline
+        self.cfg, self.m, self.task, self.g = load(source)
+        os.makedirs(os.path.join(out, "bits"), exist_ok=True)
+        self.tmpl = self.m.template(log=lambda s: None)
+        self.ic0, _ = self.m.compile(self.tmpl, self.g, clocked=self.cfg.clocked)
+        self.orig = write_bin(self.ic0, os.path.join(out, "bits", "original"))
+        assert verify_file(self.orig) == (True, "ok")
+        self.mpath = os.path.join(out, "measurements.jsonl")
+        self.rows = [json.loads(x) for x in open(self.mpath)] if os.path.exists(self.mpath) else []
+        self.items = {}  # id -> plan entry (without genome)
+        ppath = os.path.join(out, "plan.json")
+        if os.path.exists(ppath):
+            self.items = {it["id"]: it for it in json.load(open(ppath))["items"]}
+        self.be = self.f = None
+        self.since_guard = 0
+        self.t0 = time.time()
+
+    # ------------------------------------------------------------ plan / bitstreams
+    def save_plan(self, **params):
+        self.params = {**getattr(self, "params", {}), **params}
+        json.dump(
+            {
+                "source": self.source,
+                "serial": self.serial,
+                "k": self.k,
+                "baseline": self.n_baseline,
+                **self.params,
+                "items": list(self.items.values()),
+            },
+            open(os.path.join(self.out, "plan.json"), "w"),
+            indent=1,
         )
-        if a.only:
-            keep = set(a.only.split(","))
-            items = [it for it in items if it["id"] in keep]
-        rnd = random.Random(a.seed)
-        rnd.shuffle(items)
-        plan, n_sham = [], 0
-        for i, it in enumerate(items):
-            if i % 10 == 5:
-                plan.append({"id": f"sham_{n_sham}", "kind": "sham", "node": None, "cls": "sham", "detail": "original"})
-                n_sham += 1
-            ic, _ = m.compile(tmpl, it["genome"], clocked=cfg.clocked)
-            diff = changed_tiles(ic0, ic)
+
+    def add(self, item, genome=None):
+        """Register an item and build + verify its bitstream. item: {id, kind, node | nodes, cls, detail}."""
+        from bgm.analysis.ablation import changed_tiles
+        from bgm.chip.interlock import verify_file
+        from bgm.phenotype.pack import write_bin
+
+        it = {k: v for k, v in item.items() if k != "genome"}
+        if it["kind"] != "sham":
+            ic, _ = self.m.compile(self.tmpl, genome, clocked=self.cfg.clocked)
+            diff = changed_tiles(self.ic0, ic)
+            allowed = {self.m.tile(*n) for n in (it.get("nodes") or [it["node"]])}
             if not diff:
                 it["skipped"] = "bitstream identical to the original"
             else:
-                assert diff == {m.tile(*it["node"])}, (it["id"], diff)
-                p = write_bin(ic, os.path.join(a.out, "bits", it["id"]))
+                assert diff <= allowed, (it["id"], diff - allowed)
+                p = write_bin(ic, os.path.join(self.out, "bits", it["id"]))
                 ok = verify_file(p)
                 assert ok == (True, "ok"), (it["id"], ok)
                 it["tiles_changed"] = len(diff)
-            del it["genome"]
-            plan.append(it)
-        json.dump(
-            {
-                "source": a.source,
-                "serial": a.serial,
-                "k": a.k,
-                "baseline": a.baseline,
-                "scope": a.scope,
-                "levels": a.levels,
-                "what": a.what,
-                "items": plan,
-            },
-            open(plan_path, "w"),
-            indent=1,
-        )
-        plan = json.load(open(plan_path))
-    items, k = plan["items"], plan["k"]
-    todo = [it for it in items if not it.get("skipped")]
-    print(
-        f"{len(todo)} knockouts (+{sum(1 for it in items if it.get('skipped'))} identical, skipped), k = {k}",
-        flush=True,
-    )
-    mpath = os.path.join(a.out, "measurements.jsonl")
-    rows = [json.loads(x) for x in open(mpath)] if os.path.exists(mpath) else []
-    seq = len(rows)
-    n_base = sum(1 for r in rows if r["block"] == "base")
-    done = {}
-    for r in rows:
-        if r["block"] in ("ko", "post"):
-            done.setdefault(r["item"], {"ko": 0, "post": 0})[r["block"]] += 1
-    # an item is complete only with both blocks; an incomplete last item is measured again from its start
-    complete = {i for i, d in done.items() if d["ko"] >= k and d["post"] >= k}
-    if any(i not in complete for i in done):
-        rows = [r for r in rows if r["block"] == "base" or r["item"] in complete]
-        with open(mpath, "w") as f:
-            f.writelines(json.dumps(r) + "\n" for r in rows)
-        seq = len(rows)
-    assert guard(), "hw_guard STOP"
-    assert health(a.serial), "health check failed before the study"
-    be = get_backend("tone", mode=m, serials=[a.serial], clocked=cfg.clocked, health_check=False, workers=1)
-    stim = task.stimulus("train", 1)
-    f = open(mpath, "a")
+        self.items[it["id"]] = it
+        return it
 
-    def block(path, item, kind, n, bidx=0):
-        nonlocal seq
-        for serial, segs in be.measure_files([path] * n, stim):
+    # ------------------------------------------------------------ hardware
+    def open(self):
+        from bgm.backends import get_backend
+
+        assert guard(), "hw_guard STOP"
+        assert health(self.serial), "health check failed before the stage"
+        self.be = get_backend(
+            "tone", mode=self.m, serials=[self.serial], clocked=self.cfg.clocked, health_check=False, workers=1
+        )
+        self.stim = self.task.stimulus("train", 1)
+        # drop an incomplete last item (it is measured again from its start)
+        cnt = {}
+        for r in self.rows:
+            if r["block"] in ("ko", "post"):
+                cnt.setdefault(r["item"], {"ko": 0, "post": 0})[r["block"]] += 1
+        self.complete = {i for i, d in cnt.items() if d["ko"] >= self._k(i) and d["post"] >= self._k(i)}
+        if any(i not in self.complete for i in cnt):
+            self.rows = [r for r in self.rows if r["block"] == "base" or r["item"] in self.complete]
+            with open(self.mpath, "w") as f:
+                f.writelines(json.dumps(r) + "\n" for r in self.rows)
+        self.f = open(self.mpath, "a")
+        n_base = sum(1 for r in self.rows if r["block"] == "base")
+        resumed = bool(self.complete)
+        while n_base < self.n_baseline:
+            self._block(self.orig, "baseline", "base", self.k, bidx=n_base // self.k)
+            n_base += self.k
+        if resumed:  # a fresh original block, so the next knockout has a recent "before"
+            self._block(self.orig, "baseline", "base", self.k, bidx=n_base // self.k)
+
+    def _k(self, item_id):
+        return self.items.get(item_id, {}).get("k", self.k)
+
+    def _block(self, path, item, kind, n, bidx=0):
+        from bgm.analysis.ablation import metrics_of
+
+        for serial, segs in self.be.measure_files([path] * n, self.stim):
             r = {
-                "seq": seq,
+                "seq": len(self.rows),
                 "t": time.time(),
                 "item": item,
                 "block": kind,
@@ -147,145 +163,536 @@ def cmd_run(a):
                 "serial": serial,
                 **metrics_of(segs[0]),
             }
-            f.write(json.dumps(r) + "\n")
-            seq += 1
-        f.flush()
+            self.rows.append(r)
+            self.f.write(json.dumps(r) + "\n")
+        self.f.flush()
 
-    t0 = time.time()
-    try:
-        bi = n_base // k
-        while n_base < plan["baseline"]:
-            block(orig, "baseline", "base", k, bidx=bi)
-            n_base += k
-            bi += 1
-        if not complete and rows and rows[-1]["block"] != "base":
-            pass
-        if complete:  # after a resume: a fresh original block so the next knockout has a recent "before"
-            block(orig, "baseline", "base", k, bidx=bi)
-        for i, it in enumerate(todo):
-            if it["id"] in complete:
+    def measure(self, item_id):
+        """Knockout block + original block for one item (no-op if already complete)."""
+        it = self.items[item_id]
+        if it.get("skipped") or item_id in self.complete:
+            return
+        self.since_guard += 1
+        if self.since_guard % 10 == 0 and not guard():
+            raise RuntimeError("hw_guard STOP")
+        path = self.orig if it["kind"] == "sham" else os.path.join(self.out, "bits", item_id + ".bin")
+        k = self._k(item_id)
+        self._block(path, item_id, "ko", k)
+        self._block(self.orig, item_id, "post", k)
+        self.complete.add(item_id)
+        print(f"  {item_id} ({it['cls']}; {it['detail']}) | {time.time() - self.t0:.0f} s", flush=True)
+
+    def result(self, item_id):
+        from bgm.analysis.ablation import analyze
+
+        for it in analyze(self.rows)["items"]:
+            if it["item"] == item_id:
+                return it
+        return None
+
+    def close(self):
+        if self.f:
+            self.f.close()
+        if self.be:
+            self.be.close()
+            self.be = None
+            print("  health after:", health(self.serial), flush=True)
+
+
+# ---------------------------------------------------------------------------------------------- stages
+def individual_items(st, scope, levels, what, only=None):
+    from bgm.analysis.ablation import knockouts
+
+    items = knockouts(st.m, st.g, scope=scope, levels=levels, what=what, clocked=st.cfg.clocked)
+    if only:
+        items = [it for it in items if it["id"] in only]
+    return items
+
+
+def run_individuals(st, items, seed, sham_every=10):
+    """Random order, a sham after every `sham_every` items; builds, then measures."""
+    rnd = random.Random(seed)
+    order = list(items)
+    rnd.shuffle(order)
+    ids, n_sham = [], sum(1 for i in st.items if i.startswith("sham"))
+    for i, it in enumerate(order):
+        if i % sham_every == sham_every // 2:
+            sid = f"sham_{n_sham}"
+            n_sham += 1
+            if sid not in st.items:
+                st.add({"id": sid, "kind": "sham", "node": None, "cls": "sham", "detail": "original re-uploaded"})
+            ids.append(sid)
+        if it["id"] not in st.items:
+            st.add(it, it["genome"])
+        ids.append(it["id"])
+    st.save_plan()
+    for i in ids:
+        st.measure(i)
+
+
+def run_groups(st, levels, k_group, alpha):
+    """Group knockout of all unconnected nodes with bisection. Returns the decision tree entries."""
+    from bgm.analysis.ablation import group_knockout, nodes_of_class
+
+    unc = nodes_of_class(st.m, st.g, "unconnected", st.cfg.clocked)
+    for c in levels:
+        queue = [(f"group_unconnected_c{c}", unc)]
+        while queue:
+            gid, nodes = queue.pop(0)
+            single = len(nodes) == 1
+            iid = f"node_{nodes[0][0]}_{nodes[0][1]}_c{c}" if single else gid
+            if iid not in st.items:
+                st.add(
+                    {
+                        "id": iid,
+                        "kind": "node" if single else "group",
+                        "node": list(nodes[0]) if single else None,
+                        "nodes": [list(n) for n in nodes],
+                        "cls": "unconnected",
+                        "k": k_group,
+                        "detail": f"const {c}" if single else f"{len(nodes)} unconnected nodes -> const {c}",
+                    },
+                    group_knockout(st.m, st.g, nodes, c),
+                )
+                st.save_plan()
+            it = st.items[iid]
+            if it.get("skipped"):
+                it["decision"] = "identical"
                 continue
-            if i % 10 == 0 and not guard():
-                print("hw_guard STOP", flush=True)
-                break
-            path = orig if it["kind"] == "sham" else os.path.join(a.out, "bits", it["id"] + ".bin")
-            block(path, it["id"], "ko", k)
-            block(orig, it["id"], "post", k)
-            n_done = len(complete) + sum(1 for x in todo[: i + 1] if x["id"] not in complete)
-            print(f"{n_done}/{len(todo)} {it['id']} ({it['cls']}) | {time.time() - t0:.0f} s", flush=True)
+            st.measure(iid)
+            r = st.result(iid)
+            sig = any(r[m]["p"] < alpha for m in PRIMARY)
+            it["decision"] = "effect" if sig else "cleared"
+            it["p"] = {m: r[m]["p"] for m in PRIMARY}
+            it["rel"] = {m: r[m]["rel"] for m in PRIMARY}
+            print(
+                f"  -> {iid}: {'EFFECT' if sig else 'no effect'} "
+                f"(var10k {100 * r['var10k']['rel']:+.2f} % p={r['var10k']['p']:.4f}; "
+                f"edges {100 * r['edges_per_ms']['rel']:+.2f} % p={r['edges_per_ms']['p']:.4f})",
+                flush=True,
+            )
+            if sig and not single:
+                h = len(nodes) // 2
+                halves = [(gid + "L", nodes[:h]), (gid + "R", nodes[h:])]
+                it["children"] = [f"node_{ns[0][0]}_{ns[0][1]}_c{c}" if len(ns) == 1 else hid for hid, ns in halves]
+                queue += halves
+            st.save_plan()
+
+
+def cmd_run(a):
+    st = Study(a.source, a.serial, a.out, a.k, a.baseline)
+    items = individual_items(
+        st,
+        a.scope,
+        [int(x) for x in a.levels.split(",")],
+        a.what.split(","),
+        set(a.only.split(",")) if a.only else None,
+    )
+    st.save_plan(scope=a.scope, levels=a.levels, what=a.what)
+    st.open()
+    try:
+        run_individuals(st, items, a.seed)
     finally:
-        f.close()
-        be.close()
-    print("health after:", health(a.serial), flush=True)
+        st.close()
+    cmd_analyze(a)
 
 
-def cmd_analyze(a):
+def cmd_auto(a):
+    from bgm.analysis.ablation import analyze, group_knockout
+
+    levels = [int(x) for x in a.levels.split(",")]
+    sdir, cdir = os.path.join(a.out, "screen"), os.path.join(a.out, "confirm")
+    # ---- stage 1-3: screen (cone individuals + groups)
+    print("== screen: cone knockouts + group knockouts of the unconnected nodes", flush=True)
+    st = Study(a.source, a.serial, sdir, a.k, a.baseline)
+    cone = individual_items(st, "cone", levels, ["nodes", "connections"])
+    genomes = {it["id"]: it["genome"] for it in cone}
+    st.save_plan(scope="auto", levels=a.levels, k_group=a.k_group, alpha=a.alpha, alpha_group=a.alpha_group)
+    st.open()
+    try:
+        run_individuals(st, cone, a.seed)
+        run_groups(st, levels, a.k_group, a.alpha_group)
+    finally:
+        st.close()
+    res = analyze(st.rows)
+    by = {it["item"]: it for it in res["items"]}
+    # ---- stage 4: what to confirm (rules)
+    flagged, negatives = [], []
+    for iid, it in st.items.items():
+        if it["kind"] == "sham" or it.get("skipped") or iid not in by:
+            continue
+        r = by[iid]
+        if it["kind"] == "group":
+            kids_sig = any(st.items.get(c, {}).get("decision") == "effect" for c in it.get("children", []))
+            if it.get("decision") == "effect" and not kids_sig:
+                flagged.append(iid)  # an effect of the group that no half reproduces (distributed effect)
+            elif it.get("decision") == "cleared" and iid.count("L") + iid.count("R") == 0:
+                negatives.append(iid)  # top-level group without effect: confirm the null with more power
+            continue
+        sig = (
+            any(r[m].get("q", 1) < a.alpha for m in PRIMARY)
+            if it.get("decision") is None
+            else it["decision"] == "effect"
+        )
+        if sig and (it["cls"] != "core" or a.confirm_core):
+            flagged.append(iid)
+        elif not sig and it["cls"] != "core":
+            negatives.append(iid)
+    rnd = random.Random(a.seed + 1)
+    groups_neg = [i for i in negatives if st.items[i]["kind"] == "group"]
+    indiv_neg = [i for i in negatives if st.items[i]["kind"] != "group"]
+    rnd.shuffle(indiv_neg)
+    negatives = groups_neg + indiv_neg[: a.negatives]
+    json.dump(
+        {"flagged": flagged, "negative_controls": negatives},
+        open(os.path.join(a.out, "confirm_selection.json"), "w"),
+        indent=1,
+    )
+    print(f"== confirm: {len(flagged)} flagged + {len(negatives)} negative controls, k = {a.k_confirm}", flush=True)
+    if flagged or negatives:
+        ct = Study(a.source, a.serial, cdir, a.k_confirm, a.baseline)
+        todo = []
+        for iid in flagged + negatives:
+            src = st.items[iid]
+            g = genomes.get(iid) or group_knockout(st.m, st.g, src["nodes"], int(iid.split("_c")[1][0]))
+            todo.append(
+                {
+                    **{k: v for k, v in src.items() if k not in ("k", "decision", "p", "rel", "tiles_changed")},
+                    "role": "flagged" if iid in flagged else "negative control",
+                    "genome": g,
+                }
+            )
+        ct.save_plan(scope="confirm", levels=a.levels)
+        ct.open()
+        try:
+            run_individuals(ct, todo, a.seed + 2, sham_every=5)
+        finally:
+            ct.close()
+    write_report(a.out)
+
+
+# ---------------------------------------------------------------------------------------------- analysis / report
+def stage_tables(sdir):
     from bgm.analysis.ablation import METRICS, analyze
 
-    plan = json.load(open(os.path.join(a.out, "plan.json")))
-    rows = [json.loads(x) for x in open(os.path.join(a.out, "measurements.jsonl"))]
+    plan = json.load(open(os.path.join(sdir, "plan.json")))
+    rows = [json.loads(x) for x in open(os.path.join(sdir, "measurements.jsonl"))]
     res = analyze(rows)
     meta = {it["id"]: it for it in plan["items"]}
-    k = plan["k"]
-    base = res["baseline"]
-    L = [
-        f"# Ablation: {os.path.basename(a.out.rstrip('/'))}",
-        "",
-        f"Source `{plan['source']}`, board {plan['serial']}, k = {k} per block, scope {plan['scope']}, "
-        f"levels {plan['levels']}, {len(res['items'])} knockouts measured, {len(rows)} evaluations.",
-        "",
-        "## Baseline (original circuit)",
-        "",
-        "| Metric | n | mean | sd | min | max | 2nd half − 1st half | detectable Δ (k) |",
-        "|---|---|---|---|---|---|---|---|",
-    ]
-    mde = {}
-    for mname in METRICS:
-        b = base.get(mname)
-        if not b:
-            continue
-        mde[mname] = 2.8 * b["sd"] * (1 / k + 1 / (2 * k)) ** 0.5  # 80 % power, alpha 0.05, ko k vs ref 2k
-        L.append(
-            f"| {mname} | {b['n']} | {b['mean']:.2f} | {b['sd']:.2f} | {b['min']:.2f} | {b['max']:.2f} | "
-            f"{b['drift_first_last']:+.2f} | {mde[mname]:.2f} ({100 * mde[mname] / b['mean'] if b['mean'] else 0:.1f} %) |"
-        )
-    shams = [it for it in res["items"] if it["item"].startswith("sham")]
-    real = [it for it in res["items"] if not it["item"].startswith("sham")]
-    L += [
-        "",
-        f"Sham knockouts (original re-uploaded): {len(shams)}; with p < 0.05 on var10k: "
-        f"{sum(1 for s in shams if s['var10k']['p'] < 0.05)}, on edges_per_ms: "
-        f"{sum(1 for s in shams if s['edges_per_ms']['p'] < 0.05)} (expected ≈ 5 %).",
-        "",
-    ]
     table = []
-    for it in real:
-        md = meta[it["item"]]
-        sig = [mn for mn in METRICS if it[mn].get("q", 1) < 0.05]
-        carry = [mn for mn in METRICS if it[mn].get("carry_q", 1) < 0.05]
+    for it in res["items"]:
+        md = meta.get(it["item"], {"cls": "?", "kind": "?", "detail": ""})
         table.append(
             {
                 "id": it["item"],
                 "class": md["cls"],
                 "kind": md["kind"],
                 "detail": md["detail"],
-                **{f"{mn}_{x}": it[mn][x] for mn in METRICS for x in ("ko", "ref", "rel", "p", "q")},
-                "significant": ",".join(sig),
-                "carry_over": ",".join(carry),
+                "role": md.get("role", ""),
+                "decision": md.get("decision", ""),
+                "n_ko": it["n_ko"],
+                **{f"{mn}_{x}": it[mn].get(x, float("nan")) for mn in METRICS for x in ("ko", "ref", "rel", "p", "q")},
+                "significant": ",".join(mn for mn in METRICS if it[mn].get("q", 1) < 0.05),
+                "carry_over": ",".join(mn for mn in METRICS if it[mn].get("carry_q", 1) < 0.05),
             }
         )
-    with open(os.path.join(a.out, "summary.csv"), "w", newline="") as fcsv:
+    with open(os.path.join(sdir, "summary.csv"), "w", newline="") as f:
         if table:
-            w = csv.DictWriter(fcsv, fieldnames=list(table[0]))
+            w = csv.DictWriter(f, fieldnames=list(table[0]))
             w.writeheader()
             w.writerows(table)
+    json.dump(res, open(os.path.join(sdir, "analysis.json"), "w"), indent=1)
+    return plan, rows, res, table
+
+
+def baseline_lines(res, k):
+    from bgm.analysis.ablation import METRICS
+
+    L = [
+        "| Metric | n | mean | sd | min | max | 2nd half − 1st half | detectable Δ at this k |",
+        "|---|---|---|---|---|---|---|---|",
+    ]
+    for mn in METRICS:
+        b = res["baseline"].get(mn)
+        if b:
+            mde = 2.8 * b["sd"] * (1 / k + 1 / (2 * k)) ** 0.5  # 80 % power, alpha 0.05, knockout k vs reference 2k
+            L.append(
+                f"| {mn} | {b['n']} | {b['mean']:.2f} | {b['sd']:.2f} | {b['min']:.2f} | {b['max']:.2f} | "
+                f"{b['drift_first_last']:+.2f} | {mde:.2f} ({100 * mde / b['mean'] if b['mean'] else 0:.2f} %) |"
+            )
+    return L
+
+
+def row_line(t):
+    return (
+        f"| {t['id']} | {t['detail']} | {t['n_ko']} | {t['var10k_ko']:.1f} / {t['var10k_ref']:.1f} | "
+        f"{100 * t['var10k_rel']:+.2f} | {t['var10k_p']:.4f} | {t['edges_per_ms_ko']:.1f} / {t['edges_per_ms_ref']:.1f} | "
+        f"{100 * t['edges_per_ms_rel']:+.2f} | {t['edges_per_ms_p']:.4f} | {t['adc1_mv_ko']:.0f} / {t['adc1_mv_ref']:.0f} | "
+        f"{t['significant'] or '–'} | {t['carry_over'] or '–'} |"
+    )
+
+
+HEAD = [
+    "| Knockout | Change | n | var10k ko / ref | Δ % | p | edges/ms ko / ref | Δ % | p | ADC1 mV ko / ref | q < 0.05 on | carry-over |",
+    "|---|---|---|---|---|---|---|---|---|---|---|---|",
+]
+
+
+def sham_line(table):
+    sh = [t for t in table if t["class"] == "sham"]
+    return (
+        f"Sham knockouts (original re-uploaded): {len(sh)}; p < 0.05 on var10k: "
+        f"{sum(1 for t in sh if t['var10k_p'] < 0.05)}, on edges_per_ms: {sum(1 for t in sh if t['edges_per_ms_p'] < 0.05)} "
+        "(about 5 % expected by chance)."
+    )
+
+
+def class_sections(table, limit_unconnected=25):
+    L = []
     for cls in ("core", "dead", "unconnected"):
-        sub = [t for t in table if t["class"] == cls]
+        sub = [t for t in table if t["class"] == cls and t["kind"] != "group"]
         if not sub:
             continue
-        nsig = sum(1 for t in sub if t["significant"])
         L += [
-            f"## Class `{cls}`: {len(sub)} knockouts, {nsig} with a significant effect (q < 0.05 on any metric)",
+            f"### Class `{cls}`: {len(sub)} knockouts, {sum(1 for t in sub if t['significant'])} with q < 0.05 on any metric",
             "",
-            "| Knockout | Change | var10k ko / ref | Δ % | q | edges/ms ko / ref | Δ % | q | ADC1 mV ko / ref | significant | carry-over |",
-            "|---|---|---|---|---|---|---|---|---|---|---|",
-        ]
-        show = sub if cls != "unconnected" else sorted(sub, key=lambda t: min(t["var10k_q"], t["edges_per_ms_q"]))[:25]
-        for t in show:
-            L.append(
-                f"| {t['id']} | {t['detail']} | {t['var10k_ko']:.1f} / {t['var10k_ref']:.1f} | {100 * t['var10k_rel']:+.1f} | "
-                f"{t['var10k_q']:.3f} | {t['edges_per_ms_ko']:.1f} / {t['edges_per_ms_ref']:.1f} | "
-                f"{100 * t['edges_per_ms_rel']:+.1f} | {t['edges_per_ms_q']:.3f} | {t['adc1_mv_ko']:.0f} / {t['adc1_mv_ref']:.0f} | "
-                f"{t['significant'] or '–'} | {t['carry_over'] or '–'} |"
-            )
-        if cls == "unconnected" and len(sub) > 25:
-            L.append(f"\n(25 of {len(sub)} shown, smallest q first; all in summary.csv)")
+        ] + HEAD
+        show = (
+            sub
+            if cls != "unconnected"
+            else sorted(sub, key=lambda t: min(t["var10k_p"], t["edges_per_ms_p"]))[:limit_unconnected]
+        )
+        L += [row_line(t) for t in show]
+        if len(show) < len(sub):
+            L.append(f"\n({len(show)} of {len(sub)} shown, smallest p first; all in summary.csv)")
         L.append("")
+    return L
+
+
+def cmd_analyze(a):
+    if os.path.isdir(os.path.join(a.out, "screen")):
+        return write_report(a.out)
+    plan, rows, res, table = stage_tables(a.out)
+    L = [
+        f"# Ablation: {os.path.basename(a.out.rstrip('/'))}",
+        "",
+        f"Source `{plan['source']}`, board {plan['serial']}, k = {plan['k']} per block, {len(res['items'])} knockouts "
+        f"measured, {len(rows)} evaluations.",
+        "",
+        "## Baseline (original circuit)",
+        "",
+    ]
+    L += baseline_lines(res, plan["k"]) + ["", sham_line(table), ""] + class_sections(table)
     open(os.path.join(a.out, "summary.md"), "w").write("\n".join(L) + "\n")
-    json.dump(res, open(os.path.join(a.out, "analysis.json"), "w"), indent=1)
-    print("\n".join(L[: 12 + len(METRICS)]))
+    print("\n".join(L[:14]))
     for cls in ("core", "dead", "unconnected"):
         sub = [t for t in table if t["class"] == cls]
-        print(
-            f"{cls}: {len(sub)} knockouts, significant: {[t['id'] + ' [' + t['significant'] + ']' for t in sub if t['significant']]}"
+        print(f"{cls}: {len(sub)} knockouts; significant: {[t['id'] for t in sub if t['significant']]}")
+
+
+def write_report(out):
+    plan, rows, res, table = stage_tables(os.path.join(out, "screen"))
+    name = os.path.basename(out.rstrip("/"))
+    L = (
+        [
+            f"# Ablation study: {name}",
+            "",
+            f"Source `{plan['source']}`, board {plan['serial']}. Generated by `tools/ablation.py` (rule-based; thresholds: "
+            f"q < {plan.get('alpha', 0.05)} for individual knockouts, p < {plan.get('alpha_group', 0.01)} for groups).",
+            "",
+            "## 1 Baseline (screen stage)",
+            "",
+        ]
+        + baseline_lines(res, plan["k"])
+        + ["", sham_line(table), "", f"## 2 Individual knockouts in the output's cone (k = {plan['k']} per block)", ""]
+        + class_sections([t for t in table if t["decision"] == ""])
+    )
+    groups = [t for t in table if t["kind"] == "group" or t["decision"]]
+    if groups:
+        L += [
+            f"## 3 Group knockouts of the unconnected nodes (k = {plan.get('k_group')} per block, bisection on effect)",
+            "",
+            "| Group / node | Members | var10k Δ % | p | edges/ms Δ % | p | Decision |",
+            "|---|---|---|---|---|---|---|",
+        ]
+        for t in groups:
+            L.append(
+                f"| {t['id']} | {t['detail']} | {100 * t['var10k_rel']:+.2f} | {t['var10k_p']:.4f} | "
+                f"{100 * t['edges_per_ms_rel']:+.2f} | {t['edges_per_ms_p']:.4f} | {t['decision']} |"
+            )
+        meta = {it["id"]: it for it in plan["items"]}
+        cleared = sorted(
+            {tuple(n) for it in meta.values() if it.get("decision") == "cleared" for n in it.get("nodes", [])}
         )
+        L += [
+            "",
+            f"Nodes cleared by a group without effect (at least one level): {len(cleared)}.",
+            "Caveat: a group without effect does not strictly exclude opposite effects of single members cancelling.",
+            "",
+        ]
+    cdir = os.path.join(out, "confirm")
+    conf = {}
+    if os.path.exists(os.path.join(cdir, "measurements.jsonl")):
+        cplan, crows, cres, ctable = stage_tables(cdir)
+        screen = {t["id"]: t for t in table}
+        L += (
+            [f"## 4 Confirmation (k = {cplan['k']} per block)", ""]
+            + baseline_lines(cres, cplan["k"])
+            + [
+                "",
+                sham_line(ctable),
+                "",
+                "| Knockout | Class | Role | Change | screen edges Δ % | confirm var10k Δ % | p | confirm edges Δ % | p | Verdict |",
+                "|---|---|---|---|---|---|---|---|---|---|",
+            ]
+        )
+        for t in ctable:
+            if t["class"] == "sham":
+                continue
+            s = screen.get(t["id"])
+            sig = [mn for mn in PRIMARY if t[f"{mn}_q"] < 0.05]
+            same = s is not None and any((t[f"{mn}_rel"] > 0) == (s[f"{mn}_rel"] > 0) for mn in sig)
+            if t["role"] == "flagged":
+                verdict = "CONFIRMED" if sig and same else "not confirmed"
+            else:
+                verdict = "no effect (as expected)" if not sig else "EFFECT FOUND (missed by the screen)"
+            conf[t["id"]] = verdict
+            L.append(
+                f"| {t['id']} | {t['class']} | {t['role']} | {t['detail']} | "
+                f"{100 * s['edges_per_ms_rel'] if s else float('nan'):+.2f} | {100 * t['var10k_rel']:+.2f} | "
+                f"{t['var10k_p']:.4f} | {100 * t['edges_per_ms_rel']:+.3f} | {t['edges_per_ms_p']:.4f} | {verdict} |"
+            )
+        n_conf = sum(1 for v in conf.values() if v == "CONFIRMED")
+        L += ["", f"**{n_conf} knockouts outside the functional core have a confirmed effect on the output.**", ""]
+    L += [
+        "## Notes",
+        "",
+        "- Classes come from the genome: `core` = the output logically depends on the node; `dead` = wired into the "
+        "output's cone but without logical effect; `unconnected` = no wired path to the output.",
+        "- Carry-over flags compare the original after a knockout with the original before it; a slow drift of the "
+        "oscillator frequency also triggers them.",
+        "- Files: `screen/` and `confirm/` hold plan.json, measurements.jsonl (every evaluation), summary.csv, analysis.json.",
+        "",
+    ]
+    open(os.path.join(out, "report.md"), "w").write("\n".join(L) + "\n")
+    try:
+        figure(out, plan, table, conf)
+    except Exception as e:  # the report does not depend on the figure
+        print("figure failed:", repr(e))
+    print("\n".join(x for x in L if x.startswith(("#", "**", "Sham", "Nodes cleared"))))
+    print(f"report: {os.path.join(out, 'report.md')}")
+
+
+def figure(out, plan, table, conf):
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.colors import LinearSegmentedColormap
+    from matplotlib.patches import FancyBboxPatch
+
+    from bgm.analysis.ablation import classify
+
+    _cfg, m, _task, g = load(plan["source"])
+    cls, outn = classify(m, g, _cfg.clocked)
+    meta = {it["id"]: it for it in plan["items"]}
+    levels = [int(x) for x in str(plan.get("levels", "0,1")).split(",")]
+    cmap = LinearSegmentedColormap.from_list("seq", ["#eef4fc", "#9ec5f4", "#2a78d6", "#0d366b"])
+    INK, INK2, SURF, DEAD = "#0b0b0b", "#52514e", "#fcfcfb", "#eb6834"
+    fig, axes = plt.subplots(1, len(levels), figsize=(6.2 * len(levels), 6.6), dpi=170, facecolor=SURF, squeeze=False)
+    for ax, c in zip(axes[0], levels):
+        ax.set_facecolor(SURF)
+        cleared = {
+            tuple(n)
+            for it in meta.values()
+            if it.get("decision") == "cleared" and f"_c{c}" in it["id"]
+            for n in it.get("nodes", [])
+        }
+        vals = {
+            tuple(meta[t["id"]]["node"]): t
+            for t in table
+            if t["kind"] == "node" and t["id"].endswith(f"_c{c}") and meta[t["id"]].get("node")
+        }
+        for u in range(m.W):
+            for v in range(m.H):
+                k = (u, v)
+                t = vals.get(k)
+                if t is not None:
+                    rel = abs(100 * t["edges_per_ms_rel"])
+                    fc = cmap(min(1.0, (rel / 12.0) ** 0.5)) if rel < 99 else "#0b0b0b"
+                    label = "stops" if rel >= 99 else f"{100 * t['edges_per_ms_rel']:+.1f}%"
+                    sig = t["edges_per_ms_p"] < 0.01
+                elif k in cleared:
+                    fc, label, sig = "#f1f0ec", "·", False
+                else:
+                    fc, label, sig = "#ffffff", "", False
+                ec, lw = (DEAD, 1.6) if cls[k] != "unconnected" else ("#d8d7d2", 0.6)
+                ax.add_patch(
+                    FancyBboxPatch(
+                        (u - 0.42, v - 0.42), 0.84, 0.84, boxstyle="round,pad=0,rounding_size=0.1", fc=fc, ec=ec, lw=lw
+                    )
+                )
+                dark = t is not None and (abs(100 * t["edges_per_ms_rel"]) > 5)
+                ax.text(
+                    u,
+                    v,
+                    label,
+                    ha="center",
+                    va="center",
+                    fontsize=6.3,
+                    color="#ffffff" if dark else INK2,
+                    fontweight="bold" if sig else "normal",
+                )
+                if cls[k] == "core":
+                    ax.text(u, v + 0.29, "core", ha="center", va="center", fontsize=5, color="#ffffff" if dark else INK)
+        ax.set_xlim(-0.6, m.W - 0.4)
+        ax.set_ylim(-0.6, m.H - 0.4)
+        ax.set_aspect("equal")
+        ax.set_xticks(range(m.W))
+        ax.set_yticks(range(m.H))
+        ax.tick_params(colors=INK2, labelsize=7, length=0)
+        for s in ax.spines.values():
+            s.set_visible(False)
+        ax.set_title(
+            f"Node forced to constant {c}: change of the output's edge rate", loc="left", fontsize=9, color=INK
+        )
+    fig.text(
+        0.01,
+        0.015,
+        "Orange outline: node in the output's cone (core or logically dead). Bold: p < 0.01. "
+        "Grey '·': unconnected node cleared by a group knockout without effect. White: not tested individually.",
+        fontsize=7,
+        color=INK2,
+    )
+    fig.tight_layout(rect=(0, 0.035, 1, 1))
+    fig.savefig(os.path.join(out, "figure.png"), facecolor=SURF)
+    plt.close(fig)
 
 
 def main():
-    ap = argparse.ArgumentParser()
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     sub = ap.add_subparsers(dest="cmd", required=True)
-    r = sub.add_parser("run")
-    r.add_argument("source")
-    r.add_argument("serial")
-    r.add_argument("--out", required=True)
-    r.add_argument("--scope", choices=["cone", "all"], default="all")
-    r.add_argument("--levels", default="0,1")
-    r.add_argument("--what", default="nodes,connections")
-    r.add_argument("--k", type=int, default=10)
-    r.add_argument("--baseline", type=int, default=100)
-    r.add_argument("--only", default="")
-    r.add_argument("--seed", type=int, default=1)
-    r.set_defaults(fn=cmd_run)
+    for name, fn in (("run", cmd_run), ("auto", cmd_auto)):
+        r = sub.add_parser(name)
+        r.add_argument("source")
+        r.add_argument("serial")
+        r.add_argument("--out", required=True)
+        r.add_argument("--levels", default="0,1", help="constants for node knockouts, e.g. 0 or 0,1")
+        r.add_argument("--k", type=int, default=10, help="evaluations per block (individual knockouts)")
+        r.add_argument("--baseline", type=int, default=100)
+        r.add_argument("--seed", type=int, default=1)
+        if name == "run":
+            r.add_argument("--scope", choices=["cone", "all"], default="all")
+            r.add_argument("--what", default="nodes,connections")
+            r.add_argument("--only", default="")
+        else:
+            r.add_argument("--k-group", type=int, default=30, help="evaluations per block for group knockouts")
+            r.add_argument("--k-confirm", type=int, default=100)
+            r.add_argument("--alpha", type=float, default=0.05, help="FDR threshold for individual knockouts")
+            r.add_argument("--alpha-group", type=float, default=0.01, help="p threshold for a group effect")
+            r.add_argument("--negatives", type=int, default=3, help="non-significant individual knockouts to confirm")
+            r.add_argument("--confirm-core", action="store_true", help="also confirm core knockouts")
+        r.set_defaults(fn=fn)
     an = sub.add_parser("analyze")
     an.add_argument("out")
     an.set_defaults(fn=cmd_analyze)
