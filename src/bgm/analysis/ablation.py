@@ -439,7 +439,21 @@ class StreamMeasurer(Measurer):
         return out
 
 
-def get_measurer(cfg, mode, task, serial, out) -> Measurer:
+class VarmaxDigitalMeasurer(VarmaxMeasurer):
+    """Free-running circuits on boards WITHOUT the analog wire: only the digital readout of pin 27 (the ADC pin floats
+    there, so analog values are not recorded)."""
+
+    metrics, primary = ("edges_per_ms", "duty"), ("edges_per_ms", "duty")
+
+    def measure(self, path, n):
+        return [{k: v for k, v in mt.items() if k in self.metrics} for mt in super().measure(path, n)]
+
+
+def get_measurer(cfg, mode, task, serial, out, digital_only: bool = False) -> Measurer:
     kind = getattr(task, "kind", "digital")
-    cls = {"varmax": VarmaxMeasurer, "analog": ToneMeasurer, "digital": StreamMeasurer}[kind]
+    cls = {
+        "varmax": VarmaxDigitalMeasurer if digital_only else VarmaxMeasurer,
+        "analog": ToneMeasurer,
+        "digital": StreamMeasurer,
+    }[kind]
     return cls(cfg, mode, task, serial, out)

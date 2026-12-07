@@ -31,6 +31,9 @@ changes. Task families: Thompson-style **analog tone discrimination** and the us
 - **Digital vs analog readout (2026-12-06):** the edge counter is exact to 24 MHz; the analog VarMax fitness is an
   aliasing comb against its 10 kS/s sampling. Digital is the better instrument for ablation / cross-board tests (97 %
   agreement, 6× less noise), only a rough predictor of the analog fitness ([history/24](history/24_DIGITAL_VS_ANALOG_PROXY.md)).
+- **Cross-board (2026-12-07, digital readout, boards A–I):** the evolved oscillator runs on all nine boards at
+  5.6–19.9 MHz; the five large "logically dead" knockout effects replicate on every board (−8 … −42 %); board C is
+  4× slower than the rest ([history/24 §C](history/24_DIGITAL_VS_ANALOG_PROXY.md)).
 - **After a reboot:** bring iCEFARM back with `tools/icefarm_up.sh --go` → [iCEFARM startup](guide/icefarm-startup.md).
 - **bgm v1** (package `src/bgm/`, [using bgm](guide/using-bgm.md), [architecture](reference/architecture.md)):
 

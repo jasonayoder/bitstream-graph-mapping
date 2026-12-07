@@ -79,7 +79,7 @@ def is_effect(r, floor, alpha, key="q"):
 class Study:
     """One measurement stage in its own directory (bits/, plan.json, measurements.jsonl)."""
 
-    def __init__(self, source, serial, out, k, baseline):
+    def __init__(self, source, serial, out, k, baseline, digital_only=False):
         from bgm.chip.interlock import verify_file
         from bgm.phenotype.pack import write_bin
 
@@ -88,7 +88,7 @@ class Study:
 
         self.cfg, self.m, self.task, self.g = load(source)
         self.ad = Adapter(self.m, self.cfg.clocked)
-        self.meas = get_measurer(self.cfg, self.m, self.task, serial, out)
+        self.meas = get_measurer(self.cfg, self.m, self.task, serial, out, digital_only)
         use_metrics(self.meas.primary)
         os.makedirs(os.path.join(out, "bits"), exist_ok=True)
         self.tmpl = self.m.template(log=lambda s: None)
@@ -298,7 +298,7 @@ def run_groups(st, levels, k_group, alpha):
 
 
 def cmd_run(a):
-    st = Study(a.source, a.serial, a.out, a.k, a.baseline)
+    st = Study(a.source, a.serial, a.out, a.k, a.baseline, a.digital_only)
     items = individual_items(
         st,
         a.scope,
@@ -322,7 +322,7 @@ def cmd_auto(a):
     sdir, cdir = os.path.join(a.out, "screen"), os.path.join(a.out, "confirm")
     # ---- stage 1-3: screen (cone individuals + groups)
     print("== screen: cone knockouts + group knockouts of the unconnected nodes", flush=True)
-    st = Study(a.source, a.serial, sdir, a.k, a.baseline)
+    st = Study(a.source, a.serial, sdir, a.k, a.baseline, a.digital_only)
     cone = individual_items(st, "cone", levels, ["nodes", "connections", "functions"])
     genomes = {it["id"]: it["genome"] for it in cone}
     st.save_plan(scope="auto", levels=a.levels, k_group=a.k_group, alpha=a.alpha, alpha_group=a.alpha_group)
@@ -365,7 +365,7 @@ def cmd_auto(a):
     )
     print(f"== confirm: {len(flagged)} flagged + {len(negatives)} negative controls, k = {a.k_confirm}", flush=True)
     if flagged or negatives:
-        ct = Study(a.source, a.serial, cdir, a.k_confirm, a.baseline)
+        ct = Study(a.source, a.serial, cdir, a.k_confirm, a.baseline, a.digital_only)
         todo = []
         for iid in flagged + negatives:
             src = st.items[iid]
@@ -732,9 +732,16 @@ def main():
         r.add_argument("--k", type=int, default=10, help="evaluations per block (individual knockouts)")
         r.add_argument("--baseline", type=int, default=100)
         r.add_argument("--seed", type=int, default=1)
+        r.add_argument(
+            "--digital-only", action="store_true", help="boards without the analog wire: edge rate + duty only"
+        )
         if name == "run":
             r.add_argument("--scope", choices=["cone", "all"], default="all")
-            r.add_argument("--what", default="nodes,connections,functions", help="twoin: nodes,connections; thompson: nodes,functions")
+            r.add_argument(
+                "--what",
+                default="nodes,connections,functions",
+                help="twoin: nodes,connections; thompson: nodes,functions",
+            )
             r.add_argument("--only", default="")
         else:
             r.add_argument("--k-group", type=int, default=30, help="evaluations per block for group knockouts")

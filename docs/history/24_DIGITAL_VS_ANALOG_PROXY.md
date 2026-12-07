@@ -40,8 +40,55 @@ Knockout effect calls: 97.2 % (meets). Rank correlation across circuits: 0.898 (
 - Not covered by the digital readout: slow or partial-swing signals that never cross the logic threshold (11 of 5,370
   circuits had analog variance without any digital edge, up to 350 counts).
 
+## C Cross-board comparison with the digital readout (2026-12-06/07, boards A–I)
+Same bitstreams on all nine boards; `tools/ablation.py run … --digital-only` (edge rate + duty only: the ADC pin floats
+on unwired boards) and `tools/proxy_study.py cross`. Data: `results/2026-12-07_cross_board/`; tables:
+`tools/cross_board_knockouts.py`, `tools/cross_board_genomes.py`.
+
+**The evolved oscillator runs on every board, at very different speeds:**
+
+| Board | A | B | C | D | E | F | G | H | I (wired) |
+|---|---|---|---|---|---|---|---|---|---|
+| Frequency (MHz) | 17.55 | 11.89 | 5.58 | 12.74 | 19.87 | 16.42 | 11.96 | 16.95 | 17.30 |
+| Run-to-run sd (%) | 0.20 | 0.22 | 1.03 | 0.62 | 0.20 | 0.25 | 0.41 | 0.35 | 0.23 |
+| Duty | 0.53 | 0.54 | 0.57 | 0.55 | 0.54 | 0.55 | 0.57 | 0.54 | 0.72 |
+
+(Board I's duty differs: its pin 27 carries the wire to the ADC pad.)
+
+**Knockout effects replicate on all nine boards** (change of the edge rate in %, k = 10 per block):
+
+| Knockout (class) | A | B | C | D | E | F | G | H | I |
+|---|---|---|---|---|---|---|---|---|---|
+| node (7,0) → 0 (core) | −100 | −100 | −100 | −100 | −100 | −100 | −100 | −100 | −100 |
+| node (6,1) → 0 (dead) | −13.1 | −13.8 | −41.0 | −19.3 | −12.0 | −16.3 | −22.0 | −14.4 | −11.5 |
+| (6,1) input A cut (dead) | −13.0 | −13.6 | −42.3 | −19.4 | −12.1 | −16.0 | −22.0 | −14.6 | −11.5 |
+| node (5,1) → 1 (dead) | −11.8 | −11.3 | −36.4 | −17.8 | −10.8 | −14.6 | −20.3 | −13.1 | −10.0 |
+| node (6,1) → 1 (dead) | −14.7 | −17.2 | −37.7 | −25.0 | −13.4 | −10.8 | −23.1 | −15.7 | −8.7 |
+| (6,0) ignored input B cut (core node) | −9.7 | −7.8 | −25.1 | −13.7 | −8.8 | −12.2 | −16.7 | −11.4 | −8.1 |
+| node (5,0) → 0 (dead) | −0.7 | −0.9 | −3.9 | +0.1 | −0.5 | −0.7 | −0.5 | −0.4 | −0.8 |
+| node (5,0) → 1 (dead) | −0.5 | −1.2 | −3.4 | −0.3 | −0.5 | −0.4 | −0.6 | −0.4 | −0.8 |
+| (5,0) input A cut (dead) | −0.6 | −1.2 | −2.4 | −0.5 | −0.6 | −0.3 | −0.3 | −0.2 | −0.6 |
+| (6,1) input B cut (dead) | −0.5 | −0.5 | −1.6 | +0.2 | −0.6 | +0.0 | +0.7 | +0.1 | −0.9 |
+| 4 dead negative controls | within ±0.5 on A, B, E–I; up to −0.8 on C and D | | | | | | | | |
+| 4 unconnected nodes | within ±0.4 on A, B, E–I; up to ±1.2 on C and D | | | | | | | | |
+| 2 shams per board | within ±0.22 (C: −0.38) | | | | | | | | |
+
+- The five large effects are present with the same sign on **every** chip (−8 … −42 %): the dependence on logically
+  irrelevant components is a property of the design on this FPGA type, not of one chip. The slower the board, the
+  larger the effect (C: −41 %, E: −12 %).
+- The ≈ 1 % effects of node (5,0) have the same sign on 8 of 9 boards; the (6,1) input-B effect does not replicate.
+- Negative controls and unconnected nodes stay within the noise (boards C and D are noisier).
+
+**50 varied genomes of the evolution run** (frequencies 5–40 MHz on board I; above the 24 MHz range of the calibration):
+all 50 oscillate on all nine boards. A genome's frequency differs between boards with a coefficient of variation of
+33 % (median; 22–52 %); relative to board I the boards run at 0.94 (A), 0.67 (B), **0.23 (C)**, 0.67 (D), 1.15 (E),
+0.92 (F), 0.65 (G), 0.96 (H). The ranking of the genomes by frequency is largely preserved (rank correlation with
+board I 0.73–0.95). Repeat measurements on one board differ by 0.3–2 % (C: 5.7 %).
+
+Not answered here: VarMax fitness on other boards (needs a wired board), and why board C is 4× slower (supply?
+temperature? silicon lot?) — worth a look before using it for timing-sensitive runs.
+
 ## Next
-- C (boards allowed by the user): digital metrics of the best circuit, the confirmed knockouts and ~50 varied genomes
-  on boards A–H; board-to-board spread of the frequency and of the knockout effects.
+- Why board C is 4× slower; whether evolved timing-dependent circuits transfer between boards at all.
 - Consider a fitness for future VarMax runs that is not an aliasing artefact (e.g. edge rate within a target band, or
   variance at several sampling rates).

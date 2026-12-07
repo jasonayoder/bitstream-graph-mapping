@@ -210,6 +210,49 @@ def cmd_calib(a):
     print("health after:", "1/1 evaluations passed" in hc.stdout)
 
 
+def cmd_cross(a):
+    """C: the same varied genomes of an evolution run on one board (digital readout): edge rate and duty."""
+    from bgm.backends import get_backend
+    from bgm.config import load_config
+    from bgm.modes import get_mode
+    from bgm.recorder import hex_genome
+    from bgm.tasks import get_task
+
+    os.makedirs(a.out, exist_ok=True)
+    assert subprocess.run([os.path.join(ROOT, "tools", "hw_guard.sh")], capture_output=True).returncode == 0
+    sel_path = os.path.join(a.out, "genomes.json")
+    if not os.path.exists(sel_path):  # the same selection for every board: spread over the edge rates seen in the run
+        seen, act = set(), []
+        for line in open(os.path.join(a.run, "evaluations.jsonl")):
+            r = json.loads(line)
+            seg = r["info"]["segments"][0]
+            if r["genome"] not in seen and seg["edges"] > 0:
+                seen.add(r["genome"])
+                act.append((seg["edges"] * 1000 / max(1, seg["dur_us"]), r["genome"]))
+        act.sort()
+        pick = [act[int(i * (len(act) - 1) / (a.n - 1))] for i in range(a.n)]
+        json.dump([{"genome": g, "run_edges_per_ms": e} for e, g in pick], open(sel_path, "w"))
+    sel = json.load(open(sel_path))
+    cfg = load_config(os.path.join(a.run, "config.yaml"))
+    m = get_mode(cfg.mode.name, **cfg.mode.params)
+    stim = get_task(cfg.task.name, **cfg.task.params).stimulus("train", 1)
+    be = get_backend("tone", mode=m, serials=[a.serial], clocked=cfg.clocked, health_check=False, workers=1)
+    out = []
+    try:
+        gs = [hex_genome(x["genome"]) for x in sel]
+        for rep in range(a.reps):
+            for i, e in enumerate(be.evaluate(gs, stim)):
+                seg = e.info["segments"][0]
+                dur = max(1, seg["dur_us"])
+                out.append(
+                    {"i": i, "rep": rep, "edges_per_ms": seg["edges"] * 1000 / dur, "duty": seg["high_us"] / dur}
+                )
+    finally:
+        be.close()
+    json.dump(out, open(os.path.join(a.out, f"cross_{a.serial}.json"), "w"))
+    print(a.serial, "done", len(out), flush=True)
+
+
 def cmd_report(a):
     import matplotlib
 
@@ -403,6 +446,13 @@ def main():
     c.add_argument("--divs", default="1,2,3,5,8,12,20,32,50,80,125,200,320,500,800,1000")
     c.add_argument("--reps", type=int, default=3)
     c.set_defaults(fn=cmd_calib)
+    x = sub.add_parser("cross")
+    x.add_argument("serial")
+    x.add_argument("--out", required=True)
+    x.add_argument("--run", required=True)
+    x.add_argument("--n", type=int, default=50)
+    x.add_argument("--reps", type=int, default=2)
+    x.set_defaults(fn=cmd_cross)
     r = sub.add_parser("report")
     r.add_argument("--out", required=True)
     r.set_defaults(fn=cmd_report)
