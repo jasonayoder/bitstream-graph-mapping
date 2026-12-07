@@ -1,0 +1,43 @@
+{
+ "A1": {
+  "n": 5370,
+  "distinct_genomes": 5367,
+  "digitally_active": 3685,
+  "digitally_silent": 1685,
+  "silent_but_analog_active": 11,
+  "silent_analog_max": 350.2,
+  "active_but_analog_flat": 0,
+  "spearman_edges_all": 0.8241799900231637,
+  "spearman_edges_active": 0.5088229843437574,
+  "spearman_duty_spread_all": 0.5869476935364059,
+  "knn_cv_r2_edges_duty": 0.9914191703070182,
+  "spearman_knn_pred": 0.8975797723815045
+ },
+ "A2": {
+  "knockouts": 179,
+  "both": 11,
+  "analog_only": 0,
+  "digital_only": 5,
+  "neither": 163,
+  "agreement": 0.9720670391061452,
+  "spearman_rel": 0.2965337836566527,
+  "spearman_rel_partial": 0.2208050766927331,
+  "slope_var_per_edge_partial": 0.7324014249616055,
+  "digital_only_ids": [
+   "conn_6_1_B",
+   "node_5_0_c1",
+   "node_5_0_c0",
+   "conn_7_3_A",
+   "conn_5_0_A"
+  ],
+  "analog_only_ids": []
+ },
+ "A3": {
+  "n": 2090,
+  "pearson_var_edges": 0.20996228386314372,
+  "spearman_var_edges": 0.1701814611402153,
+  "cv_var10k": 0.024529278062264716,
+  "cv_edges": 0.004154669035291072,
+  "pearson_var_adc": -0.051041202861359866
+ }
+}

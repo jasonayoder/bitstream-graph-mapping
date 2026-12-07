@@ -42,6 +42,7 @@ nav:
       - "21 Suite on hardware": history/21_SUITE_ON_HARDWARE.md
       - "22 Input-free VarMax": history/22_VARMAX_INPUT_FREE.md
       - "23 Ablation of the VarMax circuit": history/23_ABLATION_VARMAX.md
+      - "24 Digital vs analog readout proxy": history/24_DIGITAL_VS_ANALOG_PROXY.md
       - "References index": history/REFERENCES_INDEX.md
       - "User task suite": references/user/BENCHMARKS_task_suite_2026-12-01.md
       - "XC6200 notes": references/xc6200/NOTES.md

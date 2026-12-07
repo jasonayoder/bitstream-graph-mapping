@@ -28,6 +28,9 @@ changes. Task families: Thompson-style **analog tone discrimination** and the us
 - **Ablation (2026-12-06):** `tools/ablation.py auto` (no agent needed; twoin + thompson; varmax, tone and digital
   tasks). VarMax oscillator: besides the 2 core nodes, 4 logically dead components change it by 8–12 % and 4 by ≈ 1 %
   (all wired to the core); 56 unconnected nodes: nothing reliable ([history/23](history/23_ABLATION_VARMAX.md)).
+- **Digital vs analog readout (2026-12-06):** the edge counter is exact to 24 MHz; the analog VarMax fitness is an
+  aliasing comb against its 10 kS/s sampling. Digital is the better instrument for ablation / cross-board tests (97 %
+  agreement, 6× less noise), only a rough predictor of the analog fitness ([history/24](history/24_DIGITAL_VS_ANALOG_PROXY.md)).
 - **After a reboot:** bring iCEFARM back with `tools/icefarm_up.sh --go` → [iCEFARM startup](guide/icefarm-startup.md).
 - **bgm v1** (package `src/bgm/`, [using bgm](guide/using-bgm.md), [architecture](reference/architecture.md)):
 

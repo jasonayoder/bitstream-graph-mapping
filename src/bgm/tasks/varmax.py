@@ -24,10 +24,11 @@ class VarMaxStimulus:
     seg_us: int = 200_000  # one segment; scored after settle_us
     settle_us: int = 100_000
     vdec: int = 25
+    div: int = 1  # FPGA clock = 48 MHz / div (clocked test circuits only)
 
     def header(self, clocked: bool, report: str = "high", tonesrc: str = "none") -> str:
         return (
-            f"T clk={int(clocked)} div=1 fa=1000 fb=1000 settle_us={self.settle_us} report={report} "
+            f"T clk={int(clocked)} div={self.div} fa=1000 fb=1000 settle_us={self.settle_us} report={report} "
             f"tonesrc=none vdec={self.vdec} seq=A{self.seg_us}\n"
         )
 
