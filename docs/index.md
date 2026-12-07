@@ -10,7 +10,15 @@ changes. Task families: Thompson-style **analog tone discrimination** and the us
 **New session? Read this page, then [decisions/0001](decisions/0001-bgm-v1.md), then the
 [operations guide](guide/operations.md).** Detailed history of everything so far: [history/](history/00_START_HERE.md).
 
-## Status (2026-12-02, 13:30)
+## Status (2026-12-07, before a planned reboot)
+- **State at the reboot of 2026-12-07:** nothing is running; all 9 boards `available`, no reservations; worker image
+  `bmc/icefarm:v2-tone5-stream2-tone2`; everything is committed and pushed. **After the reboot:**
+  `tools/icefarm_up.sh` (plan) → `tools/icefarm_up.sh --go --health` (expects 9 boards; [startup guide](guide/icefarm-startup.md)).
+  The reboot is a chance to run memtest86+ (Ubuntu boot menu) for the RAM fault below. Legacy runs r2c/r2n/d8a stay
+  stopped (checkpoints kept in `build/evolve/`); bgm runs are started on request.
+- **Latest work (2026-12-05 … 07):** input-free clockless VarMax on the wired board I ([22](history/22_VARMAX_INPUT_FREE.md));
+  ablation tool `tools/ablation.py` — no agent needed ([23](history/23_ABLATION_VARMAX.md)); digital-vs-analog readout
+  and cross-board study ([24](history/24_DIGITAL_VS_ANALOG_PROXY.md)).
 - **⚠ Host RAM fault — all hardware runs stopped since 01:30.** Evidence and next steps:
   [history/19](history/19_HOST_RAM_FAULT.md) (12 segfaults in unrelated programs 01:25–01:29, user-space test:
   corrupted words only at ~19 GB in use; none since). Waiting for the user: memtest86+, module replacement, then

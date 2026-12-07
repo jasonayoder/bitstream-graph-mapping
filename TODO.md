@@ -180,6 +180,12 @@ Hardware: 8 x pico2-ice (RP2350B + iCE40UP5K), on USB hubs, `/dev/ttyACM0-7`. Ho
 - [x] Oscillation policy option (`oscillation: {policy: penalize, value: …}`, sim). Settled genomes: hardware = model (718/718).
 - [x] Re-test oscillating elites on hardware: seq10 elites repeatable 3× on C and = on E (2026-12-03). Larger sample / other tasks: open.
 - [x] (2026-12-05: board I 28D025075881B72E added, ADC1 check PASS) Add the analog-wired 9th board to iCEFARM (user, 2026-12-05): meter checks (27–~1 ≈ 0 Ω; 27–26, ~1–G, 26/~1–shell open), plug in, worker flashes default firmware; then add its serial to `tools/icefarm_up.sh` (SERIALS, the 8-board counts) and docs/index Boards, and run the ADC1 readout check (const0 ≈ 0 mV, const1 ≈ 3300 mV, toggle ≈ 1650 mV; before wiring ~44 mV noise).
+- [x] Input-free clockless VarMax (tone2 firmware, board I), ablation tool (auto pipeline, generic adapters), digital-vs-analog proxy study, cross-board study on 9 boards (2026-12-05 … 07; docs/history/22–24).
+- [ ] After the 2026-12-07 reboot: `tools/icefarm_up.sh --go --health` (9 boards); memtest86+ if possible; `tools/memchk.py 12`.
+- [ ] Board C runs oscillators at ~0.23× the speed of the others and is noisier: find out why (supply, temperature, chip) before timing-sensitive runs on it.
+- [ ] VarMax fitness is an aliasing comb against 10 kS/s (history/24): decide on a better fitness (variance at several rates / edge-rate band) — user decision.
+- [ ] Ablation follow-ups: pairs of knockouts; Thompson-mode and analog-tone adapters tested on hardware (unit-tested only); calibrate the edge counter above 24 MHz.
+- [ ] Report iCEFARM issues upstream: `ControlDatabase.extend` returns only the first row; VarMax (`variance`) state hangs after one bitstream and leaves the board in `flashing_default`; RP2040 pico-ice boards are grabbed and marked broken.
 - [ ] Multi-seed hardware vs sim comparison (one seed each so far: seq10 hw 0.837, sim 0.942).
 - [ ] d8a: stopped at gen 119 (best 0.517) by the RAM fault; restart or replace with a bgm run (user decision).
 - [x] Git: repo pushed to github.com/jasonayoder/bitstream-graph-mapping-claude (2026-12-01).
