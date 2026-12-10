@@ -1,0 +1,6 @@
+# Thin overlay on bmc/icefarm:v2-tone5-stream2-tone2 (bgm, 2026-12-09): the `tone` state flashes the tone3 firmware
+# (tone2 + RP2350 die temperature temp0=/temp1= before/after the timed window). The ToneState parser already
+# accepts extra key=value fields, so it is unchanged.
+# Rollback = patches/icefarm_tone2/compose.override.tone2.yml (v2-tone5-stream2-tone2).
+FROM bmc/icefarm:v2-tone5-stream2-tone2
+COPY tone3.uf2 /usr/local/app/src/icefarm/worker/firmware/tone/tone.uf2

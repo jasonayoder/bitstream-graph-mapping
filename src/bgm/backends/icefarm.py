@@ -285,6 +285,8 @@ class ToneBackend(_IcefarmBackend):
         for serial, v in self._send(list(paths), header):
             if not isinstance(v, dict) or v.get("status") != "ok" or not v.get("segments"):
                 raise RuntimeError(f"bad tone result from {serial}: {str(v)[:200]}")
+            if "temp0" in v and "temp1" in v:  # tone3 firmware: die temperature (mean of before/after) -> segment 0
+                v["segments"][0]["temp_c"] = (float(v["temp0"]) + float(v["temp1"])) / 2.0
             out.append((serial, v["segments"]))
         return out
 
@@ -306,5 +308,8 @@ class ToneBackend(_IcefarmBackend):
                     info["variance"] = seg["var1_dec_x100"] / 100.0
                     info["variance_raw"] = seg.get("var1_raw_x100", 0) / 100.0
                     info["adc1_mv"] = seg.get("adc1_01mv", 0) / 10.0
+                if "temp0" in v and "temp1" in v:  # tone3 firmware: RP2350 die temperature before/after the window
+                    info["temp0_c"], info["temp1_c"] = float(v["temp0"]), float(v["temp1"])
+                    info["temp_c"] = (info["temp0_c"] + info["temp1_c"]) / 2.0
                 out.append(Evaluation(None, None, True, info))
             return out

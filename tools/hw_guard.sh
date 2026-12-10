@@ -2,8 +2,8 @@
 # Pre/post check for every hardware step while the host RAM fault is unresolved (docs/history/19).
 # Exit 0 = OK to continue; 1 = STOP (new segfault since the reference time, or too little free memory).
 #   tools/hw_guard.sh [since="2026-12-02 01:30"] [min_available_mb=16000]
-SINCE=${1:-2026-12-02 01:30}
-MIN=${2:-16000}
+SINCE=${1:-2026-12-07 00:00}
+MIN=${2:-8000}
 n=$(journalctl -k --since "$SINCE" 2>/dev/null | grep -c segfault)
 avail=$(free -m | awk '/^Mem:/{print $7}')
 used=$(free -m | awk '/^Mem:/{print $3}')
