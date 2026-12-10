@@ -80,12 +80,16 @@ def short(item):
     p = item.split("_")
     if p[0] == "node":
         return f"({p[1]},{p[2]}) = {p[3][1]}"
+    if p[0] == "pair":
+        return f"(4,4)+(5,6) = {p[1][1]}"
     if p[0] == "conn":
         return f"({p[1]},{p[2]}) {p[3]} cut"
     return item
 
 
 def item_class(item, plan_items):
+    if item.startswith("pair"):
+        return "unconnected"
     it = plan_items.get(item)
     return it["cls"] if it else "?"
 
@@ -93,29 +97,29 @@ def item_class(item, plan_items):
 # --------------------------------------------------------------------------------------------- figures
 def fig_matrix(args, out):
     cross, floor, cv = block_effects(args.cross) if args.cross else ({}, {}, {})
-    ilv = None
-    if args.interleaved:
-        ilv = interleaved_effects(args.interleaved)
+    ilvs = {}
+    for d in args.interleaved or []:
+        e = interleaved_effects(d)
+        ilvs[e[3]] = e
     plan_items = {}
     if args.ablation:
         plan_items = {i["id"]: i for i in json.load(open(os.path.join(args.ablation, "screen", "plan.json")))["items"]}
         for i in json.load(open(os.path.join(args.ablation, "confirm", "plan.json")))["items"]:
             plan_items.setdefault(i["id"], i)
-    items = sorted({k for e in cross.values() for k in e if not k.startswith("sham")} | (set(ilv[0]) if ilv else set()),
+    items = sorted({k for e in cross.values() for k in e if not k.startswith("sham")} | {k for e in ilvs.values() for k in e[0]},
                    key=lambda k: (["core", "dead", "unconnected", "?"].index(item_class(k, plan_items)), k))
-    boards = list(cross)
+    boards = list(dict.fromkeys(list(cross) + list(ilvs)))
     cvs = dict(cv)
-    if ilv:
-        boards.append(ilv[3])
-        cvs[ilv[3]] = ilv[2]
+    for b, e in ilvs.items():
+        cvs[b] = e[2]
     boards.sort(key=lambda b: cvs.get(b, 9))
     z = np.full((len(boards), len(items)), np.nan)
     hatch = np.zeros_like(z, dtype=bool)
     for i, b in enumerate(boards):
         for j, it in enumerate(items):
-            if ilv and b == ilv[3] and it in ilv[0]:
-                z[i, j] = ilv[0][it][0]
-                hatch[i, j] = abs(z[i, j]) < ilv[1] or ilv[0][it][3] >= 0.01
+            if b in ilvs and it in ilvs[b][0]:
+                z[i, j] = ilvs[b][0][it][0]
+                hatch[i, j] = ilvs[b][0][it][3] >= 0.01 or (ilvs[b][0][it][1] < 0 < ilvs[b][0][it][2])
             elif b in cross and it in cross[b]:
                 z[i, j] = cross[b][it]
                 hatch[i, j] = abs(z[i, j]) < (floor[b] if np.isfinite(floor[b]) else 0.0)
@@ -133,13 +137,13 @@ def fig_matrix(args, out):
     ax.set_xticks(range(len(items)))
     ax.set_xticklabels([short(k) for k in items], rotation=40, ha="right", fontsize=8)
     ax.set_yticks(range(len(boards)))
-    ax.set_yticklabels([f"{b[:4]}  (sd {100 * cvs.get(b, np.nan):.0f}%)" for b in boards], fontsize=8)
+    ax.set_yticklabels([f"{b[:4]}{' ◆' if b in ilvs else ''}  (sd {100 * cvs.get(b, np.nan):.0f}%)" for b in boards], fontsize=8)
     # class bar above the columns
     for j, k in enumerate(items):
         ax.add_patch(plt.Rectangle((j - 0.5, -0.95), 1, 0.35, color=CLS.get(item_class(k, plan_items), "#999"), clip_on=False))
     ax.set_xlim(-0.5, len(items) - 0.5)
     ax.set_ylim(len(boards) - 0.5, -0.5)
-    ax.set_title("Knockout effect on the digital edge rate (hatched = inside the noise floor)", fontsize=10, loc="left", pad=22)
+    ax.set_title("Knockout effect on the digital edge rate (hatched = not distinguishable from zero / the noise floor; ◆ = interleaved design)", fontsize=9, loc="left", pad=22)
     cb = fig.colorbar(plt.cm.ScalarMappable(norm=NORM, cmap=CMAP), ax=ax, fraction=0.035, pad=0.02)
     cb.set_ticks([-1, -0.5, 0, 0.5, 2, 10])
     cb.set_ticklabels(["−100%", "−50%", "0", "+50%", "×3", "×11"])
@@ -166,7 +170,7 @@ def fig_fabric(args, out):
             cleared |= {tuple(n) for n in it["nodes"]}
     eff = {}
     if args.interleaved:
-        items = interleaved_effects(args.interleaved)[0]
+        items = interleaved_effects(args.interleaved[0])[0]
         src = "interleaved design"
     else:
         items, src = {}, "ablation confirmation"
@@ -210,8 +214,8 @@ def fig_fabric(args, out):
 
 
 def fig_drift(args, out):
-    rows = read_rows(os.path.join(args.interleaved, "measurements.jsonl"))
-    conds = json.load(open(os.path.join(args.interleaved, "plan.json")))["conditions"]
+    rows = read_rows(os.path.join(args.interleaved[0], "measurements.jsonl"))
+    conds = json.load(open(os.path.join(args.interleaved[0], "plan.json")))["conditions"]
     rounds = sorted({r["round"] for r in rows})
     by = defaultdict(dict)
     for r in rows:
@@ -250,7 +254,7 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--ablation", help="ablation 'auto' output dir (screen/, confirm/) for classes")
     ap.add_argument("--cross", help="cross-board dir with abl_<serial>/ subdirs")
-    ap.add_argument("--interleaved", help="interleaved run dir (analysis.json from `interleaved.py analyze`)")
+    ap.add_argument("--interleaved", nargs="+", help="interleaved run dir(s) (analysis.json from `interleaved.py analyze`); matrix uses all, fabric/drift the first")
     ap.add_argument("--out", required=True)
     args = ap.parse_args()
     os.makedirs(args.out, exist_ok=True)

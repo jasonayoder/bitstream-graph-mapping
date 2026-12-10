@@ -35,3 +35,19 @@ Next: pairs of knockouts, interleaved design on a second board where the oscilla
 ![matrix](../figures/rep2_matrix.png)
 ![fabric](../figures/rep2_fabric.png)
 ![drift](../figures/rep2_drift.png)
+
+## Pair knockout and second/third board, interleaved (2026-12-09 22:29-23:11; 150 rounds x 10 conditions each)
+Bitstreams: `tools/build_pair_knockouts.py` ((4,4)+(5,6) both = 0 or both = 1; 2 tiles changed, S4 verified). Data `runs/interleaved2_{boardI,B6E5,0DD7}`;
+digital readout only on B6E5 and 0DD7. Edge-rate effect (paired with the same round's originals; all CIs exclude the null except (6,6)):
+| Knockout | board I | B6E5 | 0DD7 |
+|---|---|---|---|
+| (4,4) = 0 / 1 | +24.6 / +24.6 % | -36.5 / -37.6 % | -0.3 / -0.3 % |
+| (5,6) = 0 / 1 | +16.7 / +17.0 % | -35.8 / -35.1 % | -2.6 / -2.5 % |
+| pair = 0 / 1 | +32.5 / +32.8 % | -80.1 / -81.1 % | -2.9 / -2.9 % |
+| (6,6) = 0 (negative control) | -1.7 % (n.s.) | -1.0 % (n.s.) | +0.1 % (n.s.) |
+| core (7,4) B cut | +50.5 % | -70.6 % | -31.1 % |
+- The effect of the two unconnected nodes is real on all three boards, identical for level 0 and 1, but its SIGN and size are board-specific.
+- Pairs: sub-multiplicative on board I (1.246 x 1.167 = 1.45 vs 1.325), additive on 0DD7, super-multiplicative on B6E5 (0.635 x 0.642 = 0.41 vs 0.19).
+- Board I's circuit was much steadier in this session (single-evaluation sd 13 % vs 53 % the evening before) and the var10k effects changed sign
+  (-2...-5 % now vs +10...+12 % before): effect sizes depend on the oscillator's state. Temperature vs edge rate: +0.31 (I), -0.38 (B6E5), -0.33 (0DD7).
+![matrix with pairs](../figures/rep2_matrix_pairs.png)
