@@ -47,6 +47,13 @@ class Runner:
 
         out, rnd = [], random.Random(cfg.seed * 7919 + 17)
         for src in cfg.seed_genomes:
+            if src.endswith(".json") and "genomes" in (pool := json.load(open(src))):  # a pool: {"genomes": [hex, ...]}
+                for h in pool["genomes"]:
+                    g = list(hex_genome(h))
+                    if len(g) != self.mode.genome_length:
+                        raise ValueError(f"seed pool {src}: {len(g)} bits, the mode has {self.mode.genome_length}")
+                    out.append(g)
+                continue
             path = os.path.join(src, "best.json") if os.path.isdir(src) else src
             g = list(hex_genome(json.load(open(path))["genome"]))
             if len(g) != self.mode.genome_length:
@@ -109,7 +116,7 @@ class Runner:
             fits.append(sc.fitness)
             scores.append(sc)
             if self.descs:
-                ctx = Context(self.mode.decode(g, clocked=self.cfg.clocked), e.outs, e.trace, episodes)
+                ctx = Context(self.mode.decode(g, clocked=self.cfg.clocked), e.outs, e.trace, episodes, extra=dict(sc.metrics))
                 meas.append(compute(self.descs, ctx))
         return fits, (meas if self.descs else None), scores, evs
 

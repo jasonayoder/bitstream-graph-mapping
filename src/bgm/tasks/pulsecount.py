@@ -122,3 +122,63 @@ class PulseCount(Task):
 
     def solved(self, heldout: Score) -> bool:
         return heldout.metrics.get("e_worst", 99.0) <= math.log1p(self.solved_tol)
+
+
+@register_task("oscillation")
+class Oscillation(Task):
+    """Free-running oscillation for quality-diversity runs (no target): objective = CONSISTENCY of the frequency over
+    the scored windows, ``1 / (1 + spread / spread_scale)`` with spread = max/min - 1 (a perfectly steady oscillator -> 1).
+    A circuit with a dead window or a mean frequency below ``min_hz`` gets objective -1 (never archived when the archive
+    has ``threshold_min: 0``). The behaviour descriptors (``log_freq``, ``cone_size``, ...) come from
+    ``bgm.descriptors``; the measurements are the same as in the pulsecount task (tone3/tone2, hardware-timed windows)."""
+
+    kind = "freq"
+
+    def __init__(
+        self,
+        windows: int = 5,
+        window_us: int = 200_000,
+        lead_us: int = 100_000,
+        heldout_windows: int = 10,
+        heldout_window_us: int = 500_000,
+        spread_scale: float = 0.01,
+        min_hz: float = 1000.0,
+    ):
+        if not (1 <= windows <= 100 and 1 <= heldout_windows <= 100) or window_us < 1000 or heldout_window_us < 1000:
+            raise ValueError("oscillation: 1 ... 100 windows of >= 1 ms")
+        if spread_scale <= 0 or min_hz < 1:
+            raise ValueError("oscillation: spread_scale > 0, min_hz >= 1")
+        self.windows, self.window_us, self.lead_us = windows, window_us, lead_us
+        self.heldout_windows, self.heldout_window_us = heldout_windows, heldout_window_us
+        self.spread_scale, self.min_hz = spread_scale, min_hz
+
+    def params(self):
+        return {"windows": self.windows, "window_us": self.window_us, "lead_us": self.lead_us,
+                "heldout_windows": self.heldout_windows, "heldout_window_us": self.heldout_window_us,
+                "spread_scale": self.spread_scale, "min_hz": self.min_hz}
+
+    def make_episodes(self, seed, split):
+        raise NotImplementedError("oscillation has no episodes")
+
+    def stimulus(self, split: str, run_seed: int, generation: int = 0):
+        if split == "heldout":
+            return PulseCountStimulus(lead_us=self.lead_us, window_us=self.heldout_window_us, windows=self.heldout_windows)
+        return PulseCountStimulus(lead_us=self.lead_us, window_us=self.window_us, windows=self.windows)
+
+    def _score(self, evaluation) -> Score:
+        freqs = window_freqs(evaluation.info["segments"], 1)
+        pos = [x for x in freqs if x > 0]
+        alive = len(pos) == len(freqs) and sum(freqs) / len(freqs) >= self.min_hz
+        spread = (max(freqs) / min(freqs) - 1.0) if alive else float("inf")
+        f = 1.0 / (1.0 + spread / self.spread_scale) if alive else -1.0
+        return Score(f, {"f_mean_hz": sum(freqs) / len(freqs), "f_min_hz": min(freqs), "f_max_hz": max(freqs),
+                         "spread": spread, "n_dead": len(freqs) - len(pos), "alive": alive})
+
+    def score_evaluation(self, stimulus, evaluation) -> Score:
+        return self._score(evaluation)
+
+    def heldout_evaluation(self, stimulus, evaluation) -> Score:
+        return self._score(evaluation)
+
+    def solved(self, heldout: Score) -> bool:
+        return False

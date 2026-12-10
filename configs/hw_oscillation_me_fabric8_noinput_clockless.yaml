@@ -1,0 +1,20 @@
+# MAP-Elites over free-running oscillators on ONE board (input-free, clockless 8x8 fabric, output pin 27 counted by the RP2350).
+# Behaviour space: log10 frequency (46 bins of 0.1 decade = x1.26, 1 kHz .. 40 MHz) x structural cone size (1 .. 16+ nodes).
+# Objective: consistency of the frequency over 5 x 200 ms windows, 1/(1 + spread/0.01); dead circuits (objective -1) are never archived.
+# Warm start: runs/qd_seed_pool.json (tools/build_qd_seed_pool.py), re-measured on hardware like any other candidate.
+# Run:  .venv312/bin/bgm run configs/hw_oscillation_me_fabric8_noinput_clockless.yaml --set boards.serials='["<serial>"]'
+name: hw-oscillation-me-fabric8
+seed: 20261211
+mode: {name: twoin, params: {preset: fabric8, inputs: news_own_zero, output: pin_gene, no_input: true}}
+task: {name: oscillation, params: {windows: 5, window_us: 200000, lead_us: 100000, spread_scale: 0.01, min_hz: 1000}}
+algorithm:
+  name: map_elites
+  params: {dims: [46, 16], batch_size: 32, flips: 3.0, cxpb: 0.3, threshold_min: 0.0}
+backend: {name: tone, params: {workers: 2}}
+descriptors: [log_freq, cone_size]
+seed_genomes: [runs/qd_seed_pool.json]
+budget: {generations: null, evaluations: 10000, wall_hours: 9.0, stop_when_solved: false}
+validate_every: 0
+clocked: false
+boards: {serials: [28D025075881B72E], strategy: pool}
+recorder: {root: runs, checkpoint_every: 1, record_evaluations: true}

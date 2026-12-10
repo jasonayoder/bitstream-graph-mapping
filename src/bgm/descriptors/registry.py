@@ -106,3 +106,33 @@ def _node_activity(ctx):
     n = len(tr[0])
     ch = sum(1 for a, b in zip(tr, tr[1:]) for i in range(n) if a[i] != b[i])
     return ch / (n * (len(tr) - 1))
+
+
+# ---- oscillation / free-running circuits (tasks of kind "freq": the task's score metrics are in ``ctx.extra``)
+@register_descriptor("log_freq", (3.0, 7.6), needs=("metrics",))
+def _log_freq(ctx):
+    """log10 of the mean output frequency in Hz (rising edges per second over the scored windows); linear bins of this
+    value are LOGARITHMIC frequency bins (0.1 decade = x1.26). A dead circuit returns the lower bound (it is not archived:
+    its objective is below the archive's threshold_min)."""
+    import math
+
+    f = float(ctx.extra.get("f_mean_hz", 0.0))
+    return math.log10(f) if f > 0 else 3.0
+
+
+@register_descriptor("log_spread", (-4.0, 2.0), needs=("metrics",))
+def _log_spread(ctx):
+    """log10 of the window-to-window frequency spread (max/min - 1) of one evaluation."""
+    import math
+
+    s = float(ctx.extra.get("spread", 0.0))
+    return math.log10(s) if 0 < s < float("inf") else -4.0
+
+
+@register_descriptor("cone_size", (0.5, 16.5))
+def _cone_size(ctx):
+    """Number of nodes in the output's STRUCTURAL cone (everything wired into the output, dead branches included; values
+    above 16 share the last bin). Genotype-based: no hardware measurement. Chosen over the functional core size because the
+    core size correlates strongly with the instability of the oscillation (r = 0.75 on 4,213 hardware circuits; the cone r = 0.34)
+    and would be redundant with a consistency objective."""
+    return float(len(ctx.phenotype.reachable_from_outputs()))

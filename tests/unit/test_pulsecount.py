@@ -123,3 +123,66 @@ def test_seed_genomes(tmp_path):
     (run / "best.json").write_text(json.dumps({"genome": genome_hex(g[:100])}))
     with pytest.raises(ValueError, match="bits"):
         Runner.start(cfg, log=lambda *_: None)
+
+
+# ------------------------------------------------------------------------ oscillation task + QD pieces
+def test_oscillation_task():
+    t = get_task("oscillation")
+    f = lambda fr: t.score_evaluation(None, ev(fr))
+    steady, wobbly, one_dead, slow = f([1e6] * 5), f([1e6, 1.1e6, 1e6, 1e6, 1e6]), f([1e6, 1e6, 0, 1e6, 1e6]), f([300.0] * 5)
+    assert steady.fitness == pytest.approx(1.0) and steady.metrics["alive"]
+    assert 0 < wobbly.fitness < steady.fitness and wobbly.metrics["spread"] == pytest.approx(0.1, abs=2e-3)
+    assert one_dead.fitness == -1.0 and not one_dead.metrics["alive"] and one_dead.metrics["n_dead"] == 1
+    assert slow.fitness == -1.0  # below min_hz
+    assert not t.solved(steady)
+
+
+def test_descriptors_log_freq_and_cone():
+    from bgm.descriptors import Context, compute, get_descriptors
+    from bgm.modes import get_mode
+
+    m = get_mode("twoin", preset="fabric8", inputs="news_own_zero", output="pin_gene", no_input=True)
+    g = m.constant_genome(0)
+    ds = get_descriptors(["log_freq", "cone_size", "log_spread"])
+    ctx = Context(m.decode(g, clocked=False), extra={"f_mean_hz": 1e6, "spread": 0.01})
+    lf, cone, ls = compute(ds, ctx)
+    assert lf == pytest.approx(6.0) and ls == pytest.approx(-2.0) and 0.5 <= cone <= 16.5
+    dead = compute(ds, Context(m.decode(g, clocked=False), extra={"f_mean_hz": 0.0, "spread": float("inf")}))
+    assert dead[0] == 3.0 and dead[2] == -4.0
+    hi = compute(ds, Context(m.decode(g, clocked=False), extra={"f_mean_hz": 1e9, "spread": 1e5}))
+    assert hi[0] == 7.6 and hi[2] == 2.0  # clamped
+
+
+def test_map_elites_threshold_and_pool_order():
+    import numpy as np
+
+    from bgm.algorithms import get_algorithm
+
+    n = 24
+    pool = [[int(i == j) for j in range(n)] for i in range(10)]
+    alg = get_algorithm("map_elites", n_bits=n, seed=3, initial=pool, measure_ranges=[(0, 1), (0, 1)], dims=[4, 4],
+                        batch_size=4, threshold_min=0.0)
+    b1 = alg.ask()
+    assert b1 == pool[:4]  # the warm-start pool is served first, in order, batch by batch
+    alg.tell(b1, [0.5, -1.0, 0.7, 0.2], [[0.1, 0.1], [0.9, 0.9], [0.6, 0.2], [0.1, 0.1]])
+    assert len(alg.archive) == 2  # the -1 objective is never archived; the weaker duplicate cell loses
+    b2 = alg.ask()
+    assert b2 == pool[4:8]
+    alg.tell(b2, [0.3] * 4, [[0.3, 0.3], [0.4, 0.4], [0.5, 0.5], [0.6, 0.6]])
+    b3 = alg.ask()
+    assert b3[:2] == pool[8:10] and len(b3) == 4  # remainder of the pool, then mutants of archive elites
+    assert np.asarray(b3).shape == (4, n)
+
+
+def test_seed_pool_file(tmp_path):
+    cfg0 = load_config(write(tmp_path, BASE))
+    from bgm.modes import get_mode
+
+    m = get_mode(cfg0.mode.name, **cfg0.mode.params)
+    gs = [[1, 0] * (m.genome_length // 2), [0, 1] * (m.genome_length // 2)]
+    pool = tmp_path / "pool.json"
+    pool.write_text(json.dumps({"genomes": [genome_hex(g) for g in gs]}))
+    cfg = load_config(write(tmp_path, {**BASE, "seed_genomes": [str(pool)]}, "p.yaml"))
+    cfg.recorder.root = str(tmp_path / "runs")
+    r = Runner.start(cfg, log=lambda *_: None)
+    assert r.alg.initial == gs
