@@ -51,3 +51,12 @@ digital readout only on B6E5 and 0DD7. Edge-rate effect (paired with the same ro
 - Board I's circuit was much steadier in this session (single-evaluation sd 13 % vs 53 % the evening before) and the var10k effects changed sign
   (-2...-5 % now vs +10...+12 % before): effect sizes depend on the oscillator's state. Temperature vs edge rate: +0.31 (I), -0.38 (B6E5), -0.33 (0DD7).
 ![matrix with pairs](../figures/rep2_matrix_pairs.png)
+
+## CORRECTION (2026-12-10): the die-temperature reading depends on what the FPGA is doing
+Check on board I (6 reads each, tone3 `temp0`/`temp1`, same bitstream, same board): const 0 / const 1 read 27.5-27.8 C (sd 0.1);
+the 4 MHz-ish k4/div100 counter 27.5; the 17 MHz run-1 oscillator reads 1.4-5.4 C (sd ~1.5); the rep2 oscillator 28-33 C; a 6 MHz counter 24-33 C.
+A real temperature cannot change 25 C between two bitstreams: the RP2350 temperature sensor shares ADC supply/reference with the
+FPGA-side activity, so with an oscillating circuit the reading is an ACTIVITY-CONTAMINATED value. The temperature correlations quoted above
+(r = +0.4...0.5 with edge rate; opposite signs on other boards) therefore do NOT establish a thermal effect; read them as correlation with a
+supply-noise proxy. Valid only for quiet circuits. A trustworthy reading needs the sensor sampled while the FPGA is unconfigured / in reset
+(firmware change, tone4) or an external sensor.

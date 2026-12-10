@@ -1,0 +1,15 @@
+# Target-frequency ("pulse count") evolution on one board: input-free, clockless 8x8 fabric, output pin 27 counted by the
+# RP2350 (tone firmware, hardware-timed windows). Seed the population from an evolved circuit with seed_genomes.
+# Run:  .venv312/bin/bgm run configs/hw_pulsecount_fabric8_noinput_clockless.yaml --set boards.serials='["<serial>"]' \
+#         --set task.params.target_hz=1000000 --set seed_genomes='["runs/<run dir>"]' --set seed_mutants=31
+name: hw-pulsecount-fabric8-noinput-clockless
+seed: 20261210
+mode: {name: twoin, params: {preset: fabric8, inputs: news_own_zero, output: pin_gene, no_input: true}}
+task: {name: pulsecount, params: {target_hz: 1000000, windows: 5, window_us: 200000, lead_us: 100000}}
+algorithm: {name: microbial, params: {pop: 32, radius: 2, infection: 0.5, flips: 2.0}}
+backend: {name: tone, params: {workers: 2}}
+budget: {generations: null, evaluations: 1500, wall_hours: 3.0, stop_when_solved: true}
+validate_every: 25
+clocked: false
+boards: {serials: [28D025075881B72E], strategy: pool}
+recorder: {root: runs, checkpoint_every: 1, record_evaluations: true}

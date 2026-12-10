@@ -1,0 +1,126 @@
+"""Pulse-count (target frequency) task, Thompson-style, input-free: evolve a circuit whose output pin 27 toggles at a
+TARGET FREQUENCY. The RP2350 counts rising edges on GPIO 20 in hardware-timed windows (tone3/tone2 firmware, the same
+exact timer as every other tone-state task; no extra firmware: ``tonesrc=none``, ``report=edges``). It continues the
+pulse-count experiments of BitstreamEvolution (desired_freq 1 kHz ... 10 MHz) inside the bgm framework.
+
+Stimulus = one lead segment (not scored: the circuit settles after configuration) followed by ``windows`` back-to-back
+windows of ``window_us`` (settle_us = 0, so the windows are contiguous). Measured frequency of window i:
+f_i = rising edges / window length (Hz).
+
+Fitness (selection objective, 0 ... 1, higher is better): with the WORST window's log error
+e = max_i |ln(f_i / f_target)| (a window with no edges counts as e = ``e_dead``; the worst of the windows, as the
+older NUM_SAMPLES minimum, rewards a STABLE frequency):
+    fitness = 0.8 / (1 + (e / tol)^2) + 0.2 * max(0, 1 - e / ln(1e4))
+The second term is a coarse slope over four decades so that circuits far from the target still rank; the first is a
+sharp peak (half height at e = tol, i.e. about +-tol relative error). SOLVED = held-out worst-window e <= ln(1 +
+solved_tol) (default 3 %) on ``heldout_windows`` longer windows.
+"""
+
+from __future__ import annotations
+
+import math
+from dataclasses import dataclass
+
+from bgm.tasks.base import Score, Task, register_task
+
+E_FAR = math.log(1e4)  # slope term reaches 0 at a factor of 10,000
+
+
+@dataclass
+class PulseCountStimulus:
+    kind: str = "pulsecount"
+    lead_us: int = 100_000
+    window_us: int = 200_000
+    windows: int = 5
+    div: int = 1  # FPGA clock = 48 MHz / div (clocked test circuits only)
+
+    def header(self, clocked: bool, report: str = "edges", tonesrc: str = "none") -> str:
+        seq = ",".join([f"A{self.lead_us}"] + [f"A{self.window_us}"] * self.windows)
+        return f"T clk={int(clocked)} div={self.div} fa=1000 fb=1000 settle_us=0 report=edges tonesrc=none vdec=25 seq={seq}\n"
+
+
+def window_freqs(segments, lead: int = 1) -> list[float]:
+    """Rising-edge frequency (Hz) of every scored segment (the first ``lead`` segments are skipped)."""
+    return [s["edges"] * 1e6 / max(1, s["dur_us"]) for s in segments[lead:]]
+
+
+def log_errors(freqs, target_hz: float, e_dead: float) -> list[float]:
+    return [abs(math.log(f / target_hz)) if f > 0 else e_dead for f in freqs]
+
+
+@register_task("pulsecount")
+class PulseCount(Task):
+    kind = "freq"
+
+    def __init__(
+        self,
+        target_hz: float = 1_000_000.0,
+        windows: int = 5,
+        window_us: int = 200_000,
+        lead_us: int = 100_000,
+        heldout_windows: int = 10,
+        heldout_window_us: int = 500_000,
+        tol: float = 0.03,
+        solved_tol: float = 0.03,
+        e_dead: float = 12.0,
+    ):
+        if not 1 <= target_hz <= 24_000_000:
+            raise ValueError("pulsecount: target_hz 1 ... 24e6 (the edge counter is exact up to 24 MHz, doc 24)")
+        if not (1 <= windows <= 100 and 1 <= heldout_windows <= 100):
+            raise ValueError("pulsecount: 1 ... 100 windows")
+        if window_us < 1000 or heldout_window_us < 1000 or lead_us < 0 or window_us * windows + lead_us > 60_000_000:
+            raise ValueError("pulsecount: windows >= 1 ms, total <= 60 s")
+        if target_hz * window_us / 1e6 < 20:
+            raise ValueError("pulsecount: fewer than 20 target edges per window: counting resolution > 5 %")
+        if tol <= 0 or solved_tol <= 0:
+            raise ValueError("pulsecount: tol, solved_tol > 0")
+        self.target_hz, self.windows, self.window_us, self.lead_us = float(target_hz), windows, window_us, lead_us
+        self.heldout_windows, self.heldout_window_us = heldout_windows, heldout_window_us
+        self.tol, self.solved_tol, self.e_dead = tol, solved_tol, e_dead
+
+    def params(self):
+        return {
+            "target_hz": self.target_hz, "windows": self.windows, "window_us": self.window_us, "lead_us": self.lead_us,
+            "heldout_windows": self.heldout_windows, "heldout_window_us": self.heldout_window_us,
+            "tol": self.tol, "solved_tol": self.solved_tol, "e_dead": self.e_dead,
+        }
+
+    def make_episodes(self, seed, split):
+        raise NotImplementedError("pulsecount has no episodes")
+
+    def stimulus(self, split: str, run_seed: int, generation: int = 0):
+        if split == "heldout":
+            return PulseCountStimulus(lead_us=self.lead_us, window_us=self.heldout_window_us, windows=self.heldout_windows)
+        return PulseCountStimulus(lead_us=self.lead_us, window_us=self.window_us, windows=self.windows)
+
+    def fitness_of(self, freqs) -> tuple[float, dict]:
+        errs = log_errors(freqs, self.target_hz, self.e_dead)
+        e = max(errs)
+        f = 0.8 / (1.0 + (e / self.tol) ** 2) + 0.2 * max(0.0, 1.0 - e / E_FAR)
+        pos = [x for x in freqs if x > 0]
+        return f, {
+            "e_worst": e,
+            "rel_err_worst": math.exp(e) - 1.0 if e < 50 else float("inf"),
+            "f_mean_hz": sum(freqs) / len(freqs),
+            "f_min_hz": min(freqs),
+            "f_max_hz": max(freqs),
+            "spread": (max(pos) / min(pos) - 1.0) if len(pos) == len(freqs) and pos else float("inf"),
+            "n_dead": len(freqs) - len(pos),
+        }
+
+    def _score(self, evaluation, lead: int = 1) -> Score:
+        freqs = window_freqs(evaluation.info["segments"], lead)
+        f, m = self.fitness_of(freqs)
+        for k in ("temp_c", "temp0_c", "temp1_c"):
+            if k in evaluation.info:
+                m[k] = evaluation.info[k]
+        return Score(f, m)
+
+    def score_evaluation(self, stimulus, evaluation) -> Score:
+        return self._score(evaluation)
+
+    def heldout_evaluation(self, stimulus, evaluation) -> Score:
+        return self._score(evaluation)
+
+    def solved(self, heldout: Score) -> bool:
+        return heldout.metrics.get("e_worst", 99.0) <= math.log1p(self.solved_tol)

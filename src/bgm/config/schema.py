@@ -62,6 +62,9 @@ class RunConfig(_Strict):
     descriptors: list[str] = Field(default_factory=list)
     clocked: bool = True
     seed_references: bool = False
+    seed_genomes: list[str] = Field(default_factory=list)  # run dirs / best.json files whose best genome starts the population
+    seed_mutants: int = 0  # extra mutated copies of every seed genome (up to the population size)
+    seed_flips: float = 2.0  # expected flipped bits per mutated copy
     validate_every: int = 10
     schedule: Literal["sync", "async"] = "sync"
     boards: Boards = Field(default_factory=Boards)
@@ -105,7 +108,7 @@ class RunConfig(_Strict):
             set(d.needs) & {"outs", "trace"} for d in get_descriptors(self.descriptors)
         ):
             raise ValueError("analog tasks have no output stream: use genome-based descriptors only")
-        if (_T[self.task.name].kind == "varmax") != (self.backend.name == "varmax") and not (
+        if _T[self.task.name].kind != "freq" and (_T[self.task.name].kind == "varmax") != (self.backend.name == "varmax") and not (
             _T[self.task.name].kind == "varmax" and self.backend.name == "tone"
         ):
             raise ValueError("the varmax task runs on the tone (tone2 firmware) or varmax backend only")
@@ -119,6 +122,11 @@ class RunConfig(_Strict):
             import warnings
 
             warnings.warn("varmax with clocked: true is for testing only", stacklevel=2)
+        if _T[self.task.name].kind == "freq":
+            if self.backend.name != "tone":
+                raise ValueError("the pulsecount task runs on the tone backend only (hardware-timed edge counter)")
+            if any(set(d.needs) & {"outs", "trace"} for d in get_descriptors(self.descriptors)):
+                raise ValueError("pulsecount has no output stream: use genome-based descriptors only")
         if _T[self.task.name].kind == "digital" and self.backend.name == "tone":
             raise ValueError("digital tasks need the stream backend (or sim)")
         if self.schedule == "async" and not alg.uses_measures:

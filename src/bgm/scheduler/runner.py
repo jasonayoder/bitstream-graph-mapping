@@ -36,6 +36,27 @@ class Runner:
         self.history: list[dict] = []
 
     # ---------------------------------------------------------------- setup
+    def seed_population(self, cfg) -> list[list[int]]:
+        """seed_genomes: the best genome of each listed run dir / best.json (exact), then ``seed_mutants`` copies of each with
+        ``seed_flips`` expected bit flips (reproducible: run seed). Genome length must match the mode."""
+        import json
+        import os
+        import random
+
+        from bgm.recorder import hex_genome
+
+        out, rnd = [], random.Random(cfg.seed * 7919 + 17)
+        for src in cfg.seed_genomes:
+            path = os.path.join(src, "best.json") if os.path.isdir(src) else src
+            g = list(hex_genome(json.load(open(path))["genome"]))
+            if len(g) != self.mode.genome_length:
+                raise ValueError(f"seed genome {path}: {len(g)} bits, the mode has {self.mode.genome_length}")
+            out.append(g)
+            p = min(1.0, cfg.seed_flips / len(g))
+            for _ in range(cfg.seed_mutants):
+                out.append([b ^ (rnd.random() < p) for b in g])
+        return [[int(b) for b in g] for g in out]
+
     def new_algorithm(self):
         cfg = self.cfg
         init = []
@@ -43,6 +64,7 @@ class Runner:
             r = reference(self.task, self.mode)
             if r is not None:
                 init.append(r)
+        init += self.seed_population(cfg)
         kw = dict(cfg.algorithm.params)
         alg_cls = __import__("bgm.algorithms", fromlist=["ALGORITHMS"]).ALGORITHMS[cfg.algorithm.name]
         if alg_cls.uses_measures:

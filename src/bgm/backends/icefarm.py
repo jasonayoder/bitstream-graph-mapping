@@ -292,8 +292,8 @@ class ToneBackend(_IcefarmBackend):
 
     def evaluate(self, genomes, stimulus, need_trace: bool = False) -> list[Evaluation]:
         kind = getattr(stimulus, "kind", None)
-        if kind not in ("tone", "varmax"):
-            raise ValueError("tone backend: analog tone task or varmax only")
+        if kind not in ("tone", "varmax", "pulsecount"):
+            raise ValueError("tone backend: analog tone task, varmax or pulsecount only")
         header = stimulus.header(self.clocked, report=self.report, tonesrc=self.tonesrc)
         with tempfile.TemporaryDirectory(dir=self.workdir) as td:
             out = []
@@ -308,6 +308,9 @@ class ToneBackend(_IcefarmBackend):
                     info["variance"] = seg["var1_dec_x100"] / 100.0
                     info["variance_raw"] = seg.get("var1_raw_x100", 0) / 100.0
                     info["adc1_mv"] = seg.get("adc1_01mv", 0) / 10.0
+                if kind == "pulsecount":  # needs the hardware-timed edge counter fields only (any tone firmware)
+                    if len(v["segments"]) != 1 + stimulus.windows:
+                        raise RuntimeError(f"pulsecount: {len(v['segments'])} segments from {serial}, expected {1 + stimulus.windows}")
                 if "temp0" in v and "temp1" in v:  # tone3 firmware: RP2350 die temperature before/after the window
                     info["temp0_c"], info["temp1_c"] = float(v["temp0"]), float(v["temp1"])
                     info["temp_c"] = (info["temp0_c"] + info["temp1_c"]) / 2.0
