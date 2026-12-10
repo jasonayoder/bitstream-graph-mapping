@@ -1,0 +1,24 @@
+// Tried with Loom v0.16.1 (`lm build --timing clocked`) on 2026-12-10; results in ctrnn/notes/04, section 7.
+func add(chan A, B; chan S) {
+	while {
+		S.send(A.recv() + B.recv())
+	}
+}
+
+func mul(chan A, B; chan P) {
+	while {
+		P.send(A.recv() * B.recv())
+	}
+}
+
+func mac(chan W, O, Clr; chan S) {
+	var fixed acc
+	while {
+		if Clr.probe() == 0 {
+			acc = acc + W.recv() * O.recv() and Clr.recv()
+		} or if Clr.probe() == 1 {
+			S.send(acc) and Clr.recv()
+			acc = 0
+		}
+	}
+}

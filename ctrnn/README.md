@@ -1,22 +1,38 @@
 # ctrnn/ — CTRNN compiler for the pico2-ice (kept separate from bgm)
 
-Everything about the CTRNN work lives in this folder: notes now, code and tests later (user's instruction,
-2026-12-09). Nothing CTRNN-specific goes into `docs/`, `src/bgm/`, `tools/`, `TODO.md` or other shared files. The
-only mention outside this folder is one row in `docs/index.md` that points here.
+Everything about the CTRNN work lives in this folder: notes, code and tests (user's instruction, 2026-12-09).
+Nothing CTRNN-specific goes into `docs/`, `src/bgm/`, `tools/`, `TODO.md` or other shared files. The only mention
+outside this folder is one row in `docs/index.md` that points here.
 
-## Status (2026-12-09)
-Planning only: no code, no hardware runs. Waiting for the user's answers to decisions D1–D8 and D10 in the plan.
+## Status (2026-12-10)
+- The user answered the planning decisions: Beer's CTRNN code is the definition, start small, oscillators only, the
+  RP2350 as memory controller is the target (plan §6).
+- Offline groundwork is done: a bit-accurate fixed-point model checked against Beer's code on two oscillators, a
+  working tool chain for block RAM and DSP designs, the map from block RAM words to bitstream bytes (notes 02–04).
+- **Nothing has run on hardware and no firmware was changed.** Next: the components as register-level designs
+  (plan §9).
 
 ## Contents
 | Path | What |
 |---|---|
-| `notes/01_PLAN.md` | review of what we have, chip resource budget, decisions needed, test ladder, Broccoli review |
+| `notes/01_PLAN.md` | review, chip resource budget, decisions and answers, test ladder, Broccoli review |
+| `notes/02_TOOLS_AND_REFERENCES.md` | Beer's reference files, tools, the nextpnr rebuild, simulator status, how to run things |
+| `notes/03_REFERENCE_MODEL_AND_FORMATS.md` | the definition (Beer's Euler step), the fixed-point model, the format study |
+| `notes/04_TOOL_PROBES.md` | hard-block builds, safety checks, simulation, block RAM bitstream map, DSP bits, Bok trial |
+| `ctrnn_fp/` | Python: port of Beer's Euler step (`beer.py`), fixed-point model (`fixed.py`), oscillation measures |
+| `ref/`, `nets/` | driver that runs Beer's unchanged C++ class; the two-neuron oscillator in his file format |
+| `rtl/probes/`, `sim/` | three hard-block probe designs; a simulation test bench that behaves like the stream2 firmware |
+| `tools/` | fetch and build the reference, format study, probe build flow, simulation, block RAM map, Bok container |
+| `tests/` | 19 tests: `cd ctrnn && ../.venv312/bin/python -m pytest -q` |
+| `build/`, `refs/` | not in git: build outputs (including the rebuilt nextpnr) and downloaded reference files |
 
 ## Working rules
 - New CTRNN files go here. Notes are numbered inside `notes/` (01, 02, …), independently of `docs/history/`.
 - Files outside `ctrnn/` are not edited for this work. Assumption to confirm with the user: code here may import
-  the `bgm` package and read `refs/`, `build/` and the bgm docs.
+  the `bgm` package and read `refs/`, `build/` and the bgm docs. (So far nothing committed here imports `bgm`; its
+  safety checks were called by hand for note 04.)
 - Anything this work needs changed outside the folder (a firmware state, the interlock, tool installs, downloads)
   is proposed to the user first.
 - Hardware rules are the repository's: `docs/guide/operations.md` is binding; boards only through iCEFARM.
+- Place and route with nextpnr only: arachne-pnr bitstreams are refused by the firmware's header check (note 04).
 - Commits for this work contain only paths under `ctrnn/`: other sessions work in the rest of the repository.

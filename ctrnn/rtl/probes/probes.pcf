@@ -1,0 +1,5 @@
+# Probe pins follow the board rules: the FPGA only listens on 35 (clock) and 26 (data in), and drives stream2 pins.
+set_io clk  35
+set_io din  26
+set_io dout 27
+set_io sync 18

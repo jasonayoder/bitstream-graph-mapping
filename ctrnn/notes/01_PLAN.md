@@ -1,6 +1,7 @@
 # CTRNN compiler: review, resource budget, questions and tests before any code
 
-Date: 2026-12-09. **Status: planning only. Nothing was built and nothing ran on hardware.**
+Date: 2026-12-09. **Status when written: planning only.** Update 2026-12-10: the user answered the decisions (§6)
+and the offline tests T0.1–T0.7 are done (notes 02–04). Still nothing has run on hardware.
 All CTRNN notes and code live in this `ctrnn/` folder (user, 2026-12-09; see `ctrnn/README.md`). Paths below are
 relative to the repository root unless they start with `~`; "history NN" means `docs/history/NN_…` of the bgm docs.
 Sources read: this repository's docs and firmware, the Lattice notes in `refs/lattice-ice40up5k/`, IceStorm
@@ -164,6 +165,25 @@ The bgm idea "a genome change is a small, predictable bit change" is kept by the
 bytes at known positions. Structure changes are rare and may take a rebuild.
 
 ## 6. Decisions needed from the user (recommended default in brackets)
+
+**Answers (user, 2026-12-10):**
+
+| Decision | Answer | Effect |
+|---|---|---|
+| D1 definition | "Use the code linked here: https://rdbeer.pages.iu.edu/" | Beer's `CTRNN.cpp` (Evolutionary Agents v1.2) is the definition, not `ctrnn.py`; note 03 |
+| D2 sizes | start small and see how efficiently it packs | no size target yet; first circuits have 2 and 5 neurons |
+| D3 tasks | oscillator dynamics only, to start | no sensors or motors at first; Beer's two-neuron oscillator and walking CPG are the benchmarks |
+| D4 who changes parameters | the memory controller on the RP2350 is the ideal | path B (§1.1) is the target design; path A is used on the way because it needs no new firmware |
+| D8a tools | yes to rebuilding nextpnr, yes to a simulator, record it in the docs | nextpnr rebuilt; simulator not installed (no `sudo`, not needed yet); note 02 |
+| D10 Bok | either is fine: explore it, use it if it helps | explored; the released version cannot build this datapath yet; note 04 §7 |
+| D9 location | (2026-12-09) everything in `ctrnn/` | done |
+
+Not answered, defaults in use until told otherwise: D5 (fixed input streams; oscillators need none), D6 (dense
+weight matrix), D7 (synthesis and place-and-route for the datapath, direct byte edits for parameters). D8b (the new
+firmware state for path B) and D8c (which boards) still need an explicit go-ahead before any firmware or hardware
+step, as the repository's rules require.
+
+The questions as asked on 2026-12-09:
 - **D1 Reference semantics.** Is `ctrnn.py` (update order, sensor and motor weights, 2σ − 1 motor output) the
   definition? [Yes. `RL_CTRNN` weight fluctuation later, as path C.]
 - **D2 Sizes.** Typical and maximum N, S, M. [Build for N ≤ 16 first (1 DSP, about 3 EBRs); keep the generator
@@ -248,11 +268,14 @@ timing at 48 MHz.
   5. The clockless side matters only if we later want clockless CTRNN circuits in the fabric (production rules
      mapped to LUTs with feedback through bgm's loop-capable compiler): a research branch, not a first step.
 
-## 9. Proposed order of work
-1. The user answers D1–D8 and D10, or accepts the defaults (D9 is decided).
-2. T0.1 (model and number formats) and T0.2–T0.6 (tool and bitstream probes), all offline; results recorded in
-   new notes under `ctrnn/notes/`.
-3. Review with the user: formats, baseline architecture, tool chain; go-ahead for hardware.
-4. H1–H6 on one board with stream2.
-5. H7–H9: the first complete CTRNN (N = 2) with parameters changed by path A.
-6. Design and approval of the path B firmware; then the general compiler.
+## 9. Order of work and status
+1. ~~The user answers the decisions.~~ Done 2026-12-10 (§6).
+2. ~~T0.1 (model and number formats) and T0.2–T0.7 (tool and bitstream probes), offline.~~ Done 2026-12-10:
+   notes 02 (tools, references), 03 (reference model, formats), 04 (probes).
+3. **Next, offline:** the components as register-level designs, each equal to the fixed-point model bit for bit in
+   simulation: serial shell, block RAM read and write, multiply-accumulate step, sigmoid unit, Euler update unit,
+   one neuron, the two-neuron oscillator.
+4. Then, with the user's go-ahead and a named board: the same components on hardware with stream2 (H1–H9), and
+   the first complete oscillator with parameters set through the bitstream (path A).
+5. In parallel, on paper first: the RP2350 memory controller (path B): protocol, pins, safety checks, what changes
+   in the firmware. Proposed to the user before anything is built.

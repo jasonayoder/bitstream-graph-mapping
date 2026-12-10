@@ -1,0 +1,20 @@
+// Tried with Loom v0.16.1 on 2026-12-10: the typed variable is a parse error and the channel types are ignored
+// (all data ports come out 8 bits wide). See ctrnn/notes/04, section 7.
+func mul(chan<fixed<16,-11>> A; chan<ufixed<16,-12>> B; chan<fixed<32,-23>> P) {
+	while {
+		P.send(A.recv() * B.recv())
+	}
+}
+
+func mac(chan<fixed<16,-11>> W; chan<ufixed<16,-12>> O; chan<bool> Clr; chan<fixed<32,-23>> S) {
+	var fixed<32,-23> acc
+	while {
+		await W & O & Clr
+		if Clr.probe() == 0 {
+			acc = acc + W.recv() * O.recv() and Clr.recv()
+		} or if Clr.probe() == 1 {
+			S.send(acc) and Clr.recv() and W.recv() and O.recv()
+			acc = 0
+		}
+	}
+}
