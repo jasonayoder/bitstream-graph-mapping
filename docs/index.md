@@ -16,6 +16,9 @@ changes. Task families: Thompson-style **analog tone discrimination** and the us
   `tools/icefarm_up.sh` (plan) → `tools/icefarm_up.sh --go --health` (expects 9 boards; [startup guide](guide/icefarm-startup.md)).
   The reboot is a chance to run memtest86+ (Ubuntu boot menu) for the RAM fault below. Legacy runs r2c/r2n/d8a stay
   stopped (checkpoints kept in `build/evolve/`); bgm runs are started on request.
+- **New direction, planning only (2026-12-09):** a hardware-aware CTRNN compiler (DSP blocks + block RAM, parameters
+  changeable without synthesis). Review, resource budget, open decisions D1–D10 and the test ladder are in
+  [25](history/25_CTRNN_COMPILER_PLAN.md). No code and no hardware runs until the user answers the decisions.
 - **Latest work (2026-12-05 … 07):** input-free clockless VarMax on the wired board I ([22](history/22_VARMAX_INPUT_FREE.md));
   ablation tool `tools/ablation.py` — no agent needed ([23](history/23_ABLATION_VARMAX.md)); digital-vs-analog readout
   and cross-board study ([24](history/24_DIGITAL_VS_ANALOG_PROXY.md)).
