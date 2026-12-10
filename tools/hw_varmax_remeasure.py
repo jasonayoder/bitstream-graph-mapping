@@ -26,8 +26,7 @@ def main():
             (e,) = be.evaluate([g], t.stimulus("train", 1))
             out.append(e.info)
             print(f"rep {i}: var10k {e.info['variance']:.2f}  var250k {e.info['variance_raw']:.2f}  "
-                  f"ADC1 {e.info['adc1_mv']:.1f} mV  fitness {e.info['variance'] / 4095:.4f}"
-                  + (f"  temp {e.info['temp0_c']:.1f}->{e.info['temp1_c']:.1f} C" if "temp_c" in e.info else ""), flush=True)
+                  f"ADC1 {e.info['adc1_mv']:.1f} mV  fitness {e.info['variance'] / 4095:.4f}", flush=True)
     finally:
         be.close()
     ph = m.decode(g, clocked=False)

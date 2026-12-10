@@ -111,9 +111,7 @@ class PulseCount(Task):
     def _score(self, evaluation, lead: int = 1) -> Score:
         freqs = window_freqs(evaluation.info["segments"], lead)
         f, m = self.fitness_of(freqs)
-        for k in ("temp_c", "temp0_c", "temp1_c"):
-            if k in evaluation.info:
-                m[k] = evaluation.info[k]
+        # die temperature is not recorded: the sensor reading is contaminated by FPGA activity (docs/history/25)
         return Score(f, m)
 
     def score_evaluation(self, stimulus, evaluation) -> Score:

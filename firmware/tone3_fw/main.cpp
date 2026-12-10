@@ -482,6 +482,9 @@ static uint64_t tone_switch(char cur, char t)
 // ---------------------------------------------------------------- one evaluation
 static char res[22000];
 
+// WARNING (docs/history/25 CORRECTION): this reading is CONTAMINATED by FPGA activity (the sensor shares the ADC supply with the
+// switching FPGA: 27.5 C with constants, ~4 C with a 17 MHz oscillator on the same board). It is NOT a temperature while a circuit
+// runs; the host (bgm) deliberately does not record it. A valid reading needs the sensor sampled with the FPGA unconfigured.
 // tone3 (bgm, 2026-12-09): RP2350 die temperature, as in stream2_fw (datasheet: T = 27 - (V - 0.706) / 0.001721,
 // 32 conversions averaged). Read before the timed window (temp0) and after it (temp1), never during it: the sensor
 // shares the ADC with the ADC1 variance sampling.

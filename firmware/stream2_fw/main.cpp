@@ -150,6 +150,8 @@ static uint32_t outw[STREAM_MAX_N / 32];
 static uint32_t outm[STREAM_MAX_OUTS][STREAM_MAX_N / 32];     // multi-output samples per pin
 static char res[STREAM_MAX_OUTS * (STREAM_MAX_N / 4 + 8) + 256];
 
+// WARNING (docs/history/25 CORRECTION): contaminated by FPGA activity while a circuit runs (see tone3_fw): not a temperature, not
+// recorded by bgm.
 // RP2350 die temperature (datasheet: T = 27 - (V - 0.706) / 0.001721), averaged over 32 conversions.
 static float temp_c(void)
 {

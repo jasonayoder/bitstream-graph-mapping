@@ -77,3 +77,11 @@ Full evidence report: [history/19](../history/19_HOST_RAM_FAULT.md).
   failing DIMM; rerun `tools/memchk.py 12` (expect 0) and a health check per board; then restart the runs from their
   checkpoints (`tone/continuous*.sh`, remove `build/evolve/<run>/STOP`).
 - **Until then:** keep host memory use low (no parallel heavy jobs); code and offline tests are fine.
+
+## Die temperature is NOT recorded (2026-12-10, binding)
+The RP2350 die-temperature sensor (`temp_c` in stream2, `temp0`/`temp1` in tone3) is **contaminated by FPGA activity**:
+same board, same firmware, 6 reads each — constants 27.5 C, a 6 MHz counter 24–33 C, a 17 MHz oscillator 1.4–5.4 C. It is not a
+temperature while a circuit runs. Rules: do **not** record it, plot it or correlate behaviour with it (the host code drops the
+fields: `src/bgm/backends/icefarm.py` module docstring; the firmware sources carry the same warning). Earlier "temperature"
+results (docs/history/25) are correlations with a supply-noise proxy, not thermal effects. A valid reading needs the sensor sampled
+with the FPGA unconfigured/in reset (new firmware) or an external sensor.

@@ -7,6 +7,13 @@ send them with the state's header line, check every result. Boards: ``strategy="
 robin over the reserved boards (one population); ``per_board`` = one run per board (``bgm run --per-board``).
 Boards are never opened directly; the health check (firmware/health_check_serial.sh) runs at the end of a run and
 after any anomaly, after the reservation has been released.
+
+DIE TEMPERATURE IS DELIBERATELY NOT RECORDED (docs/history/25 "CORRECTION"). The RP2350 die-temperature sensor shares its
+ADC supply/reference with the board the FPGA switches on: with an oscillating circuit loaded the reading moved by up to
+25 C between bitstreams on the same board (constants 27.5 C, a 17 MHz oscillator ~4 C). Such values are not a temperature
+and must never be logged or correlated with behaviour. The firmware still prints ``temp_c=`` (stream2) / ``temp0=``/``temp1=``
+(tone3) on the result line; this module drops those fields. A valid reading needs the sensor sampled while the FPGA is
+unconfigured or in reset (a firmware change) or an external sensor.
 """
 
 from __future__ import annotations
@@ -236,8 +243,7 @@ class StreamBackend(_IcefarmBackend):
                 if not isinstance(v, dict) or v.get("status") != "ok" or v.get("n") != len(bits):
                     raise RuntimeError(f"bad stream result from {serial}: {str(v)[:200]}")
                 info = {"serial": serial}
-                if "temp_c" in v:
-                    info["temp_c"] = v["temp_c"]
+                # (stream2 prints temp_c=: not recorded, see the module docstring)
                 if self.outs:
                     missing = [p for p in self.outs if f"o{p}" not in v]
                     if missing:
@@ -285,8 +291,7 @@ class ToneBackend(_IcefarmBackend):
         for serial, v in self._send(list(paths), header):
             if not isinstance(v, dict) or v.get("status") != "ok" or not v.get("segments"):
                 raise RuntimeError(f"bad tone result from {serial}: {str(v)[:200]}")
-            if "temp0" in v and "temp1" in v:  # tone3 firmware: die temperature (mean of before/after) -> segment 0
-                v["segments"][0]["temp_c"] = (float(v["temp0"]) + float(v["temp1"])) / 2.0
+            # (tone3 prints temp0=/temp1=: not recorded, see the module docstring)
             out.append((serial, v["segments"]))
         return out
 
@@ -311,8 +316,5 @@ class ToneBackend(_IcefarmBackend):
                 if kind == "pulsecount":  # needs the hardware-timed edge counter fields only (any tone firmware)
                     if len(v["segments"]) != 1 + stimulus.windows:
                         raise RuntimeError(f"pulsecount: {len(v['segments'])} segments from {serial}, expected {1 + stimulus.windows}")
-                if "temp0" in v and "temp1" in v:  # tone3 firmware: RP2350 die temperature before/after the window
-                    info["temp0_c"], info["temp1_c"] = float(v["temp0"]), float(v["temp1"])
-                    info["temp_c"] = (info["temp0_c"] + info["temp1_c"]) / 2.0
                 out.append(Evaluation(None, None, True, info))
             return out

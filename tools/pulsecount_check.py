@@ -103,7 +103,7 @@ def main():
                     (e,) = be.evaluate([g], stim)
                     s = task.score_evaluation(stim, e)
                     rows["D"].append({"run": run, "rep": i, **s.metrics, "windows_hz": [x["edges"] * 1e6 / x["dur_us"] for x in e.info["segments"][1:]]})
-                    print(f"  {os.path.basename(run)[-30:]} rep {i}: f_mean {s.metrics['f_mean_hz'] / 1e6:.3f} MHz, min {s.metrics['f_min_hz'] / 1e6:.3f} max {s.metrics['f_max_hz'] / 1e6:.3f}, temp {s.metrics.get('temp_c', float('nan')):.1f}", flush=True)
+                    print(f"  {os.path.basename(run)[-30:]} rep {i}: f_mean {s.metrics['f_mean_hz'] / 1e6:.3f} MHz, min {s.metrics['f_min_hz'] / 1e6:.3f} max {s.metrics['f_max_hz'] / 1e6:.3f}", flush=True)
         finally:
             be.close()
     json.dump(rows, open(os.path.join(a.out, "check.json"), "w"), indent=1)

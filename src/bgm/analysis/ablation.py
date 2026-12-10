@@ -135,6 +135,7 @@ def changed_tiles(ic_a, ic_b) -> set:
 
 def metrics_of(seg: dict) -> dict:
     dur = max(1, seg["dur_us"])
+    # No die temperature here on purpose: the RP2350 sensor reading is contaminated by FPGA activity (docs/history/25).
     mt = {
         "var10k": seg["var1_dec_x100"] / 100.0,
         "var250k": seg["var1_raw_x100"] / 100.0,
@@ -142,8 +143,6 @@ def metrics_of(seg: dict) -> dict:
         "edges_per_ms": seg["edges"] * 1000.0 / dur,
         "duty": seg["high_us"] / dur,
     }
-    if "temp_c" in seg:  # tone3 firmware: RP2350 die temperature (recorded, not a decision metric)
-        mt["temp_c"] = seg["temp_c"]
     return mt
 
 
@@ -449,7 +448,7 @@ class VarmaxDigitalMeasurer(VarmaxMeasurer):
     metrics, primary = ("edges_per_ms", "duty"), ("edges_per_ms", "duty")
 
     def measure(self, path, n):
-        return [{k: v for k, v in mt.items() if k in self.metrics or k == "temp_c"} for mt in super().measure(path, n)]
+        return [{k: v for k, v in mt.items() if k in self.metrics} for mt in super().measure(path, n)]
 
 
 def get_measurer(cfg, mode, task, serial, out, digital_only: bool = False) -> Measurer:

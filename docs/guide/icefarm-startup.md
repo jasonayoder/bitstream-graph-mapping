@@ -28,7 +28,7 @@ Expected at the end: 4 lines for `icefarm-*` (db healthy, control up, worker up;
   `patches/icefarm_pulsecount_v2/compose.override.stream.yml` (stream1).
 - Unrelated containers on this machine (not iCEFARM; leave alone): `minikube`, `ctlptl-registry`.
 - Worker states used by this project: `pulsecount` (health check), `pulsecount_v2`, `tone` (analog tone task),
-  `stream` (digital tasks; stream2: `outs=` multi-output, `temp_c`). Images and rollbacks:
+  `stream` (digital tasks; stream2: `outs=` multi-output; it also prints `temp_c`, which is contaminated by FPGA activity and not recorded: operations.md). Images and rollbacks:
   `patches/icefarm_pulsecount_v2/APPLY.md`, `patches/icefarm_stream2/APPLY.md`.
 
 ## Step by step (what the script does)

@@ -95,7 +95,6 @@ def paired(rows, metric, conds):
             continue
         ref = np.sqrt(a * b)
         null.append(np.log(a / b))
-        temp.append(np.mean([d[c].get("temp_c", np.nan) for c in conds]))
         for c in out:
             v = d[c][metric]
             out[c].append(np.log(v / ref) if v > 0 else np.nan)
@@ -152,13 +151,7 @@ def cmd_analyze(a):
                                                  "p": p, "beyond_null_band": bool(beyond), "n": int(np.isfinite(x).sum())}
             lines.append(f"| {c} | {100 * (np.exp(mean) - 1):+.1f} | {100 * (np.exp(lo) - 1):+.1f} … {100 * (np.exp(hi) - 1):+.1f} | {p:.4f} | {'YES' if beyond and p < 0.01 else 'no'} |")
         lines.append("")
-    tmp = [r for r in rows if "temp_c" in r and r["cond"] in ("orig_a", "orig_b")]
-    if tmp:
-        t = np.array([r["temp_c"] for r in tmp])
-        for metric in metrics:
-            x = np.array([r[metric] for r in tmp])
-            lines.append(f"Temperature vs {metric} over {len(tmp)} original evaluations: r = {np.corrcoef(t, x)[0, 1]:+.2f}")
-        lines.append("")
+    # No temperature analysis: the RP2350 die sensor is contaminated by FPGA activity (docs/history/25 CORRECTION).
     open(os.path.join(a.out, "report.md"), "w").write("\n".join(lines))
     json.dump(res, open(os.path.join(a.out, "analysis.json"), "w"), indent=1)
     print("\n".join(lines))
