@@ -1,6 +1,8 @@
 # CTRNN compiler: review, resource budget, questions and tests before any code
 
 Date: 2026-12-09. **Status: planning only. Nothing was built and nothing ran on hardware.**
+All CTRNN notes and code live in this `ctrnn/` folder (user, 2026-12-09; see `ctrnn/README.md`). Paths below are
+relative to the repository root unless they start with `~`; "history NN" means `docs/history/NN_…` of the bgm docs.
 Sources read: this repository's docs and firmware, the Lattice notes in `refs/lattice-ice40up5k/`, IceStorm
 (`refs/bitstream/`), the pico-ice-sdk (`refs/pico2-ice/`), the user's CTRNN code
 (`~/Desktop/EASy/rl_ctrnn/ctrnn_bio_rl/src/ctrnn/`), and the Broccoli Micro repositories
@@ -36,7 +38,7 @@ This gives three ways to change parameters:
 
 | Path | How parameters change | Needs | Cost per change |
 |---|---|---|---|
-| **A. Bitstream patch** | overwrite BRAM bytes in the `.bin`, fix the CRC, load | nothing new (stream2 firmware as it is) | one full load. Today 1.2–1.6 s per evaluation end to end (docs 06, 17); the load itself looks like a few tenths of a second, the rest was a 1 s counting window or host-side compile and S4 decode. Breakdown not measured yet |
+| **A. Bitstream patch** | overwrite BRAM bytes in the `.bin`, fix the CRC, load | nothing new (stream2 firmware as it is) | one full load. Today 1.2–1.6 s per evaluation end to end (history 06, 17); the load itself looks like a few tenths of a second, the rest was a 1 s counting window or host-side compile and S4 decode. Breakdown not measured yet |
 | **B. Loader in the design** | the RP2350 shifts address + data into a small loader that drives the EBR write port | the loader (fabric) and firmware that keeps the FPGA configured between commands (a new firmware state) | **estimate:** milliseconds (N = 10: 120 words × ~28 bits ≈ 3,400 clock cycles) |
 | **C. On-chip learning** | the design rewrites its own weights (e.g. the RL-CTRNN rule) | B first | every step |
 
@@ -47,7 +49,7 @@ One time-multiplexed DSP block does every multiply of a 16-neuron network 150,00
 ### 1.3 The stream2 firmware is already a cycle-exact test bench
 **Fact.** `stream2` gives a stepped clock (125 kHz–1 MHz), one input bit per cycle on FPGA pin 26, up to nine
 output pins sampled per cycle, up to 16,384 cycles per stream, and a zero start; hardware equalled the model bit for
-bit on 718/718 settling genomes (docs 20). A tiny component wrapped in a serial shell (shift operands in, shift the
+bit on 718/718 settling genomes (history 20). A tiny component wrapped in a serial shell (shift operands in, shift the
 result out) can be compared bit-exactly with a Python model on hardware, with no new firmware.
 
 ### 1.4 Gaps: things this project has not done yet
@@ -68,13 +70,13 @@ result out) can be compared bit-exactly with a Python model on hardware, with no
 - **Boards.** Nine pico2-ice (RP2350B + iCE40UP5K-SG48), used only through iCEFARM; board I is analog-wired; board
   C runs free oscillators about 4× slower. Rules: `docs/guide/operations.md` (never drive FPGA pins 26 or 35; health
   check after every hardware step; firmware and image changes need the user's go-ahead).
-- **RP2350 ↔ FPGA signals** (measured, docs 03): clock GPIO 21 → pin 35; GPIO 24 → pin 26 (the one RP-driven data
+- **RP2350 ↔ FPGA signals** (measured, history 03): clock GPIO 21 → pin 35; GPIO 24 → pin 26 (the one RP-driven data
   pin); nine FPGA → RP pins 27, 18, 19, 20, 21, 23, 25, 9, 11; configuration SPI on GPIO 4–7 with CRESET 31 and
   CDONE 40. The configuration SPI bus is shared with the board's flash (select = FPGA pin 16) and SRAM (pin 37),
   so it is not a free data channel after configuration without extra care.
 - **Firmware states.** `pulsecount_v2` and `tone` (free-running 48 MHz clock), `stream`/`stream2` (stepped clock).
   Every stream currently follows a bitstream upload: one stream per configuration.
-- **Bitstream knowledge** (docs 01–03). Logic tiles are fully mapped (LUT bits, input muxes, local tracks, spans,
+- **Bitstream knowledge** (history 01–03). Logic tiles are fully mapped (LUT bits, input muxes, local tracks, spans,
   column buffers); the IO template and routes to all ten shared pins are verified; `.asc` ⇄ `.bin` layout and CRC
   are known. New for this work: `.ram_data` sections (EBR contents), RAM tile configuration, DSP and IPCON tiles.
 
@@ -85,7 +87,7 @@ result out) can be compared bit-exactly with a Python model on hardware, with no
 | EBR (block RAM) | 30 × 4,096 bits = 122,880 bits | columns x = 6 and x = 19, 15 each (y = 1…29, two tiles tall) | 256×16, 512×8, 1024×4 or 2048×2; separate read and write ports and clocks; bit write mask only in 256×16; registered read, RDATA undefined until the first read after configuration; pre-load from the bitstream; 150 MHz | DS §3.1.5, TN-02002 §3 |
 | SPRAM | 4 × 16K × 16 = 1,048,576 bits | bottom-left and bottom-right (IPCON tiles x = 0 and x = 25, y = 1–4), two per side | single port; nibble write mask; **no pre-load at configuration**; 70 MHz | DS §3.1.6, Table 4.18 |
 | DSP (SB_MAC16) | 8 | (0,5) (0,10) (0,15) (0,23) and (25,5) (25,10) (25,15) (25,23), four tiles tall | 16×16 → 32-bit product; 32-bit accumulator with load, add/subtract, hold; optional input, pipeline and output registers; A and B signedness set separately; carry cascade; 50 MHz for the signed 16×16 with the pipeline register bypassed. IceStorm lists different config-bit positions for the block at (0,15) | DS §3.1.7, Table 4.17; TN-02007; `icebox.py` |
-| Clocks | 48 MHz and 10 kHz oscillators, 1 PLL, 8 global nets | HFOSC (0,31), LFOSC (25,31), PLL (12,31) | the RP2350 also supplies 48 MHz or a stepped clock on pin 35 | chipdb, docs 04 |
+| Clocks | 48 MHz and 10 kHz oscillators, 1 PLL, 8 global nets | HFOSC (0,31), LFOSC (25,31), PLL (12,31) | the RP2350 also supplies 48 MHz or a stepped clock on pin 35 | chipdb, history 04 |
 | Hard SPI / I2C | 2 + 2 | corners | not needed at first | chipdb |
 | Configuration | 104,090-byte image | – | SPI slave 1–25 MHz, so ≥ 33 ms for the bits plus the clear time | TN-02001 §13.2 |
 
@@ -180,8 +182,9 @@ bytes at known positions. Structure changes are rare and may take a rebuild.
 - **D8 Approvals:** (a) repair nextpnr by rebuilding the existing `~/Desktop/VIVUM/nextpnr` source against the
   host's boost (no download), and/or install a Verilog simulator (links shown first); (b) later, a new firmware
   state for path B under the usual safety procedure; (c) which boards the CTRNN tests may use.
-- **D9 Where the code lives:** a new sub-package in this repository (reusing chip tables, packer, interlock,
-  iCEFARM backend) or a new repository? [This repository.]
+- **D9 Where the code lives. Decided by the user, 2026-12-09:** all CTRNN notes and code are isolated in the
+  `ctrnn/` folder of this repository. Assumption to confirm: code there may import the `bgm` package (chip tables,
+  packer, interlock, iCEFARM backend) and read `refs/`, but edits nothing outside `ctrnn/`.
 - **D10 Role of Broccoli's Bok** (§8): description language for the datapath, a collaboration target, or a source
   of ideas? [Adopt its test discipline now; try the language in a small side experiment; decide after.]
 
@@ -229,6 +232,8 @@ timing at 48 MHz.
   `prs`, `petri` and their parsers and interpreters.
 - **`PUFFS`** (a fork): pytest + cocotb, Python gold models, channel-level sources and sinks with random rates,
   fixed-point helpers. Needs Python ≥ 3.14, cocotb ≥ 2.1 and a simulator (default Icarus).
+- **Commits read** (shallow clones, 2026-12-09): `bok` 9847760, `flow` f5354d8, `interpret_flow` eda478e, `verilog`
+  3e0f9a7, `interpret_verilog` 1981b12, `arithmetic` be6e75b, `PUFFS` 6476620, `choy` 83f3047, `ckt` d15f640.
 - **Not found:** memory inference, examples that instantiate FPGA hard blocks, any FPGA board flow. Verilog export
   writes a plain `*` for multiplication, so signedness of generated multiplies must be checked.
 - **Use for this project.**
@@ -244,8 +249,9 @@ timing at 48 MHz.
      mapped to LUTs with feedback through bgm's loop-capable compiler): a research branch, not a first step.
 
 ## 9. Proposed order of work
-1. The user answers D1–D10 (or accepts the defaults).
-2. T0.1 (model and number formats) and T0.2–T0.6 (tool and bitstream probes), all offline; results recorded here.
+1. The user answers D1–D8 and D10, or accepts the defaults (D9 is decided).
+2. T0.1 (model and number formats) and T0.2–T0.6 (tool and bitstream probes), all offline; results recorded in
+   new notes under `ctrnn/notes/`.
 3. Review with the user: formats, baseline architecture, tool chain; go-ahead for hardware.
 4. H1–H6 on one board with stream2.
 5. H7–H9: the first complete CTRNN (N = 2) with parameters changed by path A.
