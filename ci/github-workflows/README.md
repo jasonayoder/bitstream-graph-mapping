@@ -1,4 +1,4 @@
-# GitHub Actions workflows (parked until the token can push them)
+# GitHub Actions workflows (ACTIVE since 2026-12-11: now in .github/workflows/)
 
 | Workflow | Runs on | Jobs |
 |---|---|---|
