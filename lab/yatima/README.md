@@ -11,6 +11,7 @@ General hardware safety rules (pins, interlock, health checks): [`docs/guide/ope
 | [`icefarm-startup.md`](icefarm-startup.md) | bringing iCEFARM back after a reboot / crash, step by step |
 | [`icefarm_up.sh`](icefarm_up.sh) | the start-up script (plan → `--go` → `--health`) |
 | [`icefarm/`](icefarm/README.md) | worker image overlays: Dockerfiles, state parsers, firmware UF2s, compose overrides, apply/rollback notes |
+| [`bgm-docs.service`](bgm-docs.service) | the documentation site on yatima (user service, `mkdocs serve`, http://127.0.0.1:8008, live reload) |
 
 ## Host
 - **yatima**: Ubuntu 22.04 x86_64, Intel i5-2400 (non-ECC RAM), Docker. User `yoder1` (groups `dialout`, `docker`; no
@@ -23,6 +24,9 @@ General hardware safety rules (pins, interlock, health checks): [`docs/guide/ope
   hardware work until 2026-12-07, when the bad module was removed: **15 GB now**, `tools/memchk.py 12` = 0 mismatches.
   Evidence: [history/19](../../docs/history/19_HOST_RAM_FAULT.md). `tools/hw_guard.sh` (segfaults since 2026-12-07,
   ≥ 8 GB available) still runs before hardware stages; keep memory use moderate (no parallel heavy jobs).
+- **Documentation site:** `systemctl --user status bgm-docs` serves the docs at http://127.0.0.1:8008 (localhost only:
+  no authentication; the repository is private). From another machine: `ssh -N -L 8008:127.0.0.1:8008 yoder1@yatima`,
+  then open http://localhost:8008. Linger is enabled for `yoder1`, so it runs without a login and after reboots.
 - Push to GitHub with the gh credential helper (`git config --global credential.https://github.com.helper
   '!/snap/bin/gh auth git-credential'`); never paste tokens.
 

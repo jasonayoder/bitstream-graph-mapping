@@ -41,7 +41,7 @@ out the memory controller/kernel. CPU temperature ~60 °C (overheating unlikely)
 
 ## To do (user)
 1. Reboot → Ubuntu GRUB menu → **Memory test (memtest86+)**, at least one full pass. (Rebooting stops iCEFARM;
-   bring it back with [`tools/icefarm_up.sh`](../guide/icefarm-startup.md).)
+   bring it back with [`tools/icefarm_up.sh`](../../lab/yatima/icefarm-startup.md).)
 2. If errors: test one module at a time, replace/remove the failing one.
 3. Afterwards: `.venv312/bin/python tools/memchk.py 12` (expect 0), health check every board, then decide which
    runs to restart (legacy r2c/r2n/d8a or new bgm runs).

@@ -2,7 +2,10 @@ name: docs
 on:
   push:
     branches: [main]
-    paths: ["docs/**", "mkdocs.yml", ".github/workflows/docs.yml"]
+    paths: ["docs/**", "mkdocs.yml", "tools/mkdocs_hooks.py", "README.md", "STATUS.md", "lab/**", "examples/README.md",
+            "tools/README.md", "results/README.md", "legacy/README.md", "presentations/README.md", ".github/workflows/docs.yml"]
+  pull_request:
+    paths: ["docs/**", "mkdocs.yml", "tools/mkdocs_hooks.py"]
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,6 +16,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
+    # always: strict build (no broken links) + the built site as a downloadable artifact
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -27,6 +31,9 @@ jobs:
         with:
           path: site
   deploy:
+    # only once the repository is public (Pages on a private repository needs a paid plan) and Pages is enabled
+    # with source "GitHub Actions" (Settings → Pages)
+    if: github.event_name != 'pull_request' && !github.event.repository.private
     needs: build
     runs-on: ubuntu-latest
     environment:

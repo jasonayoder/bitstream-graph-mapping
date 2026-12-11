@@ -4,19 +4,32 @@ repo_url: https://github.com/jasonayoder/bitstream-graph-mapping-claude
 theme:
   name: material
   features: [navigation.sections, navigation.top, search.highlight, content.code.copy]
+hooks: [tools/mkdocs_hooks.py]   # repo-level pages (STATUS, lab/, examples/, …) + links outside docs/
+watch: [STATUS.md, README.md, lab, examples/README.md, tools/README.md, results/README.md, legacy/README.md, presentations/README.md]
 markdown_extensions: [tables, admonition, toc, pymdownx.superfences]
 nav:
   - Home: index.md
+  - Status & roadmap: repo/STATUS.md
+  - Repository: repo/README.md
+  - Examples: repo/examples/README.md
   - Guide:
       - Getting started: guide/getting-started.md
       - Using bgm: guide/using-bgm.md
       - Operations & safety: guide/operations.md
+  - Lab (yatima):
+      - Overview: repo/lab/yatima/README.md
+      - Starting iCEFARM: repo/lab/yatima/icefarm-startup.md
+      - Worker images: repo/lab/yatima/icefarm/README.md
+  - Tools: repo/tools/README.md
+  - Results: repo/results/README.md
   - Reference:
       - Architecture: reference/architecture.md
       - J3 wiring evidence: reference/j3-wiring-evidence.md
       - "Bitstream and tiles (journal 01)": history/01_ICE40_BITSTREAM_AND_TILES.md
       - "Graph to .asc (journal 02)": history/02_GRAPH_TO_ASC_MAPPING.md
       - "Span routing and IO (journal 03)": history/03_SPAN_ROUTING_AND_IO.md
+  - Legacy code: repo/legacy/README.md
+  - Presentations: repo/presentations/README.md
   - Decisions:
       - "0001 bgm v1": decisions/0001-bgm-v1.md
   - Journal:

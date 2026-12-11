@@ -1,10 +1,17 @@
-# Parked GitHub Actions workflows
+# GitHub Actions workflows (parked until the token can push them)
 
-`ci.yml` (ruff + fast tests) and `docs.yml` (mkdocs build + GitHub Pages deploy) belong in `.github/workflows/`.
-They are parked here because the current GitHub token cannot push workflow files (missing `workflow` scope) or
-enable Pages. Once the token has those permissions:
+| Workflow | Runs on | Jobs |
+|---|---|---|
+| `ci.yml` | every push to `main`, pull requests, nightly, manual | `fast`: ruff + unit tests (no IceStorm; ~2 min) · `slow` (nightly/manual only): IceStorm from apt + `tests/slow` (not yet validated on a runner) |
+| `docs.yml` | pushes that touch docs or the repo pages, PRs, manual | `build`: `mkdocs build --strict` + the site as an artifact · `deploy` to GitHub Pages: only when the repository is public |
 
-    git mv ci/github-workflows/*.yml .github/workflows/ && git commit -m "ci: enable workflows" && git push
-    gh api -X POST repos/jasonayoder/bitstream-graph-mapping-claude/pages -f build_type=workflow
+Hardware tests (`tests/hw`) never run in CI (lab rules: hardware needs the user's go-ahead).
 
-Note: GitHub Pages on a private repository requires a paid GitHub plan (Pro/Team/Enterprise).
+**Activate** (after the fine-grained token has *Workflows: Read and write* for this repository):
+
+    git mv ci/github-workflows/ci.yml ci/github-workflows/docs.yml .github/workflows/
+    git commit -m "ci: enable workflows" && git push
+
+**Publish the docs** (once the repository is public): Settings → Pages → Source: *GitHub Actions* (or, with *Pages* and
+*Administration* write permission on the token: `gh api -X POST repos/jasonayoder/bitstream-graph-mapping-claude/pages -f build_type=workflow`),
+then re-run the `docs` workflow. Until then the docs are served on yatima: `lab/yatima/bgm-docs.service` (localhost:8008).

@@ -1,0 +1,18 @@
+# Serves the bgm documentation on yatima at http://127.0.0.1:8008 (localhost only: no authentication, private repo).
+# Live reload: edits to docs/, mkdocs.yml and the repo pages listed under `watch:` appear in the browser at once.
+# Install (user service, no root):
+#   mkdir -p ~/.config/systemd/user && cp lab/yatima/bgm-docs.service ~/.config/systemd/user/
+#   systemctl --user daemon-reload && systemctl --user enable --now bgm-docs
+# View from another machine through SSH:  ssh -N -L 8008:127.0.0.1:8008 yoder1@yatima   then open http://localhost:8008
+[Unit]
+Description=bgm documentation (mkdocs serve, localhost:8008)
+
+[Service]
+WorkingDirectory=%h/Desktop/bitstream-mapping-claude
+Environment=NO_MKDOCS_2_WARNING=1
+ExecStart=%h/Desktop/bitstream-mapping-claude/.venv312/bin/mkdocs serve -a 127.0.0.1:8008
+Restart=on-failure
+RestartSec=10
+
+[Install]
+WantedBy=default.target
