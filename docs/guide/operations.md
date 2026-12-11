@@ -85,3 +85,11 @@ temperature while a circuit runs. Rules: do **not** record it, plot it or correl
 fields: `src/bgm/backends/icefarm.py` module docstring; the firmware sources carry the same warning). Earlier "temperature"
 results (docs/history/25) are correlations with a supply-noise proxy, not thermal effects. A valid reading needs the sensor sampled
 with the FPGA unconfigured/in reset (new firmware) or an external sensor.
+
+## A board stuck in `flashing_default` (seen 2026-12-05 and 2026-12-10)
+Symptom: the device table shows `flashing_default` for one board that does not come back; `lsusb` lists it as `1209:b1c0 Generic pico-ice`
+(udev `ID_MODEL=pico-ice`, two CDC ports) instead of `2e8a:0009`. The worker cannot put that firmware back into the bootloader.
+2026-12-10 it happened during `tools/validate_archive.py` (batch of 16 held-out evaluations, `EvaluationFailed`); cause unknown.
+**Remote recovery that worked both times: `docker restart icefarm-worker-1`** (the existing container, not compose; reflashes all boards,
+~20 s; then 9 `ReadyState` lines, 9 `available`, health check on every board). `usbreset` does not work without root. If it fails: unplug the
+board and replug it with BOOT (SW1) held. Never run anything else against the boards while it is stuck.
