@@ -108,3 +108,33 @@ phase 3 ~half a day; phase 4 depends on the cause (verification as defined in ph
   constant 0/1), 600 held-out evaluations (~85 min). On a hang the tool now records the kernel state of every worker thread
   (a thread blocked in `write()` on the board's tty vs. all threads waiting) — which separates "firmware stopped reading"
   from "ready line lost" without changing any code under test.
+
+## Reproduced (2026-12-11, R1 replay, board I, `runs/hang_repro_replay`)
+600 held-out evaluations (100 rounds × 6 conditions, random order, one bitstream per call, unchanged image and firmware):
+**4 hangs**, each recovered automatically (worker restart, 9/9 boards healthy afterwards). Hangs counted on the upload
+that FOLLOWS each condition:
+
+| Circuit evaluated just before | Hangs on the next upload |
+|---|---|
+| rank 391 (glitchy, mostly high) | **3 / 100** |
+| rank 253 (glitchy, mostly high) | **1 / 100** |
+| rank 203 (glitchy, mostly high — control) | 0 / 100 |
+| rank 108 (steady 10 MHz) | 0 / 100 |
+| constant 0 / constant 1 | 0 / 100, 0 / 99 |
+
+- **The hang is caused by the circuit left on the FPGA, on the NEXT upload:** the evaluation of rank 253/391 itself returns a
+  normal result; then the worker logs `uploading bitstream …` for the next one and never `waiting for result`. 4/200 after the
+  two hang genomes vs 0/399 after everything else (Fisher exact p ≈ 0.01). Not all glitchy circuits do it (rank 203: 0/100).
+- **The worker was waiting for a line, not blocked writing:** at every hang no worker thread was blocked in `write()` on the
+  board's tty (kernel thread state) → the firmware kept reading; what never arrived is the `Waiting for bitstream transfer`
+  ready line the worker waits for before sending.
+- The validation-time hangs were attributed to the bitstream being *uploaded* (ranks 253, 391) by counting worker log lines;
+  in the light of this result that count was probably off by one: the evaluation just before (253, 391) left the circuit on the FPGA.
+- **Baseline for verification:** rank 391 → 3 % hang rate on the following upload. A fix must give 0 hangs in ≥ 100 uploads
+  after rank 391 (rule of three, ~95 %); planned as 200 rank-391 / constant-0 pairs (~1 h).
+- Remaining question (H7 vs H4): is the ready line lost because the non-blocking write drops it (a firmware race that these
+  circuits make more likely, e.g. by slowing USB transfers) or because the running circuit disturbs USB electrically?
+  Next tests: (1) worker raw-line log (observation only) — truncated vs missing line; (2) firmware variant that writes the ready
+  line with the blocking `cdc_write_all`; (3) firmware variant that holds the FPGA in reset (circuit off) before reporting and
+  waiting — if (3) removes the hangs and (2) does not, the running circuit disturbs the RP2350/USB; (4) the same replay on an
+  unwired board (board I's J3 wire puts pin 27 on an ADC pad).
