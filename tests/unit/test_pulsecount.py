@@ -114,6 +114,16 @@ def test_config_rules(tmp_path):
         load_config(write(tmp_path, bad, "b2.yaml"))
 
 
+# seeding is backend-independent: the sim backend keeps these tests free of IceStorm and of a template cache
+SIM = {
+    **BASE,
+    "task": {"name": "delay-line", "params": {"d": 1}},
+    "backend": {"name": "sim", "params": {}},
+    "clocked": True,
+}
+SIM.pop("boards")
+
+
 def test_seed_genomes(tmp_path):
     cfg0 = load_config(write(tmp_path, BASE))
     from bgm.modes import get_mode
@@ -124,7 +134,7 @@ def test_seed_genomes(tmp_path):
     run.mkdir()
     (run / "best.json").write_text(json.dumps({"genome": genome_hex(g)}))
     cfg = load_config(
-        write(tmp_path, {**BASE, "seed_genomes": [str(run)], "seed_mutants": 5, "seed_flips": 4.0}, "s.yaml")
+        write(tmp_path, {**SIM, "seed_genomes": [str(run)], "seed_mutants": 5, "seed_flips": 4.0}, "s.yaml")
     )
     cfg.recorder.root = str(tmp_path / "runs")
     r = Runner.start(cfg, log=lambda *_: None)
@@ -215,7 +225,7 @@ def test_seed_pool_file(tmp_path):
     gs = [[1, 0] * (m.genome_length // 2), [0, 1] * (m.genome_length // 2)]
     pool = tmp_path / "pool.json"
     pool.write_text(json.dumps({"genomes": [genome_hex(g) for g in gs]}))
-    cfg = load_config(write(tmp_path, {**BASE, "seed_genomes": [str(pool)]}, "p.yaml"))
+    cfg = load_config(write(tmp_path, {**SIM, "seed_genomes": [str(pool)]}, "p.yaml"))
     cfg.recorder.root = str(tmp_path / "runs")
     r = Runner.start(cfg, log=lambda *_: None)
     assert r.alg.initial == gs
