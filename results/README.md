@@ -17,7 +17,7 @@ resolved config, summaries, small logs, figures. One folder per result, named `<
 | `2026-12-09_rep2_ablation_maps`, `2026-12-10_rep2_pair_maps` | board × knockout matrix, fabric map, drift strip | [25](../docs/history/25_REP2_VARMAX_TEMP_ABLATION.md) |
 | `2026-12-09_interleaved/` | interleaved knockout replications (board I twice, B6E5, 0DD7) | [25](../docs/history/25_REP2_VARMAX_TEMP_ABLATION.md) |
 | `2026-12-10_pulsecount/` | target-frequency runs (1 MHz ×3, 5 MHz, 10 MHz solved, pilot) | [26](../docs/history/26_PULSECOUNT_TASK.md) |
-| `2026-12-10_qd_oscillation_boardI` | oscillation MAP-Elites (591/736 cells), warm-start pool, archive figure (validation pending) | [26](../docs/history/26_PULSECOUNT_TASK.md) |
+| `2026-12-10_qd_oscillation_boardI` | oscillation MAP-Elites (591/736 cells), warm-start pool, archive figures (training and validated), validation of 388 elites, the two genomes that hung the firmware | [26](../docs/history/26_PULSECOUNT_TASK.md) |
 
 Notes: "temperature" values in results before 2026-12-10 come from a die sensor that is contaminated by FPGA activity —
 do not interpret them ([operations](../docs/guide/operations.md)). Board serials ↔ letters: `lab/yatima/boards.yaml`.

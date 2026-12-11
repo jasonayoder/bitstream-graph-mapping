@@ -68,7 +68,8 @@ A, B, D carried the legacy runs. Wiring evidence and the J3 pinout: [docs/refere
   firmware also uses `1209:b1c0` but with product "Board_in_FS_mode". So count `2e8a:` devices only when nothing is reserved.
 - **Board stuck in `flashing_default`** after its reservation ended, still enumerating as `1209:b1c0` "pico-ice" (the
   bgm firmware hung; 2026-12-05 and 2026-12-10, the second time during a batch of long held-out evaluations, not
-  reproducible on a rerun of the same elites): `docker restart icefarm-worker-1`
+  reproducible on a rerun of the same elites; on 2026-12-11 two specific slow, erratic oscillators hung it, genomes in
+  `results/2026-12-10_qd_oscillation_boardI/hang_elite_rank*.json`): `docker restart icefarm-worker-1`
   recovered it both times (restarts the existing container; re-flashes all boards; then counts + health checks as
   above). `usbreset` needs root. Last resort: replug with BOOT (SW1) held.
 - **Do not use iCEFARM's own `variance` (VarMax) state:** it hung after one bitstream and left the board stuck.

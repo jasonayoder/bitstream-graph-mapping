@@ -8,16 +8,17 @@ The old checklist is archived (read-only) in [`docs/history/TODO_ARCHIVE_2026-12
 - **Hardware:** 9 pico2-ice boards (A–I) in iCEFARM on yatima, worker image `bmc/icefarm:v2-tone5-stream2-tone2-tone3`
   (tone3 firmware). Host RAM fault fixed 2026-12-07 (bad module removed, 15 GB, `memchk 12` = 0). Board I is the only
   analog-wired board. Details: [lab/yatima](lab/yatima/README.md).
-- **Running:** re-validation of the 591 elites of the oscillation MAP-Elites run (`tools/validate_archive.py`, board I).
-  Elite rank 253 (~1 kHz, 4-node cone) hung the tone3 firmware (board stuck in `flashing_default`,
-  fixed by restarting the worker); it is skipped, its genome kept in `results/2026-12-10_qd_oscillation_boardI/`.
+- **Nothing running.** All 9 boards healthy (2026-12-11 00:30).
+- **Open problem:** two slow, erratic oscillators (≈1 kHz and ≈3.6 kHz) hung the tone3 firmware during long held-out
+  measurements (board stuck in `flashing_default`, fixed by restarting the worker); genomes kept in
+  `results/2026-12-10_qd_oscillation_boardI/hang_elite_rank*.json`.
 - **Legacy:** runs r2c / r2n / d8a are retired (2026-12-11); the research code moved to [`legacy/`](legacy/README.md).
 - **Die temperature is not recorded** (the sensor reading is contaminated by FPGA activity; docs/guide/operations.md).
 
 ## Recent results (newest first)
 | Date | What | Where |
 |---|---|---|
-| 12-10 | Oscillation MAP-Elites, board I, 10,016 evaluations: 591/736 cells; steady oscillators only above ~3 MHz; validation running | [26](docs/history/26_PULSECOUNT_TASK.md), `results/2026-12-10_qd_oscillation_boardI/` |
+| 12-10 | Oscillation MAP-Elites, board I, 10,016 evaluations: 591/736 cells; validated: steady oscillators reproduce above ~3 MHz, below that the elites are erratic | [26](docs/history/26_PULSECOUNT_TASK.md), `results/2026-12-10_qd_oscillation_boardI/` |
 | 12-10 | Pulse-count (target frequency) task: 10 MHz solved from the run-1 seed in 40 generations; 1 MHz and 5 MHz not solved | [26](docs/history/26_PULSECOUNT_TASK.md) |
 | 12-09 | Interleaved knockouts: two unconnected nodes change the oscillator on 3 boards, with board-specific sign | [25](docs/history/25_REP2_VARMAX_TEMP_ABLATION.md) |
 | 12-08 | VarMax replicate: fitness 0.47 (run 1: 0.19), a different 8-node circuit | [25](docs/history/25_REP2_VARMAX_TEMP_ABLATION.md) |
@@ -26,10 +27,9 @@ The old checklist is archived (read-only) in [`docs/history/TODO_ARCHIVE_2026-12
 
 ## Roadmap
 **Next**
-- Finish the archive validation; plot the validated archive; pulse-count run at 1 MHz seeded from the nearest elite
-  (stepping stones: 10 → 5 → 2 → 1 MHz).
+- Pulse-count stepping stones toward 1 MHz: 10 → 5 → 2 → 1 MHz, seeded from the validated ~2 MHz elites (journal 26).
 - Reproduce one legacy result with bgm (the rest of M8; the repository reorganisation was done 2026-12-11).
-- Find out why some slow, erratic oscillators hang the tone3 firmware (rank-253 genome kept); a firmware watchdog/timeout fix.
+- Find out why some slow, erratic oscillators hang the tone3 firmware (two genomes kept); a firmware watchdog/timeout fix.
 - Presentations (`presentations/`): rework and extend (user guidance to come).
 
 **Soon**
