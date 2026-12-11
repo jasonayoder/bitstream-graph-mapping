@@ -17,7 +17,7 @@ The old checklist is archived (read-only) in [`docs/history/TODO_ARCHIVE_2026-12
 ## Recent results (newest first)
 | Date | What | Where |
 |---|---|---|
-| 12-10 | Oscillation MAP-Elites, board I, 10,016 evaluations: 591/736 cells; steady oscillators only above ~3 MHz; validation running | [26](docs/history/26_PULSECOUNT_TASK.md), `results/2026-12-10_qd_archive_unvalidated.png` |
+| 12-10 | Oscillation MAP-Elites, board I, 10,016 evaluations: 591/736 cells; steady oscillators only above ~3 MHz; validation running | [26](docs/history/26_PULSECOUNT_TASK.md), `results/2026-12-10_qd_oscillation_boardI/` |
 | 12-10 | Pulse-count (target frequency) task: 10 MHz solved from the run-1 seed in 40 generations; 1 MHz and 5 MHz not solved | [26](docs/history/26_PULSECOUNT_TASK.md) |
 | 12-09 | Interleaved knockouts: two unconnected nodes change the oscillator on 3 boards, with board-specific sign | [25](docs/history/25_REP2_VARMAX_TEMP_ABLATION.md) |
 | 12-08 | VarMax replicate: fitness 0.47 (run 1: 0.19), a different 8-node circuit | [25](docs/history/25_REP2_VARMAX_TEMP_ABLATION.md) |
