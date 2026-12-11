@@ -1,3 +1,5 @@
+> **Historical (2026-12-01).** This index describes the layout before the reorganisation of 2026-12-11; the current map is in the repository `README.md` and [docs/index](../index.md).
+
 # File index (project root = ~/Desktop/bitstream-mapping-claude)
 
 ## Core code

@@ -1,0 +1,32 @@
+{
+ "genome": "712:af2c6c9d9fd69b90fb91d92c6cd550d8e7b0a3be4f2f1c14e2d49dd07dfdb34004b7f894d6a494eded4282fa0cbad8dec73ab40b376c734a6314c6fcf96ad33a29b66c0fe479be80cd5ddbc3cdc64b2cb17aa3c5d5cbef53ce",
+ "train": 0.5033894993894994,
+ "heldout": {
+  "generation": 500,
+  "fitness": 0.48396092796092793,
+  "variance_counts": 1981.82,
+  "variance_norm": 0.48396092796092793,
+  "solved": false,
+  "genome": "712:af2c6c9d9fd69b90fb91d92c6cd550d8e7b0a3be4f2f1c14e2d49dd07dfdb34004b7f894d6a494eded4282fa0cbad8dec73ab40b376c734a6314c6fcf96ad33a29b66c0fe479be80cd5ddbc3cdc64b2cb17aa3c5d5cbef53ce",
+  "info": {
+   "serial": "28D025075881B72E",
+   "segments": [
+    {
+     "tone": "A",
+     "dur_us": 99977,
+     "high_us": 53400,
+     "edges": 778477,
+     "tone_edges": 0,
+     "adc1_01mv": 17527,
+     "adc3_01mv": 3588,
+     "high_ns": 53400946,
+     "var1_dec_x100": 198182,
+     "var1_raw_x100": 192528
+    }
+   ],
+   "variance": 1981.82,
+   "variance_raw": 1925.28,
+   "adc1_mv": 1752.7
+  }
+ }
+}

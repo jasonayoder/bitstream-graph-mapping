@@ -2,13 +2,15 @@
 """Re-measure every elite of an oscillation MAP-Elites run with the held-out stimulus (10 x 500 ms) and check that the archive
 is not filled with lucky readings (winner's curse, mode switching of the oscillator). No AI agent.
   .venv312/bin/python tools/validate_archive.py <run dir> <serial> --out <validated.json> [--reps 1] [--max 300]
-For every elite: new mean frequency, new consistency, alive?, did it move to another cell? Writes the JSON used by
+Batches of --chunk elites, a timeout per batch (a hung board stops the run instead of stalling it), --skip for elites
+known to hang the firmware; resumable (rerun the same command). For every elite: new mean frequency, new consistency, alive?, did it move to another cell? Writes the JSON used by
 plot_qd_archive.py --validated and prints a summary. The board is reserved through iCEFARM (do not run it while the
 evolution on the same board is running); health check at the end."""
 import argparse
 import json
 import math
 import os
+import signal
 import subprocess
 import sys
 
@@ -23,6 +25,9 @@ def main():
     ap.add_argument("--out", required=True)
     ap.add_argument("--reps", type=int, default=1)
     ap.add_argument("--max", type=int, default=400)
+    ap.add_argument("--chunk", type=int, default=4, help="elites per batch (a hang loses at most this many)")
+    ap.add_argument("--skip", default="", help="comma-separated elite ranks never to send (e.g. ones that hung the firmware)")
+    ap.add_argument("--timeout", type=int, default=0, help="seconds per batch before giving up (default: 15 s per elite + 60)")
     a = ap.parse_args()
     from plot_qd_archive import load_elites
 
@@ -43,17 +48,34 @@ def main():
     stim = task.stimulus("heldout", cfg.seed)
     part = a.out + ".partial.jsonl"  # one line per validated elite, written as it goes: a crash loses nothing (rerun resumes)
     out = [json.loads(x) for x in open(part)] if os.path.exists(part) else []
-    done = len(out)
-    if done:
-        print(f"resuming after {done} validated elites", flush=True)
+    for i, o in enumerate(out):  # files written before ranks were recorded: line order = rank order
+        o.setdefault("rank", i)
+    skip = {int(x) for x in a.skip.split(",") if x.strip()}
+    todo = [r for r in range(len(el)) if r not in {o["rank"] for o in out} and r not in skip]
+    print(f"{len(out)} already validated, {len(skip)} skipped, {len(todo)} to do", flush=True)
+    limit = a.timeout or 15 * a.chunk + 60
+
+    def _alarm(*_):
+        raise TimeoutError
+
+    signal.signal(signal.SIGALRM, _alarm)
     be = get_backend("tone", mode=m, serials=[a.serial], clocked=False, health_check=False, workers=1)
     try:
-        for k in range(done, len(el), 16):
-            chunk = el[k : k + 16]
-            print(f"  chunk {k}-{k + len(chunk) - 1} (elite ranks by training objective) ...", flush=True)  # names the chunk if the board fails
+        for k in range(0, len(todo), a.chunk):
+            ranks = todo[k : k + a.chunk]
+            chunk = [el[r] for r in ranks]
+            print(f"  ranks {ranks} ...", flush=True)  # names the elites in flight if the board fails
             for _ in range(a.reps):
-                evs = be.evaluate([e["genome"] for e in chunk], stim)
-                for e, ev in zip(chunk, evs):
+                signal.alarm(limit)
+                try:
+                    evs = be.evaluate([e["genome"] for e in chunk], stim)
+                except TimeoutError:
+                    print(f"TIMEOUT after {limit} s on ranks {ranks}: the board probably hung (lab/yatima/README.md#recovery). "
+                          f"Stopping; rerun with --skip to continue.", flush=True)
+                    raise SystemExit(3)
+                finally:
+                    signal.alarm(0)
+                for r, e, ev in zip(ranks, chunk, evs):
                     sc = task.heldout_evaluation(stim, ev)
                     mt = sc.metrics
                     cone = e["measures"][1]
@@ -61,12 +83,12 @@ def main():
                     old = cell(*e["measures"])
                     new = cell(lf, cone)
                     rec = {"cell": list(old), "consistency": sc.fitness, "alive": bool(mt["alive"]), "moved": new != old,
-                                "objective_train": e["objective"], "f_old_hz": 10 ** e["measures"][0], "f_new_hz": mt["f_mean_hz"],
-                           "spread": mt["spread"], "rank": k + chunk.index(e)}
+                           "objective_train": e["objective"], "f_old_hz": 10 ** e["measures"][0], "f_new_hz": mt["f_mean_hz"],
+                           "spread": mt["spread"], "rank": r}
                     out.append(rec)
                     with open(part, "a") as fp:
                         fp.write(json.dumps(rec) + "\n")
-            print(f"  {min(k + 16, len(el))}/{len(el)}", flush=True)
+            print(f"  {len(out)}/{len(el)}", flush=True)
     finally:
         be.close()
     json.dump({"elites": out}, open(a.out, "w"), indent=1)

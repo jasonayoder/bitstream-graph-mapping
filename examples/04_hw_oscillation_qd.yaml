@@ -1,0 +1,17 @@
+# Example 4 (HARDWARE, ~15 minutes, one board): a short MAP-Elites run over free-running oscillators:
+# behaviour = log10 frequency (0.1-decade bins) x nodes in the output cone, objective = consistency of the frequency.
+#   .venv312/bin/bgm run examples/04_hw_oscillation_qd.yaml --set 'boards.serials=["F"]'
+#   .venv312/bin/python tools/plot_qd_archive.py runs/<date>_ex04-hw-oscillation-qd runs/<...>/archive.png
+# The full experiment (10,000 evaluations, warm start) is configs/hw_oscillation_me_fabric8_noinput_clockless.yaml.
+name: ex04-hw-oscillation-qd
+seed: 1
+mode: {name: twoin, params: {preset: fabric8, inputs: news_own_zero, output: pin_gene, no_input: true}}
+task: {name: oscillation, params: {windows: 5, window_us: 200000, lead_us: 100000, spread_scale: 0.01, min_hz: 1000}}
+algorithm: {name: map_elites, params: {dims: [46, 16], batch_size: 32, flips: 3.0, cxpb: 0.3, threshold_min: 0.0}}
+backend: {name: tone, params: {workers: 2}}
+descriptors: [log_freq, cone_size]
+budget: {evaluations: 256}
+validate_every: 0
+clocked: false
+boards: {serials: [F], strategy: pool}
+recorder: {root: runs}

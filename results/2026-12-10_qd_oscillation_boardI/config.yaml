@@ -1,0 +1,59 @@
+name: qd-osc-boardI
+seed: 20261211
+mode:
+  name: twoin
+  params:
+    preset: fabric8
+    inputs: news_own_zero
+    output: pin_gene
+    no_input: true
+task:
+  name: oscillation
+  params:
+    windows: 5
+    window_us: 200000
+    lead_us: 100000
+    spread_scale: 0.01
+    min_hz: 1000
+algorithm:
+  name: map_elites
+  params:
+    dims:
+    - 46
+    - 16
+    batch_size: 32
+    flips: 3.0
+    cxpb: 0.3
+    threshold_min: 0.0
+backend:
+  name: tone
+  params:
+    workers: 2
+budget:
+  generations: null
+  evaluations: 10000
+  wall_hours: 9.0
+  stop_when_solved: false
+descriptors:
+- log_freq
+- cone_size
+clocked: false
+seed_references: false
+seed_genomes:
+- runs/qd_seed_pool.json
+seed_mutants: 0
+seed_flips: 2.0
+validate_every: 0
+schedule: sync
+boards:
+  serials:
+  - 28D025075881B72E
+  strategy: pool
+recorder:
+  root: runs
+  checkpoint_every: 1
+  record_evaluations: true
+oscillation:
+  policy: keep
+  value: 0.0
+notes: ''

@@ -1,0 +1,13 @@
+# Example 2 (simulation, about 1-2 minutes): MAP-Elites (pyribs) on the sequence detector "10" (a falling edge),
+# behaviour descriptors = fraction of registered nodes x output toggle rate.
+#   .venv312/bin/bgm run examples/02_sim_map_elites.yaml
+name: ex02-sim-seq10-me
+seed: 1
+mode: {name: twoin, params: {preset: fabric8, inputs: news_own_zero, output: pin_gene}}
+task: {name: seq-detect, params: {pattern: "10"}}
+algorithm: {name: map_elites, params: {dims: [8, 8], batch_size: 32, flips: 3.0, cxpb: 0.3}}
+backend: {name: sim, params: {settle_iters: 20}}
+descriptors: [registered_fraction, toggle_rate]
+budget: {generations: 300}
+validate_every: 20
+recorder: {root: runs}

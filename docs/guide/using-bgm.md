@@ -24,7 +24,15 @@ budget: {generations: 300, evaluations: null, wall_hours: null, stop_when_solved
 validate_every: 10                  # held-out score of the best genome
 seed_references: false              # put the task's reference circuit in the first population (control)
 oscillation: {policy: keep, value: 0.0}   # sim: 'penalize' scores genomes whose output never settles
+clocked: true                       # false = clockless fabric (registers disabled, no clock on pin 35)
+boards: {serials: [I], strategy: pool}    # hardware: board letters of lab/<lab>/boards.yaml (or serials)
+seed_genomes: [runs/<run dir>]      # start from evolved circuits: run dirs / best.json, or a pool {"genomes": [hex, ...]}
+seed_mutants: 31                    # + mutated copies of each seed (seed_flips: expected flipped bits, default 2)
 ```
+Hardware-only free-running tasks (tone backend, `no_input: true` layouts, `clocked: false`): `varmax` (ADC1 variance,
+analog board), `pulsecount` (`target_hz`: worst-window log error of the output frequency), `oscillation` (objective =
+consistency of the frequency; for QD with the descriptors `log_freq`, `log_spread`, `cone_size`; MAP-Elites
+`threshold_min: 0` keeps dead circuits out of the archive). Worked examples: [`examples/`](../../examples/README.md).
 
 Invalid combinations are refused at load time (unknown names or keys, QD without descriptors, trace-based
 descriptors or joint pulse-counter scoring on hardware, async scheduling for a GA, hardware without boards).

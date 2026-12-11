@@ -1,0 +1,12 @@
+{
+ "generations": 40,
+ "evaluations": 600,
+ "best_train": 0.6070706194649504,
+ "heldout": 0.6151676755104962,
+ "solved": true,
+ "elapsed": 1752.3819391727448,
+ "best_genome": "712:ec84998caf8cda2dd0d322af03f1e0fa0fe8400f4792ce2907660f81b5055ffbb1ac5ee36c1eb45491ec541f0728b6a415894ff72f1b5b5ecd1b0c830c7e5db1f8ed7e663418f9530e4a15cadb9dc6762ac6f8c104befe361b",
+ "health": {
+  "28D025075881B72E": true
+ }
+}

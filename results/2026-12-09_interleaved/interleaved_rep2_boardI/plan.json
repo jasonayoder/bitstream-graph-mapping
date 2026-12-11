@@ -1,0 +1,18 @@
+{
+ "source": "runs/2026-12-08_hw-varmax-fabric8-noinput-clockless-rep2",
+ "serial": "28D025075881B72E",
+ "conditions": [
+  "orig_a",
+  "orig_b",
+  "node_4_4_c0",
+  "node_4_4_c1",
+  "node_5_6_c0",
+  "node_5_6_c1",
+  "node_6_6_c0",
+  "node_6_6_c1",
+  "conn_7_4_B"
+ ],
+ "rounds": 150,
+ "seed": 20261209,
+ "digital_only": false
+}

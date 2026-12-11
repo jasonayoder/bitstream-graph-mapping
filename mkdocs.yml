@@ -11,13 +11,15 @@ nav:
       - Getting started: guide/getting-started.md
       - Using bgm: guide/using-bgm.md
       - Operations & safety: guide/operations.md
-      - Starting iCEFARM: guide/icefarm-startup.md
   - Reference:
       - Architecture: reference/architecture.md
       - J3 wiring evidence: reference/j3-wiring-evidence.md
+      - "Bitstream and tiles (journal 01)": history/01_ICE40_BITSTREAM_AND_TILES.md
+      - "Graph to .asc (journal 02)": history/02_GRAPH_TO_ASC_MAPPING.md
+      - "Span routing and IO (journal 03)": history/03_SPAN_ROUTING_AND_IO.md
   - Decisions:
       - "0001 bgm v1": decisions/0001-bgm-v1.md
-  - History:
+  - Journal:
       - "00 Start here (2026-12-01)": history/00_START_HERE.md
       - "01 Bitstream and tiles": history/01_ICE40_BITSTREAM_AND_TILES.md
       - "02 Graph to .asc": history/02_GRAPH_TO_ASC_MAPPING.md
@@ -43,6 +45,9 @@ nav:
       - "22 Input-free VarMax": history/22_VARMAX_INPUT_FREE.md
       - "23 Ablation of the VarMax circuit": history/23_ABLATION_VARMAX.md
       - "24 Digital vs analog readout proxy": history/24_DIGITAL_VS_ANALOG_PROXY.md
+      - "25 VarMax replicate, interleaved knockouts": history/25_REP2_VARMAX_TEMP_ABLATION.md
+      - "26 Pulse-count task, oscillation QD": history/26_PULSECOUNT_TASK.md
+      - "Checklist archive (to 2026-12-11)": history/TODO_ARCHIVE_2026-12-11.md
       - "References index": history/REFERENCES_INDEX.md
       - "User task suite": references/user/BENCHMARKS_task_suite_2026-12-01.md
       - "XC6200 notes": references/xc6200/NOTES.md

@@ -1,0 +1,53 @@
+name: pc-10MHz-seedRun1
+seed: 20261210
+mode:
+  name: twoin
+  params:
+    preset: fabric8
+    inputs: news_own_zero
+    output: pin_gene
+    no_input: true
+task:
+  name: pulsecount
+  params:
+    target_hz: 10000000
+    windows: 5
+    window_us: 200000
+    lead_us: 100000
+algorithm:
+  name: microbial
+  params:
+    pop: 32
+    radius: 2
+    infection: 0.5
+    flips: 2.0
+backend:
+  name: tone
+  params:
+    workers: 2
+budget:
+  generations: null
+  evaluations: 600
+  wall_hours: 0.5
+  stop_when_solved: true
+descriptors: []
+clocked: false
+seed_references: false
+seed_genomes:
+- runs/2026-12-05_hw-varmax-fabric8-noinput-clockless
+seed_mutants: 31
+seed_flips: 2.0
+validate_every: 5
+schedule: sync
+boards:
+  serials:
+  - 28D025075881B72E
+  strategy: pool
+recorder:
+  root: runs
+  checkpoint_every: 1
+  record_evaluations: true
+oscillation:
+  policy: keep
+  value: 0.0
+notes: ''

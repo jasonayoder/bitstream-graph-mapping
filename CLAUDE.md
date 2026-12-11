@@ -1,17 +1,20 @@
 # Project instructions (bitstream-graph-mapping / bgm)
 
-- Start every session with `docs/index.md` (status, boards, where things are), then `docs/decisions/` (authoritative
-  decisions, currently 0001-bgm-v1) and `docs/guide/operations.md` (hardware safety rules — they are binding).
-- The new package is `src/bgm/` (editable install in `.venv312`); the original research code (repo root, `tone/`)
-  stays runnable and moves to `legacy/` only at a clean restart of the live runs (decision 22).
-- Never edit code that a live run re-imports (`tone/evolve.py`, `tone/evolve_fabric.py`, `tone/continuous*.sh`,
-  and their imports) while r2c/r2n/d8a run.
+- Start every session with `STATUS.md` (current state, roadmap), then `lab/yatima/README.md` (the local host, boards,
+  iCEFARM images, start-up and recovery — the ONLY place for lab-specific knowledge), `docs/guide/operations.md`
+  (hardware safety rules — binding) and `docs/decisions/` (authoritative decisions, currently 0001-bgm-v1).
+- Keep `STATUS.md` current; record results as a numbered journal entry in `docs/history/` and keep summaries in
+  `results/` (indexed in `results/README.md`). New lab facts go into `lab/yatima/` (board facts into `boards.yaml`).
+- New work goes into `src/bgm/` (editable install in `.venv312`), `tools/` (index in `tools/README.md`), `configs/`,
+  `examples/`. `legacy/` is read-only (retired 2026-12-11) but must stay runnable: `tests/slow` compares against it and
+  the board health check runs `legacy/pulse_run.py`. `ctrnn/` is separate work with its own rules (`ctrnn/README.md`).
+- Configs and tools name boards by letter (`lab/yatima/boards.yaml`); do not hard-code serials.
 - Never open `/dev/ttyACM*` directly; boards are used only via iCEFARM, health check after every hardware step.
 - FPGA designs must never drive FPGA pins 26 or 35 (RP2350-driven); every bitstream passes the S4 client verifier.
-- Commit and push progress to `origin/main`; end commit messages with the attribution line.
-- After a reboot iCEFARM does not start by itself: `tools/icefarm_up.sh` (plan) then `--go`
-  (docs/guide/icefarm-startup.md). Never `docker compose up` without `-p icefarm` and the applied override.
-- Host RAM fault (2026-12-02, docs/history/19): no hardware runs and no image changes until the user confirms the RAM
-  is fixed and `tools/memchk.py 12` shows 0; keep memory use low (no parallel heavy jobs).
-- Push with the gh credential helper (`git config --global credential.https://github.com.helper
-  '!/snap/bin/gh auth git-credential'`); never ask for or paste tokens.
+- The RP2350 die-temperature reading is contaminated by FPGA activity: never record or interpret it.
+- Hardware runs, firmware or image changes and anything that re-flashes boards need the user's go-ahead.
+- After a reboot iCEFARM does not start by itself: `lab/yatima/icefarm_up.sh` (plan) then `--go`. Never
+  `docker compose up` without `-p icefarm` and the applied override.
+- Commit and push progress to `origin/main`; end commit messages with the attribution line. Push with the gh credential
+  helper (`git config --global credential.https://github.com.helper '!/snap/bin/gh auth git-credential'`); never ask
+  for or paste tokens.

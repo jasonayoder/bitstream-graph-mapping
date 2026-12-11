@@ -1,0 +1,8 @@
+{
+ "rank": 253,
+ "objective_train": 0.08403915400406253,
+ "log10_f": 3.029568466974781,
+ "cone": 4.0,
+ "genome": "712:4c84898cafceda0dd0d302af43f1c0fa0be8400f4792ca2907470f81b5055ffbb1ecdae3ed3fbc5499fc5c1f0528b6a5158b4ef72e1b437ecd1d0c910c5f5db0faa57e60751ce9511f4a55eadb8dc6766a52f8c1043eff361b",
+ "note": "hung the tone3 firmware on board I during held-out validation (10 x 500 ms), 2026-12-10 23:47; no result, board stuck in flashing_default, recovered by restarting the worker"
+}

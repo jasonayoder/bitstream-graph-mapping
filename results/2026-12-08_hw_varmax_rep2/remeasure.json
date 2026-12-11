@@ -1,0 +1,105 @@
+{
+ "remeasure": [
+  {
+   "serial": "28D025075881B72E",
+   "segments": [
+    {
+     "tone": "A",
+     "dur_us": 99998,
+     "high_us": 49213,
+     "edges": 685014,
+     "tone_edges": 0,
+     "adc1_01mv": 16282,
+     "adc3_01mv": 3291,
+     "high_ns": 49213026,
+     "var1_dec_x100": 202201,
+     "var1_raw_x100": 191223
+    }
+   ],
+   "variance": 2022.01,
+   "variance_raw": 1912.23,
+   "adc1_mv": 1628.2
+  },
+  {
+   "serial": "28D025075881B72E",
+   "segments": [
+    {
+     "tone": "A",
+     "dur_us": 99977,
+     "high_us": 53716,
+     "edges": 806112,
+     "tone_edges": 0,
+     "adc1_01mv": 17832,
+     "adc3_01mv": 2884,
+     "high_ns": 53716040,
+     "var1_dec_x100": 197360,
+     "var1_raw_x100": 187164
+    }
+   ],
+   "variance": 1973.6,
+   "variance_raw": 1871.64,
+   "adc1_mv": 1783.2
+  },
+  {
+   "serial": "28D025075881B72E",
+   "segments": [
+    {
+     "tone": "A",
+     "dur_us": 99974,
+     "high_us": 55741,
+     "edges": 853759,
+     "tone_edges": 0,
+     "adc1_01mv": 18440,
+     "adc3_01mv": 2691,
+     "high_ns": 55741893,
+     "var1_dec_x100": 182816,
+     "var1_raw_x100": 190613
+    }
+   ],
+   "variance": 1828.16,
+   "variance_raw": 1906.13,
+   "adc1_mv": 1844.0
+  },
+  {
+   "serial": "28D025075881B72E",
+   "segments": [
+    {
+     "tone": "A",
+     "dur_us": 99976,
+     "high_us": 55952,
+     "edges": 863257,
+     "tone_edges": 0,
+     "adc1_01mv": 18495,
+     "adc3_01mv": 2582,
+     "high_ns": 55952000,
+     "var1_dec_x100": 191577,
+     "var1_raw_x100": 189607
+    }
+   ],
+   "variance": 1915.77,
+   "variance_raw": 1896.07,
+   "adc1_mv": 1849.5
+  },
+  {
+   "serial": "28D025075881B72E",
+   "segments": [
+    {
+     "tone": "A",
+     "dur_us": 99977,
+     "high_us": 56530,
+     "edges": 888857,
+     "tone_edges": 0,
+     "adc1_01mv": 18626,
+     "adc3_01mv": 2569,
+     "high_ns": 56530653,
+     "var1_dec_x100": 193814,
+     "var1_raw_x100": 187516
+    }
+   ],
+   "variance": 1938.14,
+   "variance_raw": 1875.16,
+   "adc1_mv": 1862.6
+  }
+ ],
+ "cone_nodes": 8
+}
