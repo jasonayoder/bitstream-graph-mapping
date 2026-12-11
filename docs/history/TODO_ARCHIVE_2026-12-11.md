@@ -1,3 +1,5 @@
+> **Archived 2026-12-11 (read-only).** Current status and roadmap: [`STATUS.md`](../../STATUS.md). Paths below are as they were then: the research code at the repo root and in `tone/` has since moved to `legacy/`.
+
 # To-do: from graph -> .asc to tested hardware
 
 Living list. Status: `[ ]` open, `[~]` in progress, `[x]` done, `[?]` waiting on a decision.

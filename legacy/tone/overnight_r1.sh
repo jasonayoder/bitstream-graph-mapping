@@ -1,6 +1,6 @@
 #!/bin/bash
 # Stage 7 overnight run r1: three time-boxed chunks, health check after each, stop on anomaly/failure.
-cd ~/Desktop/bitstream-mapping-claude
+cd "$(dirname "$0")/../.."   # repo root
 export ICEFARM_SERIAL=C47D0549D1C3DCA2
 RUN=r1; LOG=build/evolve/$RUN/overnight.log
 mkdir -p build/evolve/$RUN
@@ -8,7 +8,7 @@ first=1
 for UNTIL in 01:30 03:45 06:00; do
   echo "=== $(date +%T) chunk until $UNTIL" >> $LOG
   if [ $first = 1 ]; then ARGS=""; first=0; else ARGS="--resume"; fi
-  timeout 3h .venv312/bin/python -u tone/evolve.py --run $RUN --until $UNTIL $ARGS >> $LOG 2>&1
+  timeout 3h .venv312/bin/python -u legacy/tone/evolve.py --run $RUN --until $UNTIL $ARGS >> $LOG 2>&1
   rc=$?
   echo "=== $(date +%T) evolve exit $rc" >> $LOG
   if [ $rc != 0 ] || tail -5 build/evolve/$RUN/run.log | grep -q ANOMALY; then

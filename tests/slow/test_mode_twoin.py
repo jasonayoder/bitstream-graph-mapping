@@ -35,7 +35,7 @@ def _tiles(ic):
 @pytest.mark.skipif(not os.path.exists(LEGACY_TEMPLATE), reason="legacy fabric template not built")
 def test_fabric8_equals_legacy():
     cwd = os.getcwd()
-    for p in (os.path.join(ROOT, "tone"), ROOT):
+    for p in (os.path.join(ROOT, "legacy", "tone"), os.path.join(ROOT, "legacy")):
         if p not in sys.path:
             sys.path.insert(0, p)
     try:

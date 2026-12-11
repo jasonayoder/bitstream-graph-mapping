@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Render the .asc bit-map figures used in the slide deck (reads ../build/anatomy.json)."""
+"""Render the .asc bit-map figures used in the slide deck (reads ../../build/anatomy.json)."""
 import json
 import os
 import re
@@ -10,7 +10,7 @@ import matplotlib.pyplot as plt                      # noqa: E402
 from matplotlib.patches import Rectangle             # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-A = json.load(open(os.path.join(HERE, "..", "build", "anatomy.json")))
+A = json.load(open(os.path.join(HERE, "..", "..", "build", "anatomy.json")))  # repo-root build/ (moved 2026-12-11)
 FIG = os.path.join(HERE, "fig")
 os.makedirs(FIG, exist_ok=True)
 

@@ -19,8 +19,8 @@ import matplotlib.pyplot as plt                                  # noqa: E402
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Rectangle, Circle  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-ROOT = os.path.dirname(HERE)
-sys.path.insert(0, ROOT)
+ROOT = os.path.dirname(os.path.dirname(HERE))  # repo root (deck moved to presentations/ 2026-12-11)
+sys.path.insert(0, os.path.join(ROOT, "legacy"))  # legacy research code (moved 2026-12-11)
 os.chdir(ROOT)
 import graph_asc as G                                             # noqa: E402
 import icebox                                                     # noqa: E402

@@ -84,7 +84,7 @@ endmodule
         check=True,
     )
     cwd = os.getcwd()
-    sys.path.insert(0, ROOT)
+    sys.path.insert(0, os.path.join(ROOT, "legacy"))
     try:
         import graph_asc as G
     finally:

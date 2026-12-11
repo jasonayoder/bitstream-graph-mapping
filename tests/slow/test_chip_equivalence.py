@@ -21,7 +21,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 def legacy():
     """Legacy modules (they chdir on import: restore the cwd afterwards)."""
     cwd = os.getcwd()
-    for p in (os.path.join(ROOT, "tone"), ROOT):
+    for p in (os.path.join(ROOT, "legacy", "tone"), os.path.join(ROOT, "legacy")):
         if p not in sys.path:
             sys.path.insert(0, p)
     try:

@@ -17,3 +17,4 @@ refs/
 node_modules/
 site/
 runs/
+*.egg-info/
