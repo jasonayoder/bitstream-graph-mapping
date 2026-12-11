@@ -37,4 +37,8 @@ jobs:
       - run: pip install -e ".[dev]" "icefarm==0.1.16"   # the legacy client modules import the iCEFARM client
       - name: run-data folders the legacy code writes into (build/ is not in git; legacy/build links to it)
         run: mkdir -p build/graph build/pulse build/route build/tone build/fabric build/thompson build/fwtest build/twoin build/evolve build/batch
+      - name: legacy seed design (build/seed.asc, as legacy/experiment.py builds it)
+        run: |
+          yosys -q -p 'synth_ice40 -top top -blif build/seed.blif' legacy/design/seed.v
+          arachne-pnr -q -d 5k -P sg48 -p legacy/design/pins.pcf build/seed.blif -o build/seed.asc
       - run: pytest -m slow -q tests/slow
