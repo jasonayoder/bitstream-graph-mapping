@@ -20,7 +20,7 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-hw = ["icefarm"]                       # iCEFARM client (installed from the iCEFARM repository)
+hw = ["icefarm"]                       # iCEFARM client (PyPI; the lab uses 0.1.16)
 plot = ["matplotlib>=3.8"]
 dev = ["pytest>=8", "ruff>=0.6"]
 docs = ["mkdocs-material>=9.5"]
