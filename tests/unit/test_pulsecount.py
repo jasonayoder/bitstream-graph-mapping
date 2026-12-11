@@ -2,7 +2,6 @@
 config validation and genome seeding. No hardware."""
 
 import json
-import math
 
 import pytest
 import yaml
@@ -28,7 +27,10 @@ def ev(freqs, **kw):
 def test_header_and_windows():
     t = get_task("pulsecount", target_hz=1e6, windows=3, window_us=50_000, lead_us=20_000)
     h = t.stimulus("train", 1).header(False)
-    assert h == "T clk=0 div=1 fa=1000 fb=1000 settle_us=0 report=edges tonesrc=none vdec=25 seq=A20000,A50000,A50000,A50000\n"
+    assert (
+        h == "T clk=0 div=1 fa=1000 fb=1000 settle_us=0 report=edges tonesrc=none vdec=25 "
+        "seq=A20000,A50000,A50000,A50000\n"
+    )
     ho = t.stimulus("heldout", 1)
     assert ho.windows == 10 and ho.window_us == 500_000
     # lead segment is skipped; edges per second
@@ -37,7 +39,10 @@ def test_header_and_windows():
 
 def test_fitness_ordering():
     t = get_task("pulsecount", target_hz=1e6)
-    f = lambda fr: t.score_evaluation(None, ev(fr)).fitness
+
+    def f(fr):
+        return t.score_evaluation(None, ev(fr)).fitness
+
     exact, near, off20, far, dead = f([1e6] * 5), f([1.03e6] * 5), f([1.2e6] * 5), f([8e6] * 5), f([0] * 5)
     assert exact == pytest.approx(1.0, abs=1e-6)
     assert exact > near > off20 > far > dead >= 0
@@ -63,7 +68,14 @@ def test_metrics_and_solved():
 
 @pytest.mark.parametrize(
     "kw",
-    [{"target_hz": 0}, {"target_hz": 3e7}, {"windows": 0}, {"window_us": 10}, {"target_hz": 50, "window_us": 100_000}, {"tol": 0}],
+    [
+        {"target_hz": 0},
+        {"target_hz": 3e7},
+        {"windows": 0},
+        {"window_us": 10},
+        {"target_hz": 50, "window_us": 100_000},
+        {"tol": 0},
+    ],
 )
 def test_param_validation(kw):
     with pytest.raises(ValueError):
@@ -73,7 +85,10 @@ def test_param_validation(kw):
 BASE = {
     "name": "pc",
     "seed": 5,
-    "mode": {"name": "twoin", "params": {"preset": "fabric8", "inputs": "news_own_zero", "output": "pin_gene", "no_input": True}},
+    "mode": {
+        "name": "twoin",
+        "params": {"preset": "fabric8", "inputs": "news_own_zero", "output": "pin_gene", "no_input": True},
+    },
     "task": {"name": "pulsecount", "params": {"target_hz": 1e6}},
     "algorithm": {"name": "microbial", "params": {"pop": 8, "radius": 2, "infection": 0.5, "flips": 2.0}},
     "backend": {"name": "tone", "params": {}},
@@ -108,7 +123,9 @@ def test_seed_genomes(tmp_path):
     run = tmp_path / "srcrun"
     run.mkdir()
     (run / "best.json").write_text(json.dumps({"genome": genome_hex(g)}))
-    cfg = load_config(write(tmp_path, {**BASE, "seed_genomes": [str(run)], "seed_mutants": 5, "seed_flips": 4.0}, "s.yaml"))
+    cfg = load_config(
+        write(tmp_path, {**BASE, "seed_genomes": [str(run)], "seed_mutants": 5, "seed_flips": 4.0}, "s.yaml")
+    )
     cfg.recorder.root = str(tmp_path / "runs")
     r = Runner.start(cfg, log=lambda *_: None)
     pop = r.alg.initial
@@ -128,8 +145,16 @@ def test_seed_genomes(tmp_path):
 # ------------------------------------------------------------------------ oscillation task + QD pieces
 def test_oscillation_task():
     t = get_task("oscillation")
-    f = lambda fr: t.score_evaluation(None, ev(fr))
-    steady, wobbly, one_dead, slow = f([1e6] * 5), f([1e6, 1.1e6, 1e6, 1e6, 1e6]), f([1e6, 1e6, 0, 1e6, 1e6]), f([300.0] * 5)
+
+    def f(fr):
+        return t.score_evaluation(None, ev(fr))
+
+    steady, wobbly, one_dead, slow = (
+        f([1e6] * 5),
+        f([1e6, 1.1e6, 1e6, 1e6, 1e6]),
+        f([1e6, 1e6, 0, 1e6, 1e6]),
+        f([300.0] * 5),
+    )
     assert steady.fitness == pytest.approx(1.0) and steady.metrics["alive"]
     assert 0 < wobbly.fitness < steady.fitness and wobbly.metrics["spread"] == pytest.approx(0.1, abs=2e-3)
     assert one_dead.fitness == -1.0 and not one_dead.metrics["alive"] and one_dead.metrics["n_dead"] == 1
@@ -160,8 +185,16 @@ def test_map_elites_threshold_and_pool_order():
 
     n = 24
     pool = [[int(i == j) for j in range(n)] for i in range(10)]
-    alg = get_algorithm("map_elites", n_bits=n, seed=3, initial=pool, measure_ranges=[(0, 1), (0, 1)], dims=[4, 4],
-                        batch_size=4, threshold_min=0.0)
+    alg = get_algorithm(
+        "map_elites",
+        n_bits=n,
+        seed=3,
+        initial=pool,
+        measure_ranges=[(0, 1), (0, 1)],
+        dims=[4, 4],
+        batch_size=4,
+        threshold_min=0.0,
+    )
     b1 = alg.ask()
     assert b1 == pool[:4]  # the warm-start pool is served first, in order, batch by batch
     alg.tell(b1, [0.5, -1.0, 0.7, 0.2], [[0.1, 0.1], [0.9, 0.9], [0.6, 0.2], [0.1, 0.1]])

@@ -69,7 +69,11 @@ class DeapBitEmitter(EmitterBase):
                 k = min(len(self._initial) - self._ip, self._batch_size)
                 rows = [self._initial[self._ip + i] for i in range(k)]
                 self._ip += k
-                rows += [[R.randint(0, 1) for _ in range(self._n)] for _ in range(self._batch_size - k)] if self.archive.empty else []
+                rows += (
+                    [[R.randint(0, 1) for _ in range(self._n)] for _ in range(self._batch_size - k)]
+                    if self.archive.empty
+                    else []
+                )
                 if len(rows) < self._batch_size:  # fill the batch with mutants of archive parents
                     par = self.archive.sample_elites(self._batch_size - len(rows))["solution"]
                     indpb = self._flips / self._n
@@ -190,9 +194,12 @@ class MapElites(_QD):
         super().__init__(n_bits, seed, initial, measure_ranges=measure_ranges, **kw)
 
     def _archives(self, seed):
-        # threshold_min needs a learning rate in pyribs; learning_rate = 1 is exactly MAP-Elites (objective <= threshold_min is never inserted)
+        # threshold_min needs a learning rate in pyribs; learning_rate = 1 is exactly MAP-Elites
+        # (an objective <= threshold_min is never inserted)
         extra = {} if self.tmin is None else {"threshold_min": float(self.tmin), "learning_rate": 1.0}
-        a = GridArchive(solution_dim=self.n_bits, dims=self.dims, ranges=self.measure_ranges, seed=seed, **extra, **_kw())
+        a = GridArchive(
+            solution_dim=self.n_bits, dims=self.dims, ranges=self.measure_ranges, seed=seed, **extra, **_kw()
+        )
         return a, None
 
 

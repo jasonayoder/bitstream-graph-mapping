@@ -37,7 +37,8 @@ class Runner:
 
     # ---------------------------------------------------------------- setup
     def seed_population(self, cfg) -> list[list[int]]:
-        """seed_genomes: the best genome of each listed run dir / best.json (exact), then ``seed_mutants`` copies of each with
+        """seed_genomes: the best genome of each listed run dir / best.json (exact), then ``seed_mutants`` copies of
+        each with
         ``seed_flips`` expected bit flips (reproducible: run seed). Genome length must match the mode."""
         import json
         import os
@@ -116,7 +117,9 @@ class Runner:
             fits.append(sc.fitness)
             scores.append(sc)
             if self.descs:
-                ctx = Context(self.mode.decode(g, clocked=self.cfg.clocked), e.outs, e.trace, episodes, extra=dict(sc.metrics))
+                ctx = Context(
+                    self.mode.decode(g, clocked=self.cfg.clocked), e.outs, e.trace, episodes, extra=dict(sc.metrics)
+                )
                 meas.append(compute(self.descs, ctx))
         return fits, (meas if self.descs else None), scores, evs
 

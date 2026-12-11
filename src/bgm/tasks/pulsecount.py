@@ -36,7 +36,10 @@ class PulseCountStimulus:
 
     def header(self, clocked: bool, report: str = "edges", tonesrc: str = "none") -> str:
         seq = ",".join([f"A{self.lead_us}"] + [f"A{self.window_us}"] * self.windows)
-        return f"T clk={int(clocked)} div={self.div} fa=1000 fb=1000 settle_us=0 report=edges tonesrc=none vdec=25 seq={seq}\n"
+        return (
+            f"T clk={int(clocked)} div={self.div} fa=1000 fb=1000 settle_us=0 report=edges tonesrc=none vdec=25 "
+            f"seq={seq}\n"
+        )
 
 
 def window_freqs(segments, lead: int = 1) -> list[float]:
@@ -80,9 +83,15 @@ class PulseCount(Task):
 
     def params(self):
         return {
-            "target_hz": self.target_hz, "windows": self.windows, "window_us": self.window_us, "lead_us": self.lead_us,
-            "heldout_windows": self.heldout_windows, "heldout_window_us": self.heldout_window_us,
-            "tol": self.tol, "solved_tol": self.solved_tol, "e_dead": self.e_dead,
+            "target_hz": self.target_hz,
+            "windows": self.windows,
+            "window_us": self.window_us,
+            "lead_us": self.lead_us,
+            "heldout_windows": self.heldout_windows,
+            "heldout_window_us": self.heldout_window_us,
+            "tol": self.tol,
+            "solved_tol": self.solved_tol,
+            "e_dead": self.e_dead,
         }
 
     def make_episodes(self, seed, split):
@@ -90,7 +99,9 @@ class PulseCount(Task):
 
     def stimulus(self, split: str, run_seed: int, generation: int = 0):
         if split == "heldout":
-            return PulseCountStimulus(lead_us=self.lead_us, window_us=self.heldout_window_us, windows=self.heldout_windows)
+            return PulseCountStimulus(
+                lead_us=self.lead_us, window_us=self.heldout_window_us, windows=self.heldout_windows
+            )
         return PulseCountStimulus(lead_us=self.lead_us, window_us=self.window_us, windows=self.windows)
 
     def fitness_of(self, freqs) -> tuple[float, dict]:
@@ -127,10 +138,10 @@ class PulseCount(Task):
 @register_task("oscillation")
 class Oscillation(Task):
     """Free-running oscillation for quality-diversity runs (no target): objective = CONSISTENCY of the frequency over
-    the scored windows, ``1 / (1 + spread / spread_scale)`` with spread = max/min - 1 (a perfectly steady oscillator -> 1).
+    the scored windows, ``1 / (1 + spread / spread_scale)`` with spread = max/min - 1 (a steady oscillator -> 1).
     A circuit with a dead window or a mean frequency below ``min_hz`` gets objective -1 (never archived when the archive
     has ``threshold_min: 0``). The behaviour descriptors (``log_freq``, ``cone_size``, ...) come from
-    ``bgm.descriptors``; the measurements are the same as in the pulsecount task (tone3/tone2, hardware-timed windows)."""
+    ``bgm.descriptors``; the measurements are those of the pulsecount task (tone3/tone2, hardware-timed windows)."""
 
     kind = "freq"
 
@@ -153,16 +164,24 @@ class Oscillation(Task):
         self.spread_scale, self.min_hz = spread_scale, min_hz
 
     def params(self):
-        return {"windows": self.windows, "window_us": self.window_us, "lead_us": self.lead_us,
-                "heldout_windows": self.heldout_windows, "heldout_window_us": self.heldout_window_us,
-                "spread_scale": self.spread_scale, "min_hz": self.min_hz}
+        return {
+            "windows": self.windows,
+            "window_us": self.window_us,
+            "lead_us": self.lead_us,
+            "heldout_windows": self.heldout_windows,
+            "heldout_window_us": self.heldout_window_us,
+            "spread_scale": self.spread_scale,
+            "min_hz": self.min_hz,
+        }
 
     def make_episodes(self, seed, split):
         raise NotImplementedError("oscillation has no episodes")
 
     def stimulus(self, split: str, run_seed: int, generation: int = 0):
         if split == "heldout":
-            return PulseCountStimulus(lead_us=self.lead_us, window_us=self.heldout_window_us, windows=self.heldout_windows)
+            return PulseCountStimulus(
+                lead_us=self.lead_us, window_us=self.heldout_window_us, windows=self.heldout_windows
+            )
         return PulseCountStimulus(lead_us=self.lead_us, window_us=self.window_us, windows=self.windows)
 
     def _score(self, evaluation) -> Score:
@@ -171,8 +190,17 @@ class Oscillation(Task):
         alive = len(pos) == len(freqs) and sum(freqs) / len(freqs) >= self.min_hz
         spread = (max(freqs) / min(freqs) - 1.0) if alive else float("inf")
         f = 1.0 / (1.0 + spread / self.spread_scale) if alive else -1.0
-        return Score(f, {"f_mean_hz": sum(freqs) / len(freqs), "f_min_hz": min(freqs), "f_max_hz": max(freqs),
-                         "spread": spread, "n_dead": len(freqs) - len(pos), "alive": alive})
+        return Score(
+            f,
+            {
+                "f_mean_hz": sum(freqs) / len(freqs),
+                "f_min_hz": min(freqs),
+                "f_max_hz": max(freqs),
+                "spread": spread,
+                "n_dead": len(freqs) - len(pos),
+                "alive": alive,
+            },
+        )
 
     def score_evaluation(self, stimulus, evaluation) -> Score:
         return self._score(evaluation)

@@ -71,7 +71,9 @@ class RunConfig(_Strict):
     descriptors: list[str] = Field(default_factory=list)
     clocked: bool = True
     seed_references: bool = False
-    seed_genomes: list[str] = Field(default_factory=list)  # run dirs / best.json files whose best genome starts the population
+    seed_genomes: list[str] = Field(
+        default_factory=list
+    )  # run dirs / best.json files whose best genome starts the population
     seed_mutants: int = 0  # extra mutated copies of every seed genome (up to the population size)
     seed_flips: float = 2.0  # expected flipped bits per mutated copy
     validate_every: int = 10
@@ -117,8 +119,10 @@ class RunConfig(_Strict):
             set(d.needs) & {"outs", "trace"} for d in get_descriptors(self.descriptors)
         ):
             raise ValueError("analog tasks have no output stream: use genome-based descriptors only")
-        if _T[self.task.name].kind != "freq" and (_T[self.task.name].kind == "varmax") != (self.backend.name == "varmax") and not (
-            _T[self.task.name].kind == "varmax" and self.backend.name == "tone"
+        if (
+            _T[self.task.name].kind != "freq"
+            and (_T[self.task.name].kind == "varmax") != (self.backend.name == "varmax")
+            and not (_T[self.task.name].kind == "varmax" and self.backend.name == "tone")
         ):
             raise ValueError("the varmax task runs on the tone (tone2 firmware) or varmax backend only")
         if _T[self.task.name].kind == "varmax" and any(

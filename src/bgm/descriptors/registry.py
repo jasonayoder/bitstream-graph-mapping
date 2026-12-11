@@ -112,7 +112,7 @@ def _node_activity(ctx):
 @register_descriptor("log_freq", (3.0, 7.6), needs=("metrics",))
 def _log_freq(ctx):
     """log10 of the mean output frequency in Hz (rising edges per second over the scored windows); linear bins of this
-    value are LOGARITHMIC frequency bins (0.1 decade = x1.26). A dead circuit returns the lower bound (it is not archived:
+    value are LOGARITHMIC frequency bins (0.1 decade = x1.26). A dead circuit returns the lower bound (not archived:
     its objective is below the archive's threshold_min)."""
     import math
 
@@ -132,7 +132,8 @@ def _log_spread(ctx):
 @register_descriptor("cone_size", (0.5, 16.5))
 def _cone_size(ctx):
     """Number of nodes in the output's STRUCTURAL cone (everything wired into the output, dead branches included; values
-    above 16 share the last bin). Genotype-based: no hardware measurement. Chosen over the functional core size because the
-    core size correlates strongly with the instability of the oscillation (r = 0.75 on 4,213 hardware circuits; the cone r = 0.34)
+    above 16 share the last bin). Genotype-based: no hardware measurement. Chosen over the functional core size because
+    the core size correlates strongly with the instability of the oscillation (r = 0.75 on 4,213 hardware circuits;
+    the cone r = 0.34)
     and would be redundant with a consistency objective."""
     return float(len(ctx.phenotype.reachable_from_outputs()))

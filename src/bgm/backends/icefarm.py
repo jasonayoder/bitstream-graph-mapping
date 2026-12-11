@@ -8,10 +8,11 @@ robin over the reserved boards (one population); ``per_board`` = one run per boa
 Boards are never opened directly; the health check (firmware/health_check_serial.sh) runs at the end of a run and
 after any anomaly, after the reservation has been released.
 
-DIE TEMPERATURE IS DELIBERATELY NOT RECORDED (docs/history/25 "CORRECTION"). The RP2350 die-temperature sensor shares its
-ADC supply/reference with the board the FPGA switches on: with an oscillating circuit loaded the reading moved by up to
-25 C between bitstreams on the same board (constants 27.5 C, a 17 MHz oscillator ~4 C). Such values are not a temperature
-and must never be logged or correlated with behaviour. The firmware still prints ``temp_c=`` (stream2) / ``temp0=``/``temp1=``
+DIE TEMPERATURE IS DELIBERATELY NOT RECORDED (docs/history/25 "CORRECTION"). The RP2350 die-temperature sensor
+shares its ADC supply/reference with the board the FPGA switches on: with an oscillating circuit loaded the reading
+moved by up to 25 C between bitstreams on the same board (constants 27.5 C, a 17 MHz oscillator ~4 C). Such values are
+not a temperature and must never be logged or correlated with behaviour. The firmware still prints ``temp_c=``
+(stream2) / ``temp0=``/``temp1=``
 (tone3) on the result line; this module drops those fields. A valid reading needs the sensor sampled while the FPGA is
 unconfigured or in reset (a firmware change) or an external sensor.
 """
@@ -110,7 +111,8 @@ class _IcefarmBackend:
             raise ValueError("hardware backend: no boards (boards.serials)")
         from bgm.config.lab import SERIAL, resolve_serial
 
-        # board letters of the lab (lab/<lab>/boards.yaml) become serials; other names pass through (fake clients in tests)
+        # board letters of the lab (lab/<lab>/boards.yaml) become serials;
+        # other names pass through (fake clients in tests)
         serials = [resolve_serial(s) if len(s) <= 2 and not SERIAL.match(s) else s for s in serials]
         self.mode, self.serials, self.clocked, self.url = mode, list(serials), clocked, url
         self.workers, self.result_timeout, self.reserve_tries, self.do_health = (
@@ -319,6 +321,8 @@ class ToneBackend(_IcefarmBackend):
                     info["adc1_mv"] = seg.get("adc1_01mv", 0) / 10.0
                 if kind == "pulsecount":  # needs the hardware-timed edge counter fields only (any tone firmware)
                     if len(v["segments"]) != 1 + stimulus.windows:
-                        raise RuntimeError(f"pulsecount: {len(v['segments'])} segments from {serial}, expected {1 + stimulus.windows}")
+                        raise RuntimeError(
+                            f"pulsecount: {len(v['segments'])} segments from {serial}, expected {1 + stimulus.windows}"
+                        )
                 out.append(Evaluation(None, None, True, info))
             return out

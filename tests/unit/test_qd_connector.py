@@ -12,7 +12,9 @@ import numpy as np
 sys.path.insert(0, "/usr/local/bin")  # icebox modules (IceStorm), used only by T12
 import pytest
 
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "legacy", "tone"))  # legacy research code
+sys.path.insert(
+    0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "legacy", "tone")
+)  # legacy research code
 import qd_connector as Q  # noqa: E402
 
 N = 32
