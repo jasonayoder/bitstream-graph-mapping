@@ -15,6 +15,9 @@
 - Hardware runs, firmware or image changes and anything that re-flashes boards need the user's go-ahead.
 - After a reboot iCEFARM does not start by itself: `lab/yatima/icefarm_up.sh` (plan) then `--go`. Never
   `docker compose up` without `-p icefarm` and the applied override.
+- Keep CI green (GitHub Actions: `fast` on every push, `slow` nightly, `docs` strict build): run `ruff check`,
+  `ruff format --check` and the unit tests on `src tests` before pushing; `mkdocs build --strict` after doc changes.
+- The docs site runs on yatima at http://127.0.0.1:8008 (user service `bgm-docs`, live reload).
 - Commit and push progress to `origin/main`; end commit messages with the attribution line. Push with the gh credential
   helper (`git config --global credential.https://github.com.helper '!/snap/bin/gh auth git-credential'`); never ask
   for or paste tokens.

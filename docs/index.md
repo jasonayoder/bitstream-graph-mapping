@@ -6,6 +6,7 @@ physics of the chip. The package is **`bgm`** (`src/bgm/`); its design decisions
 
 **Current state and roadmap:** [`STATUS.md`](../STATUS.md) (repository root) — the only status page.
 **The local lab** (host, boards, iCEFARM images, start-up, recovery): [`lab/yatima/`](../lab/yatima/README.md).
+**CI:** GitHub Actions (fast tests on every push, slow offline tests nightly, strict docs build) — see the repository README.
 
 ## Start here
 | If you want to … | Read |
@@ -29,6 +30,7 @@ quoted in entries before 2026-12-11 refer to the old layout (research code at th
 | 16–21 | modular design → bgm, digital task pilot, QD libraries, host RAM fault, bgm on hardware, task suite on hardware |
 | 22–24 | input-free VarMax, ablation, digital vs analog readout and cross-board study |
 | 25–26 | VarMax replicate, (contaminated) temperature, interleaved knockouts; pulse-count task and oscillation QD |
+| 27 | firmware hang during long measurements: evidence, reproduction (it follows two specific circuits), next tests |
 
 The planning checklist used until 2026-12-11 is archived as [TODO_ARCHIVE_2026-12-11](history/TODO_ARCHIVE_2026-12-11.md).
 

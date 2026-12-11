@@ -25,6 +25,11 @@ health check at the end. Lab start-up and recovery scripts are in [`lab/yatima/`
 | `hw_varmax_remeasure.py` | yes | re-measure a VarMax run's best genome n times |
 | `hw_varmax_smoke.py`, `hw_adc1_check.py` | yes | smoke tests of the VarMax path and of an analog-wired board's ADC1 |
 
+## Firmware hang investigation (journal 27)
+| Tool | Hardware | What |
+|---|---|---|
+| `hang_repro.py` | yes | `exact` / `replay` / `soak` reproduction with per-evaluation timeouts, automatic recovery (worker restart + health checks, max 5 hangs) and worker thread diagnostics at each hang; `report` |
+
 ## Experiments and sweeps
 | Tool | Hardware | What |
 |---|---|---|
@@ -33,6 +38,11 @@ health check at the end. Lab start-up and recovery scripts are in [`lab/yatima/`
 
 ## One-off studies (kept for reproducibility of the journal)
 `cross_board_genomes.py`, `cross_board_knockouts.py` (journal 24 §C tables), `hw_retest_elites_seq10.py` (journal 20).
+
+## Documentation
+| Tool | What |
+|---|---|
+| `mkdocs_hooks.py` | mkdocs hook: renders the repository pages (STATUS, lab/, examples/, …) in the site and turns links that leave `docs/` into site pages or GitHub links |
 
 ## Host checks
 | Tool | What |

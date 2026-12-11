@@ -1,6 +1,7 @@
 # 27 Firmware hang during long held-out measurements — evidence and debugging plan (2026-12-11)
 
-Status: **plan** (nothing below the "Plan" heading has been run yet). Context: [26](26_PULSECOUNT_TASK.md) (validation of
+Status (2026-12-11 evening): **reproduced** (see "Reproduced" at the end); phase 0 partly done (O1 firmware review);
+phases 2–4 (raw-line log, firmware variants, fix + verification) open. Context: [26](26_PULSECOUNT_TASK.md) (validation of
 the oscillation MAP-Elites archive on board I).
 
 ## What happened

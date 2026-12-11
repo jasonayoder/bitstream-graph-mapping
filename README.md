@@ -38,11 +38,20 @@ Needs Python 3.12 and the IceStorm database (`icebox.py`). More, including hardw
 | [`presentations/`](presentations/README.md) | slide decks and figure scripts |
 | [`ctrnn/`](ctrnn/README.md) | separate work: a CTRNN compiler for the iCE40 (self-contained) |
 
-## Tests
+## Tests and CI
 ```bash
 .venv312/bin/python -m pytest tests/unit -q          # ~30 s
 .venv312/bin/python -m pytest tests/slow -q          # ~11 min, offline (IceStorm needed)
 BGM_HW_SERIAL=<serial> .venv312/bin/python -m pytest -m hw tests/hw -x    # hardware stages (ask first)
 ```
+GitHub Actions ([`.github/workflows/`](.github/workflows)): **ci** — `fast` (ruff check + format, unit tests without
+IceStorm) on every push and pull request, `slow` (IceStorm, yosys, arachne-pnr; equivalence with `legacy/` and read-back
+verification) nightly and on demand (`gh workflow run ci`); **docs** — `mkdocs build --strict` on doc changes, deployed to
+GitHub Pages once the repository is public. Hardware tests never run in CI.
+
+## Documentation site
+`.venv312/bin/mkdocs serve` builds the site from `docs/` plus the repository pages (STATUS, lab, examples, tools, results,
+legacy, presentations; `tools/mkdocs_hooks.py`). On yatima it runs permanently at http://127.0.0.1:8008
+([`lab/yatima/bgm-docs.service`](lab/yatima/bgm-docs.service)).
 
 Licence: MIT ([`LICENSE`](LICENSE)).

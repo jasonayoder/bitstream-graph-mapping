@@ -10,10 +10,11 @@ exact   re-sends the validation batches that hung, in their original composition
         position 14; then ranks 389-392), with the held-out stimulus (100 ms lead + 10 x 500 ms windows).
 replay  each round sends, one bitstream per evaluation and in a random order: the two hang genomes (ranks 253, 391), a
         validated mostly-high control (duty > 0.99), a steady ~10 MHz control and constant 0 / constant 1.
-soak    tests the "lost ready line" hypothesis (journal 27): constant 0 only (no glitchy circuit), alternating a stimulus
-        with a LONG result line (lead + 50 x 20 ms windows: ~3 kB) and one with a SHORT line (lead + 1 x 1 s); if the
-        race between the result line and the firmware's non-blocking "Waiting for bitstream transfer" write causes the
-        hang, the long-line variant hangs and the genome does not matter.
+soak    tests the "lost ready line" hypothesis (journal 27): constant 0 only (no glitchy circuit), alternating a
+        stimulus with a LONG result line (lead + 50 x 20 ms windows: ~3 kB) and one with a SHORT line (lead +
+        1 x 1 s); if the race between the result line and the firmware's non-blocking "Waiting for bitstream
+        transfer" write causes the hang, the long-line variant hangs and the genome does not matter. (Result:
+        200/200 ok — but the TX residue is <= 512 bytes whatever the line length, so this is a weak test.)
 Every evaluation has a timeout (--timeout, default 60 s). A timeout counts as a HANG; recovery: end the reservation,
 wait for the board, restart the worker if it stays `flashing_default` (re-flashes all boards), health check on every
 board of the lab; the session stops after --max-hangs hangs or any failed health check. Everything is written to
@@ -94,7 +95,14 @@ def recover(serial, log):
             if n_available() >= n:
                 break
             time.sleep(5)
-        log({"event": "worker_restart", "seconds": round(time.time() - t0, 1), "available": n_available(), "expected": n})
+        log(
+            {
+                "event": "worker_restart",
+                "seconds": round(time.time() - t0, 1),
+                "available": n_available(),
+                "expected": n,
+            }
+        )
     hc = {k: health(k) for k in sorted(load_boards())}
     log({"event": "health", "result": hc})
     return all(hc.values())
@@ -131,24 +139,35 @@ def main():
     _, el = load_elites(a.run)
     el = sorted(el, key=lambda e: -e["objective"])
     for r in (253, 391):  # the ranking must match the one the validation used
-        saved = json.load(open(os.path.join(ROOT, "results", "2026-12-10_qd_oscillation_boardI", f"hang_elite_rank{r}.json")))
+        saved = json.load(
+            open(os.path.join(ROOT, "results", "2026-12-10_qd_oscillation_boardI", f"hang_elite_rank{r}.json"))
+        )
         assert genome_hex(el[r]["genome"]) == saved["genome"], f"rank {r} does not match the saved hang genome"
     G = {f"rank{r}": el[r]["genome"] for r in range(len(el))}
     G["const0"], G["const1"] = m.constant_genome(0), m.constant_genome(1)
 
     from bgm.tasks.pulsecount import PulseCountStimulus
 
-    STIM = {"heldout": stim, "long50x20ms": PulseCountStimulus(lead_us=100_000, window_us=20_000, windows=50),
-            "short1x1s": PulseCountStimulus(lead_us=100_000, window_us=1_000_000, windows=1)}
+    STIM = {
+        "heldout": stim,
+        "long50x20ms": PulseCountStimulus(lead_us=100_000, window_us=20_000, windows=50),
+        "short1x1s": PulseCountStimulus(lead_us=100_000, window_us=1_000_000, windows=1),
+    }
     if a.cmd == "soak":
         plan = [[("const0", v)] for _ in range(a.rounds) for v in ("long50x20ms", "short1x1s")]
     elif a.cmd == "exact":
-        plan = [[(f"rank{r}", "heldout") for r in range(240, 256)], [(f"rank{r}", "heldout") for r in (389, 390, 391, 392)]]
+        plan = [
+            [(f"rank{r}", "heldout") for r in range(240, 256)],
+            [(f"rank{r}", "heldout") for r in (389, 390, 391, 392)],
+        ]
     else:
         val = {o["rank"]: o for o in json.load(open(os.path.join(a.run, "validated.json")))["elites"]}
-        hi = next(r for r in sorted(val) if val[r]["alive"] and val[r]["f_new_hz"] < 1e5 and val[r]["consistency"] > 0.05)
-        tenm = min((r for r in val if val[r]["alive"] and val[r]["spread"] < 0.01),
-                   key=lambda r: abs(val[r]["f_new_hz"] - 1e7))
+        hi = next(
+            r for r in sorted(val) if val[r]["alive"] and val[r]["f_new_hz"] < 1e5 and val[r]["consistency"] > 0.05
+        )
+        tenm = min(
+            (r for r in val if val[r]["alive"] and val[r]["spread"] < 0.01), key=lambda r: abs(val[r]["f_new_hz"] - 1e7)
+        )
         conds = ["rank253", "rank391", f"rank{hi}", f"rank{tenm}", "const0", "const1"]
         rnd = random.Random(a.seed)
         plan = []
@@ -168,8 +187,17 @@ def main():
         print(json.dumps(rec)[:200], flush=True)
 
     flat = [(bi, name) for bi, batch in enumerate(plan) for name in batch]
-    log({"event": "session", "cmd": a.cmd, "board": a.board, "serial": serial, "evaluations": len(flat), "resume_at": done,
-         "timeout_s": a.timeout})
+    log(
+        {
+            "event": "session",
+            "cmd": a.cmd,
+            "board": a.board,
+            "serial": serial,
+            "evaluations": len(flat),
+            "resume_at": done,
+            "timeout_s": a.timeout,
+        }
+    )
     signal.signal(signal.SIGALRM, _alarm)
     assert sh([os.path.join(ROOT, "tools", "hw_guard.sh")]).returncode == 0, "hw_guard"
     assert health(a.board), "health check failed before the session"
@@ -188,8 +216,17 @@ def main():
             except Hang:
                 signal.alarm(0)
                 hangs += 1
-                log({"event": "eval", "batch": bi, "names": [n for n, _ in batch], "stim": batch[0][1], "status": "HANG",
-                     "seconds": round(time.time() - t0, 1), "board_status": status(serial)})
+                log(
+                    {
+                        "event": "eval",
+                        "batch": bi,
+                        "names": [n for n, _ in batch],
+                        "stim": batch[0][1],
+                        "status": "HANG",
+                        "seconds": round(time.time() - t0, 1),
+                        "board_status": status(serial),
+                    }
+                )
                 log({"event": "diag", **worker_diag(serial)})
                 i += len(batch)  # the whole batch counts as sent (which one hung: worker log, see report)
                 try:
@@ -207,9 +244,21 @@ def main():
             dt = round(time.time() - t0, 1)
             for (n, v), e in zip(batch, evs):
                 sc = task.heldout_evaluation(st, e)
-                log({"event": "eval", "batch": bi, "names": [n], "stim": v, "status": "ok", "seconds": dt,
-                     "f_mean_hz": sc.metrics["f_mean_hz"], "spread": sc.metrics["spread"], "alive": sc.metrics["alive"],
-                     "duty": sum(s["high_us"] for s in e.info["segments"][1:]) / sum(s["dur_us"] for s in e.info["segments"][1:])})
+                log(
+                    {
+                        "event": "eval",
+                        "batch": bi,
+                        "names": [n],
+                        "stim": v,
+                        "status": "ok",
+                        "seconds": dt,
+                        "f_mean_hz": sc.metrics["f_mean_hz"],
+                        "spread": sc.metrics["spread"],
+                        "alive": sc.metrics["alive"],
+                        "duty": sum(s["high_us"] for s in e.info["segments"][1:])
+                        / sum(s["dur_us"] for s in e.info["segments"][1:]),
+                    }
+                )
             i += len(batch)
     finally:
         try:
@@ -234,7 +283,10 @@ def report(out):
     for n, d in sorted(per.items()):
         print(f"  {n:24s} {d['ok']:4d} / {d['hang_batches']}")
     for e in ev:
-        if e.get("event") in ("worker_restart", "recovered_by_itself", "stop", "end", "health") or e.get("status") == "HANG":
+        if (
+            e.get("event") in ("worker_restart", "recovered_by_itself", "stop", "end", "health")
+            or e.get("status") == "HANG"
+        ):
             print(" ", {k: v for k, v in e.items() if k != "t"})
 
 
