@@ -36,6 +36,7 @@ the health check afterwards. The rerun of ranks 224–239 passed. Genomes: `resu
 | H6 | Host/worker side only (thread race in `UploadState`/`Reader`, queue handling with batches of 16) | possible | same genomes in batches of 1 vs 16; worker raw-line log (R2, W2) |
 
 ## Plan
+Order: reproduce first (the baseline), observe, localise, fix, verify against the baseline; mitigation last.
 Steps marked **(hw)** use boards and need the user's go-ahead; **(image)** steps change the worker image and need it too.
 
 **Phase 0 — offline (no hardware)**
@@ -45,22 +46,25 @@ Steps marked **(hw)** use boards and need the user's go-ahead; **(image)** steps
   (loops, cone size, which tiles drive pin 27).
 - O3 Read the iCEFARM `Reader` byte handling (`str(data)[2:-1]`) for line-splitting or escaping pitfalls (H2).
 
-**Phase 1 — make hangs harmless first**
-- W1 **(image)** Worker overlay: a timeout in `Reader.waitUntilPulse()` (expected duration from the header + margin) that
-  takes the existing `reboot()` path — a hang then costs one failed evaluation instead of a stuck board.
-- W2 **(image)** Debug parser for the `tone` state that logs every raw line from the board (with timestamps).
-- C1 bgm backend: treat a per-evaluation timeout as a failed evaluation (record it, skip the genome, continue), and the
-  validation tool's batch timeout (done) as standard for long measurements.
+**Phase 1 — reproduce with the unchanged system (hw)** — the baseline every fix is judged against
+- R0 Exact replay of what hung: the validation batches as they were sent (ranks 224–239, 240–255 with rank 253 at
+  position 14, 388–391), current image and firmware, batch size 16, board I. Recovery per hang: worker restart + health
+  checks; at most 5 hangs per session.
+- R1 Each hang genome alone, 30× with the held-out stimulus, interleaved with controls (a validated mostly-high elite, a
+  stable 10 MHz elite, constant 0/1), batch size 1, 60 s client timeout per evaluation.
+- R2 Factors, only once R0/R1 reproduce: batch 16 vs 1 (H6); windows 5 × 200 ms vs 10 × 500 ms vs 1 × 5 s (duration);
+  the bitstream sent just before (sequence effect).
+- R3 The same on an unwired board (F) (board I's J3 wire puts pin 27 on an ADC pad) — board-specific or not (H4).
+- If nothing reproduces in R0–R1: a soak test — the 323 mostly-high elites with the held-out stimulus (~1 h) — to measure
+  the per-evaluation hang rate p. **The reproduction protocol and its rate define the verification:** with a reproducible
+  genome (say ≥ 1 hang in 10) the fix must survive ≥ 50 replays; with only a rare rate p, zero hangs in ≥ 3/p long
+  evaluations are needed for ~95 % confidence (p = 0.5 % → ~600 evaluations, ~1 h of board time).
 
-**Phase 2 — characterise with the current firmware (hw)**
-- R1 Replay each hang genome 30× with the held-out stimulus on board I, interleaved with controls (a validated mostly-high
-  elite, a stable 10 MHz elite, constant 0/1), batch size 1, 60 s timeout per evaluation, at most 5 hangs per session
-  (recovery: worker restart + health checks). Outcome: does the hang follow the genome, and how often?
-- R2 Same with batches of 16 (as in validation) vs batches of 1 (H6), and with window lengths 5 × 200 ms, 10 × 500 ms,
-  1 × 5 s (duration dependence).
-- R3 Repeat on an unwired board (F) (board I's J3 wire puts pin 27 on an ADC pad) — board-specific or not (H4).
+**Phase 2 — observe without changing the code path under test**
+- W2 **(image)** Debug parser for the `tone` state that logs every raw line from the board with timestamps (the firmware
+  path stays identical; only the worker's logging changes). Rerun the reproducing protocol: was a result line sent at all (H2/H3)?
 
-**Phase 3 — debug firmware `tone3d` (offline build, then image, then hw)**
+**Phase 3 — debug firmware `tone3d` (offline build, then image, then hw)** — only to localise a hang already reproduced
 - D1 Breadcrumbs: phase codes (header, bytes received, flash start/end, CDONE, counters start, segment i, snap, report)
   with timestamps in a RAM struct; PIO FIFO levels and stall flags; ADC/DMA state.
 - D2 An evaluation deadline: if an evaluation exceeds its expected duration + 2 s, abort and send
@@ -72,10 +76,14 @@ Steps marked **(hw)** use boards and need the user's go-ahead; **(image)** steps
 - Run R1 with `tone3d`: the breadcrumb/timeout output localises the hang (H1/H3/H5), the sequence numbers and raw log
   settle H2, the reset/glitch flags settle H4.
 
-**Phase 4 — fix and verify**
-- Fix the cause in the firmware (→ `tone4`) and/or the worker (timeout stays in any case); host tests and the hardware
-  regression stages; replay both genomes ≥ 50× with no hang; then validate the remaining 200 low-consistency elites as a
-  soak test. Report the worker-side timeout upstream (iCEFARM issue list in STATUS).
+**Phase 4 — fix, verify against the baseline, then harden**
+- Fix the cause (firmware → `tone4`, and/or worker); host tests and the hardware regression stages; rerun the exact
+  reproduction protocol of phase 1 with the sample size it defines — the fix counts only if the baseline hang rate drops
+  to zero there. Then validate the remaining 200 low-consistency elites as a soak test.
+- Mitigation, applied only after the baseline is measured: a result timeout in the worker's `Reader.waitUntilPulse()`
+  (takes the existing `reboot()` path, so a future hang costs one failed evaluation instead of a stuck board), and bgm
+  treating a timed-out evaluation as skipped. This hides hangs, so it is not a fix and must not be in place while the
+  reproduction or the verification runs (or the runs must count timeouts explicitly). Report it upstream (iCEFARM).
 
-Estimated effort: phase 0 ~1 h; phase 1 ~2 h + an image apply; phase 2 ~1–2 h of board time; phase 3 ~half a day;
-phase 4 depends on the cause.
+Estimated effort: phase 0 ~1 h; phase 1 ~1–2 h of board time (+1 h soak if needed); phase 2 an image apply + a rerun;
+phase 3 ~half a day; phase 4 depends on the cause (verification as defined in phase 1).
