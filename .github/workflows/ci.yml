@@ -24,14 +24,14 @@ jobs:
     # offline equivalence with legacy/ and read-back verification of every mode (~11 min on yatima); needs IceStorm.
     # Not yet validated on a GitHub runner: the apt IceStorm (2022) may differ from yatima's source build.
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-22.04   # still packages arachne-pnr (needed by 4 legacy-equivalence tests; skipped where missing)
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
           cache: pip
-      - run: sudo apt-get update && sudo apt-get install -y fpga-icestorm fpga-icestorm-chipdb yosys
+      - run: sudo apt-get update && sudo apt-get install -y fpga-icestorm fpga-icestorm-chipdb yosys && (sudo apt-get install -y arachne-pnr || true)
       - name: locate the icebox Python modules
         run: echo "BGM_ICEBOX_PATH=$(dirname "$(dpkg -L fpga-icestorm | grep -m1 '/icebox.py$')")" >> "$GITHUB_ENV"
       - run: pip install -e ".[dev]" "icefarm==0.1.16"   # the legacy client modules import the iCEFARM client

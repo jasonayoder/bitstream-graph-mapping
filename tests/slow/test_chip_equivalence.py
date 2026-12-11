@@ -6,12 +6,16 @@ import copy
 import importlib
 import os
 import random
+import shutil
 import sys
 
 import pytest
 
 pytestmark = pytest.mark.slow
 import bgm.chip.env  # noqa: E402,F401  (puts icebox on sys.path)
+
+# the legacy side of these comparisons derives its IO settings from an arachne-pnr reference design
+needs_arachne = pytest.mark.skipif(shutil.which("arachne-pnr") is None, reason="legacy reference needs arachne-pnr")
 
 pytest.importorskip("icebox")
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
@@ -66,6 +70,7 @@ def test_tables_identical(legacy):
     assert all(dff_pos(lc) == G.dff_pos(lc) for lc in range(8))
 
 
+@needs_arachne
 def test_io_template_identical(legacy):
     from bgm.chip.template import io_template
 
@@ -97,6 +102,7 @@ def _lcs(n, seed):
     return [(rnd.choice(xs), rnd.randint(1, 30), rnd.randrange(8)) for _ in range(n)]
 
 
+@needs_arachne
 def test_route_to_pin_identical(legacy):
     from bgm.chip.env import pin_locations
     from bgm.chip.template import io_template
@@ -111,6 +117,7 @@ def test_route_to_pin_identical(legacy):
         assert pa == pb and _tiles(a) == _tiles(b), lc
 
 
+@needs_arachne
 def test_route_from_pin_identical(legacy):
     from bgm.chip.env import pin_locations
     from bgm.chip.template import io_template
@@ -161,6 +168,7 @@ def test_tracer_identical(legacy, tmp_path):
     assert got[0] == (12, 20, 3) and f"io:{pin_locations()['26']}" in got[1:]
 
 
+@needs_arachne
 def test_interlock_identical(legacy, tmp_path):
     from bgm.chip.interlock import firmware_check, verify_file
 
