@@ -29,7 +29,8 @@ The old checklist is archived (read-only) in [`docs/history/TODO_ARCHIVE_2026-12
 **Next**
 - Pulse-count stepping stones toward 1 MHz: 10 → 5 → 2 → 1 MHz, seeded from the validated ~2 MHz elites (journal 26).
 - Reproduce one legacy result with bgm (the rest of M8; the repository reorganisation was done 2026-12-11).
-- Find out why some slow, erratic oscillators hang the tone3 firmware (two genomes kept); a firmware watchdog/timeout fix.
+- Firmware hang during long measurements: evidence and debugging plan in [journal 27](docs/history/27_FIRMWARE_HANG_PLAN.md)
+  (offline review → worker timeout → replay → debug firmware → fix).
 - Presentations (`presentations/`): rework and extend (user guidance to come).
 
 **Soon**

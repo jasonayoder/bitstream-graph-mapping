@@ -47,6 +47,7 @@ nav:
       - "24 Digital vs analog readout proxy": history/24_DIGITAL_VS_ANALOG_PROXY.md
       - "25 VarMax replicate, interleaved knockouts": history/25_REP2_VARMAX_TEMP_ABLATION.md
       - "26 Pulse-count task, oscillation QD": history/26_PULSECOUNT_TASK.md
+      - "27 Firmware hang: evidence and plan": history/27_FIRMWARE_HANG_PLAN.md
       - "Checklist archive (to 2026-12-11)": history/TODO_ARCHIVE_2026-12-11.md
       - "References index": history/REFERENCES_INDEX.md
       - "User task suite": references/user/BENCHMARKS_task_suite_2026-12-01.md
