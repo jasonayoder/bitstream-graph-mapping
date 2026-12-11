@@ -35,4 +35,6 @@ jobs:
       - name: locate the icebox Python modules
         run: echo "BGM_ICEBOX_PATH=$(dirname "$(dpkg -L fpga-icestorm | grep -m1 '/icebox.py$')")" >> "$GITHUB_ENV"
       - run: pip install -e ".[dev]"
+      - name: run-data folders the legacy code writes into (build/ is not in git; legacy/build links to it)
+        run: mkdir -p build/graph build/pulse build/route build/tone build/fabric build/thompson build/fwtest build/twoin build/evolve build/batch
       - run: pytest -m slow -q tests/slow
