@@ -1,0 +1,9 @@
+# Overlay on bmc/icefarm:v2-tone5-stream2-tone2-tone3 (bgm, 2026-12-11, docs/history/27 phase 2/3):
+#  - UploadState.py: observation-only raw-line log (ICEFARM_RAWLOG_DIR; no change when unset; waits unchanged)
+#  - tone4b.uf2 / tone4r.uf2: hang-debug firmware variants next to the unchanged tone3 tone.uf2; the compose override
+#    picks one through ICEFARM_TONE.
+# Rollback = ../icefarm_tone3/compose.override.tone3.yml (v2-tone5-stream2-tone2-tone3).
+FROM bmc/icefarm:v2-tone5-stream2-tone2-tone3
+COPY UploadState.py /usr/local/app/src/icefarm/worker/device/state/core/UploadState.py
+COPY tone4b.uf2 /usr/local/app/src/icefarm/worker/firmware/tone/tone4b.uf2
+COPY tone4r.uf2 /usr/local/app/src/icefarm/worker/firmware/tone/tone4r.uf2

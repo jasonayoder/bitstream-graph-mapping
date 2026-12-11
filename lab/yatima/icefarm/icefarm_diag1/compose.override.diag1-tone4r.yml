@@ -1,0 +1,12 @@
+# diag1 image (raw-line log) with the tone4r firmware in the `tone` state (bgm 2026-12-11, docs/history/27).
+# Rollback: ../icefarm_tone3/compose.override.tone3.yml
+services:
+  worker:
+    image: bmc/icefarm:v2-tone5-stream2-tone2-tone3-diag1
+    volumes:
+      - /home/yoder1/Desktop/bitstream-mapping-claude/runs/icefarm_rawlog:/rawlog
+    environment:
+      ICEFARM_PULSE_COUNT_V2: src/icefarm/worker/firmware/pulse_count_v2/pulse_count_v2.uf2
+      ICEFARM_TONE: src/icefarm/worker/firmware/tone/tone4r.uf2
+      ICEFARM_STREAM: src/icefarm/worker/firmware/stream/stream.uf2
+      ICEFARM_RAWLOG_DIR: /rawlog

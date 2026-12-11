@@ -4,6 +4,7 @@
   .venv312/bin/python tools/hang_repro.py exact  <qd run dir> <board> --out runs/hang_repro_x
   .venv312/bin/python tools/hang_repro.py replay <qd run dir> <board> --out runs/hang_repro_x --rounds 30
   .venv312/bin/python tools/hang_repro.py soak   <qd run dir> <board> --out runs/hang_repro_x --rounds 100
+  .venv312/bin/python tools/hang_repro.py pairs  <qd run dir> <board> --out runs/hang_repro_x --rounds 200
   .venv312/bin/python tools/hang_repro.py report  runs/hang_repro_x
 
 exact   re-sends the validation batches that hung, in their original composition and order (16 elites with rank 253 at
@@ -15,10 +16,14 @@ soak    tests the "lost ready line" hypothesis (journal 27): constant 0 only (no
         1 x 1 s); if the race between the result line and the firmware's non-blocking "Waiting for bitstream
         transfer" write causes the hang, the long-line variant hangs and the genome does not matter. (Result:
         200/200 ok — but the TX residue is <= 512 bytes whatever the line length, so this is a weak test.)
+pairs   the verification protocol (journal 27): rank 391 then constant 0, repeated --rounds times (one bitstream per
+        call); the hang shows on the upload that follows rank 391 (baseline: 3/100 with tone3).
 Every evaluation has a timeout (--timeout, default 60 s). A timeout counts as a HANG; recovery: end the reservation,
 wait for the board, restart the worker if it stays `flashing_default` (re-flashes all boards), health check on every
 board of the lab; the session stops after --max-hangs hangs or any failed health check. Everything is written to
-<out>/events.jsonl as it happens (resumable: rerun the same command)."""
+<out>/events.jsonl as it happens (resumable: rerun the same command). The session record names the worker image and
+the firmware of the `tone` state (ICEFARM_TONE); with the diag1 image each hang record carries the tail of the worker's
+raw-line log for the board (lab/yatima/icefarm/icefarm_diag1)."""
 
 import argparse
 import json
@@ -67,6 +72,25 @@ WORKER_DIAG = r"""for t in /proc/1/task/*; do
 done"""
 
 
+RAWLOG = os.path.join(ROOT, "runs", "icefarm_rawlog")
+
+
+def worker_config():
+    """Image and tone firmware of the running worker (recorded with every session)."""
+    r = sh(["docker", "inspect", "icefarm-worker-1", "--format", "{{.Config.Image}}|{{json .Config.Env}}"])
+    img, _, env = r.stdout.strip().partition("|")
+    tone = next((e.split("=", 1)[1] for e in json.loads(env or "[]") if e.startswith("ICEFARM_TONE=")), None)
+    return {"image": img, "tone_firmware": tone}
+
+
+def rawlog_tail(serial, n=25):
+    p = os.path.join(RAWLOG, f"{serial}.log")
+    if not os.path.exists(p):
+        return []
+    with open(p) as f:
+        return [x.rstrip("\n")[:400] for x in f.readlines()[-n:]]
+
+
 def worker_diag(serial):
     """Kernel-level state of every worker thread at the moment of a hang: a thread blocked in write() on the board's
     tty = the firmware stopped accepting the bitstream; no such thread (all in futex/poll) = the worker is waiting for a
@@ -75,7 +99,7 @@ def worker_diag(serial):
     tty = [x for x in d.splitlines() if "ttyACM" in x or x.startswith("[<")]
     tail = sh(["docker", "logs", "--since", "10m", "icefarm-worker-1"], timeout=60)
     lines = [x for x in (tail.stdout + tail.stderr).splitlines() if serial in x][-12:]
-    return {"threads_on_tty": tty, "worker_log_tail": lines}
+    return {"threads_on_tty": tty, "worker_log_tail": lines, "rawlog_tail": rawlog_tail(serial)}
 
 
 def recover(serial, log):
@@ -110,7 +134,7 @@ def recover(serial, log):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["exact", "replay", "soak", "report"])
+    ap.add_argument("cmd", choices=["exact", "replay", "soak", "pairs", "report"])
     ap.add_argument("run", nargs="?")
     ap.add_argument("board", nargs="?")
     ap.add_argument("--out", default=None)
@@ -155,6 +179,8 @@ def main():
     }
     if a.cmd == "soak":
         plan = [[("const0", v)] for _ in range(a.rounds) for v in ("long50x20ms", "short1x1s")]
+    elif a.cmd == "pairs":
+        plan = [[(c, "heldout")] for _ in range(a.rounds) for c in ("rank391", "const0")]
     elif a.cmd == "exact":
         plan = [
             [(f"rank{r}", "heldout") for r in range(240, 256)],
@@ -196,6 +222,7 @@ def main():
             "evaluations": len(flat),
             "resume_at": done,
             "timeout_s": a.timeout,
+            **worker_config(),
         }
     )
     signal.signal(signal.SIGALRM, _alarm)
@@ -282,6 +309,26 @@ def report(out):
     print("condition: ok / in a batch that hung")
     for n, d in sorted(per.items()):
         print(f"  {n:24s} {d['ok']:4d} / {d['hang_batches']}")
+    # The hang shows on the upload AFTER the culprit (journal 27): count per preceding single-bitstream evaluation.
+    # A worker restart re-flashes the board, so the evaluation after a hang has no predecessor.
+    after, prev = {}, None
+    for e in ev:
+        if e.get("event") == "worker_restart" or e.get("event") == "session":
+            prev = None
+        if e.get("event") != "eval":
+            continue
+        if prev is not None:
+            d = after.setdefault(prev, [0, 0])
+            d[0] += 1
+            d[1] += e["status"] == "HANG"
+        prev = e["names"][-1] if e["status"] == "ok" else None
+    print("evaluated just before: next uploads / hangs")
+    for n, (k, h) in sorted(after.items()):
+        print(f"  {n:24s} {k:4d} / {h}")
+    for e in ev:
+        if e.get("event") == "session":
+            keys = ("cmd", "board", "evaluations", "resume_at", "image", "tone_firmware")
+            print("  session", {k: e.get(k) for k in keys})
     for e in ev:
         if (
             e.get("event") in ("worker_restart", "recovered_by_itself", "stop", "end", "health")
