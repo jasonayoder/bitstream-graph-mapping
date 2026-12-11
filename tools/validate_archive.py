@@ -41,11 +41,16 @@ def main():
     cell = lambda lf, cone: (min(nf - 1, int((lf - flo) / (fhi - flo) * nf)), min(nc - 1, int((cone - clo) / (chi - clo) * nc)))
     el = sorted(el, key=lambda e: -e["objective"])[: a.max]
     stim = task.stimulus("heldout", cfg.seed)
+    part = a.out + ".partial.jsonl"  # one line per validated elite, written as it goes: a crash loses nothing (rerun resumes)
+    out = [json.loads(x) for x in open(part)] if os.path.exists(part) else []
+    done = len(out)
+    if done:
+        print(f"resuming after {done} validated elites", flush=True)
     be = get_backend("tone", mode=m, serials=[a.serial], clocked=False, health_check=False, workers=1)
-    out = []
     try:
-        for k in range(0, len(el), 16):
+        for k in range(done, len(el), 16):
             chunk = el[k : k + 16]
+            print(f"  chunk {k}-{k + len(chunk) - 1} (elite ranks by training objective) ...", flush=True)  # names the chunk if the board fails
             for _ in range(a.reps):
                 evs = be.evaluate([e["genome"] for e in chunk], stim)
                 for e, ev in zip(chunk, evs):
@@ -55,9 +60,12 @@ def main():
                     lf = math.log10(mt["f_mean_hz"]) if mt["f_mean_hz"] > 0 else flo
                     old = cell(*e["measures"])
                     new = cell(lf, cone)
-                    out.append({"cell": list(old), "consistency": sc.fitness, "alive": bool(mt["alive"]), "moved": new != old,
+                    rec = {"cell": list(old), "consistency": sc.fitness, "alive": bool(mt["alive"]), "moved": new != old,
                                 "objective_train": e["objective"], "f_old_hz": 10 ** e["measures"][0], "f_new_hz": mt["f_mean_hz"],
-                                "spread": mt["spread"]})
+                           "spread": mt["spread"], "rank": k + chunk.index(e)}
+                    out.append(rec)
+                    with open(part, "a") as fp:
+                        fp.write(json.dumps(rec) + "\n")
             print(f"  {min(k + 16, len(el))}/{len(el)}", flush=True)
     finally:
         be.close()
