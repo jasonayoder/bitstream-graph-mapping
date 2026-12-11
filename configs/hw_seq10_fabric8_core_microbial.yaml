@@ -6,6 +6,6 @@ mode: {name: twoin, params: {preset: fabric8, inputs: news_own_zero, output: pin
 task: {name: seq-detect, params: {pattern: "10"}}
 algorithm: {name: microbial, params: {pop: 32, radius: 2, infection: 0.5, flips: 2.0}}
 backend: {name: stream, params: {hz: 1000000, workers: 2}}
-boards: {serials: [0DD72323B12CBB01], strategy: pool}
+boards: {serials: [C], strategy: pool}
 budget: {wall_hours: 3, stop_when_solved: true}
 validate_every: 25

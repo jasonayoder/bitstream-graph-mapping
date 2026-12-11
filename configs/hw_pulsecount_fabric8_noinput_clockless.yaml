@@ -11,5 +11,5 @@ backend: {name: tone, params: {workers: 2}}
 budget: {generations: null, evaluations: 1500, wall_hours: 3.0, stop_when_solved: true}
 validate_every: 25
 clocked: false
-boards: {serials: [28D025075881B72E], strategy: pool}
+boards: {serials: [I], strategy: pool}
 recorder: {root: runs, checkpoint_every: 1, record_evaluations: true}

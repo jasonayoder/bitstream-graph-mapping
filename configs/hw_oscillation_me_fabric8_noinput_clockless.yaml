@@ -16,5 +16,5 @@ seed_genomes: [runs/qd_seed_pool.json]
 budget: {generations: null, evaluations: 10000, wall_hours: 9.0, stop_when_solved: false}
 validate_every: 0
 clocked: false
-boards: {serials: [28D025075881B72E], strategy: pool}
+boards: {serials: [I], strategy: pool}
 recorder: {root: runs, checkpoint_every: 1, record_evaluations: true}

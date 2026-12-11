@@ -18,3 +18,6 @@ Paths: scripts compute their directory as before, so `legacy/build` and `legacy/
 `build/` (run data, not in git) and `firmware/`. The journal (`docs/history/`) quotes the old paths (`tone/...`,
 repo-root `*.py`). The legacy checkpoints of r2c / r2n / d8a stay in `build/evolve/`.
 New work belongs in `src/bgm/`, never here.
+
+**Still in use:** the board health check (`firmware/health_check_serial.sh`, also called by `bgm` at the end of every
+hardware run) runs `legacy/pulse_run.py` on `build/fwtest/recovered.json` (the ring16 reference). Keep both.

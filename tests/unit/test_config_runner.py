@@ -149,11 +149,35 @@ def test_oscillation_penalty(tmp_path):
 
 
 def test_analog_digital_backend_checks(tmp_path):
-    ta = dict(BASE, mode={"name": "thompson"}, task={"name": "tone-analog"}, boards={"serials": ["X"]})
+    ta = dict(BASE, mode={"name": "thompson"}, task={"name": "tone-analog"}, boards={"serials": ["0000000000000000"]})
     for bad in (
         dict(ta, backend={"name": "stream"}),
         dict(ta, backend={"name": "sim"}, descriptors=["toggle_rate"]),
-        dict(BASE, backend={"name": "tone"}, boards={"serials": ["X"]}),
+        dict(BASE, backend={"name": "tone"}, boards={"serials": ["0000000000000000"]}),
     ):
         with pytest.raises(ValueError):
             load_config(write(tmp_path, bad))
+
+
+def test_board_letters(tmp_path, monkeypatch):
+    from bgm.config.lab import resolve_serial
+
+    bf = tmp_path / "boards.yaml"
+    bf.write_text("boards:\n  A: {serial: C47D0549D1C3DCA2}\n  I: {serial: 28D025075881B72E, analog: true}\n")
+    monkeypatch.setenv("BGM_BOARDS", str(bf))
+    assert resolve_serial("I") == "28D025075881B72E"
+    assert resolve_serial("0DD72323B12CBB01") == "0DD72323B12CBB01"  # serials pass through
+    with pytest.raises(ValueError, match="unknown board"):
+        resolve_serial("Z")
+    cfg = {**BASE, "backend": {"name": "stream", "params": {}}, "boards": {"serials": ["A", "I"]}}
+    c = load_config(write(tmp_path, cfg))
+    assert c.boards.serials == ["C47D0549D1C3DCA2", "28D025075881B72E"]
+
+
+def test_repo_boards_file_resolves_all_letters():
+    from bgm.config.lab import load_boards, resolve_serial
+
+    b = load_boards()
+    if not b:
+        pytest.skip("no lab boards.yaml in this checkout")
+    assert all(len(resolve_serial(k)) == 16 for k in b)

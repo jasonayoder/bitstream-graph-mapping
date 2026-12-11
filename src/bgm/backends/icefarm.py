@@ -108,6 +108,10 @@ class _IcefarmBackend:
     ):
         if not serials:
             raise ValueError("hardware backend: no boards (boards.serials)")
+        from bgm.config.lab import SERIAL, resolve_serial
+
+        # board letters of the lab (lab/<lab>/boards.yaml) become serials; other names pass through (fake clients in tests)
+        serials = [resolve_serial(s) if len(s) <= 2 and not SERIAL.match(s) else s for s in serials]
         self.mode, self.serials, self.clocked, self.url = mode, list(serials), clocked, url
         self.workers, self.result_timeout, self.reserve_tries, self.do_health = (
             workers,

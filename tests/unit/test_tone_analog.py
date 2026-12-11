@@ -81,7 +81,7 @@ def test_varmax_task_and_config(tmp_path):
         "task": {"name": "varmax"},
         "algorithm": {"name": "microbial"},
         "budget": {"generations": 1},
-        "boards": {"serials": ["X"]},
+        "boards": {"serials": ["0000000000000000"]},
     }
     p = tmp_path / "c.yaml"
     p.write_text(yaml.safe_dump(dict(base, backend={"name": "varmax"})))

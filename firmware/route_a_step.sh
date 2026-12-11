@@ -2,7 +2,7 @@
 # Saved from the 2026-11-26 session. One route-A step: refuse unless the worker has the original file,
 # wait for ReadyState, run the variant, re-check the file, wait, then run the original-firmware health check.
 # usage: step.sh <variant> <manifest> <repeats>
-cd ~/Desktop/bitstream-mapping-claude
+cd "$(dirname "$0")/.."   # repo root
 S=C47D0549D1C3DCA2
 wait_ready() {
   # authoritative: the board's row in the iCEFARM database must say "available" (and stay so for 3 s)
@@ -23,4 +23,4 @@ ICEFARM_SERIAL=$S REPEATS=$3 python3 firmware/route_a.py run $1 -- $2 2>&1 | gre
 python3 firmware/route_a.py status | grep -q "ORIGINAL" || { echo "ALERT: container file not original after run"; exit 1; }
 wait_ready || exit 1
 echo "== health check"
-ICEFARM_SERIAL=$S REPEATS=1 .venv312/bin/python pulse_run.py build/fwtest/recovered.json 2>&1 | grep -E "PASS|FAIL|passed|Exception"
+ICEFARM_SERIAL=$S REPEATS=1 .venv312/bin/python legacy/pulse_run.py build/fwtest/recovered.json 2>&1 | grep -E "PASS|FAIL|passed|Exception"

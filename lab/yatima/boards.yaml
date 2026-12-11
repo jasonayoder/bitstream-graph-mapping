@@ -1,0 +1,13 @@
+# The pico2-ice boards on yatima (RP2350B + iCE40UP5K-SG48, tinyVision.ai), all in the iCEFARM worker.
+# Configs and tools may name a board by its LETTER (e.g. boards.serials: [I]); bgm resolves it with this file
+# (override the file with the environment variable BGM_BOARDS=<path>). Keep this the ONLY place serials are listed.
+boards:
+  A: {serial: C47D0549D1C3DCA2, notes: "legacy run r2c (Thompson cell, clocked) until 2026-12-02; earmarked for a second analog wiring (docs/history/09 §11.1)"}
+  B: {serial: EFB54F1CAC02552B, notes: "legacy run r2n (Thompson cell, clockless) until 2026-12-02"}
+  C: {serial: 0DD72323B12CBB01, notes: "runs free oscillators ~4x slower and noisier than the others (cause unknown): avoid for timing-sensitive runs"}
+  D: {serial: 776AD2A4E188A95A, notes: "legacy run d8a (digital delay line) until 2026-12-02"}
+  E: {serial: 34F650D6EEA51406, notes: ""}
+  F: {serial: 800CE6BD9F87C6F5, notes: ""}
+  G: {serial: B6E59229BFBEB098, notes: ""}
+  H: {serial: BD034A15C6F8EA5C, notes: ""}
+  I: {serial: 28D025075881B72E, analog: true, notes: "the ONLY analog-wired board (added 2026-12-05): J3 header soldered, wire J3-9 (ICE_27) -> J3-19 (ADC1); no RC integrator. Used for VarMax, pulse-count and the oscillation MAP-Elites runs"}

@@ -7,6 +7,6 @@ task: {name: varmax, params: {seg_us: 200000, settle_us: 100000, vdec: 25}}
 clocked: false
 algorithm: {name: microbial, params: {pop: 32, radius: 2, infection: 0.5, flips: 2.0}}
 backend: {name: tone, params: {workers: 2}}
-boards: {serials: [28D025075881B72E], strategy: pool}
+boards: {serials: [I], strategy: pool}
 budget: {wall_hours: 3}
 validate_every: 25

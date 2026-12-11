@@ -1,0 +1,24 @@
+# iCEFARM worker images on yatima (overlay chain)
+
+Each folder is one overlay on the previous worker image: a Dockerfile, the state parser(s) copied into the image, the
+firmware UF2 the state flashes, a compose override that selects the image, and an `APPLY.md` with the checks that were
+run, the apply command and the rollback. Images are local only (`docker images bmc/icefarm`); rebuild from these folders.
+
+| Image | Folder | What it adds | State |
+|---|---|---|---|
+| `bmc/icefarm:v2-tone5-stream2-tone2-tone3` | [`icefarm_tone3/`](icefarm_tone3/APPLY.md) | tone3 firmware: tone2 + `temp0=`/`temp1=` (contaminated, not recorded) | **applied 2026-12-09** |
+| `bmc/icefarm:v2-tone5-stream2-tone2` | [`icefarm_tone2/`](icefarm_tone2/APPLY.md) | tone2 firmware: `tonesrc=none` (input-free), per-segment ADC1 variance | rollback 1 |
+| `bmc/icefarm:v2-tone5-stream2` | [`icefarm_stream2/`](icefarm_stream2/APPLY.md) | stream2 firmware: multi-output `outs=` | rollback 2 |
+| `bmc/icefarm:v2-tone5-stream1` | [`icefarm_pulsecount_v2/`](icefarm_pulsecount_v2/APPLY.md) (`compose.override.stream.yml`) | `stream` state (digital tasks) | rollback 3 |
+| `bmc/icefarm:v2-tone5` … `v2`, `rollback-*` | [`icefarm_pulsecount_v2/`](icefarm_pulsecount_v2/APPLY.md) | `pulsecount_v2` (route B) and the `tone` state (Thompson task, dithering) | older rollbacks |
+| `evolvablehardware/icefarm:all` (0.1.16) | — | upstream: `pulsecount`, `variance`, default firmware | base |
+
+Apply / roll back (from the repository root; dry run first, no reservations active, stop experiments):
+```bash
+C="docker compose -p icefarm -f $HOME/Desktop/claude-swarm-icefarm/iCEFARM/docker/compose.yml -f lab/yatima/icefarm/<folder>/<override>.yml"
+$C up -d --no-deps --no-build --pull never --dry-run worker    # then without --dry-run
+```
+Afterwards: 9 `ReadyState` lines, 9 `available`, health check on every board, and update `ICEFARM_OVERRIDE` in
+`../icefarm_up.sh` plus the stack table in `../README.md`.
+`*.orig` / `*.tone5` files and `pulse_count_v2_s3_BROKEN.uf2` are kept on purpose: they document earlier steps of the
+chain (see that folder's `APPLY.md`). Paths inside the `APPLY.md` files predate the move from `patches/` (2026-12-11).

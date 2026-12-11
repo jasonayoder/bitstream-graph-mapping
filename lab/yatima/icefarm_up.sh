@@ -1,21 +1,22 @@
 #!/bin/bash
-# Bring the iCEFARM stack back up after a reboot (docs/guide/icefarm-startup.md).
-#   tools/icefarm_up.sh                 status + plan only (changes nothing)
-#   tools/icefarm_up.sh --go            start the EXISTING containers in order: db -> control -> worker
+# Bring the iCEFARM stack back up after a reboot (lab/yatima/icefarm-startup.md).
+#   lab/yatima/icefarm_up.sh                 status + plan only (changes nothing)
+#   lab/yatima/icefarm_up.sh --go            start the EXISTING containers in order: db -> control -> worker
 #                                       (exactly the configuration that ran before; nothing is recreated)
-#   tools/icefarm_up.sh --go --health   ... then run the board health check on all 8 boards
-#   tools/icefarm_up.sh --compose       fallback when the containers no longer exist: Compose dry run
-#   tools/icefarm_up.sh --compose --go  ... and really run `compose up` (project icefarm + the applied override)
+#   lab/yatima/icefarm_up.sh --go --health   ... then run the board health check on all boards
+#   lab/yatima/icefarm_up.sh --compose       fallback when the containers no longer exist: Compose dry run
+#   lab/yatima/icefarm_up.sh --compose --go  ... and really run `compose up` (project icefarm + the applied override)
 # Without the override, Compose would recreate the worker from the upstream image (no tone/stream states) and
-# re-flash all 8 boards. Never pass --build or --pull.
+# re-flash all boards. Never pass --build or --pull.
 set -u
 ICEFARM_DIR=${ICEFARM_DIR:-$HOME/Desktop/claude-swarm-icefarm/iCEFARM/docker}
-REPO=$(cd "$(dirname "$0")/.." && pwd)
-# The applied worker image is defined by this override (keep in sync with docs/guide/icefarm-startup.md):
-ICEFARM_OVERRIDE=${ICEFARM_OVERRIDE:-$REPO/patches/icefarm_tone2/compose.override.tone2.yml}
+REPO=$(cd "$(dirname "$0")/../.." && pwd)
+LAB=$(cd "$(dirname "$0")" && pwd)
+# The applied worker image is defined by this override (keep in sync with lab/yatima/README.md and icefarm/README.md):
+ICEFARM_OVERRIDE=${ICEFARM_OVERRIDE:-$LAB/icefarm/icefarm_tone3/compose.override.tone3.yml}
 C="docker compose -p icefarm -f $ICEFARM_DIR/compose.yml -f $ICEFARM_OVERRIDE"
-SERIALS="C47D0549D1C3DCA2 EFB54F1CAC02552B 0DD72323B12CBB01 776AD2A4E188A95A 34F650D6EEA51406 800CE6BD9F87C6F5 B6E59229BFBEB098 BD034A15C6F8EA5C 28D025075881B72E"
-NB=$(echo $SERIALS | wc -w)   # boards expected (9 since 2026-12-05: board I, analog-wired)
+SERIALS=$(grep -o "serial: [0-9A-F]*" "$LAB/boards.yaml" | awk '{print $2}' | xargs)   # from boards.yaml (the only list)
+NB=$(echo $SERIALS | wc -w)   # boards expected
 MODE=start; GO=0; HEALTH=0
 for a in "$@"; do case $a in --go) GO=1;; --health) HEALTH=1;; --compose) MODE=compose;; *) echo "unknown option $a"; exit 2;; esac; done
 

@@ -79,7 +79,7 @@ BASE = {
     "backend": {"name": "tone", "params": {}},
     "budget": {"generations": 2},
     "clocked": False,
-    "boards": {"serials": ["X"]},
+    "boards": {"serials": ["0000000000000000"]},
 }
 
 
