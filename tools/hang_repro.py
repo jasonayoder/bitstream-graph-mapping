@@ -1,0 +1,242 @@
+#!/usr/bin/env python3
+"""Reproduce the tone3 firmware hang (journal 27, phase 1) with the UNCHANGED system. No AI agent involved.
+
+  .venv312/bin/python tools/hang_repro.py exact  <qd run dir> <board> --out runs/hang_repro_x
+  .venv312/bin/python tools/hang_repro.py replay <qd run dir> <board> --out runs/hang_repro_x --rounds 30
+  .venv312/bin/python tools/hang_repro.py soak   <qd run dir> <board> --out runs/hang_repro_x --rounds 100
+  .venv312/bin/python tools/hang_repro.py report  runs/hang_repro_x
+
+exact   re-sends the validation batches that hung, in their original composition and order (16 elites with rank 253 at
+        position 14; then ranks 389-392), with the held-out stimulus (100 ms lead + 10 x 500 ms windows).
+replay  each round sends, one bitstream per evaluation and in a random order: the two hang genomes (ranks 253, 391), a
+        validated mostly-high control (duty > 0.99), a steady ~10 MHz control and constant 0 / constant 1.
+soak    tests the "lost ready line" hypothesis (journal 27): constant 0 only (no glitchy circuit), alternating a stimulus
+        with a LONG result line (lead + 50 x 20 ms windows: ~3 kB) and one with a SHORT line (lead + 1 x 1 s); if the
+        race between the result line and the firmware's non-blocking "Waiting for bitstream transfer" write causes the
+        hang, the long-line variant hangs and the genome does not matter.
+Every evaluation has a timeout (--timeout, default 60 s). A timeout counts as a HANG; recovery: end the reservation,
+wait for the board, restart the worker if it stays `flashing_default` (re-flashes all boards), health check on every
+board of the lab; the session stops after --max-hangs hangs or any failed health check. Everything is written to
+<out>/events.jsonl as it happens (resumable: rerun the same command)."""
+
+import argparse
+import json
+import os
+import random
+import signal
+import subprocess
+import sys
+import time
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "tools"))
+DB = ["docker", "exec", "icefarm-db-1", "psql", "-U", "postgres", "-p", "5433", "-At", "-c"]
+
+
+class Hang(Exception):
+    pass
+
+
+def _alarm(*_):
+    raise Hang
+
+
+def sh(cmd, timeout=600):
+    return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+
+
+def status(serial):
+    return sh(DB + [f"select device_status from device where id='{serial}'"]).stdout.strip()
+
+
+def n_available():
+    return int(sh(DB + ["select count(*) from device where device_status='available'"]).stdout.strip() or 0)
+
+
+def health(name):
+    r = sh([os.path.join(ROOT, "firmware", "health_check_serial.sh"), name])
+    return "1/1 evaluations passed" in r.stdout
+
+
+WORKER_DIAG = r"""for t in /proc/1/task/*; do
+  sc=$(cat $t/syscall 2>/dev/null); set -- $sc; fd=""
+  if [ -n "$2" ]; then fd=$(readlink /proc/1/fd/$(printf %d $2) 2>/dev/null); fi
+  echo "TASK $(basename $t) wchan=$(cat $t/wchan) syscall=$1 fdtarget=$fd"
+  case "$fd" in /dev/ttyACM*) cat $t/stack;; esac
+done"""
+
+
+def worker_diag(serial):
+    """Kernel-level state of every worker thread at the moment of a hang: a thread blocked in write() on the board's
+    tty = the firmware stopped accepting the bitstream; no such thread (all in futex/poll) = the worker is waiting for a
+    line it never got (e.g. the firmware's 'Waiting for bitstream transfer')."""
+    d = sh(["docker", "exec", "icefarm-worker-1", "sh", "-c", WORKER_DIAG], timeout=60).stdout
+    tty = [x for x in d.splitlines() if "ttyACM" in x or x.startswith("[<")]
+    tail = sh(["docker", "logs", "--since", "10m", "icefarm-worker-1"], timeout=60)
+    lines = [x for x in (tail.stdout + tail.stderr).splitlines() if serial in x][-12:]
+    return {"threads_on_tty": tty, "worker_log_tail": lines}
+
+
+def recover(serial, log):
+    """After a hang: wait for the board; restart the worker if it stays stuck; health-check every board."""
+    from bgm.config.lab import load_boards
+
+    for _ in range(12):
+        if status(serial) == "available":
+            log({"event": "recovered_by_itself"})
+            break
+        time.sleep(5)
+    else:
+        n = len(load_boards())
+        t0 = time.time()
+        sh(["docker", "restart", "icefarm-worker-1"], timeout=120)
+        for _ in range(60):
+            if n_available() >= n:
+                break
+            time.sleep(5)
+        log({"event": "worker_restart", "seconds": round(time.time() - t0, 1), "available": n_available(), "expected": n})
+    hc = {k: health(k) for k in sorted(load_boards())}
+    log({"event": "health", "result": hc})
+    return all(hc.values())
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("cmd", choices=["exact", "replay", "soak", "report"])
+    ap.add_argument("run", nargs="?")
+    ap.add_argument("board", nargs="?")
+    ap.add_argument("--out", default=None)
+    ap.add_argument("--rounds", type=int, default=30)
+    ap.add_argument("--timeout", type=int, default=60)
+    ap.add_argument("--max-hangs", type=int, default=5)
+    ap.add_argument("--seed", type=int, default=1)
+    a = ap.parse_args()
+    if a.cmd == "report":
+        return report(a.run)
+    os.makedirs(a.out, exist_ok=True)
+    from plot_qd_archive import load_elites
+
+    from bgm.backends import get_backend
+    from bgm.config import load_config
+    from bgm.config.lab import resolve_serial
+    from bgm.modes import get_mode
+    from bgm.recorder import genome_hex
+    from bgm.tasks import get_task
+
+    serial = resolve_serial(a.board)
+    cfg = load_config(os.path.join(a.run, "config.yaml"))
+    m = get_mode(cfg.mode.name, **cfg.mode.params)
+    task = get_task(cfg.task.name, **cfg.task.params)
+    stim = task.stimulus("heldout", cfg.seed)
+    _, el = load_elites(a.run)
+    el = sorted(el, key=lambda e: -e["objective"])
+    for r in (253, 391):  # the ranking must match the one the validation used
+        saved = json.load(open(os.path.join(ROOT, "results", "2026-12-10_qd_oscillation_boardI", f"hang_elite_rank{r}.json")))
+        assert genome_hex(el[r]["genome"]) == saved["genome"], f"rank {r} does not match the saved hang genome"
+    G = {f"rank{r}": el[r]["genome"] for r in range(len(el))}
+    G["const0"], G["const1"] = m.constant_genome(0), m.constant_genome(1)
+
+    from bgm.tasks.pulsecount import PulseCountStimulus
+
+    STIM = {"heldout": stim, "long50x20ms": PulseCountStimulus(lead_us=100_000, window_us=20_000, windows=50),
+            "short1x1s": PulseCountStimulus(lead_us=100_000, window_us=1_000_000, windows=1)}
+    if a.cmd == "soak":
+        plan = [[("const0", v)] for _ in range(a.rounds) for v in ("long50x20ms", "short1x1s")]
+    elif a.cmd == "exact":
+        plan = [[(f"rank{r}", "heldout") for r in range(240, 256)], [(f"rank{r}", "heldout") for r in (389, 390, 391, 392)]]
+    else:
+        val = {o["rank"]: o for o in json.load(open(os.path.join(a.run, "validated.json")))["elites"]}
+        hi = next(r for r in sorted(val) if val[r]["alive"] and val[r]["f_new_hz"] < 1e5 and val[r]["consistency"] > 0.05)
+        tenm = min((r for r in val if val[r]["alive"] and val[r]["spread"] < 0.01),
+                   key=lambda r: abs(val[r]["f_new_hz"] - 1e7))
+        conds = ["rank253", "rank391", f"rank{hi}", f"rank{tenm}", "const0", "const1"]
+        rnd = random.Random(a.seed)
+        plan = []
+        for _ in range(a.rounds):
+            order = list(conds)
+            rnd.shuffle(order)
+            plan += [[(c, "heldout")] for c in order]
+
+    ev_path = os.path.join(a.out, "events.jsonl")
+    done = sum(1 for x in open(ev_path) if json.loads(x).get("event") == "eval") if os.path.exists(ev_path) else 0
+    hangs = sum(1 for x in open(ev_path) if json.loads(x).get("status") == "HANG") if os.path.exists(ev_path) else 0
+
+    def log(rec):
+        rec = {"t": time.time(), **rec}
+        with open(ev_path, "a") as f:
+            f.write(json.dumps(rec) + "\n")
+        print(json.dumps(rec)[:200], flush=True)
+
+    flat = [(bi, name) for bi, batch in enumerate(plan) for name in batch]
+    log({"event": "session", "cmd": a.cmd, "board": a.board, "serial": serial, "evaluations": len(flat), "resume_at": done,
+         "timeout_s": a.timeout})
+    signal.signal(signal.SIGALRM, _alarm)
+    assert sh([os.path.join(ROOT, "tools", "hw_guard.sh")]).returncode == 0, "hw_guard"
+    assert health(a.board), "health check failed before the session"
+    be = get_backend("tone", mode=m, serials=[serial], clocked=False, health_check=False, workers=1)
+    i = done
+    try:
+        while i < len(flat):
+            bi = flat[i][0]
+            batch = [n for b, n in flat[i:] if b == bi]  # the rest of this batch, sent as ONE evaluate call
+            st = STIM[batch[0][1]]
+            t0 = time.time()
+            signal.alarm(a.timeout + 15 * (len(batch) - 1))
+            try:
+                evs = be.evaluate([G[n] for n, _ in batch], st)
+                signal.alarm(0)
+            except Hang:
+                signal.alarm(0)
+                hangs += 1
+                log({"event": "eval", "batch": bi, "names": [n for n, _ in batch], "stim": batch[0][1], "status": "HANG",
+                     "seconds": round(time.time() - t0, 1), "board_status": status(serial)})
+                log({"event": "diag", **worker_diag(serial)})
+                i += len(batch)  # the whole batch counts as sent (which one hung: worker log, see report)
+                try:
+                    signal.alarm(30)
+                    be.close()
+                except Hang:
+                    log({"event": "close_timeout"})
+                finally:
+                    signal.alarm(0)
+                if hangs >= a.max_hangs or not recover(serial, log):
+                    log({"event": "stop", "reason": "max hangs" if hangs >= a.max_hangs else "health check failed"})
+                    return
+                be = get_backend("tone", mode=m, serials=[serial], clocked=False, health_check=False, workers=1)
+                continue
+            dt = round(time.time() - t0, 1)
+            for (n, v), e in zip(batch, evs):
+                sc = task.heldout_evaluation(st, e)
+                log({"event": "eval", "batch": bi, "names": [n], "stim": v, "status": "ok", "seconds": dt,
+                     "f_mean_hz": sc.metrics["f_mean_hz"], "spread": sc.metrics["spread"], "alive": sc.metrics["alive"],
+                     "duty": sum(s["high_us"] for s in e.info["segments"][1:]) / sum(s["dur_us"] for s in e.info["segments"][1:])})
+            i += len(batch)
+    finally:
+        try:
+            signal.alarm(30)
+            be.close()
+        except Exception:
+            pass
+        finally:
+            signal.alarm(0)
+    log({"event": "end", "hangs": hangs, "health_after": health(a.board)})
+
+
+def report(out):
+    ev = [json.loads(x) for x in open(os.path.join(out, "events.jsonl"))]
+    per = {}
+    for e in ev:
+        if e.get("event") == "eval":
+            for n in e["names"]:
+                d = per.setdefault(f"{n}/{e.get('stim', 'heldout')}", {"ok": 0, "hang_batches": 0})
+                d["ok" if e["status"] == "ok" else "hang_batches"] += 1
+    print("condition: ok / in a batch that hung")
+    for n, d in sorted(per.items()):
+        print(f"  {n:24s} {d['ok']:4d} / {d['hang_batches']}")
+    for e in ev:
+        if e.get("event") in ("worker_restart", "recovered_by_itself", "stop", "end", "health") or e.get("status") == "HANG":
+            print(" ", {k: v for k, v in e.items() if k != "t"})
+
+
+if __name__ == "__main__":
+    sys.exit(main())

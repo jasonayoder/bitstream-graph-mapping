@@ -87,3 +87,24 @@ Steps marked **(hw)** use boards and need the user's go-ahead; **(image)** steps
 
 Estimated effort: phase 0 ~1 h; phase 1 ~1–2 h of board time (+1 h soak if needed); phase 2 an image apply + a rerun;
 phase 3 ~half a day; phase 4 depends on the cause (verification as defined in phase 1).
+
+## Progress (2026-12-11)
+- **Worker log, re-read:** in every hang the board's last worker line is `uploading bitstream …` with no `waiting for result`
+  after it — the worker never finished `_writeBitstream()`: it was blocked either in `Reader.waitUntilReady()` (waiting for
+  the firmware's `Waiting for bitstream transfer` line) or in the serial `write()` (firmware not reading). So the bitstream
+  logged at the hang (ranks 253, 391) was never loaded; the circuit on the FPGA at that moment was the previous one.
+- **Firmware review (O1):** after each result (written with the blocking `cdc_write_all`), `IDLE`, `USB Connected :)` and
+  `Waiting for bitstream transfer` are written with non-blocking `tud_cdc_n_write_str` into a 512-byte TX FIFO; whatever does
+  not fit is silently dropped. A lost or truncated `Waiting …` line would leave the worker waiting forever (H7, new: a
+  ready-line race). Not yet shown to happen.
+- **R0 exact replay** (`tools/hang_repro.py exact`, `runs/hang_repro_exact`): the two hung batches re-sent as they were —
+  20/20 ok, no hang.
+- **Soak, constant 0** (`runs/hang_repro_soak`): 100 evaluations with a ~3 kB result line (50 × 20 ms) and 100 with a short
+  one (1 × 1 s) — 200/200 ok. Caveat: the residue left in the TX FIFO after `cdc_write_all` is ≤ 512 bytes whatever the
+  line length, so this did not stress H7 as intended; it does show that a quiet circuit + long lines is not enough.
+- So far: 0 hangs in 420 evaluations after the fix of nothing (baseline ~3 in ~650 long evaluations of glitchy circuits) —
+  consistent with a rare event (P(0 | rate 0.46 %) ≈ 0.4 for the 220 long ones), not yet reproduced.
+- **Running:** R1 replay, 100 rounds × 6 conditions (the two hang genomes, a glitchy control, a steady 10 MHz control,
+  constant 0/1), 600 held-out evaluations (~85 min). On a hang the tool now records the kernel state of every worker thread
+  (a thread blocked in `write()` on the board's tty vs. all threads waiting) — which separates "firmware stopped reading"
+  from "ready line lost" without changing any code under test.
