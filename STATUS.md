@@ -9,6 +9,8 @@ The old checklist is archived (read-only) in [`docs/history/TODO_ARCHIVE_2026-12
   (tone3 firmware). Host RAM fault fixed 2026-12-07 (bad module removed, 15 GB, `memchk 12` = 0). Board I is the only
   analog-wired board. Details: [lab/yatima](lab/yatima/README.md).
 - **Running:** re-validation of the 591 elites of the oscillation MAP-Elites run (`tools/validate_archive.py`, board I).
+  Elite rank 253 (~1 kHz, 4-node cone) hung the tone3 firmware (board stuck in `flashing_default`,
+  fixed by restarting the worker); it is skipped, its genome kept in `results/2026-12-10_qd_oscillation_boardI/`.
 - **Legacy:** runs r2c / r2n / d8a are retired (2026-12-11); the research code moved to [`legacy/`](legacy/README.md).
 - **Die temperature is not recorded** (the sensor reading is contaminated by FPGA activity; docs/guide/operations.md).
 
@@ -26,7 +28,8 @@ The old checklist is archived (read-only) in [`docs/history/TODO_ARCHIVE_2026-12
 **Next**
 - Finish the archive validation; plot the validated archive; pulse-count run at 1 MHz seeded from the nearest elite
   (stepping stones: 10 → 5 → 2 → 1 MHz).
-- Repository clean-up (this reorganisation): examples, README, lab folder — then reproduce one legacy result with bgm (M8).
+- Reproduce one legacy result with bgm (the rest of M8; the repository reorganisation was done 2026-12-11).
+- Find out why some slow, erratic oscillators hang the tone3 firmware (rank-253 genome kept); a firmware watchdog/timeout fix.
 - Presentations (`presentations/`): rework and extend (user guidance to come).
 
 **Soon**
