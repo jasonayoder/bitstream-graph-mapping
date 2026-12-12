@@ -225,3 +225,23 @@ fabric layout, compiler path to the bitstream; (3) what has been solidly verifie
 equivalence, references, regression stages); (4) how the graph layer makes many indirect encodings possible. You edit the
 outline, then give permission to generate slides; afterwards the old decks move to legacy.
 **Why:** several generated decks overlap and contradict; one deck should tell the story correctly.
+
+### Item 10 — Learning section `docs/learn/` (educational explanations and figures) — `approved 2026-12-12`, scheduled after items 5 and 8
+**Origin:** the user's review of item 1 (2026-12-12): "have a bit more educational explanation and visualization for the
+various parameters that students might not know about … a special place for that to live and then link to it from
+places like this … Fabric modes … could have figures that give a visual depiction, the algorithms could have pseudo
+code and link to papers". My brainstorm was accepted ("New item 10 is spot on").
+**What:** a "Concepts" section, one page per concept with the same layout — the idea in plain words, a figure, a tiny
+worked example, where it appears in bgm (config keys, code), further reading — and a reading path for new students;
+reference pages (configs/README.md, …) link to it. Figures generated from the code (so they stay true), alt text and
+captions on every figure, text never relies on the figure alone, colour-blind-safe palettes, hover definitions from
+the shared glossary (item 8). Topics: hardware basics, fabric modes, encoding ideas (pin gene, Gray code, clocked vs
+clockless, settling), tasks as timing diagrams, fitness ideas, algorithms with pseudocode and papers, behaviour space,
+the measurement path, the evolvable-hardware background.
+**User answers (2026-12-12):** "1 yes" (a new item 10); "2 yes, that is a good start, I should review a couple before
+unleashing you to do the rest" → first a few pages (fabric modes, algorithms with pseudocode, measurement path) for
+review, then the rest; "3 save the interactives it for later, call it item 11".
+
+### Item 11 — Small interactive demos for students — `placeholder`; the user will give guidelines
+"save the interactives it for later, call it item 11, I will give you guidelines when we get there" / "I will give
+guidance on small interactive demos for students as well."
