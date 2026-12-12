@@ -1,14 +1,21 @@
-"""pyribs quality-diversity algorithms on bit-string genomes (decision 11; connector of docs/history/18).
+"""Quality-diversity algorithms on bit-string genomes, built on pyribs (decision 11 in
+docs/decisions/0001-bgm-v1.md).
 
-pyribs provides archives and the ask/tell scheduler; DEAP provides the bit operators (``DeapBitEmitter``).
+Instead of one best circuit, a quality-diversity (QD) run keeps an *archive* of good circuits that behave
+differently, indexed by behaviour descriptors (``bgm.descriptors``): one axis per descriptor. pyribs provides the
+archives and the ask/tell scheduler; DEAP provides the bit operators (``DeapBitEmitter`` makes new genomes from
+archive members).
 
-- ``map_elites``: GridArchive over the configured descriptors.
-- ``cma_mae``: soft archive (``learning_rate`` < 1, ``threshold_min``) driving selection + a plain result archive.
-  (The CMA part is replaced by bit-flip emitters, as genomes are binary.)
-- ``novelty``: ProximityArchive (novelty search; ``local_competition`` for NSLC).
-- ``dns``: DNSArchive (Dominated Novelty Search, fixed capacity).
-Pinned: ribs==0.12.2.
-"""
+- ``map_elites``: a grid archive (one cell per combination of descriptor bins); a genome enters if its cell is empty
+  or it beats the occupant.
+- ``cma_mae``: a *soft* grid archive whose acceptance threshold drifts towards the best objective seen in each cell
+  (``learning_rate`` < 1, starting at ``threshold_min``), plus a normal result archive. (The CMA part of CMA-MAE is
+  replaced by bit-flip emitters, because genomes are binary.)
+- ``novelty``: novelty search with a proximity archive (``local_competition`` for novelty search with local
+  competition).
+- ``dns``: dominated novelty search with a fixed-capacity archive.
+
+Pinned: ribs==0.12.2 (archive behaviour differs between versions)."""
 
 from __future__ import annotations
 
@@ -31,6 +38,8 @@ class DeapBitEmitter(EmitterBase):
     def __init__(
         self, archive, *, batch_size=32, flips=2.0, cxpb=0.5, crossover="one_point", initial_genomes=None, seed=None
     ):
+        """Check and store the operator settings; ``initial_genomes`` (k × n_bits array of 0/1) are emitted first,
+        before any random genomes."""
         n = archive.solution_dim
         super().__init__(
             archive,
@@ -61,9 +70,13 @@ class DeapBitEmitter(EmitterBase):
 
     @property
     def batch_size(self):
+        """Genomes per ``ask`` (required by pyribs)."""
         return self._batch_size
 
     def ask(self):
+        """A batch of new genomes: first the warm-start genomes (filled up with random genomes or archive mutants),
+        then — while the archive is empty — random genomes, then offspring of archive members (crossover with
+        probability ``cxpb``, bit-flip mutation)."""
         with self._rand as R:
             if self._initial is not None and self._ip < len(self._initial):  # warm-start pool, batch by batch
                 k = min(len(self._initial) - self._ip, self._batch_size)
@@ -101,6 +114,8 @@ class DeapBitEmitter(EmitterBase):
         return out
 
     def tell(self, solution, objective, measures, add_info, **fields):
+        """Count how many genomes of the batch created a new archive cell or improved one (for statistics only; the
+        archive itself is updated by the scheduler)."""
         st = np.asarray(add_info.get("status", np.zeros(len(objective))))
         self.stats["told"] += len(st)
         self.stats["new"] += int((st == 2).sum())
@@ -108,12 +123,16 @@ class DeapBitEmitter(EmitterBase):
 
 
 def _kw(dtype=True):
+    """The data types pyribs archives should use: 0/1 genomes as int8 (compact), objectives and measures as float64."""
     return (
         {"solution_dtype": GENOME_DTYPE, "objective_dtype": np.float64, "measures_dtype": np.float64} if dtype else {}
     )
 
 
 class _QD(Algorithm):
+    """Common base of the quality-diversity algorithms: builds the archive(s) (``_archives``, per algorithm), one or
+    more ``DeapBitEmitter``s and a pyribs scheduler, and maps ask/tell onto it."""
+
     uses_measures = True
 
     def __init__(
@@ -129,6 +148,9 @@ class _QD(Algorithm):
         cxpb=0.3,
         crossover="one_point",
     ):
+        """``measure_ranges``: the range of each descriptor axis (from the descriptors, or the config);
+        ``batch_size``, ``emitters``, ``flips``, ``cxpb``, ``crossover``: the emitter settings. The warm-start
+        genomes go to the first emitter."""
         super().__init__(n_bits, seed, initial)
         self.measure_ranges = [tuple(map(float, r)) for r in measure_ranges]
         archive, result = self._archives(seed)
@@ -148,21 +170,27 @@ class _QD(Algorithm):
         self.scheduler = Scheduler(archive, ems, result_archive=result, add_mode="batch")
 
     def _archives(self, seed):
+        """Build (archive used for selection, result archive or None); defined by each algorithm."""
         raise NotImplementedError
 
     @property
     def archive(self):
+        """The archive holding the run's results (the result archive if there is a separate one)."""
         return self.scheduler.result_archive
 
     def ask(self):
+        """The next batch of genomes from the scheduler's emitters."""
         return self.scheduler.ask().astype(int).tolist()
 
     def _tell(self, genomes, fit, measures):
+        """Pass objectives and descriptor values to the scheduler, which inserts them into the archive(s)."""
         if measures is None:
             raise ValueError(f"{self.name} needs descriptors (measures)")
         self.scheduler.tell(np.asarray(fit, dtype=float), np.asarray(measures, dtype=float))
 
     def stats(self):
+        """Base statistics plus archive figures: number of elites, QD score (sum of objectives in the archive), best
+        objective and, for grid archives, coverage."""
         a = self.archive
         s = a.stats
         out = {
@@ -176,6 +204,7 @@ class _QD(Algorithm):
         return out
 
     def elites(self) -> list[dict]:
+        """Every archive member as {genome, objective, measures} (for analysis after a run)."""
         d = self.archive.data()
         return [
             {
@@ -189,13 +218,18 @@ class _QD(Algorithm):
 
 @register_algorithm("map_elites")
 class MapElites(_QD):
+    """MAP-Elites: a grid archive with ``dims`` cells per descriptor axis."""
+
     def __init__(self, n_bits, seed=0, initial=None, *, measure_ranges, dims=(10, 10), threshold_min=None, **kw):
+        """``dims``: cells per axis (e.g. [46, 16]); ``threshold_min``: minimum objective to enter the archive (e.g.
+        0.0 keeps dead circuits with objective -1 out)."""
         self.dims, self.tmin = list(dims), threshold_min
         super().__init__(n_bits, seed, initial, measure_ranges=measure_ranges, **kw)
 
     def _archives(self, seed):
         # threshold_min needs a learning rate in pyribs; learning_rate = 1 is exactly MAP-Elites
         # (an objective <= threshold_min is never inserted)
+        """One grid archive (no separate result archive)."""
         extra = {} if self.tmin is None else {"threshold_min": float(self.tmin), "learning_rate": 1.0}
         a = GridArchive(
             solution_dim=self.n_bits, dims=self.dims, ranges=self.measure_ranges, seed=seed, **extra, **_kw()
@@ -205,6 +239,8 @@ class MapElites(_QD):
 
 @register_algorithm("cma_mae")
 class CmaMae(_QD):
+    """CMA-MAE with bit-flip emitters: a soft grid archive for selection and a plain grid archive for the results."""
+
     def __init__(
         self,
         n_bits,
@@ -217,10 +253,14 @@ class CmaMae(_QD):
         threshold_min=0.0,
         **kw,
     ):
+        """``dims``: cells per axis; ``learning_rate``: how fast a cell's threshold follows its best objective;
+        ``threshold_min``: the starting threshold."""
         self.dims, self.lr, self.tmin = list(dims), learning_rate, threshold_min
         super().__init__(n_bits, seed, initial, measure_ranges=measure_ranges, **kw)
 
     def _archives(self, seed):
+        """The soft archive (annealed thresholds) used for selection, and a normal grid archive collecting the
+        results."""
         soft = GridArchive(
             solution_dim=self.n_bits,
             dims=self.dims,
@@ -238,6 +278,9 @@ class CmaMae(_QD):
 
 @register_algorithm("novelty")
 class Novelty(_QD):
+    """Novelty search: an unstructured archive that accepts genomes whose behaviour is far enough from their nearest
+    neighbours."""
+
     def __init__(
         self,
         n_bits,
@@ -250,10 +293,13 @@ class Novelty(_QD):
         local_competition=False,
         **kw,
     ):
+        """``k_neighbors``: neighbours used to measure novelty; ``novelty_threshold``: minimum novelty to enter;
+        ``local_competition``: also compare objectives among neighbours."""
         self.k, self.thr, self.lc = k_neighbors, novelty_threshold, local_competition
         super().__init__(n_bits, seed, initial, measure_ranges=measure_ranges, **kw)
 
     def _archives(self, seed):
+        """One proximity archive."""
         a = ProximityArchive(
             solution_dim=self.n_bits,
             measure_dim=len(self.measure_ranges),
@@ -268,11 +314,16 @@ class Novelty(_QD):
 
 @register_algorithm("dns")
 class DNS(_QD):
+    """Dominated novelty search: a fixed-size archive that keeps the solutions that are both good and different from
+    better ones."""
+
     def __init__(self, n_bits, seed=0, initial=None, *, measure_ranges, capacity=256, k_neighbors=3, **kw):
+        """``capacity``: archive size; ``k_neighbors``: neighbours compared."""
         self.cap, self.k = capacity, k_neighbors
         super().__init__(n_bits, seed, initial, measure_ranges=measure_ranges, **kw)
 
     def _archives(self, seed):
+        """One DNS archive."""
         a = DNSArchive(
             solution_dim=self.n_bits,
             measure_dim=len(self.measure_ranges),

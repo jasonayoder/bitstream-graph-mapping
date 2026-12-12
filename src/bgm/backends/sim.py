@@ -1,4 +1,9 @@
-"""Simulation backend: the Step() model of each genome's phenotype (no hardware)."""
+"""The simulation backend: evaluates genomes in the software model instead of on boards.
+
+Each genome is decoded by the mode into a phenotype and run in the cycle model (``models/fast.py``, or
+``models/step.py`` when per-node traces are needed). Digital tasks get their episode stream; the analog tone task
+is approximated by sampling the tone at ``tone_hz`` clock cycles (a digital approximation — clockless, analog
+behaviour cannot be predicted by a model). With ``workers`` > 1, genomes are simulated in parallel processes."""
 
 from __future__ import annotations
 
@@ -11,6 +16,7 @@ from bgm.tasks.base import concat_inputs
 
 
 def _sim_one(args):
+    """Simulate one genome (runs in a worker process): decode, then the fast model, or the full model with traces."""
     mode, genome, bits, settle, trace, clocked = args
     ph = mode.decode(genome, clocked=clocked)
     if not trace:
@@ -21,6 +27,8 @@ def _sim_one(args):
 
 
 def tone_segments(outs, spans, hz) -> list[dict]:
+    """Turn a simulated output stream into the per-segment measurements the timed-analog-measurement firmware reports
+    (duration, high time, edges), so the tone task scores simulation and hardware alike."""
     segs = []
     for t, start, n in spans:
         o = outs[start : start + n]
@@ -41,10 +49,15 @@ class SimBackend:
     cycles (a digital approximation - clockless circuits cannot be predicted)."""
 
     def __init__(self, mode, settle_iters: int = 20, workers: int = 1, clocked: bool = True, tone_hz: int = 100_000):
+        """``settle_iters``: settle sweeps per cycle for circuits with loops; ``workers``: parallel processes;
+        ``clocked``: registers enabled; ``tone_hz``: sample rate of the tone approximation."""
         self.mode, self.settle, self.workers, self.clocked, self.tone_hz = mode, settle_iters, workers, clocked, tone_hz
         self._pool = ProcessPoolExecutor(workers) if workers > 1 else None
 
     def evaluate(self, genomes, episodes, need_trace: bool = False) -> list[Evaluation]:
+        """Evaluate a batch: tone stimuli are sampled and turned into segments; episodes with a register reset are
+        simulated episode by episode (full model); everything else as one stream (fast model unless traces are
+        needed)."""
         if getattr(episodes, "kind", None) == "tone":
             bits, spans = episodes.bits(self.tone_hz)
             evs = self._run(genomes, bits, False)
@@ -69,11 +82,13 @@ class SimBackend:
         return self._run(genomes, concat_inputs(episodes), need_trace)
 
     def _run(self, genomes, bits, need_trace):
+        """Simulate every genome on one bit stream, in parallel if a process pool exists."""
         jobs = [(self.mode, list(map(int, g)), bits, self.settle, need_trace, self.clocked) for g in genomes]
         if self._pool:
             return list(self._pool.map(_sim_one, jobs, chunksize=max(1, len(jobs) // (4 * self.workers))))
         return [_sim_one(j) for j in jobs]
 
     def close(self):
+        """Shut down the process pool."""
         if self._pool:
             self._pool.shutdown()

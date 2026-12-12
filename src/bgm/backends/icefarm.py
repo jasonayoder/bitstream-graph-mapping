@@ -1,21 +1,31 @@
-"""Hardware backends on iCEFARM (decision 13/14; docs/guide/operations.md rules apply).
+"""The hardware backends: evaluating genomes on real pico2-ice boards through iCEFARM.
 
-``stream`` (digital tasks; firmware state ``stream``: stepped clock, one input bit per cycle, sampled output) and
-``tone`` (analog tone task; firmware state ``tone``). Per batch: extend the reservation (1 h leases), compile every
-genome, **verify every bitstream with S3 + S4** (``bgm.chip.interlock.verify_file``; any refusal stops the run),
-send them with the state's header line, check every result. Boards: ``strategy="pool"`` assigns evaluations round
-robin over the reserved boards (one population); ``per_board`` = one run per board (``bgm run --per-board``).
-Boards are never opened directly; the health check (tools/hardware_checks/health_check_serial.sh) runs at the end of a
-run and after any anomaly, after the reservation has been released.
+Boards are never opened directly; every evaluation goes through iCEFARM (our local board server, lab/yatima/). A
+backend reserves its boards in an iCEFARM *state* named like the firmware it needs — the worker flashes that
+firmware onto each board — and then, for every batch:
+
+1. extends the reservation (iCEFARM leases expire after an hour); 2. compiles every genome to a bitstream file and
+**verifies each one** with the safety rules S3 and S4 (``bgm.chip.interlock.verify_file``: no design may drive
+FPGA pins 26 or 35); one refusal raises ``SafetyError`` and nothing is sent; 3. sends each bitstream with the
+state's header line (the stimulus), round robin over the reserved boards (one population shared by all boards;
+``boards.strategy: per_board`` instead starts one run per board); 4. checks every result line and turns it into an
+``Evaluation``.
+
+At the end of a run, and after any unexpected error, the reservation is released and every board gets the health
+check (tools/hardware_checks/health_check_serial.sh) — the operations rule of docs/guide/operations.md. (Decisions
+13 and 14 in docs/decisions/0001-bgm-v1.md: board pool or one population per board; batch-synchronous scheduling.)
+
+Backends: ``clocked-digital-stream`` (digital tasks: the firmware steps the FPGA clock, one input bit per cycle,
+and samples the output), ``timed-analog-measurement`` (analog tone, frequency and variance tasks: timed segments)
+and ``varmax`` (iCEFARM's own ``variance`` state).
 
 DIE TEMPERATURE IS DELIBERATELY NOT RECORDED (docs/history/25 "CORRECTION"). The RP2350 die-temperature sensor
-shares its ADC supply/reference with the board the FPGA switches on: with an oscillating circuit loaded the reading
-moved by up to 25 C between bitstreams on the same board (constants 27.5 C, a 17 MHz oscillator ~4 C). Such values are
-not a temperature and must never be logged or correlated with behaviour. The firmware still prints ``temp_c=``
-(stream2) / ``temp0=``/``temp1=``
-(tone3) on the result line; this module drops those fields. A valid reading needs the sensor sampled while the FPGA is
-unconfigured or in reset (a firmware change) or an external sensor.
-"""
+shares its ADC supply/reference with the board the FPGA switches on: with an oscillating circuit loaded the
+reading moved by up to 25 C between bitstreams on the same board (constants 27.5 C, a 17 MHz oscillator ~4 C).
+Such values are not a temperature and must never be logged or correlated with behaviour. The firmware still prints
+``temp_c=`` (clocked-digital-stream) / ``temp0=``/``temp1=`` (timed-analog-measurement) on the result line; this
+module drops those fields. A valid reading needs the sensor sampled while the FPGA is unconfigured or in reset (a
+firmware change) or an external sensor."""
 
 from __future__ import annotations
 
@@ -45,6 +55,8 @@ class SafetyError(RuntimeError):
 
 
 def stream_encode(bits) -> str:
+    """Input bits as the hex text the clocked-digital-stream firmware expects: 4 bits per hex digit, first bit in the
+    lowest bit of the first digit."""
     out = []
     for d in range((len(bits) + 3) // 4):
         v = sum(1 << b for b in range(4) if 4 * d + b < len(bits) and bits[4 * d + b])
@@ -53,11 +65,13 @@ def stream_encode(bits) -> str:
 
 
 def stream_decode(hexs: str, n: int) -> list[int]:
+    """The inverse: ``n`` bits from the firmware's hex text."""
     return [(int(hexs[i // 4], 16) >> (i % 4)) & 1 for i in range(n)]
 
 
 def stream_header(bits, hz, outs=None) -> str:
-    """``outs``: FPGA output pins to sample (stream2 firmware); None = pin 27 only (stream and stream2)."""
+    """The header line of a clocked-digital-stream evaluation: clock rate, number of bits, the input bits, and
+    optionally ``outs``, the FPGA output pins to sample (multi-output mode; None = pin 27 only)."""
     if hz not in STREAM_HZ or not 1 <= len(bits) <= STREAM_MAX_N:
         raise ValueError(f"stream: hz in {STREAM_HZ}, 1..{STREAM_MAX_N} bits")
     extra = f" outs={','.join(map(str, outs))}" if outs else ""
@@ -65,32 +79,48 @@ def stream_header(bits, hz, outs=None) -> str:
 
 
 def _make_client(state: str, url: str, name: str, logger):
+    """An iCEFARM batch client for ``state``, extended so that each evaluation carries its own header line in front
+    of the bitstream (iCEFARM's client sends files only). Imported lazily: simulation runs need no iCEFARM client
+    installed."""
     from icefarm.client.lib.BatchClient import BatchClient
     from icefarm.client.lib.BatchClient import Evaluation as IfEval
 
     class _Eval(IfEval):
+        """One iCEFARM evaluation: a bitstream file for one board, with a header line."""
+
         def __init__(self, serials, filepath, header):
+            """Remember the file and the header to send."""
             super().__init__(serials)
             self.filepath, self.header = filepath, header
 
         def _toJson(self):
+            """The request body: header line + bitstream bytes, under the evaluation's id."""
             with open(self.filepath, "rb") as f:
                 return {"files": {self.id: self.header.encode() + f.read()}}
 
     class _Client(BatchClient):
+        """iCEFARM's batch client with bgm's reservation settings."""
+
         def reserve_serials(self, serials):
+            """Reserve exactly these boards in the state (results flushed every 10 s or when 25 bitstreams remain;
+            the ``variance`` state is told not to send waveforms)."""
             args = {"flush_interval_seconds": 10, "flush_at_bitstreams_remaining": 25}
             if state == "variance":
                 args["send_waveform"] = False
             return self.reserveSpecific(serials, state, args)
 
         def make_eval(self, serial, path, header):
+            """Create one evaluation of ``path`` with ``header`` for board ``serial``."""
             return _Eval({serial}, path, header)
 
     return _Client(url, name, logger)
 
 
 class _IcefarmBackend:
+    """What all hardware backends share: board reservation, building and verifying bitstreams, sending batches round
+    robin, health checks. Subclasses set ``state`` and implement ``evaluate`` (and ``configure`` for their
+    options)."""
+
     state = "?"
     old_state = None  # the state's name before the 2026-12-12 rename (for rollback worker images)
 
@@ -115,6 +145,9 @@ class _IcefarmBackend:
         client_factory=None,
         **state_opts,
     ):
+        """Resolve board letters to serials, load the mode's template, and prepare the process pool that compiles and
+        verifies bitstreams in parallel (``workers``). ``client_factory`` lets tests use a fake iCEFARM; remaining
+        options go to ``configure``."""
         if not serials:
             raise ValueError("hardware backend: no boards (boards.serials)")
         from bgm.config.lab import load_boards, resolve_serial
@@ -144,11 +177,14 @@ class _IcefarmBackend:
         self.configure(**state_opts)
 
     def configure(self, **opts):
+        """Backend-specific options (none in the base class: any option is an error)."""
         if opts:
             raise TypeError(f"unknown options {sorted(opts)}")
 
     # ---------------------------------------------------------------- reservation
     def start(self):
+        """Reserve the boards (once; retried while boards are still busy, e.g. re-flashing after another run). The
+        reservation is released at exit in any case."""
         if self.client is not None:
             return
         lg = logging.getLogger("bgm.hw")
@@ -165,6 +201,7 @@ class _IcefarmBackend:
         raise RuntimeError(f"could not reserve {self.serials}: {got!r}")
 
     def close(self):
+        """Release the reservation (end the iCEFARM client)."""
         if self.client is not None:
             try:
                 self.client.stop()
@@ -182,6 +219,8 @@ class _IcefarmBackend:
 
     # ---------------------------------------------------------------- evaluation
     def _build(self, genomes, td):
+        """Compile every genome to a ``.bin`` file and verify each with S3 + S4 (in parallel); raises ``SafetyError``
+        if any is refused, so nothing unsafe is ever sent. Returns the file paths."""
         paths = []
         for i, g in enumerate(genomes):
             ic, _ = self.mode.compile(self.template, list(map(int, g)), clocked=self.clocked)
@@ -194,6 +233,9 @@ class _IcefarmBackend:
         return paths
 
     def _send(self, paths, header):
+        """Send verified files with ``header``: extend the reservation board by board, distribute the files round
+        robin over the boards, wait for every result; returns [(serial, result)] in the order of ``paths``. A
+        missing result raises (it must never be scored)."""
         self.start()
         ext = None
         for _ in range(self.extend_tries):  # a board that is still flashing its state's firmware is not listed yet
@@ -251,6 +293,8 @@ class ClockedDigitalStreamBackend(_IcefarmBackend):
         return out
 
     def evaluate(self, genomes, episodes, need_trace: bool = False) -> list[Evaluation]:
+        """Evaluate genomes on a digital stimulus: one input bit per clock cycle, the output (and optionally further
+        pins) sampled every cycle. Checks that each board returned exactly as many bits as were sent."""
         if need_trace:
             raise ValueError("hardware has no node traces")
         if any(ep.meta.get("reset") for ep in episodes):
@@ -281,9 +325,11 @@ class VarMaxBackend(_IcefarmBackend):
     state = "variance"
 
     def configure(self):
+        """No options."""
         pass
 
     def evaluate(self, genomes, stimulus, need_trace: bool = False) -> list[Evaluation]:
+        """Evaluate genomes for the varmax task: the result is the variance fitness computed by iCEFARM's firmware."""
         if getattr(stimulus, "kind", None) != "varmax":
             raise ValueError("varmax backend: varmax task only")
         with tempfile.TemporaryDirectory(dir=self.workdir) as td:
@@ -305,6 +351,8 @@ class TimedAnalogMeasurementBackend(_IcefarmBackend):
     old_state = "tone"
 
     def configure(self, tonesrc: str = "gpout", report: str = "high"):
+        """``tonesrc``: how the firmware generates the tone; ``report``: which segment measure is returned (default:
+        high time)."""
         self.tonesrc, self.report = tonesrc, report
 
     def measure_files(self, paths, stimulus) -> list[tuple[str, list]]:
@@ -320,6 +368,9 @@ class TimedAnalogMeasurementBackend(_IcefarmBackend):
         return out
 
     def evaluate(self, genomes, stimulus, need_trace: bool = False) -> list[Evaluation]:
+        """Evaluate genomes for an analog tone, varmax or frequency task: the stimulus's header line tells the
+        firmware which timed segments to run; the measured segments go into ``info`` (plus the ADC variance fields
+        for varmax). Checks that every expected segment arrived."""
         kind = getattr(stimulus, "kind", None)
         if kind not in ("tone", "varmax", "pulsecount"):
             raise ValueError(
