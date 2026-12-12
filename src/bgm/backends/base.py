@@ -1,8 +1,10 @@
-"""Evaluation backends: genomes -> sampled outputs (+ optional traces).
+"""Evaluation backends: the common interface and the registry.
 
-``evaluate(genomes, episodes, need_trace=False) -> list[Evaluation]``. The scheduler turns outputs into task scores
-and descriptors. Backends: ``sim`` (Step model), ``stream`` (iCEFARM stream firmware, M6), ``tone`` (analog, M6).
-"""
+A backend answers one question: *what did these circuits do?* ``evaluate(genomes, stimulus, need_trace=False)``
+returns one ``Evaluation`` per genome — the sampled output bits (digital tasks) or the measurements in ``info``
+(analog and frequency tasks). The runner turns them into fitness (task) and behaviour measures (descriptors).
+Backends: ``sim`` (the software model, ``backends/sim.py``) and, on real boards through iCEFARM,
+``clocked-digital-stream``, ``timed-analog-measurement`` and ``varmax`` (``backends/icefarm.py``)."""
 
 from __future__ import annotations
 
@@ -21,7 +23,10 @@ def canonical_backend(name: str) -> str:
 
 
 def register_backend(name):
+    """Class decorator: register a backend under ``name`` so a config can select it (``backend: {name: ...}``)."""
+
     def deco(cls):
+        """Store the class in the registry and give it its name."""
         cls.name = name
         BACKENDS[name] = cls
         return cls
@@ -39,6 +44,12 @@ def get_backend(name, **kw):
 
 @dataclass
 class Evaluation:
+    """The result of evaluating one genome. ``outs``: the sampled output bits, one per clock cycle (None when the
+    backend reports measurements instead); ``trace``: every node's value in every cycle (simulator only, when
+    requested); ``ok``: False if the evaluation failed (the runner then stops — a missing result must never be
+    scored); ``info``: everything else the backend measured or knows (board serial, convergence, segments, windows,
+    ...)."""
+
     outs: list[int] | None
     trace: list | None = None
     ok: bool = True

@@ -13,6 +13,9 @@ SURFACE, TEXT, TEXT2, GRID = "#fcfcfb", "#0b0b0b", "#52514e", "#e4e3df"
 
 
 def summarize(run_dir: str) -> str:
+    """A short text summary of a run directory for ``bgm report``: the run's mode, task, algorithm and backend,
+    progress (generations, evaluations, time, best training fitness, archive size), simulated circuits that never
+    settled, and the held-out results."""
     rec = Recorder(run_dir)
     cfg = open(rec.file("config.yaml")).read() if os.path.exists(rec.file("config.yaml")) else ""
     meta = json.load(open(rec.file("meta.json"))) if os.path.exists(rec.file("meta.json")) else {}

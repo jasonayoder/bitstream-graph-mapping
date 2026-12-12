@@ -11,7 +11,7 @@ cell, so a run ends with a map of different working solutions instead of one.
 | `duty` | 0–1 | fraction of time the output is 1 |
 | `registered_fraction` | 0–1 | share of nodes that use their register (flip-flop) |
 | `active_fraction`, `active_registered_fraction` | 0–1 | share of nodes wired into the output (and of those, registered) |
-| `comb_loops` | 0–1 | share of nodes in combinational feedback loops |
+| `comb_loops` | 0 or 1 | whether the circuit has a combinational feedback loop (a loop without a register) |
 | `node_activity` | 0–1 | how much the internal nodes toggle (simulation only: needs a trace) |
 | `log_freq` | 3.0–7.6 | log10 of the output frequency in Hz (frequency tasks) |
 | `log_spread` | −4–2 | log10 of the frequency spread over the measurement windows |

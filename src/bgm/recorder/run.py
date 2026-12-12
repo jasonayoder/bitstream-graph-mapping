@@ -1,10 +1,11 @@
-"""Run directories (decision 18): ``runs/<date>_<name>/`` outside git.
+"""Run directories: every run's complete record, in ``runs/<date>_<name>/`` (outside git).
 
-Files: ``config.yaml`` (resolved), ``meta.json`` (git hash, versions, start time), ``generations.jsonl`` (algorithm
-stats per generation), ``evaluations.jsonl`` (every evaluation: generation, genome hex, fitness, measures, info),
-``validation.jsonl`` (held-out scores of the best genome), ``checkpoint.pkl`` (resumable state), ``best.json``,
-``summary.json`` (at the end).
-"""
+Files: ``config.yaml`` (the resolved configuration), ``meta.json`` (git commit, library versions, host, start
+time), ``generations.jsonl`` (algorithm statistics per generation), ``evaluations.jsonl`` (every evaluation:
+generation, genome as hex, fitness, descriptors, task metrics, backend info), ``validation.jsonl`` (held-out
+checks of the best genome), ``health.jsonl`` (board health checks), ``checkpoint.pkl`` (the resumable state),
+``best.json`` and ``summary.json`` (at the end). Why: a result is only worth something if it can be traced back to
+the exact configuration, code version and genome that produced it. (Decision 18 in docs/decisions/0001-bgm-v1.md.)"""
 
 from __future__ import annotations
 
@@ -19,18 +20,23 @@ from bgm import __version__
 
 
 def genome_hex(g) -> str:
+    """A genome as compact text: ``<length>:<hex digits>`` (e.g. ``712:3fa0...``). The length is kept because the
+    last hex digit may be padded."""
     bits = "".join("1" if b else "0" for b in g)
     bits += "0" * (-len(bits) % 4)
     return f"{len(g)}:" + "".join(f"{int(bits[i : i + 4], 2):x}" for i in range(0, len(bits), 4))
 
 
 def hex_genome(s: str) -> list[int]:
+    """The inverse of ``genome_hex``: ``<length>:<hex>`` back to a list of 0/1."""
     n, h = s.split(":")
     bits = "".join(f"{int(c, 16):04b}" for c in h)
     return [int(b) for b in bits[: int(n)]]
 
 
 def _git_hash() -> str:
+    """The current git commit of the repository, with ``+dirty`` if ``src/`` has uncommitted changes (then the code
+    of a run cannot be recovered exactly from git); ``unknown`` without git."""
     try:
         root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
         h = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, capture_output=True, text=True).stdout.strip()
@@ -43,12 +49,18 @@ def _git_hash() -> str:
 
 
 class Recorder:
+    """Reads and writes one run directory. Writes are safe against interruption: JSON files and checkpoints are
+    written to a temporary file first and then renamed, so a crash never leaves a half-written file."""
+
     def __init__(self, path: str):
+        """Open (and create if needed) the run directory at ``path``."""
         self.path = path
         os.makedirs(path, exist_ok=True)
 
     @classmethod
     def create(cls, root: str, name: str, config_yaml: str) -> Recorder:
+        """Create a new run directory ``<root>/<today>_<name>`` (with ``_2``, ``_3``, ... if it exists already)
+        holding the resolved config and ``meta.json``."""
         base = os.path.join(root, f"{dt.date.today().isoformat()}_{name}")
         path, i = base, 1
         while os.path.exists(path):
@@ -75,25 +87,31 @@ class Recorder:
         return rec
 
     def file(self, name: str) -> str:
+        """Full path of a file inside the run directory."""
         return os.path.join(self.path, name)
 
     def append(self, name: str, record: dict) -> None:
+        """Append one record as a JSON line (the ``*.jsonl`` logs grow line by line, so a run that stops early keeps
+        everything up to that point)."""
         with open(self.file(name), "a") as f:
             f.write(json.dumps(record, default=float) + "\n")
 
     def write_json(self, name: str, obj) -> None:
+        """Write a whole JSON file atomically (temporary file, then rename)."""
         tmp = self.file(name + ".tmp")
         with open(tmp, "w") as f:
             json.dump(obj, f, indent=1, default=float)
         os.replace(tmp, self.file(name))
 
     def save_checkpoint(self, state) -> None:
+        """Save the resumable state (the pickled algorithm and elapsed time) atomically."""
         tmp = self.file("checkpoint.pkl.tmp")
         with open(tmp, "wb") as f:
             pickle.dump(state, f)
         os.replace(tmp, self.file("checkpoint.pkl"))
 
     def load_checkpoint(self):
+        """The saved state, or None if the run has no checkpoint yet."""
         p = self.file("checkpoint.pkl")
         if not os.path.exists(p):
             return None
@@ -101,6 +119,7 @@ class Recorder:
             return pickle.load(f)
 
     def read_jsonl(self, name: str) -> list[dict]:
+        """All records of a ``*.jsonl`` log (empty list if the file does not exist)."""
         p = self.file(name)
         if not os.path.exists(p):
             return []

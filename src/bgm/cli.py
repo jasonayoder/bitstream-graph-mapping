@@ -1,5 +1,13 @@
-"""Command line: ``bgm run CONFIG [--set k=v]``, ``bgm resume RUN_DIR``, ``bgm validate CONFIG``, ``bgm list``,
-``bgm info``."""
+"""The ``bgm`` command: the entry point a user types. It only parses the command line and hands over to the package.
+
+    bgm run CONFIG [--set key=value ...]   start a run (configs/README.md explains every option)
+    bgm resume RUN_DIR                     continue a run from its last checkpoint
+    bgm validate CONFIG [--set ...]        check a config and print the resolved settings, without running
+    bgm report RUN_DIR [--plot]            summary of a finished or running run
+    bgm list                               the registered modes, tasks, algorithms, backends and descriptors
+    bgm info                               library versions and whether IceStorm was found
+
+Each subcommand is one function below; ``main`` picks it from the command line."""
 
 from __future__ import annotations
 
@@ -10,6 +18,8 @@ from bgm import __version__
 
 
 def _info(_a):
+    """``bgm info``: print the versions of bgm and its main libraries and whether IceStorm (needed to build
+    bitstreams) was found. Why: the first thing to check when a new installation misbehaves."""
     import deap
     import numpy
     import ribs
@@ -22,6 +32,8 @@ def _info(_a):
 
 
 def _list(_a):
+    """``bgm list``: print every name a config may use for mode, task, algorithm, backend and descriptors (the
+    registries)."""
     from bgm.algorithms import ALGORITHMS
     from bgm.backends import BACKENDS
     from bgm.descriptors import DESCRIPTORS
@@ -40,6 +52,8 @@ def _list(_a):
 
 
 def _validate(a):
+    """``bgm validate``: load and check a config (with overrides) and print the resolved settings and the genome
+    length, without running anything. Why: catch mistakes before spending time or board hours."""
     from bgm.config import dump_config, load_config
     from bgm.modes import get_mode
 
@@ -51,6 +65,9 @@ def _validate(a):
 
 
 def _run(a):
+    """``bgm run``: load the config and run it to the end. With ``boards.strategy: per_board`` and several boards,
+    one independent run per board is started as its own process (each with one board and its own run name), which
+    is how runs on different boards are compared."""
     import subprocess
 
     from bgm.config import load_config
@@ -58,7 +75,7 @@ def _run(a):
 
     cfg = load_config(a.config, a.set)
     if cfg.backend.name != "sim" and cfg.boards.strategy == "per_board" and len(cfg.boards.serials) > 1:
-        # one population per board: one process each (decision 13)
+        # one population per board: one process each (decision 13 in docs/decisions/0001-bgm-v1.md)
         procs = []
         for s in cfg.boards.serials:
             sets = [*a.set, f"boards.serials=[{s}]", "boards.strategy=pool", f"name={cfg.name}-{s[-6:]}"]
@@ -74,6 +91,7 @@ def _run(a):
 
 
 def _resume(a):
+    """``bgm resume``: continue a run from its run directory (config and checkpoint are read from there)."""
     from bgm.scheduler import Runner
 
     s = Runner.resume(a.run_dir).run()
@@ -82,6 +100,7 @@ def _resume(a):
 
 
 def _report(a):
+    """``bgm report``: print a text summary of a run directory; with ``--plot`` also write a fitness plot."""
     from bgm.recorder.report import plot, summarize
 
     print(summarize(a.run_dir))
@@ -91,6 +110,8 @@ def _report(a):
 
 
 def main(argv=None) -> int:
+    """Parse the command line and call the chosen subcommand; returns the exit code (0 = success). Without a
+    subcommand it prints the help and returns 1."""
     p = argparse.ArgumentParser(prog="bgm", description="bitstream graph mapping: evolvable hardware on the iCE40UP5K")
     p.add_argument("--version", action="version", version=f"bgm {__version__}")
     sub = p.add_subparsers(dest="cmd")

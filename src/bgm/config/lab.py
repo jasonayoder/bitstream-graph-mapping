@@ -18,6 +18,8 @@ _REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.
 
 
 def boards_file() -> str:
+    """Path of the board list: ``$BGM_BOARDS`` if set, else ``lab/<BGM_LAB or yatima>/boards.yaml`` in the
+    repository."""
     if os.environ.get("BGM_BOARDS"):
         return os.environ["BGM_BOARDS"]
     return os.path.join(_REPO, "lab", os.environ.get("BGM_LAB", "yatima"), "boards.yaml")

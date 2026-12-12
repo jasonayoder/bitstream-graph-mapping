@@ -1,10 +1,16 @@
-"""QD descriptor registry (decision 12). A descriptor maps an evaluation context to a float in its declared range.
+"""Behaviour descriptors for quality-diversity runs: the registry and the built-in descriptors.
+
+A descriptor maps one evaluated circuit to a number in a declared range that says *how* it behaves (not how well).
+Quality-diversity algorithms use one descriptor per archive axis. New descriptors are added with a decorator::
 
     @register_descriptor("toggle_rate", (0.0, 1.0), needs=("outs",))
     def toggle_rate(ctx): ...
-Contexts carry: ``phenotype``, ``outs`` (sampled output bits, train stream), ``trace`` (per-cycle node values, sim
-only), ``episodes``. ``needs`` lets the scheduler know what an evaluation must record (``trace`` -> sim backend).
-"""
+
+``needs`` says what the descriptor reads from the ``Context``: ``phenotype`` (the decoded circuit; always
+available), ``outs`` (the sampled output bits of the training stimulus), ``trace`` (every node's value per cycle;
+simulator only) or ``metrics`` (the task's score metrics, e.g. the measured frequency). The config check uses it
+to refuse descriptors that a backend or task cannot supply. (Decision 12 in docs/decisions/0001-bgm-v1.md:
+descriptors are a registry chosen in the config, with declared ranges.)"""
 
 from __future__ import annotations
 
@@ -15,6 +21,9 @@ from typing import Any
 
 @dataclass(frozen=True)
 class Descriptor:
+    """A registered descriptor: its name, its value range (values are clamped into it), the function computing it,
+    what it needs from the context, and its documentation (the function's docstring)."""
+
     name: str
     range: tuple[float, float]
     fn: Callable
@@ -26,7 +35,11 @@ DESCRIPTORS: dict[str, Descriptor] = {}
 
 
 def register_descriptor(name, range, needs=("phenotype",)):
+    """Decorator: register a function ``fn(ctx) -> float`` as the descriptor ``name`` with its value ``range`` and
+    ``needs``."""
+
     def deco(fn):
+        """Store the function in the registry (its docstring becomes the descriptor's documentation)."""
         DESCRIPTORS[name] = Descriptor(name, tuple(range), fn, tuple(needs), (fn.__doc__ or "").strip())
         return fn
 
@@ -34,6 +47,7 @@ def register_descriptor(name, range, needs=("phenotype",)):
 
 
 def get_descriptors(names) -> list[Descriptor]:
+    """The descriptors with these names, in order (one per archive axis); unknown names raise KeyError."""
     missing = [n for n in names if n not in DESCRIPTORS]
     if missing:
         raise KeyError(f"unknown descriptors {missing}; known: {sorted(DESCRIPTORS)}")
@@ -42,6 +56,9 @@ def get_descriptors(names) -> list[Descriptor]:
 
 @dataclass
 class Context:
+    """Everything a descriptor may read about one evaluation: the decoded phenotype, the sampled outputs, the
+    per-node trace (simulator), the episodes of the stimulus, and ``extra`` (the task's score metrics)."""
+
     phenotype: Any
     outs: list | None = None
     trace: list | None = None
@@ -50,6 +67,8 @@ class Context:
 
 
 def compute(descs, ctx: Context) -> list[float]:
+    """Compute each descriptor for one evaluation and clamp it into its declared range (an archive cannot place
+    values outside its axes)."""
     out = []
     for d in descs:
         v = float(d.fn(ctx))
