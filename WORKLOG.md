@@ -132,9 +132,10 @@ Review: https://github.com/jasonayoder/bitstream-graph-mapping/tree/main/configs
 User review (2026-12-12): "excellent depth, summary, and diagram" but mode name and preset had no inline comments →
 done: every mode block (and any compact task/algorithm/backend block) is now in block style with a comment per key
 (name, preset, inputs, output, no_input …); all 11 configs still load identically; fast tests pass.
-**Review queue (one link at a time, user asked):** item 1 ✔ → item 3 tools ✔ → item 2 firmware ✔ → item 4 step 1 ✔ (all reviews done 2026-12-12)
-(…/tree/main/tools) → item 2 firmware (…/tree/main/firmware) → item 4 step 1 (…/tree/main/tools/hardware_checks
-and …/tree/main/tests). Then continue item 5 (src READMEs; ONE pilot file of higher-level comments first).
+**Review queue (one link at a time, user asked):** item 1 ✔ → item 3 tools ✔ → item 2 firmware ✔ → item 4 step 1 ✔ (all reviews done 2026-12-12).
+Item 5 delivered for review (pilot = scheduler/runner.py); wait for the user's feedback before commenting other files.
+Open from the test READMEs (for item 8): old names in tests/hw docstrings; tests/hw die-temperature check/recording
+must go (CLAUDE.md forbids recording or interpreting it).
 **What:** add inline comments to every example config in `configs/` (7 files) explaining each setting, and write
 `configs/README.md` documenting **every** option in depth: each section (mode, task, algorithm, backend, boards,
 budget, validation, recorder, …), each key, its type, default, allowed values, and what it changes in an experiment —
@@ -223,7 +224,14 @@ frozen reference outputs** (golden files) recorded from legacy once — so the s
 I will ask before deleting anything.
 **Why:** `legacy/` is retired but still load-bearing; it confuses readers about what is current.
 
-### Item 5 — src/: per-folder READMEs, higher-level comments (pilot first), overview with diagrams — `approved 2026-12-12`
+### Item 5 — src/: per-folder READMEs, higher-level comments (pilot first), overview with diagrams — `(a) + (c) in review, (b) pilot in review — waiting for the user's feedback on the pilot` (approved 2026-12-12)
+Done (2026-12-12): (a) `src/README.md`, `src/bgm/README.md` (code map, Mermaid diagram, reading order) and a README
+in all 14 subpackages; (c) `docs/reference/architecture.md` rewritten as the overview (big picture, layers, run loop,
+genome → bitstream, one evaluation on a board as a sequence diagram); the docs site now renders Mermaid and includes
+the src/, tests/ and firmware/ READMEs ("Code map", "Firmware", "Tests" in the nav). (b) pilot:
+`src/bgm/scheduler/runner.py` — module overview, class and method docstrings (what + why), short "why" comments at
+the non-obvious lines; code unchanged (AST-identical apart from docstrings). **Next:** apply the pilot's level to the
+other files only after the user's feedback.
 **What:** (a) a `README.md` in every `src/bgm/` subpackage (algorithms, analysis, backends, chip, config, data,
 descriptors, models, modes, phenotype, recorder, route, scheduler, tasks) explaining how its modules work together and
 linking the existing docs; (b) higher-level comments inside files — first on **one pilot file** that you review to set
