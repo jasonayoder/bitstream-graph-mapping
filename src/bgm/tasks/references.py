@@ -1,4 +1,10 @@
-"""Hand-built reference circuits (controls): genomes that solve a task on a given mode, if known."""
+"""Hand-built reference circuits: genomes known to solve a task in a mode (controls).
+
+A reference shows that a task *can* be solved in a given layout — if evolution fails, the reason is the search,
+not the representation — and with ``seed_references: true`` it can start a population. Each builder writes a
+simple, understandable circuit (buffer chains, shift registers, an AND accumulator, a ripple counter ...) node by
+node; the tests check that every reference solves its task in the model, and hardware stage H7 checks them on
+boards."""
 
 from __future__ import annotations
 
@@ -23,6 +29,7 @@ class _Fabric:
     """Node editor for ``twoin`` genomes: unset nodes are constant 0; directions by name."""
 
     def __init__(self, mode):
+        """Start with every node of the grid set to constant 0 (needs ``twoin`` with the clamped input at (0, 0))."""
         if mode.name != "twoin" or mode.in_node != (0, 0) or not mode.clamp_input:
             raise NotImplementedError("reference: twoin with the clamped input at (0, 0)")
         self.m = mode
@@ -30,6 +37,7 @@ class _Fabric:
         self.nodes = {(u, v): {"A": zero, "B": zero, "f": 0, "reg": 0} for u in range(mode.W) for v in range(mode.H)}
 
     def set(self, p, a, b, f, reg=0):
+        """Set node ``p``: inputs ``a`` and ``b`` by name (N, S, E, W, own, 0), truth table ``f``, register flag."""
         if not (0 <= p[0] < self.m.W and 0 <= p[1] < self.m.H):
             raise ValueError("reference does not fit the grid")
         self.nodes[p] = {"A": self.m.code(a), "B": self.m.code(b), "f": f, "reg": reg}
@@ -52,6 +60,7 @@ class _Fabric:
         self.route(start, path)
 
     def genome(self):
+        """The genome of the edited grid (with the output-pin gene pointing at the far corner)."""
         return self.m.encode_nodes(self.nodes, far_corner_gene(self.m))
 
 
@@ -167,6 +176,7 @@ REFERENCES = {
 
 
 def reference(task, mode) -> list[int] | None:
+    """The reference genome for this task and mode, or None if there is none (or it does not fit the mode's options)."""
     fn = REFERENCES.get(task.name)
     if fn is None:
         return None
