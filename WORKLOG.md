@@ -25,7 +25,7 @@ Tone regression checks. Then Promote it: rename it tone4, give it its own image 
 Do the same same fix to stream2 and pulse_count_v2. Verify it works for all the adjusted firmware. Then create a report
 for me to share with iCEFARM and how the code can be updated and separately the same for TinyUSB"
 
-Status: **in review** (2026-12-12). Steps:
+Status: **done** — reviewed and approved by the user 2026-12-12. Steps:
 - [x] tone regression on board I with tone4s: H4 gpout, H4 pwm (re-run after a harness error), H11, ADC1, VarMax smoke,
       pulse-count path vs. the tone3 reference — all pass
 - [x] firmware: `tone4_fw` (TX_SAFE default; deployed `tone4_t1d`), `stream3_fw` (`stream3_t1`), `pulse_count_v2` s3f;
@@ -105,7 +105,7 @@ Let's try to have you generate an outline with a one sentence description of wha
 ## Items
 All paraphrases approved by the user on 2026-12-12 ("These paraphrasings all look good"). Order: item P first, then 0 → 9.
 
-### Item 0 — Development guidelines → binding rules — `in review` (approved 2026-12-12)
+### Item 0 — Development guidelines → binding rules — `done` (reviewed and approved by the user 2026-12-12)
 Done: rules page `docs/guide/contributing.md` (audience, the three questions, rules 1–5 with examples), short version at
 the top of `CLAUDE.md`, pointer in `README.md`; checker `tools/readability_check.py` (+ `tests/test_readability_check.py`),
 report-only step in CI. Baseline: 114 folders without README, 53 files without header, 708 functions without docstring.
