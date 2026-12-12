@@ -6,7 +6,7 @@
 name: seq1101-fabric8-core-sim
 seed: 20263101
 
-mode:                            # how a genome becomes a circuit on the FPGA
+mode:
   name: twoin                    # one node per logic tile on a square grid; each node picks 2 inputs and a 2-input function
   params:
     preset: fabric8              # the standard 8x8 grid (tiles x 17..10, y 30..23); input node (0,0) clamped to the input, output node (7,7)
@@ -23,7 +23,7 @@ algorithm:
     infection: 0.5               # the loser copies each gene of the winner with this probability
     flips: 2.0                   # expected flipped bits per mutation
 
-backend:                         # where genomes are evaluated
+backend:
   name: sim                      # the circuit model (no boards)
   params:
     settle_iters: 20             # sweeps per clock cycle for signals to settle

@@ -5,7 +5,7 @@
 name: hw-seq10-fabric8-core
 seed: 20261203
 
-mode:                            # how a genome becomes a circuit on the FPGA
+mode:
   name: twoin                    # one node per logic tile on a square grid; each node picks 2 inputs and a 2-input function
   params:
     preset: fabric8              # the standard 8x8 grid (tiles x 17..10, y 30..23); input node (0,0) clamped to the input, output node (7,7)
@@ -14,7 +14,7 @@ mode:                            # how a genome becomes a circuit on the FPGA
 
 task: {name: seq-detect, params: {pattern: "10"}}   # output 1 right after a 1 followed by a 0
 
-algorithm:                       # the search
+algorithm:
   name: microbial                # Harvey's microbial GA on a ring of individuals
   params:
     pop: 32                      # population size

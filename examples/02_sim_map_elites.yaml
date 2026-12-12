@@ -5,7 +5,7 @@
 name: ex02-sim-seq10-me
 seed: 1
 
-mode:                            # how a genome becomes a circuit on the FPGA
+mode:
   name: twoin                    # one node per logic tile on a square grid; each node picks 2 inputs and a 2-input function
   params:
     preset: fabric8              # the standard 8x8 grid (tiles x 17..10, y 30..23); input node (0,0) clamped to the input, output node (7,7)
@@ -14,14 +14,14 @@ mode:                            # how a genome becomes a circuit on the FPGA
 task: {name: seq-detect, params: {pattern: "10"}}   # output 1 right after a 1 followed by a 0
 
 algorithm:
-  name: map_elites
+  name: map_elites               # quality diversity: keep the best genome in each cell of a behaviour grid
   params:
     dims: [8, 8]                 # 8 x 8 archive cells
     batch_size: 32               # new genomes per generation
     flips: 3.0                   # expected flipped bits per mutation
     cxpb: 0.3                    # crossover probability
 
-backend:                         # where genomes are evaluated
+backend:
   name: sim                      # the circuit model (no boards)
   params:
     settle_iters: 20             # sweeps per clock cycle for signals to settle

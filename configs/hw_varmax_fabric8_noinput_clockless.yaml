@@ -6,7 +6,7 @@
 name: hw-varmax-fabric8-noinput-clockless
 seed: 20261205
 
-mode:                            # how a genome becomes a circuit on the FPGA
+mode:
   name: twoin                    # one node per logic tile on a square grid; each node picks 2 inputs and a 2-input function
   params:
     preset: fabric8              # the standard 8x8 grid (tiles x 17..10, y 30..23); input node (0,0) clamped to the input, output node (7,7)
@@ -15,7 +15,7 @@ mode:                            # how a genome becomes a circuit on the FPGA
     no_input: true               # no input signal at all: FPGA pin 26 is not routed (input-free experiment)
 
 task:
-  name: varmax
+  name: varmax                   # make the output voltage vary as much as possible (no input)
   params:
     seg_us: 200000               # one 200 ms measurement segment ...
     settle_us: 100000            # ... of which the first 100 ms are not scored (settling)
@@ -23,7 +23,7 @@ task:
 
 clocked: false                   # no FPGA clock: registers unused, the circuit runs free
 
-algorithm:                       # the search
+algorithm:
   name: microbial                # Harvey's microbial GA on a ring of individuals
   params:
     pop: 32                      # population size

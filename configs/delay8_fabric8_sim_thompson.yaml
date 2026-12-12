@@ -5,23 +5,23 @@
 name: delay8-fabric8-sim         # run directory: runs/<date>_delay8-fabric8-sim
 seed: 1                          # random seed (GA choices and training stimuli)
 
-mode:                            # how a genome becomes a circuit on the FPGA
+mode:
   name: twoin                    # one node per logic tile on a square grid; each node picks 2 inputs and a 2-input function
   params:
     preset: fabric8              # the standard 8x8 grid (tiles x 17..10, y 30..23); input node (0,0) clamped to the input, output node (7,7)
 
-task:                            # what the circuit must do
-  name: delay-line
+task:
+  name: delay-line               # output(t) = input(t - d)
   params: {d: 8}                 # delay in clock cycles
 
-algorithm:                       # the search
+algorithm:
   name: thompson_ga              # generational GA with rank selection, as in Thompson (1996)
   params:
     pop: 50                      # population size
     cxpb: 0.7                    # crossover probability
     flips: 2.7                   # expected flipped bits per mutated genome
 
-backend:                         # where genomes are evaluated
+backend:
   name: sim                      # the circuit model (no boards)
   params:
     settle_iters: 20             # sweeps per clock cycle for combinational signals to settle

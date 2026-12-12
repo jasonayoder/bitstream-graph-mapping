@@ -7,7 +7,7 @@
 name: hw-oscillation-me-fabric8
 seed: 20261211
 
-mode:                            # how a genome becomes a circuit on the FPGA
+mode:
   name: twoin                    # one node per logic tile on a square grid; each node picks 2 inputs and a 2-input function
   params:
     preset: fabric8              # the standard 8x8 grid (tiles x 17..10, y 30..23); input node (0,0) clamped to the input, output node (7,7)
@@ -25,7 +25,7 @@ task:
     min_hz: 1000                 # below 1 kHz (or any dead window) = dead circuit, objective -1
 
 algorithm:
-  name: map_elites
+  name: map_elites               # quality diversity: keep the best genome in each cell of a behaviour grid
   params:
     dims: [46, 16]               # 46 frequency bins (0.1 decade each, 1 kHz .. 40 MHz) x 16 cone-size bins
     batch_size: 32
@@ -33,7 +33,7 @@ algorithm:
     cxpb: 0.3
     threshold_min: 0.0           # objective must be >= 0 to enter: keeps dead circuits out
 
-backend:                         # where genomes are evaluated
+backend:
   name: timed-analog-measurement # boards via iCEFARM: timed measurement of the output pin
   params:
     workers: 2                   # parallel processes

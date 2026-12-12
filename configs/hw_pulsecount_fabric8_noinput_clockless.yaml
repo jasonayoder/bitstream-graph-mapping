@@ -6,7 +6,7 @@
 name: hw-pulsecount-fabric8-noinput-clockless
 seed: 20261210
 
-mode:                            # how a genome becomes a circuit on the FPGA
+mode:
   name: twoin                    # one node per logic tile on a square grid; each node picks 2 inputs and a 2-input function
   params:
     preset: fabric8              # the standard 8x8 grid (tiles x 17..10, y 30..23); input node (0,0) clamped to the input, output node (7,7)
@@ -15,14 +15,14 @@ mode:                            # how a genome becomes a circuit on the FPGA
     no_input: true               # no input signal at all: FPGA pin 26 is not routed (input-free experiment)
 
 task:
-  name: pulsecount
+  name: pulsecount               # make the output pin oscillate at target_hz (scored by counting edges)
   params:
     target_hz: 1000000           # the target frequency: 1 MHz
     lead_us: 100000              # 100 ms after loading are not scored (settling)
     windows: 5                   # then 5 scored windows ...
     window_us: 200000            # ... of 200 ms each
 
-algorithm:                       # the search
+algorithm:
   name: microbial                # Harvey's microbial GA on a ring of individuals
   params:
     pop: 32                      # population size
