@@ -5,20 +5,21 @@ user's TODO list **verbatim**, my paraphrase of each item (what and why) with th
 each item (commits, tests, review). `STATUS.md` stays the current-state page; this file is the queue.
 
 ## Process (agreed with the user, 2026-12-12)
+User answers (2026-12-12): (1) yes, start the next approved item while one is in review; (2) finish item P first.
 1. The user's list is pasted below **verbatim** (section "The list, as given") before any work starts.
 2. For each numbered item I write a paraphrase — **what** the user wants and **why** — and ask for approval.
    Work on an item starts only after its paraphrase is marked **approved** (with the date and any corrections).
 3. Each numbered item gets **at least one separate commit**, made only after the test suite passes:
    `ruff check src tests tools`, `ruff format --check src tests tools`, `pytest` (unit tests), `mkdocs build --strict`
    when docs change, and the hardware or slow tests the item touches (hardware only with the user's go-ahead).
-   Commit messages start with `[item N]`.
+   Commit messages start with `[item N]` (`[item P]` for the pre-list tone4 work).
 4. When an item is complete: push, record the commits here, and ask the user to review, with a web link to the
    repository folder in question (`https://github.com/jasonayoder/bitstream-graph-mapping/tree/main/<folder>`).
 5. Review feedback becomes follow-up commits on the same item; the item is closed when the user says so.
 
 Status values: `paraphrase pending approval` → `approved` → `in progress` → `in review` → `done`.
 
-## Item 0 — tone4 becomes the official default (started 2026-12-12, before the list; the user's request)
+## Item P (pre-list) — tone4 becomes the official default (started 2026-12-12; finish before item 0, user 2026-12-12)
 Request (verbatim): "Please proceed with the work on the tone4s becoming the official default. Go ahead and complete the
 Tone regression checks. Then Promote it: rename it tone4, give it its own image tag, and make it the default override.
 Do the same same fix to stream2 and pulse_count_v2. Verify it works for all the adjusted firmware. Then create a report
@@ -36,8 +37,159 @@ Status: **in progress**. Steps:
 - [ ] image with stream3 + s3f → apply, verify each (zlp_check, H1/H6/H7 stream stages, pulse_count_v2 check)
 - [ ] reports for iCEFARM and for TinyUSB (`docs/reports/`), journal 29, STATUS, lab docs; push; review link
 
-## The list, as given
-(not yet received)
+## The list, as given (verbatim, 2026-12-12)
+```
+0. Guidelines for development
+
+a. I want to revise the structure and readability of everything for humans.
+b. Keep in mind the people reading this code need to understand its purpose and how things connect together
+c. They may be undergraduates that only understand small components of what is happening, so we need to connect it together conceptually for them.
+
+d. Encapsulation strategy
+i. each folder should have a readme state the purpose of the contents of the overall folder and a one-line summary of what each file does
+ii. each file should have a stated purpose in comments at the top of the file
+iii. each method should have explain what it does and why it is important
+iv. Turn these guidelines into rules to follow in development moving forward.
+
+
+
+1. yamls
+more comments on example yamls, there should be README in the configs folder that explains all option in depth
+
+2. firmware names
+I feel like these might need to be renamed to be more accurate desrciptions of what the firmware actually does
+Please review them and what they do, and if all firmwares actually are still needed
+Then consider possible naming conventions we might want to use and have me review and decide on the options
+I also want to possible have a single a fodler for each firmware that has a readme that explains what it does and why
+
+3. Tools folder
+a. this is total chaos, we need folders to organize them and readmes to say what they are
+b. readmes should at minimum: explain what the tools does, how to run it (with an example), what you would want to do with it, and what it actually gives or provides you
+
+4. Legacy
+Update the code to not use things in legacy, copy them outside of legacy where helpful. 
+Afterward, maybe legacy code should exist on a legacy branch and remove it? What do you recommend?
+
+5. src
+some of this exists in docs, but should at least be linked from the src folders
+let’s actually get a README file for each folder which explains how things work together
+I am also interested in slightly more high-level comments within files, let’s test on an example file and I can guide the degree of specificity
+Also add a high-level overview of the way things work with nice design diagrams and flowcharts of how things operate. 
+These can be ascii if it scales well, but you can create real visualizations if it helps
+
+6. General purpose
+lets not tie to a specific python version like this:
+".venv312/bin/python"
+Using a .venv can still be what is recommended, for sure, but let’s try to make this operable on other machines
+* we should have a requirements and install guide for humans
+
+7. Results
+Inside of results moving forward, there should be a README with clear documentation of what the experiment was, and the results with embedded images so you can easily review it from the web
+
+8. Human readable
+a. references to S3 S4 etc, are super bad for humans, if they need to be either linked to documents or explained in text
+b. references to  "decision 11; connector of docs/history/18" need a brief descriptor (one sentence) - perhaps the decision and history docs need names rather than only numbers
+c. the comments in code should give a brief idea of the actual thing not just a number (referencing a doc is ok, but not without some kind of context)
+
+9. presentations
+Things are chaotic and that is my fault because of how I generated these.
+What I really want is a presentation that gives the motivation and history of the repo
+And then dives into the details how how the graph mapping was created, how it works (including the different modes, fabric layout, etc), what has been solidly verified and how, and then how this makes it possible to explore a lot of indirect encodings using the graph to translate down to the fabric
+It probably makes sense to harvest what is useful from the current presentations and then put them into legacy.
+Let's try to have you generate an outline with a one sentence description of what each slide would do to accomplish this all, I can adjust that and then give you permissions to generate the slides
+```
 
 ## Items
-(paraphrases will be added here)
+
+### Item 0 — Development guidelines → binding rules — `paraphrase pending approval`
+**What:** write the guidelines as rules we follow from now on, in a short human-facing page
+(`docs/guide/contributing.md`, linked from the README) and condensed into `CLAUDE.md` so every session obeys them.
+Audience: an undergraduate who understands one small piece; every document and comment must connect that piece to the
+whole (what it is for, where it sits in the pipeline, what it talks to). Rules: (i) every folder has a `README.md`
+with the folder's purpose and a one-line summary of each file; (ii) every file starts with a comment stating its purpose
+and where it fits; (iii) every function/method has a docstring saying what it does and why it matters.
+I propose adding a small checker (`tools/…/readability_check.py`: folders without README, files without a header,
+functions without a docstring) so progress is measurable and, if you want, enforced in CI later.
+**Why:** the repository grew fast through experiments; people new to it cannot see its purpose or how the parts
+connect. Items 1–8 apply these rules area by area; item 0 itself writes the rules (+ checker), not the whole cleanup.
+**Question:** should the checker run in CI (warn only at first)?
+
+### Item 1 — Config YAMLs explained — `paraphrase pending approval`
+**What:** add inline comments to every example config in `configs/` (7 files) explaining each setting, and write
+`configs/README.md` documenting **every** option in depth: each section (mode, task, algorithm, backend, boards,
+budget, validation, recorder, …), each key, its type, default, allowed values, and what it changes in an experiment —
+with links to the code and docs it maps to. I would add a test that fails when a config option exists in the code but
+is missing from the README, so the documentation cannot silently fall behind.
+**Why:** YAML files are how experiments are defined; today you have to read the code to know what a key does.
+
+### Item 2 — Firmware: review, needed?, naming options, one folder per firmware — `paraphrase pending approval`
+**What:** (a) a review of every firmware (`pulse_count_orig`, `pulse_count_v2` and its many variants, `tone_fw`,
+`tone2_fw`, `tone3_fw`, `tone4_fw`, `stream_fw`, `stream2_fw`, `stream3_fw`): what each actually does, which worker
+state flashes it, whether it is still deployed or needed (several are superseded generations); (b) 2–3 naming-convention
+options (for example by function — what it measures — rather than by generation number) for **you to decide**;
+(c) after your decision, one folder per firmware that remains, each with a README saying what it does and why it exists,
+and retired ones moved out of the way. The review + options come back to you before anything is renamed.
+**Why:** names like tone3 / stream2 / pulse_count_v2 s3e record the order things were written, not what they do.
+**Note:** the worker image and compose overrides refer to firmware files; renames will be carried through there too.
+
+### Item 3 — Tools folder organised and documented — `paraphrase pending approval`
+**What:** sort the ~25 scripts in `tools/` into subfolders by purpose (for example: hardware checks, experiment
+runners, analysis/figures, debugging/reproduction, lab maintenance), each with a README; for every tool at minimum:
+what it does, how to run it (a copy-paste example), when you would want it, and what it gives you (outputs, files,
+numbers). I will propose the folder split in the first commit message/README so you can redirect it.
+**Why:** a flat folder of scripts with terse names; nobody can tell which one to use for what.
+**Note:** moving tools changes paths cited in docs; current docs get updated, historical journals keep their wording
+plus a path-mapping table in the tools README.
+
+### Item 4 — Stop depending on legacy/; recommendation for removing it — `paraphrase pending approval`
+**What:** find everything outside `legacy/` that still uses it — the board health check (`firmware/health_check*.sh`
+→ `legacy/pulse_run.py`), the firmware interlock generators (read `legacy/tone/interlock.json`), `tests/slow`
+(equivalence with the legacy compiler), docs hooks — and copy what is still needed into the main tree, so the
+current system runs with `legacy/` deleted. Then my recommendation: **keep the legacy code reachable through a git tag
+(e.g. `legacy-final`) or a `legacy` branch, delete `legacy/` from `main`, and replace the live equivalence tests with
+frozen reference outputs** (golden files) recorded from legacy once — so the safety net stays without the old code.
+I will ask before deleting anything.
+**Why:** `legacy/` is retired but still load-bearing; it confuses readers about what is current.
+
+### Item 5 — src/: per-folder READMEs, higher-level comments (pilot first), overview with diagrams — `paraphrase pending approval`
+**What:** (a) a `README.md` in every `src/bgm/` subpackage (algorithms, analysis, backends, chip, config, data,
+descriptors, models, modes, phenotype, recorder, route, scheduler, tasks) explaining how its modules work together and
+linking the existing docs; (b) higher-level comments inside files — first on **one pilot file** that you review to set
+the level of detail, then the rest at that level; (c) a high-level overview page with design diagrams and flowcharts:
+how a genome/graph becomes a bitstream, how an evaluation flows through iCEFARM to a board and back to a fitness, how
+the runner, algorithms, modes, tasks and backends fit together. Diagrams as Mermaid (renders on GitHub and on the docs
+site, scales well, editable as text) or rendered figures where a picture is clearer.
+**Why:** the code is the most precise description of the system, but there is no map from the top.
+**Question:** Mermaid OK as the default diagram format?
+
+### Item 6 — Portable setup: no hard-coded `.venv312`, requirements, install guide — `paraphrase pending approval`
+**What:** replace `.venv312/bin/python` (≈ 77 files: docs, tools, scripts) with a plain `python` that assumes an
+activated virtual environment (scripts use `python3`/`$PYTHON`); keep "create a venv" as the recommendation; state the
+supported Python versions; add `requirements.txt` (and/or document `pip install -e .[hw,dev]`) and an install guide for
+humans: Python + venv, the package, IceStorm tools (icepack etc.), the optional iCEFARM client, what you need for
+simulation only vs. hardware, and a quick self-test. Lab-specific setup stays in `lab/yatima/`.
+**Why:** the repo should work on someone else's machine, not just yatima.
+
+### Item 7 — results/: a README per experiment with embedded figures — `paraphrase pending approval`
+**What:** a rule plus a template: every results folder gets a `README.md` — the question, the setup (boards, firmware,
+config, how it was run), the results with **embedded images** and key numbers, and the conclusion with links to the
+journal — readable on GitHub from a phone. Applied to every new result from now on.
+**Why:** results are currently raw files plus a pointer to a journal entry; you cannot review an experiment from the web.
+**Question:** also backfill the 20 existing results folders (none has a README), or only the recent ones?
+
+### Item 8 — Human-readable references — `paraphrase pending approval`
+**What:** wherever code or docs say only a code or number — S1–S8 safety rules (e.g. "S4" = the client-side bitstream
+verifier), H0–H14 hardware stages, M-milestones, "decision 11", "docs/history/18" — add the meaning in words (a few
+words inline, a link for depth). Give decisions and history entries descriptive titles that are used whenever they are
+cited ("decision 11 (connector placement)"), and add a short glossary page for terms that recur. Code comments must say
+what the referenced thing is, not just its number.
+**Why:** bare codes are meaningless to anyone who was not here when they were coined.
+
+### Item 9 — One coherent presentation: outline first — `paraphrase pending approval`
+**What:** read the existing decks (`presentations/slides`, `slides2`, `slides3`, `slides_combined`), harvest what is
+useful, and propose an **outline only**: each slide with a one-sentence statement of what it achieves, covering
+(1) motivation and history of the repo; (2) how the graph-to-fabric mapping was created and how it works — modes,
+fabric layout, compiler path to the bitstream; (3) what has been solidly verified, and how (simulation vs. hardware
+equivalence, references, regression stages); (4) how the graph layer makes many indirect encodings possible. You edit the
+outline, then give permission to generate slides; afterwards the old decks move to legacy.
+**Why:** several generated decks overlap and contradict; one deck should tell the story correctly.
