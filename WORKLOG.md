@@ -132,7 +132,7 @@ Review: https://github.com/jasonayoder/bitstream-graph-mapping/tree/main/configs
 User review (2026-12-12): "excellent depth, summary, and diagram" but mode name and preset had no inline comments →
 done: every mode block (and any compact task/algorithm/backend block) is now in block style with a comment per key
 (name, preset, inputs, output, no_input …); all 11 configs still load identically; fast tests pass.
-**Review queue (one link at a time, user asked):** item 1 ✔ → item 3 tools ✔ → item 2 firmware ✔
+**Review queue (one link at a time, user asked):** item 1 ✔ → item 3 tools ✔ → item 2 firmware ✔ → item 4 step 1 ✔ (all reviews done 2026-12-12)
 (…/tree/main/tools) → item 2 firmware (…/tree/main/firmware) → item 4 step 1 (…/tree/main/tools/hardware_checks
 and …/tree/main/tests). Then continue item 5 (src READMEs; ONE pilot file of higher-level comments first).
 **What:** add inline comments to every example config in `configs/` (7 files) explaining each setting, and write
@@ -190,7 +190,7 @@ numbers). I will propose the folder split in the first commit message/README so 
 **Note:** moving tools changes paths cited in docs; current docs get updated, historical journals keep their wording
 plus a path-mapping table in the tools README.
 
-### Item 4 — Stop depending on legacy/; recommendation for removing it — `step 1 in review; removal plan approved, runs after item 9` (approved 2026-12-12)
+### Item 4 — Stop depending on legacy/; recommendation for removing it — `step 1 done (reviewed and approved by the user 2026-12-12); removal plan approved, runs after item 9` (approved 2026-12-12)
 **User (2026-12-12):** "Legacy plan using a branch is approved" → after item 9: branch `archive/legacy` + tag `legacy-final`,
 then delete `legacy/` and the retired decks from `main`; docs hook points old links at the tag.
 Done (step 1, nothing deleted): nothing outside `legacy/` uses it any more — proven by running the FULL test suite with
