@@ -26,3 +26,6 @@ test `tools/firmware_trials/route_b_test.py` exercises it end to end (10 channel
 | `CMakeLists.txt`, `pico_sdk_import.cmake` | build definition: the one deployed variant |
 | `build.sh` | builds it in the builder container → `firmware/out/edge-counter-10ch/edge_counter_10ch.uf2` |
 | `CHANGELOG.md` | the development variants s0 … s3f |
+
+**How it is built and deployed** (inputs, variants, which binary goes into the worker image): see
+[How each family is built](../README.md#how-each-family-is-built) in `firmware/README.md`.

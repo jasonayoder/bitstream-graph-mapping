@@ -38,3 +38,6 @@ it with the clock held low (so the circuit sees no clock edge before cycle 0), r
 | `CMakeLists.txt`, `pico_sdk_import.cmake` | build definition: variants t0/t1 (disarmed/armed), t0d/t1d (with diagnostic codes); `t1` is deployed |
 | `build.sh` | builds all variants in the builder container → `firmware/out/clocked-digital-stream/` |
 | `CHANGELOG.md` | versions v1–v3 (formerly stream_fw … stream3_fw) |
+
+**How it is built and deployed** (inputs, variants, which binary goes into the worker image): see
+[How each family is built](../README.md#how-each-family-is-built) in `firmware/README.md`.

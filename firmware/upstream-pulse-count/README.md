@@ -17,3 +17,6 @@ changes belong in our own firmwares.
 | `usb_descriptors.c`, `tusb_config.h`, `led_helpers.cpp`, `leds_helpers.hpp` | USB description, TinyUSB settings, status LED |
 | `CMakeLists.txt`, `pico_sdk_import.cmake` | upstream build definition (target `bitstream_over_usb`) |
 | `build.sh` | builds it in the builder container → `firmware/out/upstream-pulse-count/bitstream_over_usb.uf2` |
+
+**How it is built and deployed** (inputs, variants, which binary goes into the worker image): see
+[How each family is built](../README.md#how-each-family-is-built) in `firmware/README.md`.

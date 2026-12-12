@@ -44,3 +44,6 @@ checks the FPGA reports "configured"; runs the segments; prints one result line
 **Build:** `firmware/timed-analog-measurement/build.sh` (needs Docker and the builder image `bmc-pico-fw-builder`, see
 `firmware/README.md`). **Deploy:** copy `timed_analog_measurement_t1d.uf2` into a worker image overlay
 (`lab/yatima/icefarm/`); new builds need the reproducibility check and the host test first (docs/guide/operations.md).
+
+**How it is built and deployed** (inputs, variants, which binary goes into the worker image): see
+[How each family is built](../README.md#how-each-family-is-built) in `firmware/README.md`.
