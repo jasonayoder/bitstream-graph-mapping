@@ -47,13 +47,13 @@ A, B, D carried the legacy runs. Analog wiring (channels, parts, procedure, diag
 |---|---|---|---|
 | `icefarm-db-1` | postgres | 5433 | device table: `docker exec icefarm-db-1 psql -U postgres -p 5433 -At -c "select id, device_status from device order by id;"` |
 | `icefarm-control-1` | `evolvablehardware/icefarm:all` (0.1.16) | 8080 | clients talk to this; debug panel http://localhost:8080 |
-| `icefarm-worker-1` | **`bmc/icefarm:v2-tone5-stream2-tone2-tone3-diag1`** (since 2026-12-11; tone3 firmware) | 8081 | owns the boards (privileged, `/dev` and `/run/udev` mounted); raw-line log of every board in `runs/icefarm_rawlog/<serial>.log` |
+| `icefarm-worker-1` | **`bmc/icefarm:v2-tone5-stream2-tone2-tone3-diag1`** (since 2026-12-11; `tone` firmware = tone4s, the hang fix, since 2026-12-12) | 8081 | owns the boards (privileged, `/dev` and `/run/udev` mounted); raw-line log of every board in `runs/icefarm_rawlog/<serial>.log` |
 | `icefarm-flyway-1` | flyway | — | migrations; exits 0 (normal) |
 
 - Compose project **`icefarm`**, base file `~/Desktop/claude-swarm-icefarm/iCEFARM/docker/compose.yml` (not
   `~/Desktop/iCEFARM`, an older 0.1.15 checkout), plus the applied override
-  [`icefarm/icefarm_diag1/compose.override.diag1-tone3.yml`](icefarm/icefarm_diag1/compose.override.diag1-tone3.yml)
-  (diag1 = tone3 image + raw-line log, journal 28; the other `diag1-*` overrides select hang-debug firmwares).
+  [`icefarm/icefarm_diag1/compose.override.diag1-tone4s.yml`](icefarm/icefarm_diag1/compose.override.diag1-tone4s.yml)
+  (diag1 = tone3 image + raw-line log, journal 28; tone4s = the hang fix; `diag1-tone3` = unchanged tone3 firmware).
 - Worker states (each flashes its own RP2350 firmware): `pulsecount` (health check), `pulsecount_v2`, `tone`
   (= tone3: tone tasks, VarMax, pulse count / oscillation), `stream` (= stream2: digital tasks, `outs=`). Image history
   and rollbacks: [`icefarm/README.md`](icefarm/README.md).

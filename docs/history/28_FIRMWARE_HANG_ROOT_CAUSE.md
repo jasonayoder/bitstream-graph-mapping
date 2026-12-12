@@ -1,4 +1,4 @@
-# 28 Firmware hang: the cause is the length of the result line (2026-12-11)
+# 28 Firmware hang: the cause is the length of the result line, and the fix (2026-12-11/12)
 
 Follows [27](27_FIRMWARE_HANG_PLAN.md) (evidence, reproduction, plan). User request of 2026-12-11: log the raw lines the
 board sends (worker image change), then two firmware variants — the ready line written with a blocking write, and the
@@ -14,7 +14,8 @@ byte L + 12, a multiple of 128 — and nothing more arrives; the last 64 bytes, 
 `Waiting for bitstream transfer`, never reach the worker, so the worker waits forever. Constant 0 hangs as reliably as the
 glitchy rank 391 when its line has such a length. The two "hang genomes" of journal 27 only mattered because their edge
 counts sometimes produce a 756-byte line. Neither requested variant helps (both still hang at L = 756): **H4 (electrical)
-is refuted, and H7 as stated (a ready line dropped by the non-blocking write) is not the mechanism.**
+is refuted, and H7 as stated (a ready line dropped by the non-blocking write) is not the mechanism.** The fix `tone4_s`
+(no burst ends on a full packet) removes the hang: 0/26 critical uploads and 0/600 in the replay protocol.
 
 ## What was built
 - **Worker image `bmc/icefarm:v2-tone5-stream2-tone2-tone3-diag1`** ([lab/yatima/icefarm/icefarm_diag1](../../lab/yatima/icefarm/icefarm_diag1/APPLY.md)):
@@ -73,14 +74,26 @@ produce), "follows specific circuits" (their counts give the critical length wit
   file descriptor; pyserial waits for a full write in `select()`, which that check would not have seen. The raw log now
   settles it directly: the worker waits in `waitUntilReady()`.
 
-## Fix candidate (built, NOT yet run on hardware — needs the user's go-ahead)
+## Fix: `tone4_s` — verified on hardware (2026-12-12, user go-ahead)
+| Session | Protocol | Hangs |
+|---|---|---|
+| `lengths_tone4s` | exact lengths, 10 rounds: 628/756/884 + controls 692/757 (50 evaluations) | **0** — 26 uploads after a critical line (628 ×10, 756 ×10, 884 ×6; tone3: 1 hang per such upload) |
+| `replay_tone4s` | journal 27's R1 replay, 100 rounds × 6 conditions (600 evaluations) | **0** (tone3: 4/600; with the raw log 2/146) — incl. 7 uploads after a 756-byte line |
+
+After a critical line the raw log now shows the complete `IDLE` / `USB Connected` / `USB Reconnected` /
+`Waiting for bitstream transfer`. Results and timing are unchanged (~3.6 s per short evaluation, 8.3 s held-out).
+Reproducibility: two clean rebuilds of `tone4_s_t1d` are byte-identical and differ from the flashed file only in the
+embedded build date; the host test passes (`tone_parse.h` / `interlock.h` unchanged from tone3). Not yet run: the
+hardware regression stages of the tone task (tone drive on pin 26, gpout dithering) — tone4_s changes only the USB
+output path, but they are due before it becomes the `tone` firmware.
+
+### What tone4_s changes (design)
 `tone4_s` (TX_SAFE): every line goes through one helper that (a) waits (≤ 200 ms) until the TX FIFO is empty and the CDC
 IN endpoint (0x82) is idle, so each line is its own burst, and (b) pads a line whose length is a multiple of 64 with one
 space before CRLF, so every burst ends with a short packet and no zero-length packet is ever needed. The status lines
 (non-blocking in tone3) go through the same helper. In the image as `tone4s.uf2`; override
-`compose.override.diag1-tone4s.yml`. Verification protocol (fast and deterministic now): `hang_repro.py lengths` with
-628/756/884 (expected 0 hangs instead of 1 per upload; e.g. 10 rounds = 30 critical uploads → 0 hangs), then the pairs
-or replay protocol as a soak, then the hardware regression stages; then rename to tone4 and make it the `tone` firmware.
+`compose.override.diag1-tone4s.yml`. Remaining: the hardware regression stages, then rename to tone4 and make it the
+`tone` firmware (new image tag); the same fix for stream2 / pulse_count_v2.
 
 ## Consequences
 - **Other firmwares probably share the bug:** stream2 and pulse_count_v2 use the same write pattern (result, then
@@ -92,7 +105,8 @@ or replay protocol as a soak, then the hardware regression stages; then rename t
 - Upstream: report to iCEFARM (the worker waits forever; same firmware pattern in its default firmwares) and, once
   localised, possibly to TinyUSB.
 
-## State at the end of the session
-Worker image `…-tone3-diag1` with the **unchanged tone3 firmware** in the `tone` state (`compose.override.diag1-tone3.yml`;
-the raw-line log keeps running into `runs/icefarm_rawlog/`, untracked). 9/9 boards available, health 9/9. Rollback to the
-image without the log: `lab/yatima/icefarm/icefarm_tone3/compose.override.tone3.yml`.
+## State at the end of the session (2026-12-12)
+Worker image `…-tone3-diag1` with **tone4s** (the fix) in the `tone` state (`compose.override.diag1-tone4s.yml`; the
+raw-line log keeps running into `runs/icefarm_rawlog/`, untracked). 9/9 boards available, health 9/9. Back to the
+unchanged tone3 firmware: `compose.override.diag1-tone3.yml`; image without the log:
+`lab/yatima/icefarm/icefarm_tone3/compose.override.tone3.yml`.

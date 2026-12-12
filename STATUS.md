@@ -4,18 +4,16 @@ The ONE current-status page. Update it whenever something changes; the dated det
 (`docs/history/NN_*.md`). Local machine, boards and iCEFARM: [`lab/yatima/README.md`](lab/yatima/README.md).
 The old checklist is archived (read-only) in [`docs/history/TODO_ARCHIVE_2026-12-11.md`](docs/history/TODO_ARCHIVE_2026-12-11.md).
 
-## Now (2026-12-11, late evening)
+## Now (2026-12-12)
 - **Hardware:** 9 pico2-ice boards (A–I) in iCEFARM on yatima, worker image `bmc/icefarm:v2-tone5-stream2-tone2-tone3-diag1`
-  (= tone3 image + observation-only raw-line log; the `tone` state runs the UNCHANGED tone3 firmware). Host RAM fault fixed 2026-12-07 (15 GB, `memchk 12` = 0). Board I is the only analog-wired board.
+  (= tone3 image + observation-only raw-line log; the `tone` state runs **tone4s**, the hang fix, since 2026-12-12). Host RAM fault fixed 2026-12-07 (15 GB, `memchk 12` = 0). Board I is the only analog-wired board.
   Details: [lab/yatima](lab/yatima/README.md).
 - **Nothing running.** All 9 boards `available` and healthy.
-- **Firmware hang — cause found (journal 28):** it depends only on the **length of the tone result line**: L ≡ 116
-  (mod 128) bytes (628, 756, 884) → the next upload hangs, 8/8; every other length 0/561. The burst then ends on a full
-  64-byte packet, the closing zero-length packet never arrives, and the last 64 bytes (with the ready line) stay in a
-  half-full 128-byte cdc-acm buffer on the host. Not electrical (constant 0 and FPGA-in-reset hang the same); the two
-  requested variants (blocking ready line, FPGA held in reset) do not help. Fix candidate `tone4_s` built (one burst per
-  line, no burst ends on a full packet) — **awaiting go-ahead to test it** (`hang_repro.py lengths`, deterministic).
-  Until fixed, a tone run hangs whenever a result line hits a critical length (stream2 / pulse_count_v2 very likely too).
+- **Firmware hang — cause found and fixed (journal 28):** it depended only on the **length of the tone result line**
+  (L ≡ 116 mod 128 → the last 64 bytes, incl. the ready line, stuck behind a missing zero-length packet; 8/8 vs 0/561).
+  Fix **`tone4_s`** (one USB burst per line, no burst ends on a full packet): **0/26** uploads after critical lines and
+  **0/600** in the replay protocol (tone3: 4/600). **tone4s is the applied `tone` firmware now** (diag1 image); still to
+  do before it becomes the default: the tone regression stages; the same fix for stream2 / pulse_count_v2.
 - **CI active** (GitHub Actions): `fast` (ruff + unit tests) on every push/PR, `slow` (IceStorm + arachne-pnr, offline
   equivalence with `legacy/`) nightly and on demand, `docs` (strict build; Pages deploy once the repo is public). All green.
 - **Docs site on yatima:** http://127.0.0.1:8008 (`systemctl --user status bgm-docs`; live reload; see the lab README).
@@ -25,6 +23,7 @@ The old checklist is archived (read-only) in [`docs/history/TODO_ARCHIVE_2026-12
 ## Recent results (newest first)
 | Date | What | Where |
 |---|---|---|
+| 12-12 | Firmware hang fixed: tone4_s 0/26 critical uploads, 0/600 replay (tone3 4/600) | [28](docs/history/28_FIRMWARE_HANG_ROOT_CAUSE.md) |
 | 12-11 | Firmware hang explained: result-line length L ≡ 116 mod 128 → lost last 64 bytes (8/8 vs 0/561); not electrical | [28](docs/history/28_FIRMWARE_HANG_ROOT_CAUSE.md), `results/2026-12-11_hang_rootcause/` |
 | 12-11 | Firmware hang reproduced: follows two specific glitchy circuits left on the FPGA; the ready line is lost | [27](docs/history/27_FIRMWARE_HANG_PLAN.md), `results/2026-12-11_hang_repro/` |
 | 12-11 | Repository reorganised (legacy/, lab/yatima/, examples/, STATUS); CI enabled; docs site | `README.md` |
@@ -37,9 +36,9 @@ The old checklist is archived (read-only) in [`docs/history/TODO_ARCHIVE_2026-12
 
 ## Roadmap
 **Next**
-- Firmware hang (journal 28): with the user's go-ahead, test the fix `tone4_s` (`hang_repro.py lengths` 628/756/884, e.g.
-  10 rounds → 0 hangs expected), then a pairs/replay soak and the regression stages, then make it the `tone` firmware;
-  apply the same fix to stream2 / pulse_count_v2; then the worker-side result timeout as mitigation; report upstream.
+- Firmware hang (journal 28): tone regression stages with tone4s, then promote it (rename tone4, new image tag, make it
+  the default override); apply the same fix to stream2 / pulse_count_v2; then the worker-side result timeout as
+  mitigation; report upstream (iCEFARM; TinyUSB once the lost zero-length packet is localised).
 - Further refactoring of the repository (user guidance to come).
 - Pulse-count stepping stones toward 1 MHz: 10 → 5 → 2 → 1 MHz, seeded from the validated ~2 MHz elites (journal 26).
 - Reproduce one legacy result with bgm (the rest of M8).

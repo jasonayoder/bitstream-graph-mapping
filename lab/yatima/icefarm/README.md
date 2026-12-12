@@ -6,7 +6,7 @@ run, the apply command and the rollback. Images are local only (`docker images b
 
 | Image | Folder | What it adds | State |
 |---|---|---|---|
-| `bmc/icefarm:v2-tone5-stream2-tone2-tone3-diag1` | [`icefarm_diag1/`](icefarm_diag1/APPLY.md) | raw-line log (observation only) + hang-debug firmwares tone4b/r/s selectable by override | **applied 2026-12-11** (with tone3 firmware) |
+| `bmc/icefarm:v2-tone5-stream2-tone2-tone3-diag1` | [`icefarm_diag1/`](icefarm_diag1/APPLY.md) | raw-line log (observation only) + hang-debug firmwares tone4b/r/s selectable by override | **applied** (tone4s = the hang fix, since 2026-12-12) |
 | `bmc/icefarm:v2-tone5-stream2-tone2-tone3` | [`icefarm_tone3/`](icefarm_tone3/APPLY.md) | tone3 firmware: tone2 + `temp0=`/`temp1=` (contaminated, not recorded) | rollback 1 |
 | `bmc/icefarm:v2-tone5-stream2-tone2` | [`icefarm_tone2/`](icefarm_tone2/APPLY.md) | tone2 firmware: `tonesrc=none` (input-free), per-segment ADC1 variance | rollback 2 |
 | `bmc/icefarm:v2-tone5-stream2` | [`icefarm_stream2/`](icefarm_stream2/APPLY.md) | stream2 firmware: multi-output `outs=` | rollback 3 |
