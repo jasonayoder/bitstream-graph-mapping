@@ -21,7 +21,7 @@ jobs:
       - run: ruff format --check src tests
       - run: pytest -m "not slow and not hw" -q
       - name: readability report (development rules, docs/guide/contributing.md; report only, never fails)
-        run: python tools/readability_check.py || true
+        run: python tools/repo/readability_check.py || true
   slow:
     # offline equivalence with legacy/ and read-back verification of every mode (~11 min on yatima); needs IceStorm.
     # Not yet validated on a GitHub runner: the apt IceStorm (2022) may differ from yatima's source build.

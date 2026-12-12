@@ -1,3 +1,8 @@
+"""Cross-board study, part 2 (journal 24 section C; no hardware): the run-1 VarMax circuit and its knockouts measured
+on every board — baseline frequency, spread and duty per board, and the change each knockout causes on each board.
+Reads runs/cross/abl_*/analysis.json (ablation runs per board), prints the board x knockout table and writes
+runs/cross/knockouts.json. One-off analysis: hard-coded paths, run from the repository root:
+python tools/studies/cross_board_knockouts.py"""
 import json, glob
 
 names = {

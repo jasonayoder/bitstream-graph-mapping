@@ -18,7 +18,7 @@ host, board serials, worker images, start-up after a reboot, recovery of stuck b
   (`tests/slow`) before a board sees them.
 - **iCEFARM changes:** `docker compose -p icefarm …` with the applied override, `--no-build --pull never`, `--dry-run`
   first, no reservations active, a rollback ready (procedure: [`lab/yatima/icefarm/`](../../lab/yatima/icefarm/README.md)).
-- **Host checks:** `tools/hw_guard.sh` (no new kernel segfaults, enough free memory) before long hardware stages.
+- **Host checks:** `tools/host/hw_guard.sh` (no new kernel segfaults, enough free memory) before long hardware stages.
 - Show documentation links for approval before downloading anything.
 
 ## Die temperature is NOT recorded (2026-12-10, binding)

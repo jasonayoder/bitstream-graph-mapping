@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Build + verify (S3/S4) group knockouts of an evolved twoin circuit for interleaved studies.
-  .venv312/bin/python tools/build_pair_knockouts.py <run dir> <out bits dir> <name>=<u,v;u,v>@<level> ...
+  python tools/studies/build_pair_knockouts.py <run dir> <out bits dir> <name>=<u,v;u,v>@<level> ...
 e.g.  pair_c0=4,4;5,6@0   -> nodes (4,4) and (5,6) set to constant 0 (inputs disconnected), like the single knockouts.
 Each bitstream may differ from the original only in the knocked-out nodes' tiles (asserted)."""
 import os
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "tools"))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(ROOT, "tools", "studies"))
 
 
 def main():

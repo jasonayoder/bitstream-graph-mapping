@@ -1,7 +1,7 @@
 # Example 4 (HARDWARE, ~15 minutes, one board): a short MAP-Elites run over free-running oscillators:
 # behaviour = log10 frequency (0.1-decade bins) x nodes in the output cone, objective = consistency of the frequency.
 #   bgm run examples/04_hw_oscillation_qd.yaml --set 'boards.serials=["F"]'
-#   python tools/plot_qd_archive.py runs/<date>_ex04-hw-oscillation-qd runs/<...>/archive.png
+#   python tools/analysis/plot_qd_archive.py runs/<date>_ex04-hw-oscillation-qd runs/<...>/archive.png
 # The full experiment (10,000 evaluations, warm start) is configs/hw_oscillation_me_fabric8_noinput_clockless.yaml.
 # Every option is explained in configs/README.md.
 name: ex04-hw-oscillation-qd

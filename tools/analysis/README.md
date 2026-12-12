@@ -1,0 +1,47 @@
+# tools/analysis — figures, simulation sweeps, warm-start pools (no hardware)
+
+Everything here works on files only: run directories, results, the bgm models. Safe to run at any time.
+
+### `plot_twoin_circuit.py` — draw an evolved circuit
+- **What it does:** draws the 8×8 grid of an evolved `twoin` circuit: every node's function, the output's structural
+  cone (everything wired into the output) and its functional core (the inputs its truth table really depends on).
+- **Run:** `python tools/analysis/plot_twoin_circuit.py runs/<run> circuit.png "seq-detect 10, board C"`
+- **Use it when:** you want to see what evolution built, or illustrate a result.
+- **You get:** a PNG figure.
+
+### `plot_qd_archive.py` — a quality-diversity archive as a heat map
+- **What it does:** x = output frequency (0.1-decade bins), y = nodes in the output cone, colour = consistency of each
+  cell's elite; next to it coverage and QD score over the run. With `--validated` the colours are the re-measured values
+  and cells whose elite no longer reproduces are marked.
+- **Run:** `python tools/analysis/plot_qd_archive.py runs/<qd run> archive.png [--validated runs/<qd run>/validated.json]`
+- **Use it when:** after an oscillation MAP-Elites run (and after `tools/studies/validate_archive.py`).
+- **You get:** a PNG figure.
+
+### `plot_ablation_maps.py` — figures for knockout studies
+- **What it does:** (1) a board × knockout matrix (colour = change of the edge rate, cells inside the board's noise floor
+  hatched), (2) the fabric map of the evolved circuit with the effect of every knocked-out node, (3) a drift strip.
+- **Run:** `python tools/analysis/plot_ablation_maps.py --ablation runs/ablation_x --cross runs/cross_x --interleaved runs/interleaved_x --out results/<dir>`
+- **Use it when:** writing up an ablation / interleaved / cross-board study (journal 25).
+- **You get:** `matrix.png`, `fabric.png` (and `drift.png` with an interleaved run) in the output folder.
+
+### `draw_analog_wiring.py` — the analog-wiring diagram
+- **What it does:** draws the J2/J3 header map with the 7 possible ADC channels from the board's KiCad pad table;
+  `--check` re-reads the KiCad file to confirm the table.
+- **Run:** `python tools/analysis/draw_analog_wiring.py --check`
+- **Use it when:** the wiring plan changes ([analog wiring](../../docs/reference/analog-wiring.md)).
+- **You get:** `docs/figures/pico2ice_analog_channels.svg` and `.png`.
+
+### `sweep_sim.py` — compare algorithm settings in simulation
+- **What it does:** one task, several algorithm settings ("arms"), several seeds, in the simulator, without creating
+  run directories; runs sequentially (low memory).
+- **Run:** `python tools/analysis/sweep_sim.py delay-line '{"d": 4}' 20000 5`
+- **Use it when:** choosing an algorithm or its settings before spending board time.
+- **You get:** the held-out score per arm and seed, printed.
+
+### `build_qd_seed_pool.py` — warm-start pool for a QD run
+- **What it does:** reads the evaluations of earlier pulse-count / oscillation runs, keeps live circuits, computes the
+  same behaviour measures and objective as the QD run, and writes one genome per archive cell (the most consistent).
+  The QD run re-measures every pool genome on hardware, so old numbers never enter the archive directly.
+- **Run:** `python tools/analysis/build_qd_seed_pool.py runs/qd_seed_pool.json runs/<run1>/evaluations.jsonl runs/<run2>/evaluations.jsonl`
+- **Use it when:** starting a QD run from what earlier runs found (`seed_genomes:` in the config).
+- **You get:** a JSON pool `{"genomes": [...]}` and a printed summary of the cells it covers.

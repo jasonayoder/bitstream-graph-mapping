@@ -1,5 +1,5 @@
-"""mkdocs hook: render the repository-level pages (STATUS, lab/, examples/, tools/, results/, legacy/, presentations/)
-inside the documentation site and fix the links that leave `docs/`.
+"""mkdocs hook: render the repository-level pages (STATUS, lab/, examples/, configs/, tools/, results/, legacy/,
+presentations/) inside the documentation site and fix the links that leave `docs/`.
 
 - The pages listed in REPO_PAGES are added as generated pages under `repo/<path>` (their source stays where it is).
 - In every page, a link to a file outside `docs/` becomes a link to its `repo/...` page when that file is included, and
@@ -15,13 +15,16 @@ import re
 
 from mkdocs.structure.files import File
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 GITHUB = "https://github.com/jasonayoder/bitstream-graph-mapping-claude"
 REPO_PAGES = [
     "README.md",
     "STATUS.md",
     "examples/README.md",
-    "tools/README.md",
+    "configs/README.md",
+    *sorted(
+        os.path.relpath(p, ROOT) for p in glob.glob(os.path.join(ROOT, "tools", "**", "README.md"), recursive=True)
+    ),
     "results/README.md",
     "legacy/README.md",
     "presentations/README.md",

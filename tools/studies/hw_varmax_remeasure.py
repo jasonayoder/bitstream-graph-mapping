@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Re-measure genomes of a VarMax run on a board (tone2, clockless): best genome n times + summary of the model.
-    .venv312/bin/python tools/hw_varmax_remeasure.py <run dir> <serial> [n] [outfile suffix]"""
+    python tools/studies/hw_varmax_remeasure.py <run dir> <serial> [n] [outfile suffix]"""
 
 import json
 import sys

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Warm-start pool for the oscillation MAP-Elites run, from HISTORICAL hardware evaluations (no hardware, no AI agent).
-  .venv312/bin/python tools/build_qd_seed_pool.py <out.json> <evaluations.jsonl> [more.jsonl ...]
+  python tools/analysis/build_qd_seed_pool.py <out.json> <evaluations.jsonl> [more.jsonl ...]
 Reads evaluations of pulsecount / oscillation runs (metrics f_mean_hz, spread, n_dead), keeps live circuits, computes the same
 behaviour descriptors as the run (log10 frequency, structural cone size) and the consistency objective, and writes ONE genome
 per occupied cell (the most consistent one). The run re-measures every pool genome on hardware, so historical numbers (board,

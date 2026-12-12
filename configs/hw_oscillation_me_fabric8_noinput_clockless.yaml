@@ -1,7 +1,7 @@
 # HARDWARE: MAP-Elites over free-running oscillators on one board (input-free, clockless 8x8 fabric; the RP2350 counts
 # edges on output pin 27). The archive keeps, for every (frequency, circuit size) cell, the circuit whose frequency is
 # most CONSISTENT over 5 x 200 ms windows; dead circuits (objective -1) never enter. Warm start: runs/qd_seed_pool.json
-# (built by tools/build_qd_seed_pool.py; re-measured on hardware like any other candidate). Ask before using boards.
+# (built by tools/analysis/build_qd_seed_pool.py; re-measured on hardware like any other candidate). Ask before using boards.
 # Options: configs/README.md.
 #   bgm run configs/hw_oscillation_me_fabric8_noinput_clockless.yaml --set 'boards.serials=["I"]'
 name: hw-oscillation-me-fabric8

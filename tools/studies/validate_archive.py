@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Re-measure every elite of an oscillation MAP-Elites run with the held-out stimulus (10 x 500 ms) and check that the archive
 is not filled with lucky readings (winner's curse, mode switching of the oscillator). No AI agent.
-  .venv312/bin/python tools/validate_archive.py <run dir> <serial> --out <validated.json> [--reps 1] [--max 300]
+  python tools/studies/validate_archive.py <run dir> <serial> --out <validated.json> [--reps 1] [--max 300]
 Batches of --chunk elites, a timeout per batch (a hung board stops the run instead of stalling it), --skip for elites
 known to hang the firmware; resumable (rerun the same command). For every elite: new mean frequency, new consistency, alive?, did it move to another cell? Writes the JSON used by
 plot_qd_archive.py --validated and prints a summary. The board is reserved through iCEFARM (do not run it while the
@@ -14,8 +14,8 @@ import signal
 import subprocess
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "tools"))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(ROOT, "tools", "analysis"))
 
 
 def main():
@@ -36,7 +36,8 @@ def main():
     from bgm.modes import get_mode
     from bgm.tasks import get_task
 
-    assert subprocess.run([os.path.join(ROOT, "tools", "hw_guard.sh")], capture_output=True).returncode == 0, "hw_guard"
+    guard = os.path.join(ROOT, "tools", "host", "hw_guard.sh")
+    assert subprocess.run([guard], capture_output=True).returncode == 0, "hw_guard"
     cfg = load_config(os.path.join(a.run, "config.yaml"))
     m = get_mode(cfg.mode.name, **cfg.mode.params)
     task = get_task(cfg.task.name, **cfg.task.params)

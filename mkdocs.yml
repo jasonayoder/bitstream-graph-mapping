@@ -4,8 +4,8 @@ repo_url: https://github.com/jasonayoder/bitstream-graph-mapping-claude
 theme:
   name: material
   features: [navigation.sections, navigation.top, search.highlight, content.code.copy]
-hooks: [tools/mkdocs_hooks.py]   # repo-level pages (STATUS, lab/, examples/, …) + links outside docs/
-watch: [STATUS.md, README.md, lab, examples/README.md, tools/README.md, results/README.md, legacy/README.md, presentations/README.md]
+hooks: [tools/repo/mkdocs_hooks.py]   # repo-level pages (STATUS, lab/, examples/, …) + links outside docs/
+watch: [STATUS.md, README.md, lab, examples/README.md, configs/README.md, tools, results/README.md, legacy/README.md, presentations/README.md]
 markdown_extensions: [tables, admonition, toc, pymdownx.superfences]
 nav:
   - Home: index.md
@@ -22,6 +22,7 @@ nav:
       - Starting iCEFARM: repo/lab/yatima/icefarm-startup.md
       - Worker images: repo/lab/yatima/icefarm/README.md
   - Tools: repo/tools/README.md
+  - Configs: repo/configs/README.md
   - Results: repo/results/README.md
   - Reference:
       - Architecture: reference/architecture.md

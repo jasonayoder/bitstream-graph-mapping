@@ -1,7 +1,15 @@
-import json, glob, sys
+"""Cross-board study, part 1 (journal 24 section C; no hardware): summarise how the SAME evolved circuits behave on
+all 9 boards — which oscillate on which board, the repeat difference on one board vs. the difference between boards
+(Spearman rank correlations). Reads runs/cross/cross_*.json (written by tools/studies/proxy_study.py), prints the
+tables used in the journal and writes runs/cross/genomes_summary.json. One-off analysis: hard-coded paths, run from the
+repository root:  python tools/studies/cross_board_genomes.py"""
+import glob
+import json
+import os
+import sys
 import numpy as np
 
-sys.path.insert(0, "tools")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # proxy_study (same folder)
 from proxy_study import spearman
 
 names = {

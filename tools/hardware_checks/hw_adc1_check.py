@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """ADC1 readout check for an analog-wired board (J3-9 ICE_27 -> J3-19 ADC1/GPIO41): pin 27 high, low and copying the
 tone, through the `tone` state; prints the per-segment ADC1 mean (adc1_01mv) and digital duty.
-    .venv312/bin/python tools/hw_adc1_check.py <serial>"""
+    python tools/hardware_checks/hw_adc1_check.py <serial>"""
 
 import sys
 

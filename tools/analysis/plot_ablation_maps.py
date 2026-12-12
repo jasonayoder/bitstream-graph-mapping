@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Figures for knockout / ablation studies (no hardware, no AI agent).
 
-  .venv312/bin/python tools/plot_ablation_maps.py --ablation runs/ablation_varmax_rep2 \
+  python tools/analysis/plot_ablation_maps.py --ablation runs/ablation_varmax_rep2 \
       --cross runs/cross_rep2 --interleaved runs/interleaved_rep2_boardI --out results/DIR
 
   1 matrix.png   boards x knockouts, colour = change of the digital edge rate (symmetric log scale, red = faster);

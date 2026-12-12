@@ -8,7 +8,7 @@ in **every** bgm firmware, without changing anything else they do?
 
 **Setup.** Board I (pico2-ice, analog-wired), iCEFARM worker images `…-diag1-tone4` and `…-diag1-tone4-txsafe`
 (raw-line log on). Firmwares: **tone4** (`tone` state; = tone3 + fix), **stream3** (`stream` state; = stream2 + fix),
-**pulse_count_v2 s3f** (`pulsecount_v2` state; = s3e + fix). The hang test is `tools/zlp_check.py`: a constant-0 FPGA
+**pulse_count_v2 s3f** (`pulsecount_v2` state; = s3e + fix). The hang test is `tools/hardware_checks/zlp_check.py`: a constant-0 FPGA
 design, with the stimulus chosen so that each result line has an exact length; the upload *after* a 628/756/884-byte
 line shows whether the output stalled. Controls: lengths that never hung (565, 692, 757).
 

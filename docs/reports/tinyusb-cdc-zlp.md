@@ -53,7 +53,7 @@ including L ≡ 52 mod 128 (692, 820), whose tail is also a whole number of 64-b
 Firmware: any TinyUSB CDC device with the configuration above that, on request, writes a line of a chosen length L
 with the blocking loop and then the 76 bytes of status lines as shown. Host: read the port with pyserial; send a
 request for L = 756; expect L + 76 bytes; observe L + 12. Our hardware reproduction uses the bgm length test
-(`tools/zlp_check.py`, constant-0 FPGA design; result line length set by the stimulus).
+(`tools/hardware_checks/zlp_check.py`, constant-0 FPGA design; result line length set by the stimulus).
 
 ## Workaround (verified)
 Never let a burst end on a full packet: write every line as its own burst (wait until the TX FIFO is empty and the IN

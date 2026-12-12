@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Run the user's task suite (8x8 settings) on hardware: one queue per board, runs in sequence on each board,
-tools/hw_guard.sh before every run (a STOP ends that board's queue). Detach with setsid nohup.
+tools/host/hw_guard.sh before every run (a STOP ends that board's queue). Detach with setsid nohup.
 
-    .venv312/bin/python tools/hw_suite.py <algorithm-arm> <wall_hours_per_run> [board=task,task ...]
+    python tools/studies/hw_suite.py <algorithm-arm> <wall_hours_per_run> [board=task,task ...]
 Run directories: runs/<date>_hw-suite-<task>-<arm>; log per board: runs/hw-suite-<board>.log
 """
 
@@ -13,8 +13,8 @@ import sys
 
 import yaml
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "tools"))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(ROOT, "tools", "analysis"))
 from sweep_sim import ARMS, MODE  # noqa: E402
 
 SUITE = {
@@ -33,7 +33,7 @@ SUITE = {
 
 
 def run_one(board, key, arm, hours):
-    if subprocess.run([os.path.join(ROOT, "tools", "hw_guard.sh")], capture_output=True).returncode:
+    if subprocess.run([os.path.join(ROOT, "tools", "host", "hw_guard.sh")], capture_output=True).returncode:
         return "guard-stop"
     task, params = SUITE[key]
     alg, descs = ARMS[arm]

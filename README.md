@@ -41,7 +41,7 @@ Needs Python 3.12 and the IceStorm database (`icebox.py`). More, including hardw
 ## Contributing
 Read [`docs/guide/contributing.md`](docs/guide/contributing.md) first: every folder has a README, every file states
 its purpose at the top, every function has a docstring (what and why), and no reference is a bare number or code.
-`python tools/readability_check.py` shows what is still missing.
+`python tools/repo/readability_check.py` shows what is still missing.
 
 ## Tests and CI
 ```bash
@@ -56,7 +56,7 @@ GitHub Pages once the repository is public. Hardware tests never run in CI.
 
 ## Documentation site
 `.venv312/bin/mkdocs serve` builds the site from `docs/` plus the repository pages (STATUS, lab, examples, tools, results,
-legacy, presentations; `tools/mkdocs_hooks.py`). On yatima it runs permanently at http://127.0.0.1:8008
+legacy, presentations; `tools/repo/mkdocs_hooks.py`). On yatima it runs permanently at http://127.0.0.1:8008
 ([`lab/yatima/bgm-docs.service`](lab/yatima/bgm-docs.service)).
 
 Licence: MIT ([`LICENSE`](LICENSE)).

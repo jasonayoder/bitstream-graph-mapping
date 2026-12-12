@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Offline algorithm sweep (sim backend, no run directories): one task, several algorithm settings, several seeds.
-    .venv312/bin/python tools/sweep_sim.py <task> '<params json>' <evaluations> <seeds> [arm ...]
+    python tools/analysis/sweep_sim.py <task> '<params json>' <evaluations> <seeds> [arm ...]
 Prints held-out score per arm and seed. Runs sequentially (low memory)."""
 
 import json

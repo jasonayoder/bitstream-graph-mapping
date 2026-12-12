@@ -53,15 +53,15 @@ check. Warm start from an earlier run: `--set 'seed_genomes=["runs/<run dir>"]' 
 ## 4. Hardware: MAP-Elites over oscillators
 ```bash
 .venv312/bin/bgm run examples/04_hw_oscillation_qd.yaml --set 'boards.serials=["F"]'
-.venv312/bin/python tools/plot_qd_archive.py runs/<date>_ex04-hw-oscillation-qd archive.png
+.venv312/bin/python tools/analysis/plot_qd_archive.py runs/<date>_ex04-hw-oscillation-qd archive.png
 ```
 The full experiment (10,000 evaluations, warm start from earlier runs, ~8 h) is
 [`configs/hw_oscillation_me_fabric8_noinput_clockless.yaml`](../configs/hw_oscillation_me_fabric8_noinput_clockless.yaml);
-re-measure its elites afterwards with `tools/validate_archive.py` (journal 26).
+re-measure its elites afterwards with `tools/studies/validate_archive.py` (journal 26).
 
 ## Next steps
-- Analyse an evolved circuit: draw it (`tools/plot_twoin_circuit.py`), knock out its parts (`tools/ablation.py auto`,
-  `tools/interleaved.py`), compare boards — see [`tools/README.md`](../tools/README.md).
+- Analyse an evolved circuit: draw it (`tools/analysis/plot_twoin_circuit.py`), knock out its parts (`tools/studies/ablation.py auto`,
+  `tools/studies/interleaved.py`), compare boards — see [`tools/README.md`](../tools/README.md).
 - All configuration keys: [`docs/guide/using-bgm.md`](../docs/guide/using-bgm.md); package layout:
   [`docs/reference/architecture.md`](../docs/reference/architecture.md); research configs: [`configs/`](../configs/); **every config option is explained in [`configs/README.md`](../configs/README.md)**.
 - Add a task or descriptor: `@register_task` / `@register_descriptor` (using-bgm, "Extending").

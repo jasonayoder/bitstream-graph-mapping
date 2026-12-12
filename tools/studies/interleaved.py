@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Interleaved (round-robin, randomized) knockout replication on ONE board. No AI agent involved.
 
-  .venv312/bin/python tools/interleaved.py run <run dir> <serial> --bits <dir with *.bin knockouts> \
+  python tools/studies/interleaved.py run <run dir> <serial> --bits <dir with *.bin knockouts> \
         --items node_4_4_c0,node_4_4_c1,... --rounds 150 --out runs/interleaved_x [--digital-only]
-  .venv312/bin/python tools/interleaved.py analyze <out>
+  python tools/studies/interleaved.py analyze <out>
 
 Design: every round measures every condition exactly once, in a fresh random order: the original twice (orig_a and
 orig_b, the null: identical bitstream) and each knockout once. Slow drift (temperature, supply, oscillator mode)
@@ -23,8 +23,8 @@ import time
 
 import numpy as np
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "tools"))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(ROOT, "tools", "studies"))
 
 
 def health(serial):
@@ -33,7 +33,7 @@ def health(serial):
 
 
 def guard():
-    return subprocess.run([os.path.join(ROOT, "tools", "hw_guard.sh")], capture_output=True).returncode == 0
+    return subprocess.run([os.path.join(ROOT, "tools", "host", "hw_guard.sh")], capture_output=True).returncode == 0
 
 
 def cmd_run(a):

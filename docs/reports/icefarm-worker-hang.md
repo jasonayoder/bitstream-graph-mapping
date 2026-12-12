@@ -148,4 +148,4 @@ the same helper in our stream firmware: 0 hangs in 15 critical uploads (unfixed:
 ## Contact / data
 bgm repository: `docs/history/27_FIRMWARE_HANG_PLAN.md`, `28_FIRMWARE_HANG_ROOT_CAUSE.md`, `29_USB_FIX_ALL_FIRMWARES.md` (verification),
 `results/2026-12-11_hang_rootcause/` (event logs, raw-log excerpts of all 10 stalls), the length test
-`tools/zlp_check.py`, the firmware fix in `firmware/tone4_fw`, `firmware/stream3_fw`, `firmware/pulse_count_v2` (s3f).
+`tools/hardware_checks/zlp_check.py`, the firmware fix in `firmware/tone4_fw`, `firmware/stream3_fw`, `firmware/pulse_count_v2` (s3f).

@@ -6,7 +6,7 @@ matters and how it connects to the rest. (1) Every folder has a `README.md`: the
 of each file. (2) Every file states its purpose in a comment/docstring at the top. (3) Every function, method and class
 has a docstring: what it does and why it matters. (4) Never cite only a number or code (S4, H7, "decision 11",
 "history/18"): add the meaning in words. (5) Update READMEs/headers/docstrings in the same commit as the code.
-Measure with `python tools/readability_check.py` (report-only in CI).
+Measure with `python tools/repo/readability_check.py` (report-only in CI).
 
 - Start every session (and after any context compaction) with `STATUS.md` (current state, roadmap) and `WORKLOG.md`
   (the user's TODO list verbatim, approved paraphrases, per-item progress and the review process), then `lab/yatima/README.md` (the local host, boards,

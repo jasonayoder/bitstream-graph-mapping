@@ -30,7 +30,7 @@ Status: **done** — reviewed and approved by the user 2026-12-12. Steps:
       pulse-count path vs. the tone3 reference — all pass
 - [x] firmware: `tone4_fw` (TX_SAFE default; deployed `tone4_t1d`), `stream3_fw` (`stream3_t1`), `pulse_count_v2` s3f;
       two clean rebuilds byte-identical; host tests pass
-- [x] stream2 baseline: 4/4 critical uploads hung (`tools/zlp_check.py stream`)
+- [x] stream2 baseline: 4/4 critical uploads hung (`tools/hardware_checks/zlp_check.py stream`)
 - [x] image `…-diag1-tone4` applied and verified (H4, 0/14); then `…-diag1-tone4-txsafe` (stream3 + s3f) applied and
       verified (stream3 0/15, H1–H3, H6, H7 12/12; s3f route B 30/30; tone4 0/6) — **default override = txsafe**
 - [x] reports `docs/reports/icefarm-worker-hang.md`, `docs/reports/tinyusb-cdc-zlp.md` (not sent)
@@ -107,7 +107,7 @@ All paraphrases approved by the user on 2026-12-12 ("These paraphrasings all loo
 
 ### Item 0 — Development guidelines → binding rules — `done` (reviewed and approved by the user 2026-12-12)
 Done: rules page `docs/guide/contributing.md` (audience, the three questions, rules 1–5 with examples), short version at
-the top of `CLAUDE.md`, pointer in `README.md`; checker `tools/readability_check.py` (+ `tests/test_readability_check.py`),
+the top of `CLAUDE.md`, pointer in `README.md`; checker `tools/repo/readability_check.py` (+ `tests/test_readability_check.py`),
 report-only step in CI. Baseline: 114 folders without README, 53 files without header, 708 functions without docstring.
 Review: https://github.com/jasonayoder/bitstream-graph-mapping/blob/main/docs/guide/contributing.md and
 https://github.com/jasonayoder/bitstream-graph-mapping/blob/main/tools/readability_check.py
@@ -149,7 +149,14 @@ and retired ones moved out of the way. The review + options come back to you bef
 **Why:** names like tone3 / stream2 / pulse_count_v2 s3e record the order things were written, not what they do.
 **Note:** the worker image and compose overrides refer to firmware files; renames will be carried through there too.
 
-### Item 3 — Tools folder organised and documented — `approved 2026-12-12`
+### Item 3 — Tools folder organised and documented — `in review` (approved 2026-12-12)
+Done: `tools/` split into `hardware_checks/`, `studies/`, `analysis/`, `debugging/`, `host/`, `repo/` (git mv, history kept);
+a README per folder with, for every tool, what it does, how to run it (example), when to use it, what you get; the
+top-level `tools/README.md` with an "I want to …" chooser and an old → new path table (historical journals keep the old
+paths). Root paths and cross-imports fixed; every argparse tool runs `--help` from another directory; current docs, CI,
+mkdocs config updated; the docs site now shows the tools and configs READMEs. Three undocumented scripts got headers.
+Firmware test scripts in `firmware/` wait for the item 2 decision.
+Review: https://github.com/jasonayoder/bitstream-graph-mapping/tree/main/tools
 **What:** sort the ~25 scripts in `tools/` into subfolders by purpose (for example: hardware checks, experiment
 runners, analysis/figures, debugging/reproduction, lab maintenance), each with a README; for every tool at minimum:
 what it does, how to run it (a copy-paste example), when you would want it, and what it gives you (outputs, files,

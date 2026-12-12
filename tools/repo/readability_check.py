@@ -5,10 +5,10 @@ Why this exists: the rules ask that every folder explains itself (a README), eve
 and every function says what it does and why. This script measures that, so the cleanup (WORKLOG items 1-8) can be
 tracked and, later, enforced. CI runs it in report-only mode.
 
-  python tools/readability_check.py              # summary per top-level folder
-  python tools/readability_check.py --list       # also every missing item (folder, file, function)
-  python tools/readability_check.py --strict     # exit code 1 if anything is missing (for a future CI gate)
-  python tools/readability_check.py src/bgm      # only part of the tree
+  python tools/repo/readability_check.py              # summary per top-level folder
+  python tools/repo/readability_check.py --list       # also every missing item (folder, file, function)
+  python tools/repo/readability_check.py --strict     # exit code 1 if anything is missing (for a future CI gate)
+  python tools/repo/readability_check.py src/bgm      # only part of the tree
 
 What counts:
 - folder README: every folder with tracked files needs `README.md` (`index.md` also counts, for docs folders);
@@ -25,7 +25,7 @@ import subprocess
 import sys
 from collections import defaultdict
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SKIP_PREFIXES = ("legacy/", "refs/", "site/", "build/", "runs/", "firmware/out/")
 CODE_COMMENT = {".c": ("/*", "//"), ".cpp": ("/*", "//"), ".h": ("/*", "//"), ".hpp": ("/*", "//"), ".pio": (";",),
                 ".sh": ("#",), ".yml": ("#",), ".yaml": ("#",), ".py": None}  # fmt: skip

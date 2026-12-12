@@ -1,4 +1,4 @@
-"""Tests for tools/readability_check.py, the measure of the development rules (docs/guide/contributing.md): folder
+"""Tests for tools/repo/readability_check.py, the measure of the development rules (docs/guide/contributing.md): folder
 READMEs, file purpose headers and docstrings. The tool lives in tools/, so it is loaded from its path."""
 
 import importlib.util
@@ -8,8 +8,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
 
 def _tool():
-    """Load tools/readability_check.py as a module (tools/ is not a package)."""
-    path = os.path.join(ROOT, "tools", "readability_check.py")
+    """Load tools/repo/readability_check.py as a module (tools/ is not a package)."""
+    path = os.path.join(ROOT, "tools", "repo", "readability_check.py")
     spec = importlib.util.spec_from_file_location("readability_check", path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)

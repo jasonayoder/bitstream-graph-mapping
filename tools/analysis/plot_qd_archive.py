@@ -1,16 +1,15 @@
 #!/usr/bin/env python3
 """Archive figure of an oscillation MAP-Elites run (no hardware, no AI agent).
-  .venv312/bin/python tools/plot_qd_archive.py <run dir> <out.png> [--validated <validated.json>]
+  python tools/analysis/plot_qd_archive.py <run dir> <out.png> [--validated <validated.json>]
 Left: the archive as a heat map, x = mean frequency (log10 bins: 0.1 decade = x1.26), y = nodes in the output cone,
 colour = consistency of the cell's elite (1 = perfectly steady); empty cells grey. Right: coverage and QD score per
-evaluation. With --validated (tools/validate_archive.py) the colours are the RE-MEASURED consistency and cells whose
-elite no longer oscillates or moved to another cell are marked."""
+evaluation. With --validated (tools/studies/validate_archive.py) the colours are the RE-MEASURED consistency and cells
+whose elite no longer oscillates or moved to another cell are marked."""
 import argparse
 import json
 import os
 import pickle
 import shutil
-import sys
 import tempfile
 
 import matplotlib
@@ -18,8 +17,6 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "tools"))
 
 
 def load_elites(run):

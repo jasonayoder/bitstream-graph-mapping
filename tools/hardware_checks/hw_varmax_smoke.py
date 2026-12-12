@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """VarMax smoke test (tone2 firmware, `tone` state): input-free, clockless designs on an analog-wired board; each
 evaluated twice. Prints variance (mean |delta| of ADC1 at 10 kS/s and raw 250 kS/s, counts) and ADC1 mean.
-    .venv312/bin/python tools/hw_varmax_smoke.py <serial>"""
+    python tools/hardware_checks/hw_varmax_smoke.py <serial>"""
 
 import random
 import sys

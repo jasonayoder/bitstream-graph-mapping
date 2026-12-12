@@ -83,12 +83,12 @@ Change the README, the file header and the docstrings **in the same commit** as 
 documentation is worse than none.
 
 ## Checking the rules
-`tools/readability_check.py` measures how far the repository follows rules 1–3 (folder READMEs, file headers,
+`tools/repo/readability_check.py` measures how far the repository follows rules 1–3 (folder READMEs, file headers,
 docstrings) over the files tracked by git (`legacy/` excluded):
 ```bash
-python tools/readability_check.py          # summary per area
-python tools/readability_check.py --list   # every missing README, header and docstring
-python tools/readability_check.py src/bgm/modes --strict   # exit code 1 if anything is missing there
+python tools/repo/readability_check.py          # summary per area
+python tools/repo/readability_check.py --list   # every missing README, header and docstring
+python tools/repo/readability_check.py src/bgm/modes --strict   # exit code 1 if anything is missing there
 ```
 CI runs it on every push in **report-only** mode (it never fails the build). Baseline on 2026-12-12: 114 folders
 without a README, 53 files without a header, 708 functions without a docstring — WORKLOG items 1–8 work these down;

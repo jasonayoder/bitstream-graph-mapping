@@ -21,8 +21,8 @@ General hardware safety rules (pins, interlock, health checks): [`docs/guide/ope
 - Untracked local data: `build/` (legacy run data, ~0.5 GB), `runs/` (bgm runs), `refs/` (datasheets, re-download from
   `docs/history/REFERENCES_INDEX.md`), `firmware/out/` (firmware builds).
 - **Memory:** a RAM fault (2026-12-02, corrupted words above ~19 GB in use, segfaults in unrelated programs) stopped all
-  hardware work until 2026-12-07, when the bad module was removed: **15 GB now**, `tools/memchk.py 12` = 0 mismatches.
-  Evidence: [history/19](../../docs/history/19_HOST_RAM_FAULT.md). `tools/hw_guard.sh` (segfaults since 2026-12-07,
+  hardware work until 2026-12-07, when the bad module was removed: **15 GB now**, `tools/host/memchk.py 12` = 0 mismatches.
+  Evidence: [history/19](../../docs/history/19_HOST_RAM_FAULT.md). `tools/host/hw_guard.sh` (segfaults since 2026-12-07,
   ≥ 8 GB available) still runs before hardware stages; keep memory use moderate (no parallel heavy jobs).
 - **Documentation site:** `systemctl --user status bgm-docs` serves the docs at http://127.0.0.1:8008 (localhost only:
   no authentication; the repository is private). From another machine: `ssh -N -L 8008:127.0.0.1:8008 yoder1@yatima`,
@@ -77,7 +77,7 @@ A, B, D carried the legacy runs. Analog wiring (channels, parts, procedure, diag
   bgm firmware hung; 2026-12-05 and 2026-12-10, the second time during a batch of long held-out evaluations, not
   reproducible on a rerun of the same elites; on 2026-12-11 two specific slow, erratic oscillators hung it, genomes in
   `results/2026-12-10_qd_oscillation_boardI/hang_elite_rank*.json`; reproduced 2026-12-11: ~2 % of uploads that follow
-  those two circuits, journal 27; `tools/hang_repro.py` recovers automatically): `docker restart icefarm-worker-1`
+  those two circuits, journal 27; `tools/debugging/hang_repro.py` recovers automatically): `docker restart icefarm-worker-1`
   recovered it both times (restarts the existing container; re-flashes all boards; then counts + health checks as
   above). `usbreset` needs root. Last resort: replug with BOOT (SW1) held.
 - **Do not use iCEFARM's own `variance` (VarMax) state:** it hung after one bitstream and left the board stuck.

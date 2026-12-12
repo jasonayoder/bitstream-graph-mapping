@@ -1,3 +1,8 @@
+"""Re-test of the first hardware evolution run (seq-detect 10, 2026-12-03; journal 20): picks recorded genomes of
+different kinds (e.g. circuits with oscillating loops) from its evaluations.jsonl and measures them again 3x on board C
+(where they evolved) and once on board E, to see whether the recorded fitness reproduces. Writes
+results/2026-12-03_hw_seq10_fabric8_core/oscillating_retest.json. One-off script (hard-coded run directory and
+boards; uses iCEFARM); run from the repository root:  python tools/studies/hw_retest_elites_seq10.py"""
 import json, random, sys
 from bgm.recorder import hex_genome
 from bgm.modes import get_mode

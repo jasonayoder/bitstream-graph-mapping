@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Figure of an evolved twoin circuit: grid of nodes, the output's structural cone, the functional core (inputs the
 truth table really depends on), node functions.
-    .venv312/bin/python tools/plot_twoin_circuit.py <run or results dir> <out.png> [title]"""
+    python tools/analysis/plot_twoin_circuit.py <run or results dir> <out.png> [title]"""
 
 import json
 import sys

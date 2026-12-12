@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """Draw the pico2-ice J2/J3 header map for analog readout wiring (docs/reference/analog-wiring.md).
 
-  .venv312/bin/python tools/draw_analog_wiring.py            # writes docs/figures/pico2ice_analog_channels.{svg,png}
-  .venv312/bin/python tools/draw_analog_wiring.py --check    # also re-checks the pad table against the KiCad board file
+  python tools/analysis/draw_analog_wiring.py            # writes docs/figures/pico2ice_analog_channels.{svg,png}
+  python tools/analysis/draw_analog_wiring.py --check    # also re-checks the pad table against the KiCad board file
 
 The pad -> net table below was extracted from tinyVision's pico2-ice `Board/Rev2/pico2-ice.kicad_pcb` (local copy in
 refs/, not in git; re-download per docs/history/REFERENCES_INDEX.md). FPGA pin -> RP2350 GPIO pairs come from the Rev2
@@ -19,7 +19,7 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.patches import Circle, FancyBboxPatch, Rectangle  # noqa: E402
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 KICAD = os.path.join(ROOT, "refs", "pico2-ice", "repo-pico2-ice", "Board", "Rev2", "pico2-ice.kicad_pcb")
 OUT = os.path.join(ROOT, "docs", "figures", "pico2ice_analog_channels")
 

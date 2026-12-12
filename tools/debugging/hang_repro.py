@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """Reproduce the tone3 firmware hang (journal 27, phase 1) with the UNCHANGED system. No AI agent involved.
 
-  .venv312/bin/python tools/hang_repro.py exact  <qd run dir> <board> --out runs/hang_repro_x
-  .venv312/bin/python tools/hang_repro.py replay <qd run dir> <board> --out runs/hang_repro_x --rounds 30
-  .venv312/bin/python tools/hang_repro.py soak   <qd run dir> <board> --out runs/hang_repro_x --rounds 100
-  .venv312/bin/python tools/hang_repro.py pairs  <qd run dir> <board> --out runs/hang_repro_x --rounds 200
-  .venv312/bin/python tools/hang_repro.py lengths <qd run dir> <board> --out runs/hang_repro_x --rounds 3 \
-          --lengths 756,628,884 --controls 692,820,755,757
-  .venv312/bin/python tools/hang_repro.py report  runs/hang_repro_x   (+ hangs by result-line length, raw log)
+  python tools/debugging/hang_repro.py exact  <qd run dir> <board> --out runs/hang_repro_x
+  python tools/debugging/hang_repro.py replay <qd run dir> <board> --out runs/hang_repro_x --rounds 30
+  python tools/debugging/hang_repro.py soak   <qd run dir> <board> --out runs/hang_repro_x --rounds 100
+  python tools/debugging/hang_repro.py pairs  <qd run dir> <board> --out runs/hang_repro_x --rounds 200
+  python tools/debugging/hang_repro.py lengths <qd run dir> <board> --out runs/hang_repro_x --rounds 3
+          (lengths mode: --lengths 756,628,884 --controls 692,820,755,757)
+  python tools/debugging/hang_repro.py report  runs/hang_repro_x   (+ hangs by result-line length, raw log)
 
 exact   re-sends the validation batches that hung, in their original composition and order (16 elites with rank 253 at
         position 14; then ranks 389-392), with the held-out stimulus (100 ms lead + 10 x 500 ms windows).
@@ -41,8 +41,8 @@ import subprocess
 import sys
 import time
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "tools"))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(ROOT, "tools", "analysis"))
 DB = ["docker", "exec", "icefarm-db-1", "psql", "-U", "postgres", "-p", "5433", "-At", "-c"]
 
 
@@ -284,7 +284,7 @@ def main():
         }
     )
     signal.signal(signal.SIGALRM, _alarm)
-    assert sh([os.path.join(ROOT, "tools", "hw_guard.sh")]).returncode == 0, "hw_guard"
+    assert sh([os.path.join(ROOT, "tools", "host", "hw_guard.sh")]).returncode == 0, "hw_guard"
     assert health(a.board), "health check failed before the session"
     be = get_backend("tone", mode=m, serials=[serial], clocked=False, health_check=False, workers=1)
     i = done

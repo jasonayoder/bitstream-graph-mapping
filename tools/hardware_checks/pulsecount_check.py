@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Hardware check of the pulsecount task path (tone backend, tone3 firmware): known frequencies, window lengths, dead
 circuits, repeatability. No AI agent; every number is printed and saved.
-  .venv312/bin/python tools/pulsecount_check.py <serial> --out runs/pulsecount_check [--genomes run1,run2]
+  python tools/hardware_checks/pulsecount_check.py <serial> --out runs/pulsecount_check [--genomes run1,run2]
 A  known square waves (clocked synchronous counters, f = 48 MHz / div / 2^(k+1)) through the REAL task path
    (stimulus header, segments, window_freqs): relative error and window spread per frequency.
 B  one frequency with window lengths 5 ms ... 1 s: the measured frequency must not depend on the window.
@@ -15,8 +15,8 @@ import os
 import subprocess
 import sys
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "tools"))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(ROOT, "tools", "studies"))
 
 
 def health(serial):
@@ -39,7 +39,8 @@ def main():
     from bgm.recorder import hex_genome
     from bgm.tasks import get_task
 
-    assert subprocess.run([os.path.join(ROOT, "tools", "hw_guard.sh")], capture_output=True).returncode == 0, "hw_guard"
+    guard = os.path.join(ROOT, "tools", "host", "hw_guard.sh")
+    assert subprocess.run([guard], capture_output=True).returncode == 0, "hw_guard"
     assert health(a.serial), "health before"
     m = get_mode("twoin", preset="fabric8", inputs="news_own_zero", output="pin_gene", no_input=True)
     rows = {"A": [], "B": [], "C": [], "D": []}

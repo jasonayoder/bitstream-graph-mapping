@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Exact-result-line-length check of a firmware's USB output (journal 28: the missing zero-length packet).
 
-  .venv312/bin/python tools/zlp_check.py tone   <board> --out runs/zlp_x [--rounds 5] [--lengths 628,756,884]
-  .venv312/bin/python tools/zlp_check.py stream <board> --out runs/zlp_x [--rounds 5] [--lengths 628,756,884]
-  .venv312/bin/python tools/zlp_check.py report runs/zlp_x
+  python tools/hardware_checks/zlp_check.py tone   <board> --out runs/zlp_x [--rounds 5] [--lengths 628,756,884]
+  python tools/hardware_checks/zlp_check.py stream <board> --out runs/zlp_x [--rounds 5] [--lengths 628,756,884]
+  python tools/hardware_checks/zlp_check.py report runs/zlp_x
 
 Constant 0 only (one bitstream per call). Each evaluation's stimulus is chosen so the firmware's result line has an
 exact length L (bytes incl. CRLF): `tone` via the segment list (as `hang_repro.py lengths`), `stream` via the number of
@@ -24,8 +24,8 @@ import sys
 import tempfile
 import time
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-sys.path.insert(0, os.path.join(ROOT, "tools"))
+ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+sys.path.insert(0, os.path.join(ROOT, "tools", "debugging"))
 from hang_repro import (  # noqa: E402
     RAWLOG,
     Hang,
@@ -102,7 +102,7 @@ def main():
     log({"event": "session", "cmd": a.state, "board": a.board, "serial": serial, "evaluations": len(plan) + 1,
          "timeout_s": a.timeout, **worker_config()})  # fmt: skip
     signal.signal(signal.SIGALRM, _alarm)
-    assert sh([os.path.join(ROOT, "tools", "hw_guard.sh")]).returncode == 0, "hw_guard"
+    assert sh([os.path.join(ROOT, "tools", "host", "hw_guard.sh")]).returncode == 0, "hw_guard"
     assert health(a.board), "health check failed before the session"
 
     def backend():

@@ -26,7 +26,7 @@ Open (STATUS "Later"): the integrator RC parts; wire a second analog board.
 ## Pinout and channels
 ![J2/J3 analog channels](../figures/pico2ice_analog_channels.png)
 
-Drawn from the Rev2 KiCad board file by `tools/draw_analog_wiring.py` (`--check` re-verifies the pad table against the
+Drawn from the Rev2 KiCad board file by `tools/analysis/draw_analog_wiring.py` (`--check` re-verifies the pad table against the
 file; SVG: `docs/figures/pico2ice_analog_channels.svg`). Component side up, USB-C at the bottom; **pin 1 (square pad) is
 at the end away from USB-C**. J2 runs along the left long edge, J3 along the right one; odd pins form one column, even
 pins the other. J3's odd column (the one with pins 9, 13, 19, 31, 37) is the **inner** one, 3.81 mm from the right edge
