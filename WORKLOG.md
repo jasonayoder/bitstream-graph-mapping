@@ -123,7 +123,12 @@ functions without a docstring) so progress is measurable and, if you want, enfor
 connect. Items 1–8 apply these rules area by area; item 0 itself writes the rules (+ checker), not the whole cleanup.
 **Question:** should the checker run in CI (warn only at first)? — *not answered; default: warn-only in CI.*
 
-### Item 1 — Config YAMLs explained — `approved 2026-12-12`
+### Item 1 — Config YAMLs explained — `in review` (approved 2026-12-12)
+Done: `configs/README.md` documents every option (top-level settings, budget/boards/recorder/oscillation, every mode,
+task, algorithm and backend parameter, every descriptor, the allowed combinations) with a flow diagram; all 11 example
+YAMLs (`configs/`, `examples/`) commented setting by setting — each loads to exactly the same configuration as before;
+`tests/test_configs_documented.py` fails if an option is undocumented or an example config is invalid.
+Review: https://github.com/jasonayoder/bitstream-graph-mapping/tree/main/configs
 **What:** add inline comments to every example config in `configs/` (7 files) explaining each setting, and write
 `configs/README.md` documenting **every** option in depth: each section (mode, task, algorithm, backend, boards,
 budget, validation, recorder, …), each key, its type, default, allowed values, and what it changes in an experiment —

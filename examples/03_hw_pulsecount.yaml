@@ -1,16 +1,26 @@
 # Example 3 (HARDWARE, ~20-30 minutes, one board through iCEFARM; ask before using boards): evolve a free-running,
 # input-free, clockless circuit whose output pin 27 toggles at 10 MHz. The RP2350 counts edges in hardware-timed windows.
-#   .venv312/bin/bgm run examples/03_hw_pulsecount.yaml --set 'boards.serials=["F"]'
+#   bgm run examples/03_hw_pulsecount.yaml --set 'boards.serials=["F"]'
 # Board letters come from lab/<lab>/boards.yaml. Optional warm start from an earlier run:
 #   --set 'seed_genomes=["runs/<run dir>"]' --set seed_mutants=31
+# Every option is explained in configs/README.md.
 name: ex03-hw-pulsecount-10MHz
 seed: 1
-mode: {name: twoin, params: {preset: fabric8, inputs: news_own_zero, output: pin_gene, no_input: true}}
-task: {name: pulsecount, params: {target_hz: 10000000, windows: 5, window_us: 200000, lead_us: 100000}}
+
+mode: {name: twoin, params: {preset: fabric8, inputs: news_own_zero, output: pin_gene, no_input: true}}   # no input
+
+task:
+  name: pulsecount
+  params:
+    target_hz: 10000000          # target frequency: 10 MHz
+    windows: 5                   # 5 scored windows ...
+    window_us: 200000            # ... of 200 ms
+    lead_us: 100000              # after 100 ms of settling
+
 algorithm: {name: microbial, params: {pop: 32, radius: 2, infection: 0.5, flips: 2.0}}
-backend: {name: tone, params: {workers: 2}}
+backend: {name: tone, params: {workers: 2}}   # hardware-timed edge counter (tone firmware)
 budget: {evaluations: 600, wall_hours: 0.75, stop_when_solved: true}
 validate_every: 5
-clocked: false
+clocked: false                   # no FPGA clock: the circuit runs free
 boards: {serials: [F], strategy: pool}
 recorder: {root: runs}

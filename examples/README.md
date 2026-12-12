@@ -63,5 +63,5 @@ re-measure its elites afterwards with `tools/validate_archive.py` (journal 26).
 - Analyse an evolved circuit: draw it (`tools/plot_twoin_circuit.py`), knock out its parts (`tools/ablation.py auto`,
   `tools/interleaved.py`), compare boards — see [`tools/README.md`](../tools/README.md).
 - All configuration keys: [`docs/guide/using-bgm.md`](../docs/guide/using-bgm.md); package layout:
-  [`docs/reference/architecture.md`](../docs/reference/architecture.md); research configs: [`configs/`](../configs/).
+  [`docs/reference/architecture.md`](../docs/reference/architecture.md); research configs: [`configs/`](../configs/); **every config option is explained in [`configs/README.md`](../configs/README.md)**.
 - Add a task or descriptor: `@register_task` / `@register_descriptor` (using-bgm, "Extending").

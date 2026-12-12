@@ -1,14 +1,26 @@
 # Example 1 (simulation, no hardware, about a minute): evolve a 2-cycle delay line (output(t) = input(t-2)) on an 8x8
 # two-input fabric. Every genome is compiled to a real iCE40 bitstream and scored by the compiled Step model of that
 # bitstream (the same circuits run identically on the boards). Solved = held-out balanced accuracy >= 0.95.
-#   .venv312/bin/bgm run examples/01_sim_delay_line.yaml
+#   bgm run examples/01_sim_delay_line.yaml
 # Harder variations: --set 'task.params={d: 8}'   or   --set task.name=seq-detect --set 'task.params={pattern: "10"}'
-name: ex01-sim-delay2
+# Every option is explained in configs/README.md.
+name: ex01-sim-delay2            # run directory: runs/<date>_ex01-sim-delay2
 seed: 1
-mode: {name: twoin, params: {preset: fabric8, inputs: news_own_zero, output: pin_gene}}
-task: {name: delay-line, params: {d: 2}}
-algorithm: {name: microbial, params: {pop: 32, radius: 2, infection: 0.5, flips: 2.0}}
-backend: {name: sim, params: {settle_iters: 20}}
+
+mode:
+  name: twoin                    # one 2-input node per logic tile
+  params:
+    preset: fabric8              # the standard 8x8 grid
+    inputs: news_own_zero        # node inputs from {N, S, E, W, own output, 0}
+    output: pin_gene             # evolution also chooses the output node
+
+task: {name: delay-line, params: {d: 2}}   # output = input delayed by 2 clock cycles
+
+algorithm:
+  name: microbial                # Harvey's microbial ring GA
+  params: {pop: 32, radius: 2, infection: 0.5, flips: 2.0}
+
+backend: {name: sim, params: {settle_iters: 20}}   # the circuit model, no boards
 budget: {evaluations: 30000, stop_when_solved: true}
-validate_every: 20
-recorder: {root: runs}
+validate_every: 20               # held-out check of the best genome every 20 generations
+recorder: {root: runs}           # where run directories go

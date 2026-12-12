@@ -1,10 +1,25 @@
-# Delay line d = 8, MAP-Elites over (registered fraction, output toggle rate), Step() model.
+# Simulation (no hardware): the 8-cycle delay line again, but with MAP-Elites (quality diversity): instead of one
+# population, keep the best circuit for every combination of two behaviour measures. Options: configs/README.md.
+#   bgm run configs/delay8_fabric8_sim_mapelites.yaml
 name: delay8-fabric8-sim-me
 seed: 1
-mode: {name: twoin, params: {preset: fabric8}}
-task: {name: delay-line, params: {d: 8}}
-algorithm: {name: map_elites, params: {dims: [8, 8], batch_size: 32, flips: 4.0, cxpb: 0.3}}
-backend: {name: sim, params: {settle_iters: 20}}
-descriptors: [registered_fraction, toggle_rate]
+
+mode: {name: twoin, params: {preset: fabric8}}   # the standard 8x8 two-input fabric
+task: {name: delay-line, params: {d: 8}}         # output(t) = input(t-8)
+
+algorithm:
+  name: map_elites               # grid archive over the descriptors below
+  params:
+    dims: [8, 8]                 # 8 bins per descriptor = 64 archive cells
+    batch_size: 32               # new genomes per generation
+    flips: 4.0                   # expected flipped bits per mutation
+    cxpb: 0.3                    # crossover probability
+
+backend: {name: sim, params: {settle_iters: 20}} # the circuit model
+
+descriptors:                     # the two archive axes (both 0..1)
+  - registered_fraction          # share of nodes that use their register
+  - toggle_rate                  # share of cycles on which the output changes
+
 budget: {generations: 200}
-validate_every: 20
+validate_every: 20               # held-out check of the best genome every 20 generations

@@ -1,11 +1,24 @@
-# First bgm hardware evolution run (rollout 2026-12-03): seq-detect 10 (falling edge) on board C, core arm
-# (own/0 inputs + pin gene), microbial ring GA, stream firmware at 1 MHz. Every bitstream passes S3 + S4.
+# HARDWARE: the first bgm evolution run on a real board (2026-12-03): detect a falling edge (input sequence 1,0) on
+# board C with the stream firmware at 1 MHz. Every bitstream is checked before it is sent (it must not drive the pins
+# the RP2350 drives: safety rules S3/S4, docs/guide/operations.md). Ask before using boards. Options: configs/README.md.
+#   bgm run configs/hw_seq10_fabric8_core_microbial.yaml
 name: hw-seq10-fabric8-core
 seed: 20261203
-mode: {name: twoin, params: {preset: fabric8, inputs: news_own_zero, output: pin_gene}}
-task: {name: seq-detect, params: {pattern: "10"}}
+
+mode:
+  name: twoin
+  params: {preset: fabric8, inputs: news_own_zero, output: pin_gene}   # the suite's "core arm" (see suite_*.yaml)
+
+task: {name: seq-detect, params: {pattern: "10"}}   # output 1 right after a 1 followed by a 0
+
 algorithm: {name: microbial, params: {pop: 32, radius: 2, infection: 0.5, flips: 2.0}}
-backend: {name: stream, params: {hz: 1000000, workers: 2}}
-boards: {serials: [C], strategy: pool}
+
+backend:
+  name: stream                   # digital tasks on hardware: one input bit per clock cycle, output sampled each cycle
+  params:
+    hz: 1000000                  # stepped FPGA clock: 1 MHz
+    workers: 2                   # parallel senders
+
+boards: {serials: [C], strategy: pool}   # board letter from lab/yatima/boards.yaml
 budget: {wall_hours: 3, stop_when_solved: true}
 validate_every: 25

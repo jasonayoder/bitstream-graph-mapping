@@ -1,9 +1,30 @@
-# Delay line d = 8 on the 8x8 digital fabric (far-corner arm), Thompson GA, Step() model.
-name: delay8-fabric8-sim
-seed: 1
-mode: {name: twoin, params: {preset: fabric8}}
-task: {name: delay-line, params: {d: 8}}
-algorithm: {name: thompson_ga, params: {pop: 50, cxpb: 0.7, flips: 2.7}}
-backend: {name: sim, params: {settle_iters: 20, workers: 1}}
-budget: {generations: 300, stop_when_solved: true}
-validate_every: 10
+# Simulation (no hardware): evolve an 8-cycle delay line — output(t) = input(t-8) — on the 8x8 two-input fabric with a
+# Thompson-style generational GA. Every genome is compiled to a real iCE40 bitstream and scored by the model of that
+# bitstream. Every option is explained in configs/README.md.
+#   bgm run configs/delay8_fabric8_sim_thompson.yaml
+name: delay8-fabric8-sim         # run directory: runs/<date>_delay8-fabric8-sim
+seed: 1                          # random seed (GA choices and training stimuli)
+
+mode:                            # how a genome becomes a circuit
+  name: twoin                    # one 2-input node per logic tile on a grid
+  params: {preset: fabric8}      # the standard 8x8 grid; input node (0,0), output node (7,7)
+
+task:                            # what the circuit must do
+  name: delay-line
+  params: {d: 8}                 # delay in clock cycles
+
+algorithm:                       # the search
+  name: thompson_ga              # generational GA with rank selection, as in Thompson (1996)
+  params:
+    pop: 50                      # population size
+    cxpb: 0.7                    # crossover probability
+    flips: 2.7                   # expected flipped bits per mutated genome
+
+backend:                         # where genomes are evaluated
+  name: sim                      # the circuit model (no boards)
+  params:
+    settle_iters: 20             # sweeps per clock cycle for combinational signals to settle
+    workers: 1                   # parallel processes
+
+budget: {generations: 300, stop_when_solved: true}   # stop after 300 generations, or earlier when solved
+validate_every: 10               # check the best genome on the held-out stimulus every 10 generations

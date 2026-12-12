@@ -1,12 +1,30 @@
-# Variance maximisation, input-free and clockless (the user's experiment, 2026-12-05) on the analog-wired board I.
-# tone2 firmware (`tone` state, tonesrc=none): ADC1 variance of FPGA pin 27, 10 kS/s, 100 ms scored per evaluation.
+# HARDWARE: variance maximisation (the user's experiment, 2026-12-05): an input-free, clockless circuit whose output
+# should change as much as possible, measured through the ADC of the analog-wired board I (J3-9 -> J3-19 wire,
+# docs/reference/analog-wiring.md). Fitness = mean |difference| of consecutive ADC samples at 10 kS/s.
+# Ask before using boards. Options: configs/README.md.
+#   bgm run configs/hw_varmax_fabric8_noinput_clockless.yaml
 name: hw-varmax-fabric8-noinput-clockless
 seed: 20261205
-mode: {name: twoin, params: {preset: fabric8, inputs: news_own_zero, output: pin_gene, no_input: true}}
-task: {name: varmax, params: {seg_us: 200000, settle_us: 100000, vdec: 25}}
-clocked: false
+
+mode:
+  name: twoin
+  params:
+    preset: fabric8
+    inputs: news_own_zero        # node inputs from {N, S, E, W, own output, 0}
+    output: pin_gene             # evolution chooses the output node
+    no_input: true               # no input signal at all (pin 26 is not routed)
+
+task:
+  name: varmax
+  params:
+    seg_us: 200000               # one 200 ms measurement segment ...
+    settle_us: 100000            # ... of which the first 100 ms are not scored (settling)
+    vdec: 25                     # 250 kS/s ADC stream decimated to 10 kS/s (iCEFARM's VarMax rate)
+
+clocked: false                   # no FPGA clock: registers unused, the circuit runs free
+
 algorithm: {name: microbial, params: {pop: 32, radius: 2, infection: 0.5, flips: 2.0}}
-backend: {name: tone, params: {workers: 2}}
-boards: {serials: [I], strategy: pool}
+backend: {name: tone, params: {workers: 2}}   # the `tone` firmware also streams the ADC
+boards: {serials: [I], strategy: pool}        # board I: the only analog-wired board
 budget: {wall_hours: 3}
 validate_every: 25

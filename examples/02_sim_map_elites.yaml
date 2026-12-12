@@ -1,13 +1,23 @@
-# Example 2 (simulation, about 1-2 minutes): MAP-Elites (pyribs) on the sequence detector "10" (a falling edge),
-# behaviour descriptors = fraction of registered nodes x output toggle rate.
-#   .venv312/bin/bgm run examples/02_sim_map_elites.yaml
+# Example 2 (simulation, about 1-2 minutes): MAP-Elites (quality diversity, pyribs) on the sequence detector "10"
+# (a falling edge): keep the best circuit for every combination of two behaviour measures.
+#   bgm run examples/02_sim_map_elites.yaml
+# Every option is explained in configs/README.md.
 name: ex02-sim-seq10-me
 seed: 1
+
 mode: {name: twoin, params: {preset: fabric8, inputs: news_own_zero, output: pin_gene}}
-task: {name: seq-detect, params: {pattern: "10"}}
-algorithm: {name: map_elites, params: {dims: [8, 8], batch_size: 32, flips: 3.0, cxpb: 0.3}}
+task: {name: seq-detect, params: {pattern: "10"}}   # output 1 right after a 1 followed by a 0
+
+algorithm:
+  name: map_elites
+  params:
+    dims: [8, 8]                 # 8 x 8 archive cells
+    batch_size: 32               # new genomes per generation
+    flips: 3.0                   # expected flipped bits per mutation
+    cxpb: 0.3                    # crossover probability
+
 backend: {name: sim, params: {settle_iters: 20}}
-descriptors: [registered_fraction, toggle_rate]
+descriptors: [registered_fraction, toggle_rate]   # archive axes: share of registered nodes; output toggle rate
 budget: {generations: 300}
 validate_every: 20
 recorder: {root: runs}

@@ -1,15 +1,30 @@
-# Target-frequency ("pulse count") evolution on one board: input-free, clockless 8x8 fabric, output pin 27 counted by the
-# RP2350 (tone firmware, hardware-timed windows). Seed the population from an evolved circuit with seed_genomes.
-# Run:  .venv312/bin/bgm run configs/hw_pulsecount_fabric8_noinput_clockless.yaml --set boards.serials='["<serial>"]' \
-#         --set task.params.target_hz=1000000 --set seed_genomes='["runs/<run dir>"]' --set seed_mutants=31
+# HARDWARE: evolve a circuit that oscillates at a target frequency ("pulse count"): input-free and clockless; the
+# RP2350 counts rising edges on the output pin in hardware-timed windows (tone firmware). The fitness rewards the
+# WORST window, so the frequency must also be stable. Ask before using boards. Options: configs/README.md.
+#   bgm run configs/hw_pulsecount_fabric8_noinput_clockless.yaml --set 'boards.serials=["I"]' \
+#       --set task.params.target_hz=1000000 --set 'seed_genomes=["runs/<run dir>"]' --set seed_mutants=31
 name: hw-pulsecount-fabric8-noinput-clockless
 seed: 20261210
+
 mode: {name: twoin, params: {preset: fabric8, inputs: news_own_zero, output: pin_gene, no_input: true}}
-task: {name: pulsecount, params: {target_hz: 1000000, windows: 5, window_us: 200000, lead_us: 100000}}
+
+task:
+  name: pulsecount
+  params:
+    target_hz: 1000000           # the target frequency: 1 MHz
+    lead_us: 100000              # 100 ms after loading are not scored (settling)
+    windows: 5                   # then 5 scored windows ...
+    window_us: 200000            # ... of 200 ms each
+
 algorithm: {name: microbial, params: {pop: 32, radius: 2, infection: 0.5, flips: 2.0}}
-backend: {name: tone, params: {workers: 2}}
-budget: {generations: null, evaluations: 1500, wall_hours: 3.0, stop_when_solved: true}
+backend: {name: tone, params: {workers: 2}}   # hardware-timed edge counter in the `tone` firmware
+
+budget:
+  generations: null              # no generation limit ...
+  evaluations: 1500              # ... stop after 1500 evaluations
+  wall_hours: 3.0                # ... or 3 hours of evaluation time
+  stop_when_solved: true         # ... or when held-out windows are all within 3 % of the target
 validate_every: 25
-clocked: false
+clocked: false                   # free-running: no FPGA clock
 boards: {serials: [I], strategy: pool}
-recorder: {root: runs, checkpoint_every: 1, record_evaluations: true}
+recorder: {root: runs, checkpoint_every: 1, record_evaluations: true}   # checkpoint every generation; log every evaluation

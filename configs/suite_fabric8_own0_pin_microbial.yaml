@@ -1,10 +1,28 @@
-# The user's core arm: fabric contract inputs {N,E,S,W,own,0}, 8-bit Gray pin gene, microbial ring GA.
-# Pick the task with --set task.name=... --set task.params=...
+# Simulation: the setup of the user's digital task suite (the "core arm"): each node may read N, E, S, W, its own
+# output or a constant 0 (the "fabric contract"), and evolution also chooses which node drives the output pin
+# (8-bit Gray-coded pin gene). Microbial ring GA. Pick any digital task on the command line, e.g.
+#   bgm run configs/suite_fabric8_own0_pin_microbial.yaml --set task.name=debounce --set 'task.params={m: 3}'
+# Options: configs/README.md.
 name: seq1101-fabric8-core-sim
 seed: 20263101
-mode: {name: twoin, params: {preset: fabric8, inputs: news_own_zero, output: pin_gene}}
-task: {name: seq-detect, params: {pattern: "1101"}}
-algorithm: {name: microbial, params: {pop: 32, radius: 2, infection: 0.5, flips: 2.0}}
+
+mode:
+  name: twoin
+  params:
+    preset: fabric8              # 8x8 grid, input node clamped to the input
+    inputs: news_own_zero        # node inputs from {N, S, E, W, own output, 0}
+    output: pin_gene             # 8 genome bits choose the output node
+
+task: {name: seq-detect, params: {pattern: "1101"}}  # output 1 right after the input sequence 1,1,0,1
+
+algorithm:
+  name: microbial                # Harvey's microbial GA on a ring
+  params:
+    pop: 32                      # population size
+    radius: 2                    # opponents are chosen within this ring distance
+    infection: 0.5               # the loser copies each gene of the winner with this probability
+    flips: 2.0                   # expected flipped bits per mutation
+
 backend: {name: sim, params: {settle_iters: 20}}
-budget: {evaluations: 128000, stop_when_solved: true}
+budget: {evaluations: 128000, stop_when_solved: true}   # the suite's evaluation budget
 validate_every: 50
