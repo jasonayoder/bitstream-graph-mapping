@@ -4,7 +4,10 @@ Everything about the CTRNN work lives in this folder: notes, code and tests (use
 Nothing CTRNN-specific goes into `docs/`, `src/bgm/`, `tools/`, `TODO.md` or other shared files. The only mention
 outside this folder is one row in `docs/index.md` that points here.
 
-## Status (2026-12-10)
+**Picking this work up? Read [`notes/00_RESUME.md`](notes/00_RESUME.md) first:** current state, a 2-minute
+environment check, the next step, and the list of go-aheads with what each one unlocks.
+
+## Status (2026-12-10, unchanged on 2026-12-12)
 - The user answered the planning decisions: Beer's CTRNN code is the definition, start small, oscillators only, the
   RP2350 as memory controller is the target (plan §6).
 - Offline groundwork is done: a bit-accurate fixed-point model checked against Beer's code on two oscillators, a
@@ -15,6 +18,7 @@ outside this folder is one row in `docs/index.md` that points here.
 ## Contents
 | Path | What |
 |---|---|
+| `notes/00_RESUME.md` | where to resume, go-aheads, things a new session must know |
 | `notes/01_PLAN.md` | review, chip resource budget, decisions and answers, test ladder, Broccoli review |
 | `notes/02_TOOLS_AND_REFERENCES.md` | Beer's reference files, tools, the nextpnr rebuild, simulator status, how to run things |
 | `notes/03_REFERENCE_MODEL_AND_FORMATS.md` | the definition (Beer's Euler step), the fixed-point model, the format study |
@@ -33,6 +37,7 @@ outside this folder is one row in `docs/index.md` that points here.
   safety checks were called by hand for note 04.)
 - Anything this work needs changed outside the folder (a firmware state, the interlock, tool installs, downloads)
   is proposed to the user first.
-- Hardware rules are the repository's: `docs/guide/operations.md` is binding; boards only through iCEFARM.
+- Hardware rules are the repository's: `docs/guide/operations.md` is binding; boards only through iCEFARM
+  (board list and iCEFARM material: `lab/yatima/`).
 - Place and route with nextpnr only: arachne-pnr bitstreams are refused by the firmware's header check (note 04).
 - Commits for this work contain only paths under `ctrnn/`: other sessions work in the rest of the repository.
