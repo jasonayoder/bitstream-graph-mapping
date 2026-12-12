@@ -16,7 +16,7 @@ mode:
     no_input: true               # no input signal at all: FPGA pin 26 is not routed (input-free experiment)
 
 task:
-  name: oscillation              # objective = 1 / (1 + spread / spread_scale), spread = max/min frequency - 1
+  name: oscillation              # oscillate at a steady frequency (any frequency); objective = 1 / (1 + spread / spread_scale)
   params:
     windows: 5                   # 5 scored windows ...
     window_us: 200000            # ... of 200 ms
