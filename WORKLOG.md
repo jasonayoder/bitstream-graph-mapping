@@ -123,7 +123,7 @@ functions without a docstring) so progress is measurable and, if you want, enfor
 connect. Items 1–8 apply these rules area by area; item 0 itself writes the rules (+ checker), not the whole cleanup.
 **Question:** should the checker run in CI (warn only at first)? — *not answered; default: warn-only in CI.*
 
-### Item 1 — Config YAMLs explained — `in review` (approved 2026-12-12)
+### Item 1 — Config YAMLs explained — `done` (reviewed and approved by the user 2026-12-12, after the inline-comment follow-ups)
 Done: `configs/README.md` documents every option (top-level settings, budget/boards/recorder/oscillation, every mode,
 task, algorithm and backend parameter, every descriptor, the allowed combinations) with a flow diagram; all 11 example
 YAMLs (`configs/`, `examples/`) commented setting by setting — each loads to exactly the same configuration as before;
@@ -132,7 +132,7 @@ Review: https://github.com/jasonayoder/bitstream-graph-mapping/tree/main/configs
 User review (2026-12-12): "excellent depth, summary, and diagram" but mode name and preset had no inline comments →
 done: every mode block (and any compact task/algorithm/backend block) is now in block style with a comment per key
 (name, preset, inputs, output, no_input …); all 11 configs still load identically; fast tests pass.
-**Review queue (one link at a time, user asked):** item 1 follow-up (configs) → item 3 tools
+**Review queue (one link at a time, user asked):** item 1 ✔ → item 3 tools ✔
 (…/tree/main/tools) → item 2 firmware (…/tree/main/firmware) → item 4 step 1 (…/tree/main/tools/hardware_checks
 and …/tree/main/tests). Then continue item 5 (src READMEs; ONE pilot file of higher-level comments first).
 **What:** add inline comments to every example config in `configs/` (7 files) explaining each setting, and write
@@ -174,7 +174,7 @@ and retired ones moved out of the way. The review + options come back to you bef
 **Why:** names like tone3 / stream2 / pulse_count_v2 s3e record the order things were written, not what they do.
 **Note:** the worker image and compose overrides refer to firmware files; renames will be carried through there too.
 
-### Item 3 — Tools folder organised and documented — `in review` (approved 2026-12-12)
+### Item 3 — Tools folder organised and documented — `done` (reviewed and approved by the user 2026-12-12: "excellent")
 Done: `tools/` split into `hardware_checks/`, `studies/`, `analysis/`, `debugging/`, `host/`, `repo/` (git mv, history kept);
 a README per folder with, for every tool, what it does, how to run it (example), when to use it, what you get; the
 top-level `tools/README.md` with an "I want to …" chooser and an old → new path table (historical journals keep the old
