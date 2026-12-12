@@ -15,6 +15,7 @@ physics of the chip. The package is **`bgm`** (`src/bgm/`); its design decisions
 | configure runs (modes, tasks, algorithms, backends, descriptors) | [Using bgm](guide/using-bgm.md) |
 | understand the package | [Architecture](reference/architecture.md), [decisions/0001](decisions/0001-bgm-v1.md) |
 | wire an analog readout (ADC channels, parts, procedure) | [Analog readout wiring](reference/analog-wiring.md) |
+| contribute (rules for READMEs, file headers, docstrings) | [Development rules](guide/contributing.md) |
 | use the boards safely | [Operations & safety](guide/operations.md) (binding rules), then the [lab README](../lab/yatima/README.md) |
 | understand how bitstreams, tiles and routing work | journal [01](history/01_ICE40_BITSTREAM_AND_TILES.md)–[03](history/03_SPAN_ROUTING_AND_IO.md) (reference material) |
 | follow the research | the journal below, newest last; results are indexed in [`results/`](../results/README.md) |

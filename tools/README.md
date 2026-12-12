@@ -9,6 +9,8 @@ health check at the end. Lab start-up and recovery scripts are in [`lab/yatima/`
 | Tool | Hardware | What |
 |---|---|---|
 | `plot_twoin_circuit.py` | no | draw an evolved `twoin` circuit: node grid, output cone, functional core |
+| `readability_check.py` | no | measures the development rules (docs/guide/contributing.md): folders without README, files without a purpose header, functions without a docstring; `--list`, `--strict` |
+| `zlp_check.py` | yes | exact-result-line-length USB hang test for the `tone` and `stream` firmwares (journals 28/29) |
 | `draw_analog_wiring.py` | no | J2/J3 header map with the 7 analog channels (`docs/figures/pico2ice_analog_channels.*`); `--check` verifies the pad table against the KiCad board file |
 | `ablation.py` | yes | knockout study (`auto`: screen → group bisection → confirmation → report.md + figure); resumable |
 | `interleaved.py` | yes | drift-proof knockout replication: every round measures all conditions in random order; `analyze` gives paired effects |

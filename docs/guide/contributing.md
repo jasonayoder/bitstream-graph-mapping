@@ -1,0 +1,95 @@
+# Development rules: write for the next person
+
+These rules apply to everything added or changed in this repository, by people and by AI agents alike (agents get
+the short version in `CLAUDE.md`). They were set by the project lead on 2026-12-12.
+
+## Who we write for
+Assume the reader is an **undergraduate who understands one small piece** — a Python function, a firmware loop, a
+YAML file — but not how it fits into the whole. Everything we write should let that person answer three questions
+without asking anyone:
+
+1. **What is this?** (in plain words, not in project jargon)
+2. **Why does it exist / why does it matter?** (what would break or be impossible without it)
+3. **How does it connect?** (what uses it, what it uses, and where it sits in the pipeline:
+   genome/graph → mode → bitstream → iCEFARM → board → result → task score → algorithm)
+
+If a sentence only makes sense to someone who was there when it was written, rewrite it.
+
+## The rules
+
+### 1. Every folder has a `README.md`
+It states the **purpose of the folder as a whole** (one short paragraph: what lives here, why, how it relates to the
+neighbouring folders) and gives a **one-line summary of every file** (and subfolder). For documentation folders built
+by MkDocs, `index.md` plays this role.
+```markdown
+# modes — how a genome becomes a circuit on the fabric
+
+A *mode* defines one way of turning a genome (the evolved description) into a concrete circuit for the iCE40 fabric:
+which tiles are used, how nodes connect, where the input and output pins are. The algorithms only see genomes;
+the backends only see bitstreams; the mode is the translator between them (see docs/reference/architecture.md).
+
+| File | What it does |
+|---|---|
+| `base.py` | the interface every mode implements (decode, template, constant/wire genomes) |
+| `twoin.py` | two-input LUT nodes on a grid, the main mode used in hardware runs |
+| `lutgrid.py` | ... |
+| `thompson.py` | ... |
+```
+
+### 2. Every file states its purpose at the top
+The first lines of a file say what it is for and where it fits. In Python this is the module docstring; in C/C++,
+shell, YAML and other files a comment block.
+```python
+"""Genetic algorithms (microbial tournament GA, Thompson-style generational GA, ...): the evolution loops.
+
+The scheduler calls `ask()` for genomes to evaluate and `tell()` with their fitness; nothing here touches hardware,
+so the same algorithm runs in simulation and on boards. Quality-diversity search (MAP-Elites) is in qd.py."""
+```
+```c
+/* tone4 firmware: runs one evaluation of an evolved circuit on the pico2-ice for the analog tone task.
+ * Receives a bitstream over USB, loads the FPGA, drives a tone into FPGA pin 26, measures pin 27 and reports the
+ * result line the iCEFARM worker parses. Built by firmware/build_tone4.sh; flashed by the worker's `tone` state. */
+```
+```yaml
+# Hardware run: evolve a frequency-generating circuit (pulse-count task) on one board, no input, no clock.
+# Every option is explained in configs/README.md.
+```
+
+### 3. Every function, method and class has a docstring
+Say **what it does and why it matters** — the "why" is the part readers cannot recover from the code.
+(Illustrative example.)
+```python
+# not enough
+def settle(self, n):
+    """Settle the network n times."""
+
+# good
+def settle(self, n):
+    """Propagate signals through the combinational network n times so outputs reach a steady value.
+    Needed because evolved circuits may contain feedback loops; the simulator must iterate until the outputs stop
+    changing (or report that they oscillate) before comparing them with the hardware."""
+```
+Short is fine for obvious helpers ("Return the board serial for a letter from lab/yatima/boards.yaml."), but every
+function gets one. Dunder methods (`__init__`, …) are covered by the class docstring.
+
+### 4. Never cite only a number or a code
+Not `S4`, `H7`, `decision 11` or `docs/history/18` on their own: add the meaning in words and, where useful, a link —
+"the client-side bitstream check (safety rule S4, docs/guide/operations.md)", "decision 11 (where the connector
+goes)". A reader must understand the sentence without opening the reference. (A glossary of recurring terms follows in
+WORKLOG item 8.)
+
+### 5. Keep the explanations true
+Change the README, the file header and the docstrings **in the same commit** as the code they describe. Stale
+documentation is worse than none.
+
+## Checking the rules
+`tools/readability_check.py` measures how far the repository follows rules 1–3 (folder READMEs, file headers,
+docstrings) over the files tracked by git (`legacy/` excluded):
+```bash
+python tools/readability_check.py          # summary per area
+python tools/readability_check.py --list   # every missing README, header and docstring
+python tools/readability_check.py src/bgm/modes --strict   # exit code 1 if anything is missing there
+```
+CI runs it on every push in **report-only** mode (it never fails the build). Baseline on 2026-12-12: 114 folders
+without a README, 53 files without a header, 708 functions without a docstring — WORKLOG items 1–8 work these down;
+once an area is clean, it can be switched to `--strict` in CI so it stays clean.

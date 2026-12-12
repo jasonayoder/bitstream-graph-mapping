@@ -1,5 +1,13 @@
 # Project instructions (bitstream-graph-mapping / bgm)
 
+**Development rules (binding, user 2026-12-12; full text with examples: `docs/guide/contributing.md`).** Write for an
+undergraduate who understands one small piece: every README, header and docstring says what the thing is, why it
+matters and how it connects to the rest. (1) Every folder has a `README.md`: the folder's purpose + a one-line summary
+of each file. (2) Every file states its purpose in a comment/docstring at the top. (3) Every function, method and class
+has a docstring: what it does and why it matters. (4) Never cite only a number or code (S4, H7, "decision 11",
+"history/18"): add the meaning in words. (5) Update READMEs/headers/docstrings in the same commit as the code.
+Measure with `python tools/readability_check.py` (report-only in CI).
+
 - Start every session (and after any context compaction) with `STATUS.md` (current state, roadmap) and `WORKLOG.md`
   (the user's TODO list verbatim, approved paraphrases, per-item progress and the review process), then `lab/yatima/README.md` (the local host, boards,
   iCEFARM images, start-up and recovery — the ONLY place for lab-specific knowledge), `docs/guide/operations.md`

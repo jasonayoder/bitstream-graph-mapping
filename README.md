@@ -38,6 +38,11 @@ Needs Python 3.12 and the IceStorm database (`icebox.py`). More, including hardw
 | [`presentations/`](presentations/README.md) | slide decks and figure scripts |
 | [`ctrnn/`](ctrnn/README.md) | separate work: a CTRNN compiler for the iCE40 (self-contained) |
 
+## Contributing
+Read [`docs/guide/contributing.md`](docs/guide/contributing.md) first: every folder has a README, every file states
+its purpose at the top, every function has a docstring (what and why), and no reference is a bare number or code.
+`python tools/readability_check.py` shows what is still missing.
+
 ## Tests and CI
 ```bash
 .venv312/bin/python -m pytest tests/unit -q          # ~30 s

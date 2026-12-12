@@ -105,7 +105,12 @@ Let's try to have you generate an outline with a one sentence description of wha
 ## Items
 All paraphrases approved by the user on 2026-12-12 ("These paraphrasings all look good"). Order: item P first, then 0 → 9.
 
-### Item 0 — Development guidelines → binding rules — `in progress` (approved 2026-12-12)
+### Item 0 — Development guidelines → binding rules — `in review` (approved 2026-12-12)
+Done: rules page `docs/guide/contributing.md` (audience, the three questions, rules 1–5 with examples), short version at
+the top of `CLAUDE.md`, pointer in `README.md`; checker `tools/readability_check.py` (+ `tests/test_readability_check.py`),
+report-only step in CI. Baseline: 114 folders without README, 53 files without header, 708 functions without docstring.
+Review: https://github.com/jasonayoder/bitstream-graph-mapping/blob/main/docs/guide/contributing.md and
+https://github.com/jasonayoder/bitstream-graph-mapping/blob/main/tools/readability_check.py
 **What:** write the guidelines as rules we follow from now on, in a short human-facing page
 (`docs/guide/contributing.md`, linked from the README) and condensed into `CLAUDE.md` so every session obeys them.
 Audience: an undergraduate who understands one small piece; every document and comment must connect that piece to the

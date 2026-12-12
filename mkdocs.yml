@@ -16,6 +16,7 @@ nav:
       - Getting started: guide/getting-started.md
       - Using bgm: guide/using-bgm.md
       - Operations & safety: guide/operations.md
+      - Development rules: guide/contributing.md
   - Lab (yatima):
       - Overview: repo/lab/yatima/README.md
       - Starting iCEFARM: repo/lab/yatima/icefarm-startup.md
