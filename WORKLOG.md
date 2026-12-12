@@ -129,6 +129,12 @@ task, algorithm and backend parameter, every descriptor, the allowed combination
 YAMLs (`configs/`, `examples/`) commented setting by setting — each loads to exactly the same configuration as before;
 `tests/test_configs_documented.py` fails if an option is undocumented or an example config is invalid.
 Review: https://github.com/jasonayoder/bitstream-graph-mapping/tree/main/configs
+User review (2026-12-12): "excellent depth, summary, and diagram" but mode name and preset had no inline comments →
+done: every mode block (and any compact task/algorithm/backend block) is now in block style with a comment per key
+(name, preset, inputs, output, no_input …); all 11 configs still load identically; fast tests pass.
+**Review queue (one link at a time, user asked):** item 1 follow-up (configs) → item 3 tools
+(…/tree/main/tools) → item 2 firmware (…/tree/main/firmware) → item 4 step 1 (…/tree/main/tools/hardware_checks
+and …/tree/main/tests). Then continue item 5 (src READMEs; ONE pilot file of higher-level comments first).
 **What:** add inline comments to every example config in `configs/` (7 files) explaining each setting, and write
 `configs/README.md` documenting **every** option in depth: each section (mode, task, algorithm, backend, boards,
 budget, validation, recorder, …), each key, its type, default, allowed values, and what it changes in an experiment —

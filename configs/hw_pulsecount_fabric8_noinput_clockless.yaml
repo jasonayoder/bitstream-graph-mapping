@@ -6,7 +6,13 @@
 name: hw-pulsecount-fabric8-noinput-clockless
 seed: 20261210
 
-mode: {name: twoin, params: {preset: fabric8, inputs: news_own_zero, output: pin_gene, no_input: true}}
+mode:                            # how a genome becomes a circuit on the FPGA
+  name: twoin                    # one node per logic tile on a square grid; each node picks 2 inputs and a 2-input function
+  params:
+    preset: fabric8              # the standard 8x8 grid (tiles x 17..10, y 30..23); input node (0,0) clamped to the input, output node (7,7)
+    inputs: news_own_zero        # each node input is one of {N, S, E, W neighbour, the node's own output, constant 0}
+    output: pin_gene             # 8 extra genome bits choose which node drives the output pin (evolution picks it)
+    no_input: true               # no input signal at all: FPGA pin 26 is not routed (input-free experiment)
 
 task:
   name: pulsecount
@@ -16,7 +22,13 @@ task:
     windows: 5                   # then 5 scored windows ...
     window_us: 200000            # ... of 200 ms each
 
-algorithm: {name: microbial, params: {pop: 32, radius: 2, infection: 0.5, flips: 2.0}}
+algorithm:                       # the search
+  name: microbial                # Harvey's microbial GA on a ring of individuals
+  params:
+    pop: 32                      # population size
+    radius: 2                    # opponents are chosen within this ring distance
+    infection: 0.5               # the loser copies each gene of the winner with this probability
+    flips: 2.0                   # expected flipped bits per mutated genome
 backend: {name: timed-analog-measurement, params: {workers: 2}}   # hardware-timed edge counter in the timed-analog-measurement firmware
 
 budget:

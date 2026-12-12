@@ -5,9 +5,10 @@
 name: delay8-fabric8-sim         # run directory: runs/<date>_delay8-fabric8-sim
 seed: 1                          # random seed (GA choices and training stimuli)
 
-mode:                            # how a genome becomes a circuit
-  name: twoin                    # one 2-input node per logic tile on a grid
-  params: {preset: fabric8}      # the standard 8x8 grid; input node (0,0), output node (7,7)
+mode:                            # how a genome becomes a circuit on the FPGA
+  name: twoin                    # one node per logic tile on a square grid; each node picks 2 inputs and a 2-input function
+  params:
+    preset: fabric8              # the standard 8x8 grid (tiles x 17..10, y 30..23); input node (0,0) clamped to the input, output node (7,7)
 
 task:                            # what the circuit must do
   name: delay-line

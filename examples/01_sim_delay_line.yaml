@@ -7,12 +7,12 @@
 name: ex01-sim-delay2            # run directory: runs/<date>_ex01-sim-delay2
 seed: 1
 
-mode:
-  name: twoin                    # one 2-input node per logic tile
+mode:                            # how a genome becomes a circuit on the FPGA
+  name: twoin                    # one node per logic tile on a square grid; each node picks 2 inputs and a 2-input function
   params:
-    preset: fabric8              # the standard 8x8 grid
-    inputs: news_own_zero        # node inputs from {N, S, E, W, own output, 0}
-    output: pin_gene             # evolution also chooses the output node
+    preset: fabric8              # the standard 8x8 grid (tiles x 17..10, y 30..23); input node (0,0) clamped to the input, output node (7,7)
+    inputs: news_own_zero        # each node input is one of {N, S, E, W neighbour, the node's own output, constant 0}
+    output: pin_gene             # 8 extra genome bits choose which node drives the output pin (evolution picks it)
 
 task: {name: delay-line, params: {d: 2}}   # output = input delayed by 2 clock cycles
 

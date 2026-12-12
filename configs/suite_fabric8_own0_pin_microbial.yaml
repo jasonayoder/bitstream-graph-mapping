@@ -6,12 +6,12 @@
 name: seq1101-fabric8-core-sim
 seed: 20263101
 
-mode:
-  name: twoin
+mode:                            # how a genome becomes a circuit on the FPGA
+  name: twoin                    # one node per logic tile on a square grid; each node picks 2 inputs and a 2-input function
   params:
-    preset: fabric8              # 8x8 grid, input node clamped to the input
-    inputs: news_own_zero        # node inputs from {N, S, E, W, own output, 0}
-    output: pin_gene             # 8 genome bits choose the output node
+    preset: fabric8              # the standard 8x8 grid (tiles x 17..10, y 30..23); input node (0,0) clamped to the input, output node (7,7)
+    inputs: news_own_zero        # each node input is one of {N, S, E, W neighbour, the node's own output, constant 0}
+    output: pin_gene             # 8 extra genome bits choose which node drives the output pin (evolution picks it)
 
 task: {name: seq-detect, params: {pattern: "1101"}}  # output 1 right after the input sequence 1,1,0,1
 
@@ -23,6 +23,9 @@ algorithm:
     infection: 0.5               # the loser copies each gene of the winner with this probability
     flips: 2.0                   # expected flipped bits per mutation
 
-backend: {name: sim, params: {settle_iters: 20}}
+backend:                         # where genomes are evaluated
+  name: sim                      # the circuit model (no boards)
+  params:
+    settle_iters: 20             # sweeps per clock cycle for signals to settle
 budget: {evaluations: 128000, stop_when_solved: true}   # the suite's evaluation budget
 validate_every: 50

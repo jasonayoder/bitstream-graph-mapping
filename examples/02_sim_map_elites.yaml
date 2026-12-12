@@ -5,7 +5,12 @@
 name: ex02-sim-seq10-me
 seed: 1
 
-mode: {name: twoin, params: {preset: fabric8, inputs: news_own_zero, output: pin_gene}}
+mode:                            # how a genome becomes a circuit on the FPGA
+  name: twoin                    # one node per logic tile on a square grid; each node picks 2 inputs and a 2-input function
+  params:
+    preset: fabric8              # the standard 8x8 grid (tiles x 17..10, y 30..23); input node (0,0) clamped to the input, output node (7,7)
+    inputs: news_own_zero        # each node input is one of {N, S, E, W neighbour, the node's own output, constant 0}
+    output: pin_gene             # 8 extra genome bits choose which node drives the output pin (evolution picks it)
 task: {name: seq-detect, params: {pattern: "10"}}   # output 1 right after a 1 followed by a 0
 
 algorithm:
@@ -16,7 +21,10 @@ algorithm:
     flips: 3.0                   # expected flipped bits per mutation
     cxpb: 0.3                    # crossover probability
 
-backend: {name: sim, params: {settle_iters: 20}}
+backend:                         # where genomes are evaluated
+  name: sim                      # the circuit model (no boards)
+  params:
+    settle_iters: 20             # sweeps per clock cycle for signals to settle
 descriptors: [registered_fraction, toggle_rate]   # archive axes: share of registered nodes; output toggle rate
 budget: {generations: 300}
 validate_every: 20

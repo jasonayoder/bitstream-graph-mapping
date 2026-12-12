@@ -4,7 +4,10 @@
 name: delay8-fabric8-sim-me
 seed: 1
 
-mode: {name: twoin, params: {preset: fabric8}}   # the standard 8x8 two-input fabric
+mode:                            # how a genome becomes a circuit on the FPGA
+  name: twoin                    # one node per logic tile on a square grid; each node picks 2 inputs and a 2-input function
+  params:
+    preset: fabric8              # the standard 8x8 grid (tiles x 17..10, y 30..23); input node (0,0) clamped to the input, output node (7,7)
 task: {name: delay-line, params: {d: 8}}         # output(t) = input(t-8)
 
 algorithm:

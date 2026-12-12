@@ -7,7 +7,13 @@
 name: ex04-hw-oscillation-qd
 seed: 1
 
-mode: {name: twoin, params: {preset: fabric8, inputs: news_own_zero, output: pin_gene, no_input: true}}
+mode:                            # how a genome becomes a circuit on the FPGA
+  name: twoin                    # one node per logic tile on a square grid; each node picks 2 inputs and a 2-input function
+  params:
+    preset: fabric8              # the standard 8x8 grid (tiles x 17..10, y 30..23); input node (0,0) clamped to the input, output node (7,7)
+    inputs: news_own_zero        # each node input is one of {N, S, E, W neighbour, the node's own output, constant 0}
+    output: pin_gene             # 8 extra genome bits choose which node drives the output pin (evolution picks it)
+    no_input: true               # no input signal at all: FPGA pin 26 is not routed (input-free experiment)
 
 task:
   name: oscillation              # objective = 1 / (1 + spread / spread_scale)
@@ -22,7 +28,10 @@ algorithm:
     cxpb: 0.3
     threshold_min: 0.0           # dead circuits (objective -1) never enter the archive
 
-backend: {name: timed-analog-measurement, params: {workers: 2}}
+backend:                         # where genomes are evaluated
+  name: timed-analog-measurement # boards via iCEFARM: timed measurement of the output pin
+  params:
+    workers: 2                   # parallel processes
 descriptors: [log_freq, cone_size]
 budget: {evaluations: 256}
 validate_every: 0                # one held-out check at the end only
