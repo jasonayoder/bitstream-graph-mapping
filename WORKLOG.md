@@ -35,6 +35,7 @@ Status: **in review** (2026-12-12). Steps:
       verified (stream3 0/15, H1–H3, H6, H7 12/12; s3f route B 30/30; tone4 0/6) — **default override = txsafe**
 - [x] reports `docs/reports/icefarm-worker-hang.md`, `docs/reports/tinyusb-cdc-zlp.md` (not sent)
 - [x] journal 29, `results/2026-12-12_usb_fix_all_firmwares/` (README + figure), STATUS, lab and firmware READMEs
+Commits: ee0709f (firmware, images, tools), 28c9e69 (journal 29, results, reports, STATUS).
 Review links: results https://github.com/jasonayoder/bitstream-graph-mapping/tree/main/results/2026-12-12_usb_fix_all_firmwares ,
 reports https://github.com/jasonayoder/bitstream-graph-mapping/tree/main/docs/reports , firmware
 https://github.com/jasonayoder/bitstream-graph-mapping/tree/main/firmware
@@ -104,7 +105,7 @@ Let's try to have you generate an outline with a one sentence description of wha
 ## Items
 All paraphrases approved by the user on 2026-12-12 ("These paraphrasings all look good"). Order: item P first, then 0 → 9.
 
-### Item 0 — Development guidelines → binding rules — `approved 2026-12-12`
+### Item 0 — Development guidelines → binding rules — `in progress` (approved 2026-12-12)
 **What:** write the guidelines as rules we follow from now on, in a short human-facing page
 (`docs/guide/contributing.md`, linked from the README) and condensed into `CLAUDE.md` so every session obeys them.
 Audience: an undergraduate who understands one small piece; every document and comment must connect that piece to the
