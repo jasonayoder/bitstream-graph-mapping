@@ -1,0 +1,6 @@
+# Overlay on bmc/icefarm:v2-tone5-stream2-tone2-tone3-diag1 (bgm, 2026-12-12, journals 28/29): the `tone` state's default
+# firmware becomes tone4 (= tone3 + the USB output fix: one burst per line, no burst ends on a full 64-byte packet, so
+# the missing zero-length packet can no longer hold back the ready line). The raw-line log of diag1 stays (observation
+# only). Rollback = ../icefarm_diag1/compose.override.diag1-tone3.yml.
+FROM bmc/icefarm:v2-tone5-stream2-tone2-tone3-diag1
+COPY tone4.uf2 /usr/local/app/src/icefarm/worker/firmware/tone/tone.uf2

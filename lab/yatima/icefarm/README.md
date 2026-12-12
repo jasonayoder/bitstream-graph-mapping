@@ -6,11 +6,13 @@ run, the apply command and the rollback. Images are local only (`docker images b
 
 | Image | Folder | What it adds | State |
 |---|---|---|---|
-| `bmc/icefarm:v2-tone5-stream2-tone2-tone3-diag1` | [`icefarm_diag1/`](icefarm_diag1/APPLY.md) | raw-line log (observation only) + hang-debug firmwares tone4b/r/s selectable by override | **applied** (tone4s = the hang fix, since 2026-12-12) |
-| `bmc/icefarm:v2-tone5-stream2-tone2-tone3` | [`icefarm_tone3/`](icefarm_tone3/APPLY.md) | tone3 firmware: tone2 + `temp0=`/`temp1=` (contaminated, not recorded) | rollback 1 |
-| `bmc/icefarm:v2-tone5-stream2-tone2` | [`icefarm_tone2/`](icefarm_tone2/APPLY.md) | tone2 firmware: `tonesrc=none` (input-free), per-segment ADC1 variance | rollback 2 |
-| `bmc/icefarm:v2-tone5-stream2` | [`icefarm_stream2/`](icefarm_stream2/APPLY.md) | stream2 firmware: multi-output `outs=` | rollback 3 |
-| `bmc/icefarm:v2-tone5-stream1` | [`icefarm_pulsecount_v2/`](icefarm_pulsecount_v2/APPLY.md) (`compose.override.stream.yml`) | `stream` state (digital tasks) | rollback 4 |
+| `bmc/icefarm:v2-tone5-stream2-tone2-tone3-diag1-tone4-txsafe` | [`icefarm_txsafe/`](icefarm_txsafe/APPLY.md) | the USB hang fix in the other bgm firmwares too: stream3 (`stream`), pulse_count_v2 s3f (`pulsecount_v2`) | **applied 2026-12-12** |
+| `bmc/icefarm:v2-tone5-stream2-tone2-tone3-diag1-tone4` | [`icefarm_tone4/`](icefarm_tone4/APPLY.md) | tone4 (tone3 + USB hang fix) as the `tone` firmware | rollback 1 |
+| `bmc/icefarm:v2-tone5-stream2-tone2-tone3-diag1` | [`icefarm_diag1/`](icefarm_diag1/APPLY.md) | raw-line log (observation only) + hang-study firmwares tone4b/r/s selectable by override | rollback 2 (`diag1-tone3`) |
+| `bmc/icefarm:v2-tone5-stream2-tone2-tone3` | [`icefarm_tone3/`](icefarm_tone3/APPLY.md) | tone3 firmware: tone2 + `temp0=`/`temp1=` (contaminated, not recorded) | rollback 3 |
+| `bmc/icefarm:v2-tone5-stream2-tone2` | [`icefarm_tone2/`](icefarm_tone2/APPLY.md) | tone2 firmware: `tonesrc=none` (input-free), per-segment ADC1 variance | rollback 4 |
+| `bmc/icefarm:v2-tone5-stream2` | [`icefarm_stream2/`](icefarm_stream2/APPLY.md) | stream2 firmware: multi-output `outs=` | rollback 5 |
+| `bmc/icefarm:v2-tone5-stream1` | [`icefarm_pulsecount_v2/`](icefarm_pulsecount_v2/APPLY.md) (`compose.override.stream.yml`) | `stream` state (digital tasks) | rollback 6 |
 | `bmc/icefarm:v2-tone5` … `v2`, `rollback-*` | [`icefarm_pulsecount_v2/`](icefarm_pulsecount_v2/APPLY.md) | `pulsecount_v2` (route B) and the `tone` state (Thompson task, dithering) | older rollbacks |
 | `evolvablehardware/icefarm:all` (0.1.16) | — | upstream: `pulsecount`, `variance`, default firmware | base |
 

@@ -1,0 +1,6 @@
+# Overlay on bmc/icefarm:v2-tone5-stream2-tone2-tone3-diag1-tone4 (bgm, 2026-12-12, journal 29): the same USB output fix
+# as tone4 for the two other bgm firmwares — `stream` state: stream3 (= stream2_t1 + fix); `pulsecount_v2` state:
+# pulse_count_v2 s3f (= s3e + fix). Rollback = ../icefarm_tone4/compose.override.tone4.yml.
+FROM bmc/icefarm:v2-tone5-stream2-tone2-tone3-diag1-tone4
+COPY stream3.uf2 /usr/local/app/src/icefarm/worker/firmware/stream/stream.uf2
+COPY pulse_count_v2_s3f.uf2 /usr/local/app/src/icefarm/worker/firmware/pulse_count_v2/pulse_count_v2.uf2

@@ -1,4 +1,15 @@
-# Firmware (Option C draft; NOT deployed)
+# Firmware
+
+**Deployed (2026-12-12, worker image `…-tone4-txsafe`):** `tone` state = **tone4** (`tone4_fw/`, build `tone4_t1d`),
+`stream` state = **stream3** (`stream3_fw/`, build `stream3_t1`), `pulsecount_v2` state = **pulse_count_v2 s3f**
+(`pulse_count_v2/`, `TX_SAFE=1`). All three carry the USB output fix of journals 28/29 (`TX_SAFE`: every line its own
+USB burst, no burst ends on a full 64-byte packet — a burst that did needed a zero-length packet that never reached
+the host, and the worker then waited forever for the ready line). Builds: `build_tone4.sh`, `build_stream3.sh`,
+`build_pulse_count_v2.sh <outdir> s3f` (throwaway containers; never rebuild the builder image for this).
+Older generations (tone_fw … tone3_fw, stream_fw, stream2_fw) are kept for reference; item 2 of `WORKLOG.md` reviews
+names and which ones are still needed.
+
+## Original notes (Option C draft, 2026-11)
 
 `build.sh` builds in a private Docker image (`bmc-pico-fw-builder`) that reproduces iCEFARM's
 firmware-builder stage: ubuntu:noble-20251013, gcc-arm-none-eabi, pico-ice-sdk @ e5f71da.

@@ -23,8 +23,12 @@ function(add_variant NAME)
     pico_enable_stdio_uart(${T} 0)
 endfunction()
 
-# tone4 = hang-debug variants of tone3 (armed + diagnostic codes, like the deployed tone3_t1d)
-add_variant(t1d TONE_ARMED=1 TONE_DIAG=1 READY_BLOCKING=0 FPGA_OFF_AFTER_EVAL=0)   # = tone3_t1d (build control)
-add_variant(b_t1d TONE_ARMED=1 TONE_DIAG=1 READY_BLOCKING=1 FPGA_OFF_AFTER_EVAL=0) # blocking ready line (H7)
-add_variant(r_t1d TONE_ARMED=1 TONE_DIAG=1 READY_BLOCKING=0 FPGA_OFF_AFTER_EVAL=1) # FPGA in reset before reporting (H4)
-add_variant(s_t1d TONE_ARMED=1 TONE_DIAG=1 TX_SAFE=1)                              # fix candidate: no burst ends on a full packet
+# tone4 = tone3 + the TX_SAFE USB output fix (journal 28); deployed: tone4_t1d (armed + diagnostic codes, like tone3_t1d)
+add_variant(t0 TONE_ARMED=0 TX_SAFE=1)                  # disarmed (GPIO 24 never driven; interlock tests, rule S8)
+add_variant(t1 TONE_ARMED=1 TX_SAFE=1)                  # armed
+add_variant(t0d TONE_ARMED=0 TONE_DIAG=1 TX_SAFE=1)     # disarmed + diagnostic codes
+add_variant(t1d TONE_ARMED=1 TONE_DIAG=1 TX_SAFE=1)     # armed + diagnostic codes  <- deployed as tone4.uf2
+# hang-study variants (journal 28), kept for the record
+add_variant(x3_t1d TONE_ARMED=1 TONE_DIAG=1 TX_SAFE=0)                      # = tone3_t1d behaviour (the bug)
+add_variant(b_t1d TONE_ARMED=1 TONE_DIAG=1 TX_SAFE=0 READY_BLOCKING=1)      # blocking ready line (H7): still hangs
+add_variant(r_t1d TONE_ARMED=1 TONE_DIAG=1 TX_SAFE=0 FPGA_OFF_AFTER_EVAL=1) # FPGA in reset before reporting (H4): still hangs

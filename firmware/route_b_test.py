@@ -35,9 +35,10 @@ client = PulseCountV2Client("http://localhost:8080", f"bitstream-mapping-claude-
 atexit.register(client.stop)
 
 print("Reserving", SERIAL, "as pulsecount_v2 ...")
-got = client.reserveSpecific([SERIAL])
+got = client.reserveSpecific([SERIAL])  # list of serials, or False when the board could not be reserved
 print("Reserved:", got)
-assert list(got) == [SERIAL], "did not get exactly our board"
+got_list = got is True or (not isinstance(got, bool) and list(got) == [SERIAL])
+assert got_list and list(client.getSerials()) == [SERIAL], "did not get exactly our board"
 
 out = open(os.path.join(ROOT, "build/pulse/hardware_results.jsonl"), "a")
 ok_all, n = True, 0

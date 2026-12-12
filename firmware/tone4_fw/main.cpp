@@ -1,6 +1,7 @@
 /*
- * tone4_fw (bgm, 2026-12-11) = tone3_fw + two DEBUG switches for the firmware hang (docs/history/27), each built as
- *   its own variant; with both switches 0 the code is tone3 unchanged:
+ * tone4_fw (bgm, 2026-12-11/12) = tone3_fw + the TX_SAFE USB output fix of journal 28 (ON by default: the deployed tone4
+ *   builds t0/t1/t0d/t1d) + DEBUG switches kept from the hang study (docs/history/27, 28), each built as its own variant;
+ *   with TX_SAFE=0 and the other switches 0 the code is tone3 unchanged (variant x3_t1d):
  *   READY_BLOCKING=1      the "Waiting for bitstream transfer" ready line is written with the blocking cdc_write_all
  *                         (tone3: non-blocking tud_cdc_n_write_str; whatever does not fit in the 512-byte TX FIFO is
  *                         dropped) -> tests H7, a lost ready line.
@@ -8,7 +9,7 @@
  *                         BEFORE the result line and the ready line are written, so no circuit runs while the board
  *                         talks to the host -> tests H4, the running circuit disturbing the RP2350 / USB.
  *   The next bitstream load (ice_fpga_init/start, ice_cram_open) takes the FPGA out of reset as before.
- *   TX_SAFE=1             FIX candidate (journal 27 finding): every line the firmware sends goes through cdc_line(),
+ *   TX_SAFE=1             THE FIX (default; journal 28): every line the firmware sends goes through cdc_write_all() / cdc_status(),
  *                         which (a) pads a line whose length is a multiple of 64 with one space before CRLF and (b)
  *                         waits (<= 200 ms) until the TX FIFO is empty and the CDC IN endpoint is idle, so each line
  *                         is its own burst and every burst ends with a SHORT packet. Found 2026-12-11: when a burst
@@ -66,7 +67,7 @@
 #define READY_BLOCKING 0
 #endif
 #ifndef TX_SAFE
-#define TX_SAFE 0
+#define TX_SAFE 1
 #endif
 #ifndef FPGA_OFF_AFTER_EVAL
 #define FPGA_OFF_AFTER_EVAL 0

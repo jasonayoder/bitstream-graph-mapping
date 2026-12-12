@@ -1,6 +1,7 @@
 #!/bin/bash
-# Build the tone4 firmware hang-debug variants (journal 27) in a throwaway container from the existing builder
-# image (no image rebuild, make -j2). Outputs: firmware/out/tone4_t1d (= tone3_t1d), tone4b_t1d (blocking ready line), tone4r_t1d (FPGA reset before reporting).
+# Build the tone4 firmware (tone3 + TX_SAFE USB fix, journal 28) in a throwaway container from the existing builder
+# image (no image rebuild, make -j2). Outputs: firmware/out/tone4_{t0,t1,t0d,t1d} (the fix; tone4_t1d is deployed as tone4.uf2) and the
+# hang-study variants tone4_{x3,b,r}_t1d (journal 28).
 #   firmware/build_tone4.sh [outdir]      (default: firmware/out)
 set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)

@@ -48,3 +48,5 @@ endforeach()
 add_variant(s3d STAGE=3 FEAT_LAYOUT=2 FEAT_CHANNELS=10)
 # s3d + one-shot window header (header-less bitstreams always get the 1 s default)
 add_variant(s3e STAGE=3 FEAT_LAYOUT=2 FEAT_CHANNELS=10 FEAT_WINDOW_ONESHOT=1)
+# s3e + the TX_SAFE USB output fix (journal 28): every line its own burst, no burst ends on a full 64-byte packet
+add_variant(s3f STAGE=3 FEAT_LAYOUT=2 FEAT_CHANNELS=10 FEAT_WINDOW_ONESHOT=1 TX_SAFE=1)

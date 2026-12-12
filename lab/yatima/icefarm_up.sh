@@ -13,7 +13,7 @@ ICEFARM_DIR=${ICEFARM_DIR:-$HOME/Desktop/claude-swarm-icefarm/iCEFARM/docker}
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
 LAB=$(cd "$(dirname "$0")" && pwd)
 # The applied worker image is defined by this override (keep in sync with lab/yatima/README.md and icefarm/README.md):
-ICEFARM_OVERRIDE=${ICEFARM_OVERRIDE:-$LAB/icefarm/icefarm_diag1/compose.override.diag1-tone4s.yml}
+ICEFARM_OVERRIDE=${ICEFARM_OVERRIDE:-$LAB/icefarm/icefarm_txsafe/compose.override.txsafe.yml}
 C="docker compose -p icefarm -f $ICEFARM_DIR/compose.yml -f $ICEFARM_OVERRIDE"
 SERIALS=$(grep -o "serial: [0-9A-F]*" "$LAB/boards.yaml" | awk '{print $2}' | xargs)   # from boards.yaml (the only list)
 NB=$(echo $SERIALS | wc -w)   # boards expected
