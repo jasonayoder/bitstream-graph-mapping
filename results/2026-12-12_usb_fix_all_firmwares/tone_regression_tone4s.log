@@ -1,0 +1,67 @@
+bmc/icefarm:v2-tone5-stream2-tone2-tone3-diag1 ["ICEFARM_PULSE_COUNT=src/icefarm/worker/firmware/pulse_count/build/bitstream_over_usb.uf2"
+"ICEFARM_TONE=src/icefarm/worker/firmware/tone/tone4s.uf2"
+hw_guard: OK
+=== R1 H4 tone-analog wire/constants (gpout dithered tone, clocked) 07:34:48
+.                                                                        [100%]
+1 passed, 7 deselected in 54.01s
+1/1 evaluations passed
+=== R2 H4 with tonesrc=pwm 07:36:03
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 456, in result
+    return self.__get_result()
+           ^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/concurrent/futures/_base.py", line 401, in __get_result
+    raise self._exception
+concurrent.futures.process.BrokenProcessPool: A process in the process pool was terminated abruptly while the future was running or pending.
+1/1 evaluations passed
+=== R3 H11 tone-analog through the runner (2 generations) 07:36:25
+.                                                                        [100%]
+1 passed, 8 deselected in 97.34s (0:01:37)
+1/1 evaluations passed
+=== R4 hw_adc1_check (ADC1 path, analog-wired board I) 07:38:24
+[EventServer] [socket@http://localhost:8081] disconnected: client disconnect
+reservation for 28D025075881B72E ended
+pin 27 HIGH (F = 0, inverting output)    duty  1.000  ADC1 per segment (mV): [3300, 3300, 3300, 3300]  tones BAAB
+pin 27 LOW  (F = 1, inverting output)    duty  0.000  ADC1 per segment (mV): [4, 4, 4, 4]  tones BAAB
+pin 27 = tone (wire)                     duty  0.500  ADC1 per segment (mV): [1652, 1652, 1652, 1651]  tones BAAB
+segment keys: ['adc1_01mv', 'adc3_01mv', 'dur_us', 'edges', 'high_ns', 'high_us', 'tone', 'tone_edges', 'var1_dec_x100', 'var1_raw_x100']
+1/1 evaluations passed
+=== R5 hw_varmax_smoke (ADC1 variance path) 07:39:13
+rep 0  random 3                                   var10k   189.05  var250k   184.05  ADC1  2134.2 mV  fitness 0.0462
+rep 0  random 4                                   var10k     0.69  var250k     0.66  ADC1     3.9 mV  fitness 0.0002
+rep 1  const 0                                    var10k     0.60  var250k     0.83  ADC1     4.6 mV  fitness 0.0001
+rep 1  const 1                                    var10k     0.00  var250k     0.00  ADC1  3300.0 mV  fitness 0.0000
+rep 1  ring oscillator (own inverter) at output   var10k   121.10  var250k   121.69  ADC1  2185.0 mV  fitness 0.0296
+rep 1  random 0                                   var10k     0.00  var250k     0.00  ADC1  3300.0 mV  fitness 0.0000
+rep 1  random 1                                   var10k     0.00  var250k     0.00  ADC1  3300.0 mV  fitness 0.0000
+rep 1  random 2                                   var10k   190.10  var250k   193.18  ADC1  2148.2 mV  fitness 0.0464
+rep 1  random 3                                   var10k   180.95  var250k   187.52  ADC1  2134.1 mV  fitness 0.0442
+rep 1  random 4                                   var10k     0.71  var250k     0.62  ADC1     4.1 mV  fitness 0.0002
+1/1 evaluations passed
+=== R6 pulsecount_check A-C (frequency path; reference: runs/pulsecount_check, tone3, 2026-12-09) 07:40:40
+   1500000.0     1500002.00 +1.33e-06  8.34e-06
+   1500000.0     1500003.50 +2.33e-06  3.34e-06
+    375000.0      375001.13 +3.00e-06  2.33e-05
+    300000.0      300001.30 +4.34e-06  1.50e-05
+     75000.0       75000.27 +3.67e-06  1.12e-04
+     30000.0       29999.42 -1.93e-05  1.93e-04
+     15000.0       14999.45 -3.67e-05  5.67e-04
+      5000.0        4997.23 -5.53e-04  5.25e-04
+      1500.0        1495.67 -2.88e-03  4.95e-04
+B window length (6 MHz counter, div 1)
+  window       5 ms: f_mean 5999950.1 Hz (rel -8.3e-06), spread 1.4e-04
+  window      20 ms: f_mean 6000050.5 Hz (rel +8.4e-06), spread 6.7e-05
+  window     100 ms: f_mean 6000025.0 Hz (rel +4.2e-06), spread 1.7e-05
+  window     500 ms: f_mean 6000004.0 Hz (rel +6.7e-07), spread 2.0e-06
+  window    1000 ms: f_mean 6000000.0 Hz (rel +1.4e-12), spread 8.3e-07
+C constants / fitness
+  const0: fitness 5.00e-06, dead windows 5/5
+  const1: fitness 5.00e-06, dead windows 5/5
+  24 MHz/48/2 = 0.50x... target 1.00 MHz: f 0.5000 MHz fitness 0.1864 rel_err 1.0000
+  24 MHz/48/2 = 0.50x... target 1.03 MHz: f 0.5000 MHz fitness 0.1857 rel_err 1.0600
+  24 MHz/48/2 = 0.50x... target 0.50 MHz: f 0.5000 MHz fitness 1.0000 rel_err 0.0000
+  24 MHz/24/2 = 1.00x... target 1.00 MHz: f 1.0000 MHz fitness 1.0000 rel_err 0.0000
+[EventServer] [socket@http://localhost:8081] disconnected: client disconnect
+reservation for 28D025075881B72E ended
+health after: True
+1/1 evaluations passed
+=== END 07:45:19

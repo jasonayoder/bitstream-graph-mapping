@@ -5,15 +5,16 @@ The ONE current-status page. Update it whenever something changes; the dated det
 The old checklist is archived (read-only) in [`docs/history/TODO_ARCHIVE_2026-12-11.md`](docs/history/TODO_ARCHIVE_2026-12-11.md).
 
 ## Now (2026-12-12)
-- **Hardware:** 9 pico2-ice boards (A–I) in iCEFARM on yatima, worker image `bmc/icefarm:v2-tone5-stream2-tone2-tone3-diag1`
-  (= tone3 image + observation-only raw-line log; the `tone` state runs **tone4s**, the hang fix, since 2026-12-12). Host RAM fault fixed 2026-12-07 (15 GB, `memchk 12` = 0). Board I is the only analog-wired board.
+- **Hardware:** 9 pico2-ice boards (A–I) in iCEFARM on yatima, worker image
+  `bmc/icefarm:v2-tone5-stream2-tone2-tone3-diag1-tone4-txsafe` (since 2026-12-12): **tone4, stream3, pulse_count_v2 s3f** —
+  all with the USB hang fix — plus the observation-only raw-line log. Default override of `lab/yatima/icefarm_up.sh`. Host RAM fault fixed 2026-12-07 (15 GB, `memchk 12` = 0). Board I is the only analog-wired board.
   Details: [lab/yatima](lab/yatima/README.md).
 - **Nothing running.** All 9 boards `available` and healthy.
-- **Firmware hang — cause found and fixed (journal 28):** it depended only on the **length of the tone result line**
-  (L ≡ 116 mod 128 → the last 64 bytes, incl. the ready line, stuck behind a missing zero-length packet; 8/8 vs 0/561).
-  Fix **`tone4_s`** (one USB burst per line, no burst ends on a full packet): **0/26** uploads after critical lines and
-  **0/600** in the replay protocol (tone3: 4/600). **tone4s is the applied `tone` firmware now** (diag1 image); still to
-  do before it becomes the default: the tone regression stages; the same fix for stream2 / pulse_count_v2.
+- **Firmware hang — fixed in every bgm firmware (journals 28, 29):** the cause was a USB burst ending on a full 64-byte
+  packet (result lines of 628/756/884 bytes). Fix (`TX_SAFE`) in tone4, stream3 and pulse_count_v2 s3f: after the fix
+  0/61 critical uploads hung (unfixed 12/12); all regression stages pass. Reports for iCEFARM and TinyUSB are ready in
+  `docs/reports/` (not sent; the user decides).
+- **Work queue:** `WORKLOG.md` (the user's TODO list 0–9, approved 2026-12-12; item P = the fix, done → review).
 - **CI active** (GitHub Actions): `fast` (ruff + unit tests) on every push/PR, `slow` (IceStorm + arachne-pnr, offline
   equivalence with `legacy/`) nightly and on demand, `docs` (strict build; Pages deploy once the repo is public). All green.
 - **Docs site on yatima:** http://127.0.0.1:8008 (`systemctl --user status bgm-docs`; live reload; see the lab README).
@@ -23,6 +24,7 @@ The old checklist is archived (read-only) in [`docs/history/TODO_ARCHIVE_2026-12
 ## Recent results (newest first)
 | Date | What | Where |
 |---|---|---|
+| 12-12 | USB fix in all firmwares (tone4, stream3, s3f): 0/61 critical uploads hang (unfixed 12/12); regression stages pass; images applied | [29](docs/history/29_USB_FIX_ALL_FIRMWARES.md), `results/2026-12-12_usb_fix_all_firmwares/` |
 | 12-12 | Firmware hang fixed: tone4_s 0/26 critical uploads, 0/600 replay (tone3 4/600) | [28](docs/history/28_FIRMWARE_HANG_ROOT_CAUSE.md) |
 | 12-11 | Firmware hang explained: result-line length L ≡ 116 mod 128 → lost last 64 bytes (8/8 vs 0/561); not electrical | [28](docs/history/28_FIRMWARE_HANG_ROOT_CAUSE.md), `results/2026-12-11_hang_rootcause/` |
 | 12-11 | Firmware hang reproduced: follows two specific glitchy circuits left on the FPGA; the ready line is lost | [27](docs/history/27_FIRMWARE_HANG_PLAN.md), `results/2026-12-11_hang_repro/` |
@@ -36,9 +38,9 @@ The old checklist is archived (read-only) in [`docs/history/TODO_ARCHIVE_2026-12
 
 ## Roadmap
 **Next**
-- Firmware hang (journal 28): tone regression stages with tone4s, then promote it (rename tone4, new image tag, make it
-  the default override); apply the same fix to stream2 / pulse_count_v2; then the worker-side result timeout as
-  mitigation; report upstream (iCEFARM; TinyUSB once the lost zero-length packet is localised).
+- Firmware hang: send the reports to iCEFARM / TinyUSB if the user wants (and check TinyUSB's tracker first); a worker-side
+  result timeout as a local mitigation (the iCEFARM report has the patch).
+- The user's TODO list in `WORKLOG.md` (items 0–9).
 - Further refactoring of the repository (user guidance to come).
 - Pulse-count stepping stones toward 1 MHz: 10 → 5 → 2 → 1 MHz, seeded from the validated ~2 MHz elites (journal 26).
 - Reproduce one legacy result with bgm (the rest of M8).

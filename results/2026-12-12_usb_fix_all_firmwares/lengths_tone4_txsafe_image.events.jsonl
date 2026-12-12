@@ -1,0 +1,12 @@
+{"t": 1797082483.2022042, "event": "session", "cmd": "tone", "board": "I", "serial": "28D025075881B72E", "evaluations": 11, "timeout_s": 30, "image": "bmc/icefarm:v2-tone5-stream2-tone2-tone3-diag1-tone4-txsafe", "tone_firmware": "src/icefarm/worker/firmware/tone/tone.uf2"}
+{"t": 1797082518.7171652, "event": "eval", "i": 0, "names": ["const0@L884"], "status": "ok", "seconds": 14.1, "target": 884, "actual_len": 884, "header_len": 263}
+{"t": 1797082522.5236452, "event": "eval", "i": 1, "names": ["const0@L692"], "status": "ok", "seconds": 3.8, "target": 692, "actual_len": 692, "header_len": 214}
+{"t": 1797082526.4333076, "event": "eval", "i": 2, "names": ["const0@L757"], "status": "ok", "seconds": 3.9, "target": 757, "actual_len": 757, "header_len": 228}
+{"t": 1797082530.1418333, "event": "eval", "i": 3, "names": ["const0@L628"], "status": "ok", "seconds": 3.7, "target": 628, "actual_len": 628, "header_len": 200}
+{"t": 1797082534.054058, "event": "eval", "i": 4, "names": ["const0@L756"], "status": "ok", "seconds": 3.9, "target": 756, "actual_len": 756, "header_len": 228}
+{"t": 1797082537.7618668, "event": "eval", "i": 5, "names": ["const0@L628"], "status": "ok", "seconds": 3.7, "target": 628, "actual_len": 628, "header_len": 200}
+{"t": 1797082541.4715998, "event": "eval", "i": 6, "names": ["const0@L884"], "status": "ok", "seconds": 3.7, "target": 884, "actual_len": 884, "header_len": 263}
+{"t": 1797082545.2806816, "event": "eval", "i": 7, "names": ["const0@L756"], "status": "ok", "seconds": 3.8, "target": 756, "actual_len": 756, "header_len": 228}
+{"t": 1797082549.0892863, "event": "eval", "i": 8, "names": ["const0@L757"], "status": "ok", "seconds": 3.8, "target": 757, "actual_len": 757, "header_len": 228}
+{"t": 1797082552.7952216, "event": "eval", "i": 9, "names": ["const0@L692"], "status": "ok", "seconds": 3.7, "target": 692, "actual_len": 692, "header_len": 214}
+{"t": 1797082573.7433095, "event": "end", "hangs": 0, "health_after": true}

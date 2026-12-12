@@ -1,0 +1,10 @@
+# Re-runs outside the logged scripts (2026-12-12, board I)
+## R2 (H4 with tonesrc=pwm), tone4s — first attempt failed in the harness (forkserver pool from a stdin script), re-run:
+pwm duty wire/c0/c1: [0.5, 1.0, 0.0] edges: [29706, 0, 0] tone edges (wire): 29706
+R2 PASS        health: 1/1 evaluations passed
+## V3 (route B, pulsecount_v2 s3f), txsafe image — first attempt: reservation failed while the board was still being
+## released after H7 (the old script then crashed on False); route_b_test.py now reports that clearly. Re-run:
+default 1 s window:  window_us 1000007, pulses == ch20, all 10 channels PASS
+default 1 s window:  window_us 1000002, pulses == ch20, all 10 channels PASS
+100 ms window:       window_us 100002,  pulses == ch20, all 10 channels PASS
+3 evaluations, ALL PASS        health: 1/1 evaluations passed

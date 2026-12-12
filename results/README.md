@@ -17,6 +17,7 @@ resolved config, summaries, small logs, figures. One folder per result, named `<
 | `2026-12-09_rep2_ablation_maps`, `2026-12-10_rep2_pair_maps` | board × knockout matrix, fabric map, drift strip | [25](../docs/history/25_REP2_VARMAX_TEMP_ABLATION.md) |
 | `2026-12-09_interleaved/` | interleaved knockout replications (board I twice, B6E5, 0DD7) | [25](../docs/history/25_REP2_VARMAX_TEMP_ABLATION.md) |
 | `2026-12-10_pulsecount/` | target-frequency runs (1 MHz ×3, 5 MHz, 10 MHz solved, pilot) | [26](../docs/history/26_PULSECOUNT_TASK.md) |
+| `2026-12-12_usb_fix_all_firmwares/` | the USB output fix in tone4, stream3, pulse_count_v2 s3f: before/after hang test, regression stages (README with figure) | [29](../docs/history/29_USB_FIX_ALL_FIRMWARES.md) |
 | `2026-12-11_hang_rootcause/` | raw-line-log sessions: pairs, replay, exact-length tests (tone3, tone4b, tone4r), the fix tone4s (lengths, 600-evaluation replay); the 10 stalls in the raw log | [28](../docs/history/28_FIRMWARE_HANG_ROOT_CAUSE.md) |
 | `2026-12-11_hang_repro/` | firmware-hang reproduction: exact replay, constant-0 soak, 600-evaluation replay (event logs) | [27](../docs/history/27_FIRMWARE_HANG_PLAN.md) |
 | `2026-12-10_qd_oscillation_boardI` | oscillation MAP-Elites (591/736 cells), warm-start pool, archive figures (training and validated), validation of 388 elites, the two genomes that hung the firmware | [26](../docs/history/26_PULSECOUNT_TASK.md) |

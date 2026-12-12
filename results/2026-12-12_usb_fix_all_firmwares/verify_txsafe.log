@@ -1,0 +1,33 @@
+bmc/icefarm:v2-tone5-stream2-tone2-tone3-diag1-tone4-txsafe
+hw_guard: OK
+=== V1 stream exact-length test (stream3), 5 rounds 08:20:06
+{"t": 1797081680.0503025, "event": "end", "hangs": 0, "health_after": true}
+session {'cmd': 'stream', 'board': 'I', 'evaluations': 26, 'image': 'bmc/icefarm:v2-tone5-stream2-tone2-tone3-diag1-tone4-txsafe', 'tone_firmware': 'src/icefarm/worker/firmware/tone/tone.uf2'}
+evaluations ok: 25, of which length != target: 0; hangs: 0
+result-line length just before: next uploads / hangs  [L mod 128]
+    565:    1 / 0  [ 53]
+    628:    5 / 0  [116]
+    692:    4 / 0  [ 52]
+    756:    5 / 0  [116]
+    757:    5 / 0  [117]
+    884:    5 / 0  [116]
+1/1 evaluations passed
+=== V2a stream stages H1-H3 (stream = model bit for bit) 08:21:41
+.....                                                                    [100%]
+5 passed, 3 deselected in 315.77s (0:05:15)
+1/1 evaluations passed
+=== V2b H6 multi-output probe (outs=) 08:27:18
+.                                                                        [100%]
+1 passed in 59.94s
+1/1 evaluations passed
+=== V2c H7 reference circuits on hardware 08:28:40
+............                                                             [100%]
+12 passed in 316.79s (0:05:16)
+1/1 evaluations passed
+=== V3 pulse_count_v2 s3f: route B test (10 channels, default and 100 ms windows) 08:34:19
+failed to GET /reserveserials
+Traceback (most recent call last):
+TypeError: 'bool' object is not iterable
+1/1 evaluations passed
+=== V4 tone exact-length test (tone4), 2 rounds 08:34:40
+{"t": 1797082573.7433095, "event": "end", "hangs": 0, "health_after": true}

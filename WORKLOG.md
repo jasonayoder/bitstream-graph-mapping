@@ -10,8 +10,8 @@ User answers (2026-12-12): (1) yes, start the next approved item while one is in
 2. For each numbered item I write a paraphrase — **what** the user wants and **why** — and ask for approval.
    Work on an item starts only after its paraphrase is marked **approved** (with the date and any corrections).
 3. Each numbered item gets **at least one separate commit**, made only after the test suite passes:
-   `ruff check src tests tools`, `ruff format --check src tests tools`, `pytest` (unit tests), `mkdocs build --strict`
-   when docs change, and the hardware or slow tests the item touches (hardware only with the user's go-ahead).
+   `ruff check src tests` + `ruff format --check src tests` (the CI scope) and the same on every file the item touches
+   (`tools/` has old lint errors until item 3 cleans them), `pytest` (unit tests), `mkdocs build --strict` when docs change, and the hardware or slow tests the item touches (hardware only with the user's go-ahead).
    Commit messages start with `[item N]` (`[item P]` for the pre-list tone4 work).
 4. When an item is complete: push, record the commits here, and ask the user to review, with a web link to the
    repository folder in question (`https://github.com/jasonayoder/bitstream-graph-mapping/tree/main/<folder>`).
@@ -25,17 +25,19 @@ Tone regression checks. Then Promote it: rename it tone4, give it its own image 
 Do the same same fix to stream2 and pulse_count_v2. Verify it works for all the adjusted firmware. Then create a report
 for me to share with iCEFARM and how the code can be updated and separately the same for TinyUSB"
 
-Status: **in progress**. Steps:
-- [ ] tone regression on board I with tone4s (R1 H4 gpout ✔, R2 H4 pwm — rerun needed (harness error), R3 H11 ✔,
-      R4 ADC1 ✔ health, R5 VarMax smoke, R6 pulsecount_check vs tone3 reference) — `runs/tone_regression_tone4s.log`
-- [x] firmware built offline: `tone4_fw` with TX_SAFE as default (deployed build = `tone4_t1d`), `stream3_fw`
-      (= stream2 + fix), `pulse_count_v2` variant `s3f` (= s3e + fix; s3e from the changed source differs from the
-      deployed s3e only in the build date) — outputs in `firmware/out/txsafe/` (not in git)
-- [ ] reproducibility + host tests for tone4_t1d, stream3_t1d, s3f
-- [ ] stream2 baseline: show the hang with exact line lengths (`tools/zlp_check.py stream`) on the current image
-- [ ] image `…-diag1-tone4` (tone4 as `tone.uf2`) → apply, verify, default override
-- [ ] image with stream3 + s3f → apply, verify each (zlp_check, H1/H6/H7 stream stages, pulse_count_v2 check)
-- [ ] reports for iCEFARM and for TinyUSB (`docs/reports/`), journal 29, STATUS, lab docs; push; review link
+Status: **in review** (2026-12-12). Steps:
+- [x] tone regression on board I with tone4s: H4 gpout, H4 pwm (re-run after a harness error), H11, ADC1, VarMax smoke,
+      pulse-count path vs. the tone3 reference — all pass
+- [x] firmware: `tone4_fw` (TX_SAFE default; deployed `tone4_t1d`), `stream3_fw` (`stream3_t1`), `pulse_count_v2` s3f;
+      two clean rebuilds byte-identical; host tests pass
+- [x] stream2 baseline: 4/4 critical uploads hung (`tools/zlp_check.py stream`)
+- [x] image `…-diag1-tone4` applied and verified (H4, 0/14); then `…-diag1-tone4-txsafe` (stream3 + s3f) applied and
+      verified (stream3 0/15, H1–H3, H6, H7 12/12; s3f route B 30/30; tone4 0/6) — **default override = txsafe**
+- [x] reports `docs/reports/icefarm-worker-hang.md`, `docs/reports/tinyusb-cdc-zlp.md` (not sent)
+- [x] journal 29, `results/2026-12-12_usb_fix_all_firmwares/` (README + figure), STATUS, lab and firmware READMEs
+Review links: results https://github.com/jasonayoder/bitstream-graph-mapping/tree/main/results/2026-12-12_usb_fix_all_firmwares ,
+reports https://github.com/jasonayoder/bitstream-graph-mapping/tree/main/docs/reports , firmware
+https://github.com/jasonayoder/bitstream-graph-mapping/tree/main/firmware
 
 ## The list, as given (verbatim, 2026-12-12)
 ```

@@ -1,0 +1,27 @@
+{"t": 1797081294.6658678, "event": "session", "cmd": "tone", "board": "I", "serial": "28D025075881B72E", "evaluations": 26, "timeout_s": 30, "image": "bmc/icefarm:v2-tone5-stream2-tone2-tone3-diag1-tone4", "tone_firmware": "src/icefarm/worker/firmware/tone/tone.uf2"}
+{"t": 1797081326.9863405, "event": "eval", "i": 0, "names": ["const0@L884"], "status": "ok", "seconds": 14.0, "target": 884, "actual_len": 884, "header_len": 263}
+{"t": 1797081330.7928255, "event": "eval", "i": 1, "names": ["const0@L692"], "status": "ok", "seconds": 3.8, "target": 692, "actual_len": 692, "header_len": 214}
+{"t": 1797081334.7011878, "event": "eval", "i": 2, "names": ["const0@L757"], "status": "ok", "seconds": 3.9, "target": 757, "actual_len": 757, "header_len": 228}
+{"t": 1797081338.4088097, "event": "eval", "i": 3, "names": ["const0@L628"], "status": "ok", "seconds": 3.7, "target": 628, "actual_len": 629, "header_len": 200}
+{"t": 1797081342.3190265, "event": "eval", "i": 4, "names": ["const0@L756"], "status": "ok", "seconds": 3.9, "target": 756, "actual_len": 756, "header_len": 228}
+{"t": 1797081346.0267463, "event": "eval", "i": 5, "names": ["const0@L628"], "status": "ok", "seconds": 3.7, "target": 628, "actual_len": 628, "header_len": 200}
+{"t": 1797081349.7362766, "event": "eval", "i": 6, "names": ["const0@L884"], "status": "ok", "seconds": 3.7, "target": 884, "actual_len": 884, "header_len": 263}
+{"t": 1797081353.6477644, "event": "eval", "i": 7, "names": ["const0@L756"], "status": "ok", "seconds": 3.9, "target": 756, "actual_len": 756, "header_len": 228}
+{"t": 1797081357.5544524, "event": "eval", "i": 8, "names": ["const0@L757"], "status": "ok", "seconds": 3.9, "target": 757, "actual_len": 757, "header_len": 228}
+{"t": 1797081361.262865, "event": "eval", "i": 9, "names": ["const0@L692"], "status": "ok", "seconds": 3.7, "target": 692, "actual_len": 692, "header_len": 214}
+{"t": 1797081364.9707065, "event": "eval", "i": 10, "names": ["const0@L884"], "status": "ok", "seconds": 3.7, "target": 884, "actual_len": 884, "header_len": 263}
+{"t": 1797081368.6802878, "event": "eval", "i": 11, "names": ["const0@L692"], "status": "ok", "seconds": 3.7, "target": 692, "actual_len": 692, "header_len": 214}
+{"t": 1797081372.5898547, "event": "eval", "i": 12, "names": ["const0@L757"], "status": "ok", "seconds": 3.9, "target": 757, "actual_len": 757, "header_len": 228}
+{"t": 1797081376.2978544, "event": "eval", "i": 13, "names": ["const0@L628"], "status": "ok", "seconds": 3.7, "target": 628, "actual_len": 628, "header_len": 200}
+{"t": 1797081380.1044476, "event": "eval", "i": 14, "names": ["const0@L756"], "status": "ok", "seconds": 3.8, "target": 756, "actual_len": 756, "header_len": 228}
+{"t": 1797081383.9171028, "event": "eval", "i": 15, "names": ["const0@L756"], "status": "ok", "seconds": 3.8, "target": 756, "actual_len": 756, "header_len": 228}
+{"t": 1797081387.6248987, "event": "eval", "i": 16, "names": ["const0@L628"], "status": "ok", "seconds": 3.7, "target": 628, "actual_len": 628, "header_len": 200}
+{"t": 1797081391.3340387, "event": "eval", "i": 17, "names": ["const0@L884"], "status": "ok", "seconds": 3.7, "target": 884, "actual_len": 884, "header_len": 263}
+{"t": 1797081395.240228, "event": "eval", "i": 18, "names": ["const0@L757"], "status": "ok", "seconds": 3.9, "target": 757, "actual_len": 757, "header_len": 228}
+{"t": 1797081398.952936, "event": "eval", "i": 19, "names": ["const0@L692"], "status": "ok", "seconds": 3.7, "target": 692, "actual_len": 692, "header_len": 214}
+{"t": 1797081402.761174, "event": "eval", "i": 20, "names": ["const0@L756"], "status": "ok", "seconds": 3.8, "target": 756, "actual_len": 756, "header_len": 228}
+{"t": 1797081406.4683568, "event": "eval", "i": 21, "names": ["const0@L628"], "status": "ok", "seconds": 3.7, "target": 628, "actual_len": 628, "header_len": 200}
+{"t": 1797081410.3772674, "event": "eval", "i": 22, "names": ["const0@L757"], "status": "ok", "seconds": 3.9, "target": 757, "actual_len": 757, "header_len": 228}
+{"t": 1797081414.0858054, "event": "eval", "i": 23, "names": ["const0@L884"], "status": "ok", "seconds": 3.7, "target": 884, "actual_len": 884, "header_len": 263}
+{"t": 1797081417.894002, "event": "eval", "i": 24, "names": ["const0@L692"], "status": "ok", "seconds": 3.8, "target": 692, "actual_len": 692, "header_len": 214}
+{"t": 1797081438.9420185, "event": "end", "hangs": 0, "health_after": true}

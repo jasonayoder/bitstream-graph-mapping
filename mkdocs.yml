@@ -25,6 +25,8 @@ nav:
   - Reference:
       - Architecture: reference/architecture.md
       - Analog readout wiring: reference/analog-wiring.md
+      - "Report for iCEFARM: worker hang": reports/icefarm-worker-hang.md
+      - "Report for TinyUSB: CDC zero-length packet": reports/tinyusb-cdc-zlp.md
       - J3 wiring evidence: reference/j3-wiring-evidence.md
       - "Bitstream and tiles (journal 01)": history/01_ICE40_BITSTREAM_AND_TILES.md
       - "Graph to .asc (journal 02)": history/02_GRAPH_TO_ASC_MAPPING.md
@@ -63,6 +65,7 @@ nav:
       - "26 Pulse-count task, oscillation QD": history/26_PULSECOUNT_TASK.md
       - "27 Firmware hang: evidence and plan": history/27_FIRMWARE_HANG_PLAN.md
       - "28 Firmware hang: root cause": history/28_FIRMWARE_HANG_ROOT_CAUSE.md
+      - "29 USB fix in all firmwares": history/29_USB_FIX_ALL_FIRMWARES.md
       - "Checklist archive (to 2026-12-11)": history/TODO_ARCHIVE_2026-12-11.md
       - "References index": history/REFERENCES_INDEX.md
       - "User task suite": references/user/BENCHMARKS_task_suite_2026-12-01.md
