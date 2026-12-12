@@ -1,9 +1,14 @@
-"""Collateral-free routes between LC pins and IO cells (ported from legacy span_route / tone/designs).
+"""Collateral-free routes between logic cells and the board's pins (IO cells).
 
-``route_to_pin(ic, (x, y, lc), pin_loc)``: LC output -> IO cell D_OUT_0; ``route_from_pin(ic, pin_loc, (x, y, lc))``:
-IO cell D_IN_0 -> one LUT input of the LC (returns the input index k). Both write the switch bits into ``ic`` only
-if no other switch turns on as a side effect, and avoid every net that is already driven.
-"""
+Every design needs a path from input pin 26 to the input node and from the output node to pin 27. Turning on a
+switch in the iCE40 can turn on others as a side effect (several switches share configuration bits), which would
+add unintended connections. These routines search the routing graph (breadth-first) for a path through nets that
+nobody drives yet, apply it to a *copy* of the configuration, and commit it only if exactly the intended switches
+came on; otherwise the offending switch is banned and the search repeats. Ported from the legacy span_route /
+tone/designs (identical routes, tests/slow).
+
+``route_to_pin(ic, (x, y, lc), pin_loc)``: LC output → the IO cell's output (D_OUT_0); ``route_from_pin(ic,
+pin_loc, (x, y, lc))``: the IO cell's input (D_IN_0) → one LUT input of the LC (returns which input k it reached)."""
 
 from __future__ import annotations
 
@@ -16,6 +21,8 @@ from bgm.route.nets import driven_nets, routing_graph
 
 
 def _bfs(src, sink, allowed, forbidden, banned):
+    """Breadth-first search from net ``src`` to ``sink`` over allowed switches, avoiding forbidden nets and banned
+    switches; returns the list of switches (x, y, entry) or None."""
     _, edges = routing_graph()
     prev = {src: None}
     q = collections.deque([src])
@@ -65,6 +72,8 @@ def _commit_if_clean(ic, path):
 
 
 def _route(ic, src, sink, allowed, extra_forbidden=frozenset(), max_tries=50):
+    """Find a path and commit it only if clean, banning switches that caused side effects and retrying (up to
+    ``max_tries``); nets already driven in ``ic`` are never used. Returns the path or None."""
     forbidden = (driven_nets(ic) | set(extra_forbidden)) - {src}
     banned: set = set()
     for _ in range(max_tries):
@@ -80,6 +89,8 @@ def _route(ic, src, sink, allowed, extra_forbidden=frozenset(), max_tries=50):
 
 
 def route_to_pin(ic, src_lc, pin_loc, extra_forbidden=frozenset(), max_tries=50):
+    """Route logic cell ``src_lc``'s output to the output of the IO cell at ``pin_loc`` (spans only, plus the pin
+    tile's local tracks), writing the switches into ``ic``; raises if no collateral-free route exists."""
     seg2net, _ = routing_graph()
     sx, sy, slc = src_lc
     px, py, z = pin_loc
@@ -87,6 +98,7 @@ def route_to_pin(ic, src_lc, pin_loc, extra_forbidden=frozenset(), max_tries=50)
     sink = seg2net[(px, py, f"io_{z}/D_OUT_0")]
 
     def allowed(x, y, e):
+        """Switches the search may use: span wires anywhere, local tracks and the IO output only in the pin's tile."""
         d = e[3]
         if (x, y) == (px, py) and (d.startswith("local_g") or d == f"io_{z}/D_OUT_0"):
             return True
@@ -99,12 +111,16 @@ def route_to_pin(ic, src_lc, pin_loc, extra_forbidden=frozenset(), max_tries=50)
 
 
 def route_from_pin(ic, pin_loc, dst_lc, max_tries=50):
+    """Route the IO cell's input at ``pin_loc`` to one of the four LUT inputs of ``dst_lc`` (trying input 0 to 3);
+    returns (input index, path); raises if none works."""
     seg2net, _ = routing_graph()
     px, py, z = pin_loc
     x, y, lc = dst_lc
     src = seg2net[(px, py, f"io_{z}/D_IN_0")]
 
     def allowed(tx, ty, e):
+        """Switches the search may use: span wires anywhere, local tracks and LUT inputs only in the destination
+        tile."""
         d = e[3]
         if (tx, ty) == (x, y) and (d.startswith("local_g") or re.match(r"lutff_\d/in_\d", d)):
             return True

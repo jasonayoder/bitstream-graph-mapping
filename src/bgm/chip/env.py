@@ -1,7 +1,14 @@
-"""Access to Project IceStorm (icebox Python modules + command-line tools) and chip-wide constants.
+"""Access to Project IceStorm and the chip-wide constants of the iCE40UP5K on the pico2-ice board.
 
-The icebox modules are imported from ``$BGM_ICEBOX_PATH`` (default ``/usr/local/bin``).
-"""
+Project IceStorm is the open documentation of the iCE40 bitstream format: its Python module ``icebox`` knows, for
+every tile of the chip, which configuration bit does what, and its command-line tools convert between the text
+form of a configuration (``.asc``) and the binary bitstream (``.bin``). bgm uses it to write circuits directly
+into the configuration bits. The modules are imported from ``$BGM_ICEBOX_PATH`` (default ``/usr/local/bin``);
+without them, decoding genomes, the simulator and the tasks still work, but no bitstreams can be built.
+
+The constants below are facts about this board: the chip variant and package, the bitstream size, the tiles of the
+clock, input and output pins, the two pins the RP2350 drives (which no design may drive), and where the logic and
+RAM columns are."""
 
 from __future__ import annotations
 
@@ -44,6 +51,7 @@ def empty_chip() -> icebox.iceconfig:
 
 
 def new_chip() -> icebox.iceconfig:
+    """A fresh, empty UP5K configuration that the caller may modify (unlike the shared ``empty_chip``)."""
     ic = icebox.iceconfig()
     ic.setup_empty_5k()
     return ic
@@ -56,6 +64,8 @@ def pin_locations() -> dict[str, tuple[int, int, int]]:
 
 
 def run(cmd: list[str] | str, cwd: str | None = None) -> str:
+    """Run an IceStorm command-line tool (or a shell command given as a string) and return its output; raises with
+    the tool's last output if it fails, so a broken tool chain is never mistaken for a result."""
     r = subprocess.run(cmd, shell=isinstance(cmd, str), capture_output=True, text=True, cwd=cwd)
     if r.returncode:
         raise RuntimeError(f"{cmd}\n{r.stdout[-2000:]}{r.stderr[-2000:]}")
@@ -86,4 +96,5 @@ def active_entries(ic, x: int, y: int) -> list:
 
 
 def all_tiles(ic) -> list[tuple[int, int]]:
+    """Coordinates of every logic, IO and RAM tile of a configuration."""
     return list(ic.logic_tiles) + list(ic.io_tiles) + list(ic.ramb_tiles) + list(ic.ramt_tiles)

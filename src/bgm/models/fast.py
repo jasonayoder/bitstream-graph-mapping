@@ -1,10 +1,12 @@
-"""Fast Step() model: each phenotype is compiled into straight-line Python (one local variable per node).
+"""The fast cycle model: the same results as ``models/step.py``, about an order of magnitude faster.
 
-Only the output's cone is simulated (other nodes cannot influence the sampled outputs). Combinational nodes are
-evaluated in topological order when the cone has no combinational loop (one pass reaches the unique fixed point,
-as the hardware settles); with loops, Gauss-Seidel sweeps in phenotype order up to ``settle_iters`` (as
-:func:`bgm.models.step.simulate`). Results equal ``simulate`` (tested); no per-node traces (use ``simulate``).
-"""
+Each phenotype is compiled into a small straight-line Python function (one local variable per node, no lookups),
+and only the output's *cone* is simulated — nodes that cannot influence the output are skipped. Combinational
+nodes are evaluated in topological order when the cone has no combinational loop (one pass settles, as the
+hardware does); with loops, Gauss-Seidel sweeps in phenotype order up to ``settle_iters`` (as
+:func:`bgm.models.step.simulate`). Results equal ``simulate`` (tested); it gives no per-node traces (use
+``simulate`` for those). Why: evaluating thousands of genomes per generation in simulation is what makes algorithm
+development possible without boards."""
 
 from __future__ import annotations
 
@@ -13,6 +15,8 @@ from bgm.phenotype.model import Phenotype
 
 
 def _expr(node, name_of):
+    """Python source text for one node's output: shift its truth table right by the index formed from its input
+    values, keep the lowest bit."""
     terms = []
     for j, s in enumerate(node.inputs):
         if s[0] == "node":
@@ -43,6 +47,8 @@ def compile_fast(ph: Phenotype, settle_iters: int = 20):
     L += ["    outs = []", "    ap = outs.append", "    conv = True", "    for x in X:"]
 
     def settle(ind):
+        """Source lines that settle the combinational nodes (one pass if loop-free, else a bounded sweep loop that
+        records non-convergence)."""
         if not order:
             return [ind + "pass"]
         if acyclic:
@@ -70,4 +76,6 @@ def compile_fast(ph: Phenotype, settle_iters: int = 20):
 
 
 def simulate_fast(ph: Phenotype, bits, settle_iters: int = 20):
+    """Compile the phenotype and run it on ``bits`` (one input bit per cycle); returns (sampled output bits,
+    converged)."""
     return compile_fast(ph, settle_iters)(bits)

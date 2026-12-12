@@ -1,7 +1,12 @@
-"""Nets of the UP5K routing fabric: the global routing graph, driven nets, contention, net ids.
+"""The chip's routing fabric as a graph of nets, and checks on which nets a configuration drives.
 
-Ported from legacy span_route.py / experiment_lib.py / grid_study.py (behaviour verified identical in tests).
-"""
+A *segment* is a wire name in one tile (``(x, y, "sp4_h_r_3")``); a *net* is a set of segments that are physically
+the same wire (a long "span" wire crosses several tiles under different names). Switches connect nets: a *buffer*
+drives one net from another, a *routing* switch joins two nets in both directions. ``routing_graph`` builds this
+graph for the whole chip once (cached on disk in ``$BGM_CACHE`` / ``~/.cache/bgm``); the other functions answer
+the questions routing needs: which nets already have a driver, and does any net have two drivers (*contention*,
+which on real hardware means two outputs fighting). Ported from the legacy span_route.py / experiment_lib.py /
+grid_study.py (behaviour verified identical in tests/slow)."""
 
 from __future__ import annotations
 
@@ -86,6 +91,7 @@ def contention(ic, tiles=None) -> dict:
     parent: dict = {}
 
     def find(a):
+        """Union-find: the representative of ``a``'s group of joined wires (with path halving)."""
         parent.setdefault(a, a)
         while parent[a] != a:
             parent[a] = parent[parent[a]]

@@ -1,5 +1,11 @@
-"""Congestion-negotiating router (PathFinder) over span wires, for fixed template paths (e.g. RAM-column
-crossings, flat-torus wraps). Ported from legacy grid_study.py; graphs are restricted to the given tiles."""
+"""PathFinder: a congestion-negotiating router over span wires, for the fixed long paths of a template.
+
+Some connections of a fabric layout cannot use neighbour wiring: for example, a node next to one of the chip's RAM
+columns must reach the node on the other side, so the signal travels on a *span* wire across the column. Several
+such paths must be found at once without sharing any wire. PathFinder (McMurchie and Ebeling, 1995) routes every
+signal on its cheapest path, then repeatedly makes over-used wires more expensive (present congestion grows each
+round, history accumulates) until no wire is shared. The graphs are restricted to the given tiles and their
+adjacency lists are sorted, so the result is the same on every run. Ported from the legacy grid_study.py."""
 
 from __future__ import annotations
 
@@ -11,6 +17,7 @@ from bgm.route.nets import net_id
 
 
 def _family(w: str):
+    """Direction family of a span wire name: ``h`` (horizontal), ``v`` (vertical) or None (not a span)."""
     if w.startswith(("sp4_h", "sp12_h")):
         return "h"
     if w.startswith(("sp4_v", "sp4_r_v", "sp12_v")):
@@ -30,6 +37,7 @@ def row_graph(y: int, x0: int, x1: int) -> dict:
     adj: dict = defaultdict(set)
 
     def ok(w):
+        """Wire names usable in a row graph: horizontal spans, local tracks and logic-cell pins."""
         return w.startswith(("sp4_h", "sp12_h", "local_g", "lutff_"))
 
     for x in range(x0, x1 + 1):

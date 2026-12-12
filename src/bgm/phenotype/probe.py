@@ -1,6 +1,15 @@
-"""Hand-built multi-output probe (stream2 firmware check, M7): pin 26 -> LC0 (buffer); outputs
-pin 27 = LC0 (x(t)), pin 18 = LC1 = NOT LC0, pin 9 = LC2 = DFF(LC0) (x(t) when sampled after edge t),
-pin 19 = LC3 = DFF(LC2) (x(t - 1)). One logic tile; local tracks solved; colbuf repaired."""
+"""A hand-built multi-output test circuit (the "probe") for checking firmware that samples several FPGA pins.
+
+One logic tile, four logic cells, input from pin 26 (called x):
+
+- pin 27 = LC0 = x(t) (a buffer),
+- pin 18 = LC1 = NOT x(t),
+- pin 9  = LC2 = x registered once (equals x(t) when sampled after clock edge t),
+- pin 19 = LC3 = LC2 registered again (x(t - 1)).
+
+Because the expected output of every pin is known exactly (``expected``), the probe tests that the firmware
+samples the right pins at the right moment. Built for the multi-output mode of the clocked-digital-stream firmware
+(formerly the stream2 firmware; hardware stage H6 in tests/hw)."""
 
 from __future__ import annotations
 
@@ -17,10 +26,14 @@ PROBE_OUTPUTS = {"27": 0, "18": 1, "9": 2, "19": 3}  # pin -> LC
 
 
 def expected(x: list[int]) -> dict:
+    """What each probe output pin must show for the input sequence ``x`` (see the module docstring)."""
     return {"27": list(x), "18": [1 - b for b in x], "9": list(x), "19": [0] + list(x[:-1])}
 
 
 def build_probe(tile=(12, 20)):
+    """Build the probe in ``tile``: route pin 26 to LC0, wire LC1-LC3 through the tile's local tracks, write the four
+    truth tables and two flip-flop bits, route each LC to its output pin, repair the column buffers. Returns
+    (configuration, netlist for the read-back check)."""
     t = tables()
     ic = io_template()
     pins = pin_locations()
@@ -41,6 +54,8 @@ def build_probe(tile=(12, 20)):
         pin_of[lc] = p
 
     def lut(lc, fn):  # fn(bit of the LC's used input) over all 16 entries
+        """Write LC ``lc``'s truth table so that its output is ``fn`` of the one input it uses (other inputs
+        ignored)."""
         p = k if lc == 0 else pin_of[lc]
         for e in range(16):
             r, c = lut_pos(lc, e)

@@ -1,15 +1,16 @@
-"""Cycle model of a phenotype (the sim backend and the reference for hardware checks).
+"""The reference cycle model of a phenotype: what the circuit does, clock cycle by clock cycle.
 
-Semantics (the fabric contract's ``Step()``; firmware ``stream`` state): for cycle t the inputs are applied,
-the combinational nodes settle, every registered node loads its next value from the same snapshot (rising edge t),
-the nodes settle again and the outputs are sampled (``sample="after_edge"``). ``sample="before_edge"`` reads the
-outputs after the first settle (legacy tone model). Registers start at the given start state (default zero).
+Used by the ``sim`` backend and as the prediction hardware results are checked against. Per cycle t (the fabric
+contract's ``Step()``, the same order as the clocked-digital-stream firmware): the input is applied, the
+combinational (unregistered) nodes **settle**, every registered node loads its next value from that same snapshot
+(rising clock edge t), the nodes settle again, and the outputs are sampled (``sample="after_edge"``).
+``sample="before_edge"`` reads the outputs after the first settle instead (the legacy tone model). Registers start
+at the given start state (default all zero).
 
-Without combinational loops the nodes settle in topological order (the unique fixed point, as the hardware). With
-loops, settling sweeps the nodes in phenotype order (Gauss-Seidel) for at most ``settle_iters`` sweeps; a phenotype
-with an oscillating loop reports ``converged=False`` (its sampled value is then order-dependent, as in the legacy
-models, and does not predict hardware).
-"""
+Without combinational loops the nodes settle in topological order: one pass gives the unique stable state, as real
+logic settles. With loops, the model sweeps the nodes in phenotype order (Gauss-Seidel iteration) at most
+``settle_iters`` times; a circuit that never settles (an oscillating loop) reports ``converged=False`` — its
+sampled value then depends on the sweep order, as in the legacy models, and does not predict hardware."""
 
 from __future__ import annotations
 
@@ -20,6 +21,9 @@ from bgm.phenotype.model import Phenotype
 
 @dataclass
 class SimResult:
+    """The result of a simulation: the sampled bits per output, whether every settle converged, and (if requested)
+    every node's value in every cycle."""
+
     outputs: dict  # output name -> list of sampled bits
     converged: bool
     trace: list | None = None  # per cycle: list of node values (phenotype order), if requested
@@ -34,6 +38,8 @@ def comb_order(ph: Phenotype) -> tuple[list, bool]:
     order, state = [], {}
 
     def visit(k):
+        """Depth-first visit of node ``k`` that appends it after all nodes it depends on; returns False on finding a
+        loop."""
         state[k] = 1
         for d in deps[k]:
             st = state.get(d)
@@ -53,6 +59,8 @@ class Compiled:
     """Phenotype flattened to integer arrays (fast repeated simulation)."""
 
     def __init__(self, ph: Phenotype):
+        """Flatten the phenotype: node keys → indices, each node's sources as integer codes, truth tables, registered
+        nodes, settle order, output sources."""
         self.keys = list(ph.nodes)
         idx = {k: i for i, k in enumerate(self.keys)}
         self.inputs = list(ph.inputs)
@@ -60,6 +68,7 @@ class Compiled:
 
         # source code: >= 0 node index; -1 - j: input j; const c: encoded as ("c", c) -> -1000 - c
         def enc(s):
+            """Encode a source as an integer: a node index (≥ 0), an input (-1 - j) or a constant (-1000 - value)."""
             if s[0] == "node":
                 return idx[s[1]]
             if s[0] == "input":
@@ -77,6 +86,7 @@ class Compiled:
 
 
 def _get(c, val, x):
+    """The current value of an encoded source (node value, input bit or constant)."""
     if c >= 0:
         return val[c]
     if c > -1000:
@@ -94,9 +104,11 @@ def simulate(
     trace: bool = False,
     episodes=None,
 ) -> SimResult:
-    """inputs: sequence of per-cycle input values (an int for a single input, else a tuple in ph.inputs order).
+    """Simulate the circuit for one input value per cycle; returns the sampled outputs, convergence and trace.
+
+    inputs: sequence of per-cycle input values (an int for a single input, else a tuple in ph.inputs order).
     start: {node key: bit} initial register state (missing = 0). episodes: optional list of episode lengths; the
-    register state is reset to ``start`` at each episode boundary (if None, state carries over)."""
+    register state is reset to ``start`` at each episode boundary (if None, state carries over, as on hardware)."""
     c = ph if isinstance(ph, Compiled) else Compiled(ph)
     n = len(c.keys)
     val = [0] * n
@@ -119,12 +131,15 @@ def simulate(
             t += L
 
     def node_next(i, x):
+        """Node ``i``'s combinational output for the current values and input ``x``."""
         k = 0
         for j, s in enumerate(srcs[i]):
             k |= (val[s] if s >= 0 else (x[-1 - s] if s > -1000 else -1000 - s)) << j
         return (func[i] >> k) & 1
 
     def settle(x):
+        """Re-evaluate the combinational nodes until nothing changes (one pass if loop-free); marks the run as not
+        converged if the sweep limit is reached."""
         nonlocal conv
         for _ in range(settle_iters if not c.acyclic else 2):
             ch = False
@@ -137,6 +152,7 @@ def simulate(
                 return
         conv = False
 
+    # one iteration per clock cycle: settle -> (sample) -> clock edge -> settle -> (sample)
     for t, xin in enumerate(inputs):
         x = (xin,) if isinstance(xin, int) else tuple(xin)
         if t in bounds and t > 0:
@@ -146,7 +162,7 @@ def simulate(
         if sample == "before_edge":
             for o, s in zip(c.out_names, c.outs):
                 outs[o].append(_get(s, val, x))
-        nxt = [node_next(i, x) for i in regs]
+        nxt = [node_next(i, x) for i in regs]  # all registers load from the same snapshot (one clock edge)
         for i, b in zip(regs, nxt):
             val[i] = b
         settle(x)

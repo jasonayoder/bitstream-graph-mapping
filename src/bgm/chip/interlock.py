@@ -1,8 +1,20 @@
-"""Bitstream safety checks (rules S3/S4, docs/history/09): no output on pins the RP2350 drives (26, 35).
+"""Bitstream safety checks: no design may drive FPGA pins 26 or 35.
 
-- ``firmware_check(data)`` (S3): exactly what the RP2350 firmware does: size, header prefix, output-enable bits.
-- ``client_check(path, inputs, outputs)`` (S4): full decode with icebox_vlog; only the allowed IO ports may exist.
-"""
+The board's RP2350 microcontroller drives FPGA pin 26 (the circuit's input) and pin 35 (its clock). If a bitstream
+made the FPGA drive one of these pins as well, two outputs would fight over one wire, which can damage the
+hardware. Evolution can produce any bit pattern, so every bitstream is checked before it is sent
+(docs/guide/operations.md):
+
+- ``firmware_check(data)`` — rule **S3**, the *firmware interlock*: exactly the check the RP2350 firmware performs
+  before loading (file size, header, and the output-enable bits of pins 26 and 35, from ``data/interlock.json``).
+  Running it on the PC too means a bitstream the board would refuse is caught before it is sent.
+- ``client_check(path)`` — rule **S4**, the *client verifier*: decodes the whole bitstream with IceStorm
+  (``iceunpack`` + ``icebox_vlog``) and allows only the expected IO ports (clock and input as inputs, pin 27 as the
+  output, or an explicitly allowed list of output pins). This also catches IO configurations the firmware check does
+  not look at.
+- ``verify_file(path)`` — both; what the hardware backends call for every bitstream (one refusal stops the run).
+
+(The rule names S3/S4 come from the safety design in docs/history/09.)"""
 
 from __future__ import annotations
 
@@ -20,10 +32,15 @@ TONE_STREAM_OUTPUTS = frozenset({"io_18_31_1"})  # pin 27
 
 
 def interlock_config() -> dict:
+    """The interlock rule data shipped with the package (``data/interlock.json``): expected size, header bytes, and
+    the byte/bit positions of the output-enable bits of pins 26 and 35. The firmware's ``interlock.h`` is
+    generated from the same file."""
     return json.loads(resources.files("bgm.data").joinpath("interlock.json").read_text())
 
 
 def firmware_check(data: bytes, cfg: dict | None = None) -> tuple[bool, str]:
+    """Rule S3, as the firmware does it: the bitstream has the expected size and header, and none of the
+    output-enable bits for pins 26/35 is set. Returns (passed, reason)."""
     cfg = cfg or interlock_config()
     if len(data) != cfg["size"]:
         return False, f"size {len(data)} != {cfg['size']}"
@@ -38,6 +55,9 @@ def firmware_check(data: bytes, cfg: dict | None = None) -> tuple[bool, str]:
 def client_check(
     path: str, inputs: frozenset = TONE_STREAM_INPUTS, outputs: frozenset = TONE_STREAM_OUTPUTS
 ) -> tuple[bool, str]:
+    """Rule S4: decode the bitstream completely and check its IO ports — only ``inputs`` may be inputs, only
+    ``outputs`` may be outputs, and no pin may be bidirectional. Returns (passed, reason); a bitstream that cannot
+    be decoded fails."""
     if os.path.getsize(path) != BITSTREAM_SIZE:
         return False, "size"
     with tempfile.TemporaryDirectory() as d:
@@ -71,6 +91,7 @@ def verify_file(path: str, **kw) -> tuple[bool, str]:
 
 
 STREAM2_OUTPUT_PINS = ("27", "18", "19", "20", "21", "23", "25", "9", "11")  # stream2 firmware outs= (never 26/35)
+# (the FPGA pins the clocked-digital-stream firmware can sample in multi-output mode, formerly the stream2 firmware)
 
 
 def output_cells(pins) -> frozenset:

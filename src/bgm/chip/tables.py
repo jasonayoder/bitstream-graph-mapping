@@ -1,11 +1,17 @@
-"""Logic-tile tables derived from the IceStorm database (ported from legacy graph_asc.py, verified identical).
+"""Logic-tile tables: where, inside one logic tile, each configurable connection and function bit sits.
 
-- ``dirs``: neighbour direction name -> (dx, dy) of the tile whose LC output it carries
+A logic tile of the iCE40 holds 8 logic cells (LCs), each a 4-input look-up table (LUT, a programmable truth
+table) with an optional flip-flop, plus *local tracks* (short wires inside the tile) and multiplexers that choose
+what each track and each LUT input is connected to. These tables, derived once from the IceStorm database, tell
+the modes which bits to set to wire a node's inputs and to write its truth table. They were ported from the legacy
+``graph_asc.py`` and verified identical (tests/slow).
+
+- ``dirs``: neighbour direction name → (dx, dy) of the tile whose LC output it carries
 - ``track_src[track][(dx, dy, lc)]``: bit pattern selecting that LC output onto a local track
 - ``lcin[(lc, k)][track]``: bit pattern connecting a local track to LUT input k of LC lc
-- ``mux_bits[name]``: all bits of a mux (to clear it); ``clk_pat``: glb_netwk_4 -> lutff_global/clk
-- ``sig_tracks[(dx, dy, lc)]``: tracks able to carry that signal
-"""
+- ``mux_bits[name]``: all bits of a multiplexer (to clear it); ``clk_pat``: the global clock network → the tile's
+  flip-flop clock
+- ``sig_tracks[(dx, dy, lc)]``: the local tracks able to carry that signal"""
 
 from __future__ import annotations
 
@@ -16,6 +22,7 @@ from dataclasses import dataclass
 
 from bgm.chip.env import BIT, empty_chip, icebox
 
+# The 16 truth-table bits of a LUT are not stored in order: LUT_PERM[k] is where bit k sits in the LC's two rows.
 LUT_PERM = [4, 14, 15, 5, 6, 16, 17, 7, 3, 13, 12, 2, 1, 11, 10, 0]
 
 
@@ -31,11 +38,14 @@ def dff_pos(lc: int) -> tuple[int, int]:
 
 
 def pattern(entry) -> list[tuple[int, int, str]]:
+    """An IceStorm database entry's bit list (e.g. ``['!B12[3]', 'B13[3]']``) as (row, column, value) triples."""
     return [(int(m.group(2)), int(m.group(3)), "0" if m.group(1) else "1") for m in (BIT.match(b) for b in entry[0])]
 
 
 @dataclass(frozen=True)
 class Tables:
+    """The logic-tile tables (fields described in the module docstring); built once by ``tables()``."""
+
     dirs: dict
     track_src: dict
     lcin: dict
@@ -46,6 +56,7 @@ class Tables:
 
 @functools.cache
 def tables() -> Tables:
+    """Build the logic-tile tables from the IceStorm database (cached: computed once per process)."""
     db = icebox.logictile_5k_db
     ic = empty_chip()
     dirs: dict[str, tuple[int, int]] = {}

@@ -1,4 +1,10 @@
-"""IO template shared by all fabric modes: clock (pin 35) -> glb_netwk_4, input pin 26, output pin 27."""
+"""The IO template shared by all fabric modes: the configuration bits every design starts from.
+
+Every circuit needs the same connections to the outside world: the clock from FPGA pin 35 onto a global clock
+network (``glb_netwk_4``), the input from pin 26, and the output to pin 27. These IO-cell bits are stored in
+``data/io_template.json`` (learned once with a place-and-route tool and verified identical to the legacy
+template), so bgm needs no such tool at run time. ``configure_output`` adds further output pins for multi-output
+designs."""
 
 from __future__ import annotations
 
@@ -20,6 +26,7 @@ def io_template():
 
 
 def copy_chip(ic):
+    """An independent copy of a configuration (so a template can be reused for many genomes)."""
     return copy.deepcopy(ic)
 
 

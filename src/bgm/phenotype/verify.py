@@ -14,15 +14,21 @@ from bgm.route.tracer import Tracer
 
 
 def lut_of(ic, x, y, lc) -> int:
+    """The truth table of logic cell ``lc`` in tile (x, y), as decoded from the configuration."""
     return int("".join(reversed(icebox.get_lutff_lut_bits(ic.logic_tiles[(x, y)], lc))), 2)
 
 
 def dff_of(ic, x, y, lc) -> bool:
+    """Whether logic cell ``lc`` in tile (x, y) has its flip-flop enabled (output registered)."""
     return icebox.get_lutff_seq_bits(ic.logic_tiles[(x, y)], lc)[1] == "1"
 
 
 def verify_netlist(ic, netlist: dict) -> list:
-    """Returns a list of mismatches (empty = OK)."""
+    """Compare a configuration with the netlist the mode intended; returns the list of mismatches (empty = OK).
+
+    Why: the bits are written by hand-made code, not by a design tool, so they are decoded again and every truth
+    table, flip-flop bit and wire driver is checked — a routing mistake must never reach a board as a silently
+    different circuit."""
     tr = Tracer(ic)
     bad = []
     for key, want in netlist.items():

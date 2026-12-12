@@ -22,6 +22,10 @@ ONE: Source = ("const", 1)
 
 @dataclass
 class Node:
+    """One logic node: its input sources, its truth table ``func`` (bit ``k`` is the output for input pattern ``k``,
+    input i being bit i of ``k``), whether its output is registered (passes through a flip-flop on the clock),
+    and, if known, where it sits on the chip (tile and logic cell)."""
+
     inputs: tuple  # tuple[Source, ...]
     func: int  # truth table over len(inputs) inputs
     reg: bool = False
@@ -29,6 +33,7 @@ class Node:
     lc: int | None = None
 
     def value(self, bits) -> int:
+        """The node's combinational output for the given input bits (looks up the truth table)."""
         k = 0
         for i, b in enumerate(bits):
             k |= (b & 1) << i
@@ -37,12 +42,16 @@ class Node:
 
 @dataclass
 class Phenotype:
+    """A whole circuit: its nodes (in the order the simulator sweeps them), which source drives each output, the
+    names of its external inputs, and free-form ``meta`` from the mode."""
+
     nodes: dict  # key -> Node, in evaluation (sweep) order
     outputs: dict  # output name -> Source
     inputs: tuple[str, ...] = ("in",)
     meta: dict = field(default_factory=dict)
 
     def registered(self) -> list:
+        """Keys of the registered nodes."""
         return [k for k, n in self.nodes.items() if n.reg]
 
     def reachable_from_outputs(self) -> set:
@@ -69,6 +78,8 @@ class Phenotype:
         state: dict = {}
 
         def dfs(k):
+            """Depth-first search from node ``k`` through unregistered nodes; True as soon as it returns to a node
+            still on the current path (a loop)."""
             state[k] = 1
             for s in self.nodes[k].inputs:
                 if s[0] == "node" and s[1] in comb:

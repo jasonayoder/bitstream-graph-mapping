@@ -1,9 +1,9 @@
 # bgm/models — simulating a circuit cycle by cycle
 
 **What it does.** Software models of a phenotype, used by the `sim` backend and as the reference that hardware
-results are compared with. Each clock cycle the model lets the combinational logic **settle**, applies the clock
-**edge** to the registers, and settles again; it samples the output just before the edge, as the
-clocked-digital-stream firmware does on the board. Loop-free circuits settle in one pass in topological order;
+results are compared with. Each clock cycle the model applies the input, lets the combinational logic **settle**,
+applies the clock **edge** to the registers, settles again and then samples the output — the same order as the
+clocked-digital-stream firmware on the board. Loop-free circuits settle in one pass in topological order;
 circuits with combinational feedback loops are iterated (and flagged if they never settle — real hardware would
 oscillate there).
 

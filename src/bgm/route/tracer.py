@@ -1,5 +1,10 @@
-"""Net tracer following ACTIVE switches (buffers and bidirectional routing switches) through spans: finds the LC
-output or IO input that drives a wire. Replaces the legacy decompile limitation (docs/history/14 issue 4)."""
+"""The net tracer: given a wire, find what drives it, by following the switches that are switched ON.
+
+Starting from a wire (e.g. a LUT input), the tracer walks backwards through every active buffer and routing switch
+— across span wires and tiles — until it reaches a logic cell's output or an IO cell's input. The read-back check
+(``phenotype/verify.py``) uses it to confirm that every LUT input of a compiled genome is driven by exactly the
+source the mode intended. It replaced the legacy decompiler, which could not follow span wires (docs/history/14,
+issue 4)."""
 
 from __future__ import annotations
 
@@ -9,17 +14,23 @@ from bgm.chip.env import active_entries
 
 
 class Tracer:
+    """Traces drivers in one configuration ``ic``; caches the active switches per tile and the net of each wire, so
+    tracing many wires of the same configuration is fast."""
+
     def __init__(self, ic):
+        """Remember the configuration and start empty caches."""
         self.ic = ic
         self._act: dict = {}
         self._net: dict = {}
 
     def active(self, x, y):
+        """The switches that are ON in tile (x, y) (cached)."""
         if (x, y) not in self._act:
             self._act[(x, y)] = active_entries(self.ic, x, y)
         return self._act[(x, y)]
 
     def net(self, seg):
+        """All segments that form the same physical wire as ``seg`` (cached)."""
         if seg not in self._net:
             segs = frozenset(self.ic.expand_net(seg))
             for s in segs:
