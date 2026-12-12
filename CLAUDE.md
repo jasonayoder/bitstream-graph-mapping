@@ -1,6 +1,7 @@
 # Project instructions (bitstream-graph-mapping / bgm)
 
-- Start every session with `STATUS.md` (current state, roadmap), then `lab/yatima/README.md` (the local host, boards,
+- Start every session (and after any context compaction) with `STATUS.md` (current state, roadmap) and `WORKLOG.md`
+  (the user's TODO list verbatim, approved paraphrases, per-item progress and the review process), then `lab/yatima/README.md` (the local host, boards,
   iCEFARM images, start-up and recovery — the ONLY place for lab-specific knowledge), `docs/guide/operations.md`
   (hardware safety rules — binding) and `docs/decisions/` (authoritative decisions, currently 0001-bgm-v1).
 - Keep `STATUS.md` current; record results as a numbered journal entry in `docs/history/` and keep summaries in
