@@ -132,7 +132,7 @@ Review: https://github.com/jasonayoder/bitstream-graph-mapping/tree/main/configs
 User review (2026-12-12): "excellent depth, summary, and diagram" but mode name and preset had no inline comments →
 done: every mode block (and any compact task/algorithm/backend block) is now in block style with a comment per key
 (name, preset, inputs, output, no_input …); all 11 configs still load identically; fast tests pass.
-**Review queue (one link at a time, user asked):** item 1 ✔ → item 3 tools ✔
+**Review queue (one link at a time, user asked):** item 1 ✔ → item 3 tools ✔ → item 2 firmware ✔
 (…/tree/main/tools) → item 2 firmware (…/tree/main/firmware) → item 4 step 1 (…/tree/main/tools/hardware_checks
 and …/tree/main/tests). Then continue item 5 (src READMEs; ONE pilot file of higher-level comments first).
 **What:** add inline comments to every example config in `configs/` (7 files) explaining each setting, and write
@@ -142,7 +142,7 @@ with links to the code and docs it maps to. I would add a test that fails when a
 is missing from the README, so the documentation cannot silently fall behind.
 **Why:** YAML files are how experiments are defined; today you have to read the code to know what a key does.
 
-### Item 2 — Firmware: review, needed?, naming options, one folder per firmware — `in review` (approved 2026-12-12)
+### Item 2 — Firmware: review, needed?, naming options, one folder per firmware — `done` (reviewed and approved by the user 2026-12-12, after adding the build explanation per family)
 Done (commits 6cde40f + the state-rename commit): four family folders with README + CHANGELOG + build.sh, old
 generations retired, renamed builds = identical code (same functions) and reproducible; worker states and bgm backends
 renamed (image bgm-names-1, applied; old backend names still load; `BGM_OLD_STATE_NAMES=1` for the rollback image);
