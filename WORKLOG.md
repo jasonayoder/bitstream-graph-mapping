@@ -136,9 +136,17 @@ with links to the code and docs it maps to. I would add a test that fails when a
 is missing from the README, so the documentation cannot silently fall behind.
 **Why:** YAML files are how experiments are defined; today you have to read the code to know what a key does.
 
-### Item 2 — Firmware: review, needed?, naming options, one folder per firmware — `waiting for the user's decision` (approved 2026-12-12)
+### Item 2 — Firmware: review, needed?, naming options, one folder per firmware — `decided, step 2 queued after item 4` (approved 2026-12-12)
 Step 1 done: review + naming options in `firmware/REVIEW_2026-12-12.md` (3 questions: naming A/B/C, retire old
 generations how, keep pulse_count_v2?). Step 2 (restructure) starts after the decision.
+**User decision (2026-12-12, verbatim):** "Re: Naming for the firmware, I agree with keep the 4 different families, but
+retiring the older versions and just keeping the latest ones. I like these names for the two main ones since they will
+make it much clearer what they are doing: timed-analog-measurement, clocked-digital-stream. The other two are ok, I do
+want to keep them for reference for future designs."
+→ Step 2 plan: folders `firmware/timed-analog-measurement/` (tone4), `firmware/clocked-digital-stream/` (stream3),
+`firmware/edge-counter-10ch/` (pulse_count_v2, latest variant), `firmware/upstream-pulse-count/` (pulse_count_orig);
+old generations (tone_fw … tone3_fw, stream_fw, stream2_fw) removed from main (git history + rollback images keep
+them); worker state names unchanged (option A). Starts after item 4.
 Review: https://github.com/jasonayoder/bitstream-graph-mapping/blob/main/firmware/REVIEW_2026-12-12.md
 **What:** (a) a review of every firmware (`pulse_count_orig`, `pulse_count_v2` and its many variants, `tone_fw`,
 `tone2_fw`, `tone3_fw`, `tone4_fw`, `stream_fw`, `stream2_fw`, `stream3_fw`): what each actually does, which worker
