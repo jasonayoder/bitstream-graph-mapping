@@ -6,7 +6,6 @@ from __future__ import annotations
 import os
 import shutil
 import subprocess
-import sys
 
 import pytest
 
@@ -83,13 +82,7 @@ endmodule
         ],
         check=True,
     )
-    cwd = os.getcwd()
-    sys.path.insert(0, os.path.join(ROOT, "legacy"))
-    try:
-        import graph_asc as G
-    finally:
-        os.chdir(cwd)
-    tr = G.vcd_traces(str(vcd))
+    tr = vcd_traces(str(vcd))
     keys = set().union(*[set(s) for s in tr])
 
     def k(n):
@@ -108,3 +101,29 @@ endmodule
         assert q27 == x and q18 == 1 - x and q9 == x and (prev9 is None or q19 == prev9)
         prev9 = q9
     assert len(samples) >= 50
+
+
+def vcd_traces(path):
+    """Read a VCD waveform file (yosys `sim -vcd`) into a list of {signal name: value} snapshots, one per time step.
+    Copied from the legacy research code (graph_asc.vcd_traces, 2026-12-12) so this test no longer imports legacy/."""
+    from collections import defaultdict
+
+    ids, vals, seq = defaultdict(list), {}, []
+    with open(path) as f:
+        for line in f:
+            p = line.split()
+            if not p:
+                continue
+            if p[0] == "$var":
+                ids[p[3]].append(p[4])
+            elif p[0].startswith("#"):
+                if vals:
+                    seq.append(dict(vals))
+            elif p[0][0] == "b" and len(p) == 2:
+                for n in ids.get(p[1], []):
+                    vals[n] = p[0][1:]
+            elif p[0][0] in "01xz" and len(p) == 1:
+                for n in ids.get(p[0][1:], []):
+                    vals[n] = p[0][0]
+    seq.append(dict(vals))
+    return seq

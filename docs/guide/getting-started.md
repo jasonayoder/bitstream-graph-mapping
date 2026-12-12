@@ -10,7 +10,7 @@ python3.12 -m venv .venv312 && .venv312/bin/pip install -e ".[dev,docs,plot]"
 ```
 Requirements for slow tests and bitstream work: Project IceStorm (`icepack`, `iceunpack`, `icebox_vlog`,
 `icebox_colbuf`, icebox Python modules in `/usr/local/bin`, or set `BGM_ICEBOX_PATH`) and yosys. bgm does not need
-arachne-pnr (the IO settings are package data); some legacy scripts do. Decoding, models, tasks, algorithms and
+arachne-pnr (the IO settings are package data). Decoding, models, tasks, algorithms and
 the sim backend work without IceStorm (the fast tests run anywhere). Hardware work needs the iCEFARM stack
 (local set-up: [`lab/yatima/`](../../lab/yatima/README.md)) and its `icefarm` client package (installed in `.venv312`).
 

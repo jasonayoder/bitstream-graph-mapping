@@ -1,9 +1,11 @@
 #!/bin/bash
-# health_check.sh for any board: firmware/health_check_serial.sh <SERIAL or board letter of lab/<lab>/boards.yaml>
-# wait for the board to be available, then run the original-firmware ring16 check on it
+# Board health check for any board: firmware/health_check_serial.sh <board letter of lab/<lab>/boards.yaml, or serial>
+# Thin wrapper kept for the many scripts and docs that call it: prints the firmware status of the worker, then runs
+# tools/hardware_checks/health_check.py (a 1.5 MHz ring oscillator through iCEFARM's pulsecount state; it waits for the
+# board to become available). Output ends with "N/M evaluations passed their band".
 cd "$(dirname "$0")/.."   # repo root
-S=${1:?serial}
-[ ${#S} -le 2 ] && S=$(.venv312/bin/python -c "from bgm.config.lab import resolve_serial; print(resolve_serial('$S'))")
+B=${1:?usage: firmware/health_check_serial.sh <board letter or serial>}
+PY=${PYTHON:-python3}
+if [ -z "${PYTHON:-}" ] && [ -z "${VIRTUAL_ENV:-}" ] && [ -x .venv312/bin/python ]; then PY=.venv312/bin/python; fi
 python3 firmware/route_a.py status
-for i in $(seq 1 60); do st=$(docker exec icefarm-db-1 psql -U postgres -p 5433 -At -c "select device_status from device where id='$S';"); [ "$st" = "available" ] && break; sleep 3; done; sleep 3
-ICEFARM_SERIAL=$S REPEATS=1 timeout 300 .venv312/bin/python legacy/pulse_run.py build/fwtest/recovered.json 2>&1 | grep -E "PASS|FAIL|passed|Exception"
+timeout 300 "$PY" tools/hardware_checks/health_check.py "$B" 2>&1 | grep -E "PASS|FAIL|passed|Exception|could not"

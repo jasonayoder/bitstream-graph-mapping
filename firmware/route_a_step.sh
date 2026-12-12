@@ -23,4 +23,4 @@ ICEFARM_SERIAL=$S REPEATS=$3 python3 firmware/route_a.py run $1 -- $2 2>&1 | gre
 python3 firmware/route_a.py status | grep -q "ORIGINAL" || { echo "ALERT: container file not original after run"; exit 1; }
 wait_ready || exit 1
 echo "== health check"
-ICEFARM_SERIAL=$S REPEATS=1 .venv312/bin/python legacy/pulse_run.py build/fwtest/recovered.json 2>&1 | grep -E "PASS|FAIL|passed|Exception"
+firmware/health_check_serial.sh $S

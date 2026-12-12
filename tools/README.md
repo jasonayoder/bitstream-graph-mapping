@@ -16,7 +16,7 @@ scripts are in [`firmware/`](../firmware/README.md).
 ## Folders
 | Folder | What it is for | Tools |
 |---|---|---|
-| [`hardware_checks/`](hardware_checks/README.md) | Does a board measure correctly? Quick checks of one measurement path, with known circuits and known answers. | `hw_adc1_check`, `hw_varmax_smoke`, `pulsecount_check`, `zlp_check` |
+| [`hardware_checks/`](hardware_checks/README.md) | Does a board measure correctly? The board health check, and quick checks of one measurement path with known circuits and known answers. | `health_check`, `hw_adc1_check`, `hw_varmax_smoke`, `pulsecount_check`, `zlp_check` |
 | [`studies/`](studies/README.md) | Experiments on evolved circuits beyond a plain run: knockouts, drift-proof replication, cross-board comparisons, re-measurements, the task suite. | `ablation`, `interleaved`, `build_pair_knockouts`, `proxy_study`, `validate_archive`, `hw_varmax_remeasure`, `hw_suite`, `cross_board_genomes`, `cross_board_knockouts`, `hw_retest_elites_seq10` |
 | [`analysis/`](analysis/README.md) | Offline (no hardware): figures, algorithm sweeps in simulation, warm-start pools. | `plot_twoin_circuit`, `plot_qd_archive`, `plot_ablation_maps`, `draw_analog_wiring`, `sweep_sim`, `build_qd_seed_pool` |
 | [`debugging/`](debugging/README.md) | Reproducing and diagnosing problems. | `hang_repro` |
@@ -28,6 +28,7 @@ scripts are in [`firmware/`](../firmware/README.md).
 |---|---|
 | see what an evolved circuit looks like | `analysis/plot_twoin_circuit.py` |
 | find out which parts of an evolved circuit matter | `studies/ablation.py auto`, then `studies/interleaved.py` to confirm small effects |
+| check that a board works at all (after every hardware step) | `hardware_checks/health_check.py` (or `firmware/health_check_serial.sh`) |
 | check a board's ADC / frequency counter / USB output | `hardware_checks/hw_adc1_check.py`, `pulsecount_check.py`, `zlp_check.py` |
 | check that a QD archive is not full of lucky measurements | `studies/validate_archive.py`, then `analysis/plot_qd_archive.py --validated` |
 | compare algorithm settings cheaply | `analysis/sweep_sim.py` (simulation) |

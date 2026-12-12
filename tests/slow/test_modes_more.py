@@ -3,9 +3,7 @@ verification, S3/S4, contention, delay-line reference in the model)."""
 
 from __future__ import annotations
 
-import importlib
 import os
-import pickle
 import random
 import sys
 
@@ -16,7 +14,8 @@ import bgm.chip.env  # noqa: F401
 pytestmark = pytest.mark.slow
 pytest.importorskip("icebox")
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-LEGACY_TH = os.path.join(ROOT, "build", "thompson", "template.pkl")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _legacy_reference import digest, load, tiles  # noqa: E402
 
 GRID = {
     "onein": ("onein", {}),
@@ -33,33 +32,24 @@ def _tiles(ic):
     return (dict(ic.logic_tiles), dict(ic.io_tiles), dict(ic.ramb_tiles), dict(ic.ramt_tiles))
 
 
-@pytest.mark.skipif(not os.path.exists(LEGACY_TH), reason="legacy Thompson template not built")
 def test_thompson_equals_legacy():
-    cwd = os.getcwd()
-    for p in (os.path.join(ROOT, "legacy", "tone"), os.path.join(ROOT, "legacy")):
-        if p not in sys.path:
-            sys.path.insert(0, p)
-    try:
-        T = importlib.import_module("thompson")
-    finally:
-        os.chdir(cwd)
+    """Mode thompson builds the same template, wire/constant genomes and bitstreams as the hardware-proven legacy
+    stage-7 template, and the model gives the same outputs — against frozen legacy outputs."""
     from bgm.models.step import simulate
     from bgm.modes import get_mode
 
-    cfg, leg = T.Config(), pickle.load(open(LEGACY_TH, "rb"))["tmpl"]
+    ref = load()["thompson"]
     m = get_mode("thompson")
     tm = m.template(log=lambda s: None, rebuild=True)
-    assert _tiles(tm["ic"]) == _tiles(leg["ic"]) and tm["routing"] == leg["routing"]
-    assert m.wire_genome() == T.wire_genome(cfg) and m.constant_genome(0) == T.const_genome(cfg, 0)
-    rnd = random.Random(5)
+    assert digest(tiles(tm["ic"])) == ref["tiles"] and digest(tm["routing"]) == ref["routing"]
+    assert m.wire_genome() == ref["wire_genome"] and m.constant_genome(0) == ref["const0_genome"]
     tone = [(t // 5) % 2 for t in range(200)]
-    for i in range(6):
-        g, clocked = T.random_genome(cfg, rnd), i % 2 == 0
-        assert _tiles(m.compile(tm, g, clocked)[0]) == _tiles(T.apply_genome(leg, cfg, g, clocked)[0])
-        lt, lc = T.simulate_cells(cfg, g, tone, clocked, settle_iters=200)
+    for e in ref["genomes"]:
+        g, clocked = e["genome"], e["clocked"]
+        assert digest(tiles(m.compile(tm, g, clocked)[0])) == e["tiles"]
         r = simulate(m.decode(g, clocked), tone, settle_iters=200, sample="before_edge")
-        if lc and r.converged:
-            assert lt == r.outputs["out"]
+        if e["converged"] and r.converged:
+            assert e["out"] == r.outputs["out"]
 
 
 @pytest.mark.parametrize("variant", list(GRID))

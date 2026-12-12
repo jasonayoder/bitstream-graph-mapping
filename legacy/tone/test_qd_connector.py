@@ -1,4 +1,6 @@
-"""Tests for the DEAP + pyribs connector (docs/18 test plan T1-T12).
+"""Tests for the legacy DEAP + pyribs connector (docs/history/18 test plan T1-T12). Moved here from tests/unit on
+2026-12-12 (WORKLOG item 4): it tests this legacy module, not bgm (bgm's QD algorithms are tested in
+tests/unit/test_algorithms.py). Run: python -m pytest legacy/tone/test_qd_connector.py
 
 .venv312/bin/python -m pytest -q tests/test_qd_connector.py
 """
@@ -12,9 +14,7 @@ import numpy as np
 sys.path.insert(0, "/usr/local/bin")  # icebox modules (IceStorm), used only by T12
 import pytest
 
-sys.path.insert(
-    0, os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))), "legacy", "tone")
-)  # legacy research code
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))  # qd_connector.py, next to this file (moved 2026-12-12)
 import qd_connector as Q  # noqa: E402
 
 N = 32

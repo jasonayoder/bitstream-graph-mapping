@@ -15,8 +15,8 @@ The old checklist is archived (read-only) in [`docs/history/TODO_ARCHIVE_2026-12
   0/61 critical uploads hung (unfixed 12/12); all regression stages pass. Reports for iCEFARM and TinyUSB are ready in
   `docs/reports/` (not sent; the user decides).
 - **Work queue:** `WORKLOG.md` (the user's TODO list 0–9, approved 2026-12-12; item P = the fix, done → review).
-- **CI active** (GitHub Actions): `fast` (ruff + unit tests) on every push/PR, `slow` (IceStorm + arachne-pnr, offline
-  equivalence with `legacy/`) nightly and on demand, `docs` (strict build; Pages deploy once the repo is public). All green.
+- **CI active** (GitHub Actions): `fast` (ruff + unit tests) on every push/PR, `slow` (IceStorm + yosys; equivalence with the
+  legacy code's frozen outputs, read-back verification) nightly and on demand, `docs` (strict build; Pages deploy once the repo is public). All green.
 - **Docs site on yatima:** http://127.0.0.1:8008 (`systemctl --user status bgm-docs`; live reload; see the lab README).
 - **Legacy:** runs r2c / r2n / d8a retired (2026-12-11); the research code is in [`legacy/`](legacy/README.md).
 - **Die temperature is not recorded** (the sensor reading is contaminated by FPGA activity; docs/guide/operations.md).

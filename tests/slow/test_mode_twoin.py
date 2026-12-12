@@ -1,11 +1,10 @@
-"""M3: mode twoin - equivalence with the legacy pilot (tone/fabric.py, hardware-proven), read-back verification of
-every variant (tracer + LUT/DFF, S3/S4, contention), deterministic templates."""
+"""M3: mode twoin - equivalence with the legacy pilot (tone/fabric.py, hardware-proven; frozen outputs in
+tests/data/legacy_reference.json.gz), read-back verification of every variant (tracer + LUT/DFF, S3/S4, contention),
+deterministic templates."""
 
 from __future__ import annotations
 
-import importlib
 import os
-import pickle
 import random
 import subprocess
 import sys
@@ -18,7 +17,8 @@ import bgm.chip.env  # noqa: F401  (puts icebox on sys.path)
 pytestmark = pytest.mark.slow
 pytest.importorskip("icebox")
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-LEGACY_TEMPLATE = os.path.join(ROOT, "build", "fabric", "template.pkl")
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from _legacy_reference import canon, digest, load, tiles  # noqa: E402
 
 VARIANTS = {
     "fabric8": dict(preset="fabric8"),
@@ -32,37 +32,28 @@ def _tiles(ic):
     return (dict(ic.logic_tiles), dict(ic.io_tiles), dict(ic.ramb_tiles), dict(ic.ramt_tiles))
 
 
-@pytest.mark.skipif(not os.path.exists(LEGACY_TEMPLATE), reason="legacy fabric template not built")
 def test_fabric8_equals_legacy():
-    cwd = os.getcwd()
-    for p in (os.path.join(ROOT, "legacy", "tone"), os.path.join(ROOT, "legacy")):
-        if p not in sys.path:
-            sys.path.insert(0, p)
-    try:
-        FB = importlib.import_module("fabric")
-        T2 = importlib.import_module("twoin")
-    finally:
-        os.chdir(cwd)
+    """Mode twoin with preset fabric8 builds the same template, the same delay-line reference and the same bitstreams
+    as the hardware-proven legacy pilot (tone/fabric.py), and the model gives the same outputs — against frozen legacy
+    outputs (tests/data/legacy_reference.json.gz)."""
     from bgm.models.step import simulate
     from bgm.modes import get_mode
     from bgm.tasks import get_task
     from bgm.tasks.references import reference
 
-    leg = pickle.load(open(LEGACY_TEMPLATE, "rb"))["tmpl"]
-    cfg = FB.config()
+    ref = load()["fabric8"]
     m = get_mode("twoin", preset="fabric8")
     tm = m.template(log=lambda s: None, rebuild=True)
-    assert _tiles(tm["ic"]) == _tiles(leg["ic"]) and tm["combos"] == leg["combos"] and tm["in_k"] == leg["in_k"]
-    assert reference(get_task("delay-line", d=8), m) == FB.delay_reference(cfg, 8)
-    rnd = random.Random(3)
-    bits = [rnd.randint(0, 1) for _ in range(256)]
-    for _ in range(10):
-        g = T2.random_genome(cfg, rnd)
-        assert _tiles(m.compile(tm, g)[0]) == _tiles(T2.apply_genome(leg, cfg, g, clocked=True)[0])
-        lo, lc = FB.simulate_stream(cfg, g, bits, settle_iters=400)
+    assert digest(tiles(tm["ic"])) == ref["tiles"] and digest(tm["combos"]) == ref["combos"]
+    assert canon(tm["in_k"]) == ref["in_k"]
+    assert reference(get_task("delay-line", d=8), m) == ref["delay_reference"]
+    bits = ref["bits"]
+    for e in ref["genomes"]:
+        g = e["genome"]
+        assert digest(tiles(m.compile(tm, g)[0])) == e["tiles"]
         r = simulate(m.decode(g), bits, settle_iters=400)
-        if lc:
-            assert r.outputs["out"] == lo
+        if e["converged"]:
+            assert r.outputs["out"] == e["out"]
 
 
 @pytest.mark.parametrize("variant", list(VARIANTS))

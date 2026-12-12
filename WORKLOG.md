@@ -146,7 +146,13 @@ want to keep them for reference for future designs."
 → Step 2 plan: folders `firmware/timed-analog-measurement/` (tone4), `firmware/clocked-digital-stream/` (stream3),
 `firmware/edge-counter-10ch/` (pulse_count_v2, latest variant), `firmware/upstream-pulse-count/` (pulse_count_orig);
 old generations (tone_fw … tone3_fw, stream_fw, stream2_fw) removed from main (git history + rollback images keep
-them); worker state names unchanged (option A). Starts after item 4.
+them). Starts after item 4.
+**Revised by the user (2026-12-12, verbatim):** "I'd actually like to rename the workers to match the firmware names for
+consistency so, sorry but we need to revise that decision (hopefully an easy search and replace after completing the
+work otherwise)" → option C: the iCEFARM states `tone` / `stream` / `pulsecount_v2` become `timed-analog-measurement` /
+`clocked-digital-stream` / `edge-counter-10ch` (worker plugins → new worker image, applied with the usual procedure,
+health checks, rollback ready); bgm backend names follow, the old names stay as aliases (old configs and run directories
+keep working); iCEFARM's own `pulsecount` state (upstream firmware, health check) keeps its name.
 Review: https://github.com/jasonayoder/bitstream-graph-mapping/blob/main/firmware/REVIEW_2026-12-12.md
 **What:** (a) a review of every firmware (`pulse_count_orig`, `pulse_count_v2` and its many variants, `tone_fw`,
 `tone2_fw`, `tone3_fw`, `tone4_fw`, `stream_fw`, `stream2_fw`, `stream3_fw`): what each actually does, which worker
@@ -173,7 +179,28 @@ numbers). I will propose the folder split in the first commit message/README so 
 **Note:** moving tools changes paths cited in docs; current docs get updated, historical journals keep their wording
 plus a path-mapping table in the tools README.
 
-### Item 4 — Stop depending on legacy/; recommendation for removing it — `approved 2026-12-12`
+### Item 4 — Stop depending on legacy/; recommendation for removing it — `in review; removal waits for the user` (approved 2026-12-12)
+Done (step 1, nothing deleted): nothing outside `legacy/` uses it any more — proven by running the FULL test suite with
+`legacy/` moved away: 192 passed, only the 4 hardware tests skipped.
+- Board health check: `tools/hardware_checks/health_check.py` with the known-good ring16 bitstream shipped in
+  `tools/hardware_checks/data/` (was `legacy/pulse_run.py` + an untracked file in `build/`); `firmware/health_check_serial.sh`
+  is now a wrapper (same output). Verified: old and new agree on board I; all 9 boards pass the new check.
+- Slow equivalence tests: the legacy side frozen once in `tests/data/legacy_reference.json.gz`
+  (`tests/data/capture_legacy_reference.py`); the tests compare bgm with it — same comparisons, no arachne-pnr, no
+  `build/` files (the twoin/thompson comparisons used to SKIP without them; now they always run).
+- stream2 probe test: the VCD reader copied in; `test_qd_connector.py` (tests the legacy QD connector itself, not bgm)
+  moved next to that module in `legacy/tone/` (bgm's QD algorithms have their own tests).
+- CI slow job: no arachne-pnr, no legacy seed design, no build/ folders, no iCEFARM client.
+- Docs updated (CLAUDE.md, README, STATUS, getting-started, tools READMEs).
+Still using legacy, left for item 9: two presentation scripts (`presentations/slides2/graph_story.py`,
+`slides3/deck3_data.py`).
+**Recommendation (for the user's decision):** keep the legacy code reachable, but off `main`: when item 9 has harvested
+the old presentations, create an archive branch `archive/legacy` (and a tag `legacy-final`) from `main`, then delete
+`legacy/` (and the retired decks) from `main` in one commit; the docs hook will point old links into `legacy/` at the
+tag on GitHub, so the history journals keep working links. A branch rather than only a tag, so later retirements can be
+added to the same archive. Possible follow-up: port the legacy QD-connector tests (T1–T9) to bgm's QD code.
+Review: https://github.com/jasonayoder/bitstream-graph-mapping/tree/main/tools/hardware_checks and
+https://github.com/jasonayoder/bitstream-graph-mapping/tree/main/tests
 **What:** find everything outside `legacy/` that still uses it — the board health check (`firmware/health_check*.sh`
 → `legacy/pulse_run.py`), the firmware interlock generators (read `legacy/tone/interlock.json`), `tests/slow`
 (equivalence with the legacy compiler), docs hooks — and copy what is still needed into the main tree, so the

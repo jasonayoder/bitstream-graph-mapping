@@ -1,9 +1,22 @@
 # tools/hardware_checks — does a board measure correctly?
 
+Files: the checks below, and `data/ring16.bin` (the known-good bitstream of the health check).
+
 Each check sends circuits with a **known** answer (a constant, a wire that copies the input, a counter that divides the
 clock to a known frequency) through one real measurement path and compares what comes back. Run one after a firmware
 or worker-image change, after rewiring a board, or whenever results look suspicious — before blaming evolution.
 All use hardware (one board via iCEFARM; ask first) and end with a health check. Results: printed, and saved where noted.
+
+### `health_check.py` — is the board working at all? (run after every hardware step)
+- **What it does:** loads one known-good circuit — a 16-stage ring oscillator, 1.5 MHz on FPGA pin 27, shipped as
+  `data/ring16.bin` (checksum verified) — through iCEFARM's own `pulsecount` state and checks the one-second edge count
+  is within −0.1 % … 0 % of the prediction. Waits for the board to become available; always ends the reservation.
+  `firmware/health_check_serial.sh <board>` is a wrapper around it (used by many scripts).
+- **Run:** `python tools/hardware_checks/health_check.py I` (or `firmware/health_check_serial.sh I`)
+- **Use it when:** after every hardware step, after a worker restart, whenever a board behaves oddly (rule in
+  [operations](../../docs/guide/operations.md)).
+- **You get:** `ring16 … measured 1499498 … PASS` and `1/1 evaluations passed their band`; results appended to
+  `runs/health_checks.jsonl`; exit code 0 = healthy.
 
 ### `hw_adc1_check.py` — the analog readout (ADC1) of an analog-wired board
 - **What it does:** loads three designs through the `tone` state — output pin 27 held high, held low, and copying the
