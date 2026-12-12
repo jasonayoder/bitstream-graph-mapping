@@ -100,8 +100,9 @@ Let's try to have you generate an outline with a one sentence description of wha
 ```
 
 ## Items
+All paraphrases approved by the user on 2026-12-12 ("These paraphrasings all look good"). Order: item P first, then 0 → 9.
 
-### Item 0 — Development guidelines → binding rules — `paraphrase pending approval`
+### Item 0 — Development guidelines → binding rules — `approved 2026-12-12`
 **What:** write the guidelines as rules we follow from now on, in a short human-facing page
 (`docs/guide/contributing.md`, linked from the README) and condensed into `CLAUDE.md` so every session obeys them.
 Audience: an undergraduate who understands one small piece; every document and comment must connect that piece to the
@@ -112,9 +113,9 @@ I propose adding a small checker (`tools/…/readability_check.py`: folders with
 functions without a docstring) so progress is measurable and, if you want, enforced in CI later.
 **Why:** the repository grew fast through experiments; people new to it cannot see its purpose or how the parts
 connect. Items 1–8 apply these rules area by area; item 0 itself writes the rules (+ checker), not the whole cleanup.
-**Question:** should the checker run in CI (warn only at first)?
+**Question:** should the checker run in CI (warn only at first)? — *not answered; default: warn-only in CI.*
 
-### Item 1 — Config YAMLs explained — `paraphrase pending approval`
+### Item 1 — Config YAMLs explained — `approved 2026-12-12`
 **What:** add inline comments to every example config in `configs/` (7 files) explaining each setting, and write
 `configs/README.md` documenting **every** option in depth: each section (mode, task, algorithm, backend, boards,
 budget, validation, recorder, …), each key, its type, default, allowed values, and what it changes in an experiment —
@@ -122,7 +123,7 @@ with links to the code and docs it maps to. I would add a test that fails when a
 is missing from the README, so the documentation cannot silently fall behind.
 **Why:** YAML files are how experiments are defined; today you have to read the code to know what a key does.
 
-### Item 2 — Firmware: review, needed?, naming options, one folder per firmware — `paraphrase pending approval`
+### Item 2 — Firmware: review, needed?, naming options, one folder per firmware — `approved 2026-12-12`
 **What:** (a) a review of every firmware (`pulse_count_orig`, `pulse_count_v2` and its many variants, `tone_fw`,
 `tone2_fw`, `tone3_fw`, `tone4_fw`, `stream_fw`, `stream2_fw`, `stream3_fw`): what each actually does, which worker
 state flashes it, whether it is still deployed or needed (several are superseded generations); (b) 2–3 naming-convention
@@ -132,7 +133,7 @@ and retired ones moved out of the way. The review + options come back to you bef
 **Why:** names like tone3 / stream2 / pulse_count_v2 s3e record the order things were written, not what they do.
 **Note:** the worker image and compose overrides refer to firmware files; renames will be carried through there too.
 
-### Item 3 — Tools folder organised and documented — `paraphrase pending approval`
+### Item 3 — Tools folder organised and documented — `approved 2026-12-12`
 **What:** sort the ~25 scripts in `tools/` into subfolders by purpose (for example: hardware checks, experiment
 runners, analysis/figures, debugging/reproduction, lab maintenance), each with a README; for every tool at minimum:
 what it does, how to run it (a copy-paste example), when you would want it, and what it gives you (outputs, files,
@@ -141,7 +142,7 @@ numbers). I will propose the folder split in the first commit message/README so 
 **Note:** moving tools changes paths cited in docs; current docs get updated, historical journals keep their wording
 plus a path-mapping table in the tools README.
 
-### Item 4 — Stop depending on legacy/; recommendation for removing it — `paraphrase pending approval`
+### Item 4 — Stop depending on legacy/; recommendation for removing it — `approved 2026-12-12`
 **What:** find everything outside `legacy/` that still uses it — the board health check (`firmware/health_check*.sh`
 → `legacy/pulse_run.py`), the firmware interlock generators (read `legacy/tone/interlock.json`), `tests/slow`
 (equivalence with the legacy compiler), docs hooks — and copy what is still needed into the main tree, so the
@@ -151,7 +152,7 @@ frozen reference outputs** (golden files) recorded from legacy once — so the s
 I will ask before deleting anything.
 **Why:** `legacy/` is retired but still load-bearing; it confuses readers about what is current.
 
-### Item 5 — src/: per-folder READMEs, higher-level comments (pilot first), overview with diagrams — `paraphrase pending approval`
+### Item 5 — src/: per-folder READMEs, higher-level comments (pilot first), overview with diagrams — `approved 2026-12-12`
 **What:** (a) a `README.md` in every `src/bgm/` subpackage (algorithms, analysis, backends, chip, config, data,
 descriptors, models, modes, phenotype, recorder, route, scheduler, tasks) explaining how its modules work together and
 linking the existing docs; (b) higher-level comments inside files — first on **one pilot file** that you review to set
@@ -160,9 +161,9 @@ how a genome/graph becomes a bitstream, how an evaluation flows through iCEFARM 
 the runner, algorithms, modes, tasks and backends fit together. Diagrams as Mermaid (renders on GitHub and on the docs
 site, scales well, editable as text) or rendered figures where a picture is clearer.
 **Why:** the code is the most precise description of the system, but there is no map from the top.
-**Question:** Mermaid OK as the default diagram format?
+**Answer (2026-12-12):** yes, Mermaid is the default diagram format.
 
-### Item 6 — Portable setup: no hard-coded `.venv312`, requirements, install guide — `paraphrase pending approval`
+### Item 6 — Portable setup: no hard-coded `.venv312`, requirements, install guide — `approved 2026-12-12`
 **What:** replace `.venv312/bin/python` (≈ 77 files: docs, tools, scripts) with a plain `python` that assumes an
 activated virtual environment (scripts use `python3`/`$PYTHON`); keep "create a venv" as the recommendation; state the
 supported Python versions; add `requirements.txt` (and/or document `pip install -e .[hw,dev]`) and an install guide for
@@ -170,14 +171,14 @@ humans: Python + venv, the package, IceStorm tools (icepack etc.), the optional 
 simulation only vs. hardware, and a quick self-test. Lab-specific setup stays in `lab/yatima/`.
 **Why:** the repo should work on someone else's machine, not just yatima.
 
-### Item 7 — results/: a README per experiment with embedded figures — `paraphrase pending approval`
+### Item 7 — results/: a README per experiment with embedded figures — `approved 2026-12-12`
 **What:** a rule plus a template: every results folder gets a `README.md` — the question, the setup (boards, firmware,
 config, how it was run), the results with **embedded images** and key numbers, and the conclusion with links to the
 journal — readable on GitHub from a phone. Applied to every new result from now on.
 **Why:** results are currently raw files plus a pointer to a journal entry; you cannot review an experiment from the web.
-**Question:** also backfill the 20 existing results folders (none has a README), or only the recent ones?
+**Answer (2026-12-12):** yes, backfill READMEs for the existing results folders too.
 
-### Item 8 — Human-readable references — `paraphrase pending approval`
+### Item 8 — Human-readable references — `approved 2026-12-12`
 **What:** wherever code or docs say only a code or number — S1–S8 safety rules (e.g. "S4" = the client-side bitstream
 verifier), H0–H14 hardware stages, M-milestones, "decision 11", "docs/history/18" — add the meaning in words (a few
 words inline, a link for depth). Give decisions and history entries descriptive titles that are used whenever they are
@@ -185,7 +186,7 @@ cited ("decision 11 (connector placement)"), and add a short glossary page for t
 what the referenced thing is, not just its number.
 **Why:** bare codes are meaningless to anyone who was not here when they were coined.
 
-### Item 9 — One coherent presentation: outline first — `paraphrase pending approval`
+### Item 9 — One coherent presentation: outline first — `approved 2026-12-12`
 **What:** read the existing decks (`presentations/slides`, `slides2`, `slides3`, `slides_combined`), harvest what is
 useful, and propose an **outline only**: each slide with a one-sentence statement of what it achieves, covering
 (1) motivation and history of the repo; (2) how the graph-to-fabric mapping was created and how it works — modes,
