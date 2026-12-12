@@ -38,6 +38,10 @@ ZZ_SHIFT = (0, 0, -1)
 
 
 class _LutGrid(Mode):
+    """Common implementation of the LUT-grid modes ``onein``, ``zigzag`` and ``alt4`` (one logic island, one node per
+    grid position; the subclass sets ``kind``). 4-input nodes read all four neighbours through wiring fixed in the
+    template; ``onein`` nodes choose one input per genome."""
+
     TEMPLATE_VERSION = 1
     kind = "?"
 
@@ -57,6 +61,8 @@ class _LutGrid(Mode):
         output="fixed",
         input_codes=("N", "S", "E", "W", "own", "0", "0", "0"),
     ):
+        """Set up the grid from the options (size, origin tile, logic-cell layer, input buffer cell, input and output
+        node, edge constant, input set, output mode) and check that it fits inside one logic island."""
         self.W, self.H, self.x0, self.y0, self.layer, self.buf_lc = W, H, x0, y0, layer, buf_lc
         self.in_node = tuple(in_node)
         self.out_node = tuple(out_node) if out_node is not None else (W - 1, H - 1)
@@ -82,14 +88,18 @@ class _LutGrid(Mode):
 
     # ---------------------------------------------------------------- geometry
     def tile(self, u, v):
+        """The chip tile (x, y) of grid node (u, v); ``zigzag`` shifts every third row one tile left."""
         if self.kind == "zigzag":
             return (self.x0 + u + ZZ_SHIFT[v % 3], self.y0 + v)
         return (self.x0 + u, self.y0 + v)
 
     def lc_of(self, u, v):
+        """The logic cell used by node (u, v): ``layer``, or for ``alt4`` alternating between ``layer`` and ``layer``
+        + 1 with the column parity."""
         return self.layer + (self.tile(u, v)[0] % 2 if self.kind == "alt4" else 0)
 
     def options(self) -> dict:
+        """The options that determine the template (the cache key)."""
         return {
             "W": self.W,
             "H": self.H,
@@ -106,6 +116,8 @@ class _LutGrid(Mode):
         }
 
     def input_face(self) -> str:
+        """The side of the input node that faces off the grid (where pin 26's signal arrives); the input node must be
+        on the edge."""
         u, v = self.in_node
         for d, (du, dv) in DV.items():
             if not (0 <= u + du < self.W and 0 <= v + dv < self.H):
@@ -113,6 +125,8 @@ class _LutGrid(Mode):
         raise ValueError("input node must be on the grid edge")
 
     def face_sources(self, u, v) -> dict:
+        """For node (u, v): side → the neighbour node, the external input (input node's outer side), or None (off the
+        grid edge)."""
         out = {}
         for d, (du, dv) in DV.items():
             nu, nv = u + du, v + dv
@@ -122,6 +136,7 @@ class _LutGrid(Mode):
         return out
 
     def pin_node(self, gene):
+        """The output node chosen by the 8-bit Gray-coded pin gene (as in ``twoin``)."""
         r = gray_to_int(gene[:4]) * self.H // 16
         c = gray_to_int(gene[4:8]) * self.W // 16
         node = (c, r)
@@ -131,6 +146,7 @@ class _LutGrid(Mode):
         return node
 
     def output_candidates(self):
+        """Every node that can drive the output (the fixed output node, or all nodes some pin gene selects)."""
         if self.output == "fixed":
             return [self.out_node]
         seen = []
@@ -142,14 +158,19 @@ class _LutGrid(Mode):
 
     @property
     def node_bits(self):
+        """Genome bits per node: 17 for 4-input nodes (16-bit truth table + register), 5-6 for ``onein`` (input
+        choice, 2-bit function, register)."""
         return self.ibits + 3 if self.kind == "onein" else 17
 
     @property
     def genome_length(self) -> int:
+        """Nodes × bits per node, plus 8 bits with the output-pin gene."""
         return self.W * self.H * self.node_bits + (8 if self.output == "pin_gene" else 0)
 
     # ---------------------------------------------------------------- genome
     def decode_nodes(self, genome):
+        """Read the genome into per-node settings and the output node; a clamped input node is overwritten with a
+        buffer of the input."""
         if len(genome) != self.genome_length:
             raise ValueError(f"genome length {len(genome)} != {self.genome_length}")
         nodes, i, nb = {}, 0, self.node_bits
@@ -176,6 +197,7 @@ class _LutGrid(Mode):
         return nodes, out
 
     def encode_nodes(self, nodes, pin_gene=None):
+        """The inverse of ``decode_nodes`` (used by reference circuits)."""
         g = []
         for v in range(self.H):
             for u in range(self.W):
@@ -190,6 +212,7 @@ class _LutGrid(Mode):
         return g
 
     def _src(self, u, v, d, faces):
+        """The phenotype source a side name means for node (u, v): neighbour, own output, external input or constant."""
         if d == "0":
             return ("const", 0)
         if d == "own":
@@ -200,6 +223,7 @@ class _LutGrid(Mode):
         return ("input", "in") if s[0] == "input" else ("node", s[1])
 
     def decode(self, genome, clocked: bool = True) -> Phenotype:
+        """Genome → phenotype: ``onein`` nodes have one input, 4-input nodes read N, E, S, W in that order."""
         nodes, out = self.decode_nodes(genome)
         ph = {}
         for (u, v), n in nodes.items():
@@ -213,6 +237,8 @@ class _LutGrid(Mode):
 
     # ---------------------------------------------------------------- template
     def _spec(self, u, v):
+        """For node (u, v): which signal each side (and own/0) means for local routing, as (dx, dy, logic cell)
+        relative to the node's tile."""
         x, y = self.tile(u, v)
         spec = {}
         for d, s in self.face_sources(u, v).items():
@@ -228,6 +254,9 @@ class _LutGrid(Mode):
         return spec
 
     def build_template(self, log=print) -> dict:
+        """Build the template: clock to every node tile, the input and output routes, and the local wiring — fixed
+        for all four sides at once for 4-input nodes, one table per input choice for ``onein``. Finishes with the
+        column-buffer repair and its invariance check."""
         t = tables()
         ic = io_template()
         for u in range(self.W):
@@ -324,6 +353,9 @@ class _LutGrid(Mode):
 
     # ---------------------------------------------------------------- compile
     def compile(self, template: dict, genome, clocked: bool = True):
+        """Genome → configuration + netlist: per node, set the wiring (``onein``: the chosen input's), expand the
+        node function to the 4-input LUT table over the pins actually wired, set the flip-flop bit; set the input
+        buffer; apply the chosen output route."""
         t = tables()
         ic = copy.deepcopy(template["ic"])
         nodes, out = self.decode_nodes(genome)
@@ -334,7 +366,7 @@ class _LutGrid(Mode):
             faces = self.face_sources(u, v)
             rows = [list(r) for r in ic.logic_tiles[tl]]
 
-            def drv(d, tl=tl, faces=faces, u=u, v=v, lc=lc):
+            def drv(d, tl=tl, faces=faces, u=u, v=v, lc=lc):  # the logic cell that drives side d (for the netlist)
                 if d == "own":
                     return (tl[0], tl[1], lc)
                 s = faces[d]
@@ -421,6 +453,7 @@ class _LutGrid(Mode):
         return self.encode_nodes(nodes, pin_gene)
 
     def constant_genome(self, value: int):
+        """A genome whose every node outputs the constant ``value`` (a control circuit)."""
         if self.kind == "onein":
             nodes = {
                 (u, v): {"d": 0, "f": 0b11 if value else 0, "reg": 0} for u in range(self.W) for v in range(self.H)
@@ -432,22 +465,32 @@ class _LutGrid(Mode):
 
 @register("onein")
 class OneIn(_LutGrid):
+    """Mode ``onein``: each node chooses ONE input (a neighbour, or own/0) and a 1-input function (buffer, inverter,
+    constant 0 or 1)."""
+
     kind = "onein"
 
 
 @register("zigzag")
 class Zigzag(_LutGrid):
+    """Mode ``zigzag``: 4-input nodes whose rows are offset in a period-3 zigzag, so the grid uses every tile (100 %
+    density)."""
+
     kind = "zigzag"
 
     def __init__(self, W=8, H=8, x0=11, y0=23, **kw):
+        """Default grid: 8×8 starting at tile (11, 23)."""
         super().__init__(W=W, H=H, x0=x0, y0=y0, **kw)
 
 
 @register("alt4")
 class Alt4(_LutGrid):
+    """Mode ``alt4``: 4-input nodes on every other logic cell, alternating with the column parity (50 % density)."""
+
     kind = "alt4"
 
     def __init__(self, W=8, H=8, x0=10, y0=23, layer=0, buf_lc=7, **kw):
+        """Default grid: 8×8 starting at tile (10, 23); ``layer`` must be even (cell pairs 0/1, 2/3, ...)."""
         if layer % 2:
             raise ValueError("alt4: layer must be even (pairs 0/1, 2/3, 4/5, 6/7)")
         super().__init__(W=W, H=H, x0=x0, y0=y0, layer=layer, buf_lc=buf_lc, **kw)

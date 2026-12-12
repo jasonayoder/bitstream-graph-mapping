@@ -34,23 +34,34 @@ IN_PIN, OUT_PIN = "26", "27"
 
 
 def func_unit(c, a) -> int:
+    """The function unit F of one cell for the arriving signals ``a`` (side → bit): X1 selects between Y2 (from X2)
+    and Y3 (from X3), each of which is X, NOT X, 0 or 1 — the XC6200-style multiplexer cell of Thompson's
+    experiment."""
     srcs = [a[DIRS[c["x1"]]], a[DIRS[c["x2"]]], a[DIRS[c["x3"]]]]
 
     def y(code, xv):
+        """One Y input: the selected signal ``xv``, its inverse, or a constant, by its 2-bit code."""
         return (xv, 1 - xv, 0, 1)[code]
 
     return y(c["y2"], srcs[1]) if srcs[0] else y(c["y3"], srcs[2])
 
 
 def others(d) -> list[str]:
+    """The three sides other than ``d``, in N, S, E, W order (an output multiplexer chooses among them)."""
     return [x for x in DIRS if x != d]
 
 
 @register("thompson")
 class Thompson(Mode):
+    """Mode ``thompson``: a W × H block of Thompson-style cells, one per logic tile, each using five logic cells (the
+    function unit F and four output multiplexers N, S, E, W). Routing is fixed in the template; a genome only
+    changes LUT and flip-flop bits. Genome layout in the module docstring."""
+
     TEMPLATE_VERSION = 1
 
     def __init__(self, W=10, H=10, x0=9, y0=21, roles=(0, 1, 2, 3, 4), buf_lc=6, in_u=6, inv=True, edge_const=0):
+        """Block size and origin tile, the logic cells used for the roles F, N, S, E, W, the input buffer cell, the
+        column of the input cell (top row), whether outputs are inverted, the edge constant."""
         self.W, self.H, self.x0, self.y0 = W, H, x0, y0
         self.roles = tuple(roles)
         self.lc = dict(zip("FNSEW", self.roles))
@@ -62,6 +73,7 @@ class Thompson(Mode):
             raise ValueError("in_u outside the grid")
 
     def options(self) -> dict:
+        """The options that determine the template (the cache key)."""
         return {
             "W": self.W,
             "H": self.H,
@@ -76,12 +88,16 @@ class Thompson(Mode):
 
     @property
     def genome_length(self) -> int:
+        """Cells × 19 bits."""
         return self.W * self.H * BITS_PER_CELL
 
     def tile(self, u, v):
+        """The chip tile (x, y) of cell (u, v)."""
         return (self.x0 + u, self.y0 + v)
 
     def faces(self, u, v) -> dict:
+        """For cell (u, v): side → the neighbouring cell or the external input (the input cell's north side);
+        off-grid sides are missing."""
         out = {}
         for d, (du, dv) in DV.items():
             nu, nv = u + du, v + dv
@@ -93,6 +109,7 @@ class Thompson(Mode):
 
     # ---------------------------------------------------------------- genome
     def decode_cells(self, genome) -> dict:
+        """Read the genome into per-cell settings (x1, x2, x3, y2, y3, the four output selections, register)."""
         if len(genome) != self.genome_length:
             raise ValueError(f"genome length {len(genome)} != {self.genome_length}")
         cells, i = {}, 0
@@ -117,6 +134,7 @@ class Thompson(Mode):
 
     @staticmethod
     def encode_cell(x1=0, x2=0, x3=0, y2=2, y3=2, o=None, reg=0) -> list[int]:
+        """One cell's settings as its 19 genome bits (defaults: everything constant 0)."""
         o = o or {d: 0 for d in DIRS}
         bits = []
         for val in (x1, x2, x3, y2, y3, o["N"], o["S"], o["E"], o["W"]):
@@ -124,6 +142,7 @@ class Thompson(Mode):
         return bits + [reg]
 
     def encode_cells(self, cells) -> list[int]:
+        """All cells' settings as a genome (used by reference circuits)."""
         g = []
         for v in range(self.H):
             for u in range(self.W):
@@ -146,6 +165,8 @@ class Thompson(Mode):
         return out
 
     def decode(self, genome, clocked: bool = True) -> Phenotype:
+        """Genome → phenotype: per cell the function-unit node F (three inputs, its truth table from y2/y3, optional
+        register) and four 1-input output nodes (buffer or inverter of F or of another arriving signal)."""
         cells = self.decode_cells(genome)
         nodes = {}
         for (u, v), c in cells.items():
@@ -166,10 +187,14 @@ class Thompson(Mode):
 
     # ---------------------------------------------------------------- template
     def tile_requirements(self, u, v):
+        """The local wiring one cell needs: F reads every arriving side, each output multiplexer reads F and the
+        other arriving sides (pins fixed per side)."""
         L, f = self.lc, self.faces(u, v)
         x, y = self.tile(u, v)
 
         def src_of(d):
+            """Where the signal arriving on side ``d`` comes from: the input buffer, or the facing output multiplexer
+            of the neighbouring cell."""
             kind, nb = f[d]
             if kind == "input":
                 return (0, 0, self.buf_lc)
@@ -190,6 +215,8 @@ class Thompson(Mode):
         used, out = {}, {}
 
         def bt(i):
+            """Backtracking step: give requirement ``i`` a compatible local track (shared only by the same signal),
+            then try the rest."""
             if i == len(order):
                 return True
             lc, pin, src = order[i]
@@ -208,6 +235,9 @@ class Thompson(Mode):
         return dict(out) if bt(0) else None
 
     def build_template(self, log=print) -> dict:
+        """Build the template: for every cell, solve and write its fixed local wiring and the clock; route pin 26 to
+        the input buffer and the output cell's N multiplexer to pin 27; repair the column buffers and check their
+        invariance."""
         t = tables()
         ic = io_template()
         routing = {}
@@ -245,9 +275,12 @@ class Thompson(Mode):
 
     # ---------------------------------------------------------------- compile
     def cell_luts(self, c, faces, clocked):
+        """The five 16-entry LUT tables of one cell (F and the four output multiplexers, inversion included) for the
+        pins the template wired, plus F's register flag."""
         ec = self.edge_const
 
         def arriving(k):
+            """The arriving side values for LUT input pattern ``k`` (the edge constant for off-grid sides)."""
             return {d: ((k >> PIN[d]) & 1) if d in faces else ec for d in DIRS}
 
         luts = {"F": sum(1 << k for k in range(16) if func_unit(c, arriving(k)))}
@@ -264,6 +297,8 @@ class Thompson(Mode):
         return luts, bool(c["reg"]) and clocked
 
     def compile(self, template: dict, genome, clocked: bool = True):
+        """Genome → configuration + netlist: write each cell's five LUT tables and F's flip-flop bit (wiring is
+        already in the template), set the input buffer, record what drives every pin for the read-back check."""
         ic = copy.deepcopy(template["ic"])
         cells = self.decode_cells(genome)
         pins_loc = pin_locations()
@@ -274,7 +309,7 @@ class Thompson(Mode):
             luts, dff = self.cell_luts(c, f, clocked)
             rows = [list(r) for r in ic.logic_tiles[tl]]
 
-            def drv(d, tl=tl, f=f):
+            def drv(d, tl=tl, f=f):  # the logic cell that drives side d (for the netlist)
                 kind, nb = f[d]
                 if kind == "input":
                     return (tl[0], tl[1], self.buf_lc)
@@ -308,6 +343,8 @@ class Thompson(Mode):
 
     # ---------------------------------------------------------------- reference genomes
     def blank(self, fill_o=0):
+        """Settings for every cell with F = 0 and all output multiplexers set to ``fill_o`` (a starting point for
+        reference circuits)."""
         return {
             (u, v): {"x1": 0, "x2": 0, "x3": 0, "y2": 2, "y3": 2, "o": {d: fill_o for d in DIRS}, "reg": 0}
             for u in range(self.W)

@@ -1,10 +1,12 @@
-"""Fabric-mode interface, registry and template cache.
+"""The fabric-mode interface, the registry of modes and the template cache.
 
-A mode turns a bit-string genome into a :class:`~bgm.phenotype.model.Phenotype` (``decode``) and into a
-configuration (``compile``) using a precomputed, cached template (IO routes, fixed span paths, per-node local
-track tables). ``compile`` also returns the *netlist* the hardware verifier checks: for every used LC its LUT,
-DFF flag and, per LUT pin, the driver the tracer must find.
-"""
+A mode turns a bit-string genome into a :class:`~bgm.phenotype.model.Phenotype` (``decode``: the abstract circuit,
+for the simulator and descriptors) and into a chip configuration (``compile``) using a precomputed, cached
+**template**: the IO routes, the fixed long-wire paths, and for every node the local-track wiring of each possible
+input choice. Building a template takes seconds to minutes (routing searches), compiling a genome with it takes
+milliseconds — so templates are built once per set of mode options and cached in ``~/.cache/bgm/templates/``.
+``compile`` also returns the *netlist* the read-back check verifies: for every used logic cell its LUT, flip-flop
+flag and, per LUT input, the driver the tracer must find."""
 
 from __future__ import annotations
 
@@ -21,7 +23,10 @@ MODES: dict[str, type[Mode]] = {}
 
 
 def register(name: str):
+    """Class decorator: register a mode under ``name`` so a config can select it."""
+
     def deco(cls):
+        """Store the class in the registry and give it its name."""
         cls.name = name
         MODES[name] = cls
         return cls
@@ -30,44 +35,60 @@ def register(name: str):
 
 
 def get_mode(name: str, **options) -> Mode:
+    """Create the mode registered under ``name`` with the config's ``params`` (its options)."""
     if name not in MODES:
         raise KeyError(f"unknown mode {name!r}; known: {sorted(MODES)}")
     return MODES[name](**options)
 
 
 class Mode(ABC):
+    """Base class of all fabric modes. ``TEMPLATE_VERSION`` is part of the cache key: raise it when a template's
+    content changes, so old cached templates are not reused."""
+
     name = "?"
     TEMPLATE_VERSION = 1
 
     @property
     @abstractmethod
-    def genome_length(self) -> int: ...
+    def genome_length(self) -> int:
+        """Number of bits in a genome of this mode (with these options); the algorithm's ``n_bits``."""
+        ...
 
     @abstractmethod
-    def options(self) -> dict: ...
+    def options(self) -> dict:
+        """The options that determine the template (layout, input choices, output, ...); they form the template cache
+        key."""
+        ...
 
     @abstractmethod
     def decode(self, genome) -> Any:
         """genome (sequence of 0/1) -> Phenotype."""
 
     @abstractmethod
-    def build_template(self, log=print) -> dict: ...
+    def build_template(self, log=print) -> dict:
+        """Compute the template from scratch (routing searches; slow). Normally called through ``template``, which
+        caches it."""
+        ...
 
     @abstractmethod
     def compile(self, template: dict, genome, clocked: bool = True):
         """-> (iceconfig, netlist)."""
 
     def random_genome(self, rng) -> list[int]:
+        """A uniformly random genome drawn from ``rng``."""
         return [rng.randint(0, 1) for _ in range(self.genome_length)]
 
     # ---------------------------------------------------------------- template cache
     def template_key(self) -> str:
+        """A short hash of the mode name, template version and options: the template's cache file name."""
         blob = json.dumps(
             {"mode": self.name, "v": self.TEMPLATE_VERSION, **self.options()}, sort_keys=True, default=str
         )
         return hashlib.sha256(blob.encode()).hexdigest()[:16]
 
     def template(self, log=print, rebuild: bool = False) -> dict:
+        """The template for these options: loaded from the cache, or built and saved (written to a temporary file and
+        renamed, so parallel processes never read a half-written template)."""
         d = os.path.join(CACHE_DIR, "templates")
         os.makedirs(d, exist_ok=True)
         path = os.path.join(d, f"{self.name}_{self.template_key()}.pkl")

@@ -41,6 +41,8 @@ IN_PIN, OUT_PIN = "26", "27"
 
 
 def gray_to_int(bits) -> int:
+    """Decode a Gray-coded bit list (most significant bit first) to an integer. Why Gray code: neighbouring values
+    differ in one bit, so a single mutation of the output-pin gene moves the output to a nearby node."""
     v = 0
     for b in bits:  # MSB first
         v = (v << 1) | ((v & 1) ^ b)
@@ -49,6 +51,12 @@ def gray_to_int(bits) -> int:
 
 @register("twoin")
 class TwoIn(Mode):
+    """Mode ``twoin``: a grid of 2-input nodes, one per logic tile. Each node picks two inputs (from its N/S/E/W
+    neighbours, or with ``inputs: news_own_zero`` also its own output or constant 0), applies any 2-input function
+    (4-bit truth table) and optionally registers its output. The preset ``fabric8`` is the standard 8×8 grid
+    (tiles x 17..10, y 30..23) with the input clamped at node (0, 0) and the output at (7, 7) or chosen by the pin
+    gene. Genome layout in the module docstring."""
+
     TEMPLATE_VERSION = 1
 
     def __init__(
@@ -67,6 +75,8 @@ class TwoIn(Mode):
         output: str = "fixed",
         preset: str | None = None,
     ):
+        """Set up the grid from the options (columns/rows of tiles, logic cells used, input and output node, edge
+        constant, input set, output mode, or a ``preset``) and validate them."""
         if preset == "fabric8" or preset == "fabric":
             n = 8
             cols, rows = [17 - u for u in range(n)], [30 - v for v in range(n)]
@@ -93,13 +103,14 @@ class TwoIn(Mode):
         if len(self.codes) != 2**self.ibits or not set(self.codes) <= set("NSEW") | {"own", "0"}:
             raise ValueError("input_codes: 8 entries of N, S, E, W, own, 0 (news: N, S, E, W)")
         self.ibits = 2 if inputs == "news" else 3
-        self.node_bits = 2 * self.ibits + 5
+        self.node_bits = 2 * self.ibits + 5  # two input choices + 4-bit truth table + register bit
         if buf_lc == node_lc:
             raise ValueError("buf_lc must differ from node_lc")
         self.input_face()  # validates the input node position
 
     # ---------------------------------------------------------------- geometry
     def options(self) -> dict:
+        """The options that determine the template (the cache key)."""
         return {
             "cols": self.cols,
             "rows": self.rows,
@@ -117,12 +128,16 @@ class TwoIn(Mode):
 
     @property
     def genome_length(self) -> int:
+        """W × H nodes × bits per node (9 or 11), plus 8 bits with the output-pin gene."""
         return self.W * self.H * self.node_bits + (8 if self.output == "pin_gene" else 0)
 
     def tile(self, u, v):
+        """The chip tile (x, y) of grid node (u, v)."""
         return (self.cols[u], self.rows[v])
 
     def input_face(self) -> str:
+        """The side of the input node that faces off the grid (where pin 26's signal arrives); the input node must be
+        on the edge."""
         u, v = self.in_node
         for d in DIRS:
             du, dv = DV[d]
@@ -141,6 +156,9 @@ class TwoIn(Mode):
         return out
 
     def crossings(self):
+        """Neighbour connections that jump over a RAM column (adjacent grid columns whose tiles are not adjacent):
+        they need fixed long-wire paths in the template. Returns (source tile, destination tile, destination node,
+        side)."""
         out = []
         for v in range(self.H):
             for u in range(self.W - 1):
@@ -151,6 +169,8 @@ class TwoIn(Mode):
         return out
 
     def pin_node(self, gene) -> tuple[int, int]:
+        """The output node chosen by the 8-bit pin gene: two Gray-coded 4-bit fields (row, column) scaled to the
+        grid; if that is the input node, the next node in row-major order."""
         r = gray_to_int(gene[:4]) * self.H // 16
         c = gray_to_int(gene[4:8]) * self.W // 16
         node = (c, r)
@@ -160,6 +180,8 @@ class TwoIn(Mode):
         return node
 
     def output_candidates(self) -> list:
+        """Every node that can drive the output: the fixed output node, or all nodes reachable by some pin gene (each
+        gets a precomputed route to pin 27)."""
         if self.output == "fixed":
             return [self.out_node]
         seen = []
@@ -171,6 +193,8 @@ class TwoIn(Mode):
 
     # ---------------------------------------------------------------- genome
     def decode_nodes(self, genome) -> tuple[dict, tuple[int, int]]:
+        """Read the genome into per-node settings {A, B, f, reg} (input codes, truth table, register) and the output
+        node; a clamped input node is overwritten with a buffer of the input."""
         if len(genome) != self.genome_length:
             raise ValueError(f"genome length {len(genome)} != {self.genome_length}")
         nodes, i, ib = {}, 0, self.ibits
@@ -194,6 +218,8 @@ class TwoIn(Mode):
         return nodes, out
 
     def encode_nodes(self, nodes: dict, pin_gene=None) -> list[int]:
+        """The inverse of ``decode_nodes``: per-node settings (and pin gene) back to a genome (used by reference
+        circuits)."""
         g, ib = [], self.ibits
         for v in range(self.H):
             for u in range(self.W):
@@ -206,9 +232,12 @@ class TwoIn(Mode):
         return g
 
     def code(self, d: str) -> int:
+        """The input code of a direction name (N, S, E, W, own, 0) in this mode's code table."""
         return self.codes.index(d)
 
     def _src(self, u, v, code, faces):
+        """The phenotype source an input code means for node (u, v): a neighbour node, the node itself, the external
+        input, or a constant (also for a neighbour off the grid edge)."""
         c = self.codes[code]
         if c == "0":
             return ("const", 0)
@@ -222,6 +251,8 @@ class TwoIn(Mode):
         return ("node", s[1])
 
     def decode(self, genome, clocked: bool = True) -> Phenotype:
+        """Genome → phenotype: one node per grid position with its two sources, truth table and register (registers
+        only in clocked runs), output = the output node."""
         nodes, out = self.decode_nodes(genome)
         ph = {}
         for (u, v), n in nodes.items():
@@ -237,6 +268,8 @@ class TwoIn(Mode):
 
     # ---------------------------------------------------------------- template
     def _route_crossings(self, ic, log):
+        """Route all RAM-column crossings with PathFinder, row by row, each ending on a reserved local track of the
+        destination tile; writes the switches into ``ic`` and returns {(node, side): track} and the switches used."""
         t, lc = tables(), self.node_lc
         reserved = {f"local_g{g}_{lc}" for g in range(4)}
         bylane = defaultdict(list)
@@ -275,6 +308,8 @@ class TwoIn(Mode):
         best = None
 
         def bt(i, used_p, used_t, acc):
+            """Backtracking over the needed signals: try each free pin and compatible free track; stops at the first
+            complete solution."""
             nonlocal best
             if best is not None:
                 return
@@ -298,6 +333,10 @@ class TwoIn(Mode):
         return best
 
     def build_template(self, log=print) -> dict:
+        """Build the template: clock to every node tile, RAM-column crossings, the input route (pin 26 → the buffer
+        cell of the input tile), the output route(s) to pin 27 (one per candidate with the pin gene), and for
+        every node a wiring table for every (A, B) input choice. Finishes with the column-buffer repair and its
+        invariance check."""
         t = tables()
         ic = io_template()
         for u in range(self.W):
@@ -379,6 +418,9 @@ class TwoIn(Mode):
 
     # ---------------------------------------------------------------- compile
     def compile(self, template: dict, genome, clocked: bool = True):
+        """Genome → configuration + netlist: for every node, clear its input multiplexers, wire the chosen (A, B)
+        from the template's table, write the truth table expanded to the LUT's 4 pins, and the flip-flop bit; set
+        the input buffer; apply the chosen output route."""
         from bgm.chip.env import set_pattern, tile_dict
 
         t, lc = tables(), self.node_lc
@@ -422,6 +464,8 @@ class TwoIn(Mode):
                     return 0 if d == "0" else self.edge_const
                 return (k >> pin_of[d]) & 1
 
+            # The node's 2-input function becomes a 4-input LUT table: for each of the 16 LUT input patterns, look
+            # up the node's inputs A and B on the pins they were wired to.
             table = 0
             for k in range(16):
                 a, b = val(ca, k), val(cb, k)
@@ -469,6 +513,7 @@ class TwoIn(Mode):
         return self.encode_nodes(nodes, pin_gene)
 
     def constant_genome(self, value: int) -> list[int]:
+        """A genome whose every node outputs the constant ``value`` (a control circuit)."""
         nodes = {
             (u, v): {"A": 0, "B": 0, "f": 0b1111 if value else 0, "reg": 0}
             for u in range(self.W)
