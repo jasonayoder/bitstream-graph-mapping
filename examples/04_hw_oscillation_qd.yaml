@@ -4,8 +4,8 @@
 #   python tools/analysis/plot_qd_archive.py runs/<date>_ex04-hw-oscillation-qd runs/<...>/archive.png
 # The full experiment (10,000 evaluations, warm start) is configs/hw_oscillation_me_fabric8_noinput_clockless.yaml.
 # Every option is explained in configs/README.md.
-name: ex04-hw-oscillation-qd
-seed: 1
+name: ex04-hw-oscillation-qd     # run directory: runs/<date>_<name>
+seed: 1                          # random seed (GA choices and training stimuli)
 
 mode:
   name: twoin                    # one node per logic tile on a square grid; each node picks 2 inputs and a 2-input function
@@ -16,25 +16,34 @@ mode:
     no_input: true               # no input signal at all: FPGA pin 26 is not routed (input-free experiment)
 
 task:
-  name: oscillation              # objective = 1 / (1 + spread / spread_scale)
-  params: {windows: 5, window_us: 200000, lead_us: 100000, spread_scale: 0.01, min_hz: 1000}
+  name: oscillation              # oscillate at a steady frequency (any frequency); objective = 1 / (1 + spread / spread_scale)
+  params:
+    windows: 5                   # 5 scored measurement windows ...
+    window_us: 200000            # ... of 200 ms each
+    lead_us: 100000              # after 100 ms of settling
+    spread_scale: 0.01           # objective 0.5 at 1 % frequency spread (max/min - 1)
+    min_hz: 1000                 # a dead window or a mean below 1000 Hz scores -1
 
 algorithm:
   name: map_elites               # quality diversity: keep the best genome in each cell of a behaviour grid
   params:
     dims: [46, 16]               # 46 frequency bins x 16 cone-size bins
-    batch_size: 32
-    flips: 3.0
-    cxpb: 0.3
+    batch_size: 32               # 32 new genomes per generation
+    flips: 3.0                   # expected flipped bits per mutated genome
+    cxpb: 0.3                    # crossover probability
     threshold_min: 0.0           # dead circuits (objective -1) never enter the archive
 
 backend:
   name: timed-analog-measurement # boards via iCEFARM: timed measurement of the output pin
   params:
     workers: 2                   # parallel processes
-descriptors: [log_freq, cone_size]
-budget: {evaluations: 256}
+descriptors: [log_freq, cone_size]  # archive axes: log10 of the output frequency, nodes wired into the output
+budget:
+  evaluations: 256               # stop after 256 genome evaluations
 validate_every: 0                # one held-out check at the end only
-clocked: false
-boards: {serials: [F], strategy: pool}
-recorder: {root: runs}
+clocked: false                   # no FPGA clock: the circuit runs free
+boards:
+  serials: [F]                   # board letter from lab/yatima/boards.yaml; the run reserves exactly this board in iCEFARM
+  strategy: pool                 # one population; evaluations shared over the listed boards
+recorder:
+  root: runs                     # run directories go to runs/<date>_<name> (not in git)

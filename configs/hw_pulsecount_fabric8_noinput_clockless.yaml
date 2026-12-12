@@ -3,8 +3,8 @@
 # WORST window, so the frequency must also be stable. Ask before using boards. Options: configs/README.md.
 #   bgm run configs/hw_pulsecount_fabric8_noinput_clockless.yaml --set 'boards.serials=["I"]' \
 #       --set task.params.target_hz=1000000 --set 'seed_genomes=["runs/<run dir>"]' --set seed_mutants=31
-name: hw-pulsecount-fabric8-noinput-clockless
-seed: 20261210
+name: hw-pulsecount-fabric8-noinput-clockless  # run directory: runs/<date>_<name>
+seed: 20261210                   # random seed (GA choices and training stimuli)
 
 mode:
   name: twoin                    # one node per logic tile on a square grid; each node picks 2 inputs and a 2-input function
@@ -32,11 +32,16 @@ algorithm:
 backend: {name: timed-analog-measurement, params: {workers: 2}}   # hardware-timed edge counter in the timed-analog-measurement firmware
 
 budget:
-  generations: null              # no generation limit ...
-  evaluations: 1500              # ... stop after 1500 evaluations
-  wall_hours: 3.0                # ... or 3 hours of evaluation time
-  stop_when_solved: true         # ... or when held-out windows are all within 3 % of the target
-validate_every: 25
+  generations: null              # no generation limit
+  evaluations: 1500              # stop after 1500 genome evaluations
+  wall_hours: 3.0                # stop after 3.0 hours of evaluation time
+  stop_when_solved: true         # stop early once a held-out check solves the task
+validate_every: 25               # check the best genome on the held-out stimulus every 25 generations
 clocked: false                   # free-running: no FPGA clock
-boards: {serials: [I], strategy: pool}
-recorder: {root: runs, checkpoint_every: 1, record_evaluations: true}   # checkpoint every generation; log every evaluation
+boards:
+  serials: [I]                   # board letter from lab/yatima/boards.yaml; the run reserves exactly this board in iCEFARM
+  strategy: pool                 # one population; evaluations shared over the listed boards
+recorder:                        # checkpoint every generation; log every evaluation
+  root: runs                     # run directories go to runs/<date>_<name> (not in git)
+  checkpoint_every: 1            # save a checkpoint every generation (so `bgm resume` can continue)
+  record_evaluations: true       # log every evaluation to evaluations.jsonl

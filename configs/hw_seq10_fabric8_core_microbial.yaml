@@ -2,8 +2,8 @@
 # board C with the stream firmware at 1 MHz. Every bitstream is checked before it is sent (it must not drive the pins
 # the RP2350 drives: safety rules S3/S4, docs/guide/operations.md). Ask before using boards. Options: configs/README.md.
 #   bgm run configs/hw_seq10_fabric8_core_microbial.yaml
-name: hw-seq10-fabric8-core
-seed: 20261203
+name: hw-seq10-fabric8-core      # run directory: runs/<date>_<name>
+seed: 20261203                   # random seed (GA choices and training stimuli)
 
 mode:
   name: twoin                    # one node per logic tile on a square grid; each node picks 2 inputs and a 2-input function
@@ -28,6 +28,10 @@ backend:
     hz: 1000000                  # stepped FPGA clock: 1 MHz
     workers: 2                   # parallel senders
 
-boards: {serials: [C], strategy: pool}   # board letter from lab/yatima/boards.yaml
-budget: {wall_hours: 3, stop_when_solved: true}
-validate_every: 25
+boards:
+  serials: [C]                   # board letter from lab/yatima/boards.yaml; the run reserves exactly this board in iCEFARM
+  strategy: pool                 # one population; evaluations shared over the listed boards
+budget:
+  wall_hours: 3                  # stop after 3 hours of evaluation time
+  stop_when_solved: true         # stop early once a held-out check solves the task
+validate_every: 25               # check the best genome on the held-out stimulus every 25 generations

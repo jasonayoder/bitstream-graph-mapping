@@ -4,8 +4,8 @@
 # Board letters come from lab/<lab>/boards.yaml. Optional warm start from an earlier run:
 #   --set 'seed_genomes=["runs/<run dir>"]' --set seed_mutants=31
 # Every option is explained in configs/README.md.
-name: ex03-hw-pulsecount-10MHz
-seed: 1
+name: ex03-hw-pulsecount-10MHz   # run directory: runs/<date>_<name>
+seed: 1                          # random seed (GA choices and training stimuli)
 
 mode:
   name: twoin                    # one node per logic tile on a square grid; each node picks 2 inputs and a 2-input function
@@ -31,8 +31,14 @@ algorithm:
     infection: 0.5               # the loser copies each gene of the winner with this probability
     flips: 2.0                   # expected flipped bits per mutated genome
 backend: {name: timed-analog-measurement, params: {workers: 2}}   # hardware-timed edge counter (timed-analog-measurement firmware)
-budget: {evaluations: 600, wall_hours: 0.75, stop_when_solved: true}
-validate_every: 5
+budget:
+  evaluations: 600               # stop after 600 genome evaluations
+  wall_hours: 0.75               # stop after 0.75 hours of evaluation time
+  stop_when_solved: true         # stop early once a held-out check solves the task
+validate_every: 5                # check the best genome on the held-out stimulus every 5 generations
 clocked: false                   # no FPGA clock: the circuit runs free
-boards: {serials: [F], strategy: pool}
-recorder: {root: runs}
+boards:
+  serials: [F]                   # board letter from lab/yatima/boards.yaml; the run reserves exactly this board in iCEFARM
+  strategy: pool                 # one population; evaluations shared over the listed boards
+recorder:
+  root: runs                     # run directories go to runs/<date>_<name> (not in git)

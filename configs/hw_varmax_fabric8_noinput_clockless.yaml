@@ -3,8 +3,8 @@
 # docs/reference/analog-wiring.md). Fitness = mean |difference| of consecutive ADC samples at 10 kS/s.
 # Ask before using boards. Options: configs/README.md.
 #   bgm run configs/hw_varmax_fabric8_noinput_clockless.yaml
-name: hw-varmax-fabric8-noinput-clockless
-seed: 20261205
+name: hw-varmax-fabric8-noinput-clockless  # run directory: runs/<date>_<name>
+seed: 20261205                   # random seed (GA choices and training stimuli)
 
 mode:
   name: twoin                    # one node per logic tile on a square grid; each node picks 2 inputs and a 2-input function
@@ -31,6 +31,9 @@ algorithm:
     infection: 0.5               # the loser copies each gene of the winner with this probability
     flips: 2.0                   # expected flipped bits per mutated genome
 backend: {name: timed-analog-measurement, params: {workers: 2}}   # that firmware also streams the ADC
-boards: {serials: [I], strategy: pool}        # board I: the only analog-wired board
-budget: {wall_hours: 3}
-validate_every: 25
+boards:                          # board I: the only analog-wired board
+  serials: [I]                   # board letter from lab/yatima/boards.yaml; the run reserves exactly this board in iCEFARM
+  strategy: pool                 # one population; evaluations shared over the listed boards
+budget:
+  wall_hours: 3                  # stop after 3 hours of evaluation time
+validate_every: 25               # check the best genome on the held-out stimulus every 25 generations

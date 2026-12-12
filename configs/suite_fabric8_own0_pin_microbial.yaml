@@ -3,8 +3,8 @@
 # (8-bit Gray-coded pin gene). Microbial ring GA. Pick any digital task on the command line, e.g.
 #   bgm run configs/suite_fabric8_own0_pin_microbial.yaml --set task.name=debounce --set 'task.params={m: 3}'
 # Options: configs/README.md.
-name: seq1101-fabric8-core-sim
-seed: 20263101
+name: seq1101-fabric8-core-sim   # run directory: runs/<date>_<name>
+seed: 20263101                   # random seed (GA choices and training stimuli)
 
 mode:
   name: twoin                    # one node per logic tile on a square grid; each node picks 2 inputs and a 2-input function
@@ -27,5 +27,7 @@ backend:
   name: sim                      # the circuit model (no boards)
   params:
     settle_iters: 20             # sweeps per clock cycle for signals to settle
-budget: {evaluations: 128000, stop_when_solved: true}   # the suite's evaluation budget
-validate_every: 50
+budget:                          # the suite's evaluation budget
+  evaluations: 128000            # stop after 128 000 genome evaluations
+  stop_when_solved: true         # stop early once a held-out check solves the task
+validate_every: 50               # check the best genome on the held-out stimulus every 50 generations

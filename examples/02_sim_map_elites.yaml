@@ -2,8 +2,8 @@
 # (a falling edge): keep the best circuit for every combination of two behaviour measures.
 #   bgm run examples/02_sim_map_elites.yaml
 # Every option is explained in configs/README.md.
-name: ex02-sim-seq10-me
-seed: 1
+name: ex02-sim-seq10-me          # run directory: runs/<date>_<name>
+seed: 1                          # random seed (GA choices and training stimuli)
 
 mode:
   name: twoin                    # one node per logic tile on a square grid; each node picks 2 inputs and a 2-input function
@@ -26,6 +26,8 @@ backend:
   params:
     settle_iters: 20             # sweeps per clock cycle for signals to settle
 descriptors: [registered_fraction, toggle_rate]   # archive axes: share of registered nodes; output toggle rate
-budget: {generations: 300}
-validate_every: 20
-recorder: {root: runs}
+budget:
+  generations: 300               # stop after 300 generations
+validate_every: 20               # check the best genome on the held-out stimulus every 20 generations
+recorder:
+  root: runs                     # run directories go to runs/<date>_<name> (not in git)

@@ -1,8 +1,8 @@
 # Simulation (no hardware): the 8-cycle delay line again, but with MAP-Elites (quality diversity): instead of one
 # population, keep the best circuit for every combination of two behaviour measures. Options: configs/README.md.
 #   bgm run configs/delay8_fabric8_sim_mapelites.yaml
-name: delay8-fabric8-sim-me
-seed: 1
+name: delay8-fabric8-sim-me      # run directory: runs/<date>_<name>
+seed: 1                          # random seed (GA choices and training stimuli)
 
 mode:
   name: twoin                    # one node per logic tile on a square grid; each node picks 2 inputs and a 2-input function
@@ -24,5 +24,6 @@ descriptors:                     # the two archive axes (both 0..1)
   - registered_fraction          # share of nodes that use their register
   - toggle_rate                  # share of cycles on which the output changes
 
-budget: {generations: 200}
+budget:
+  generations: 200               # stop after 200 generations
 validate_every: 20               # held-out check of the best genome every 20 generations

@@ -5,7 +5,7 @@
 # Harder variations: --set 'task.params={d: 8}'   or   --set task.name=seq-detect --set 'task.params={pattern: "10"}'
 # Every option is explained in configs/README.md.
 name: ex01-sim-delay2            # run directory: runs/<date>_ex01-sim-delay2
-seed: 1
+seed: 1                          # random seed (GA choices and training stimuli)
 
 mode:
   name: twoin                    # one node per logic tile on a square grid; each node picks 2 inputs and a 2-input function
@@ -18,9 +18,16 @@ task: {name: delay-line, params: {d: 2}}   # output = input delayed by 2 clock c
 
 algorithm:
   name: microbial                # Harvey's microbial ring GA
-  params: {pop: 32, radius: 2, infection: 0.5, flips: 2.0}
+  params:
+    pop: 32                      # population size
+    radius: 2                    # opponents are chosen within this ring distance
+    infection: 0.5               # the loser copies each gene of the winner with this probability
+    flips: 2.0                   # expected flipped bits per mutated genome
 
 backend: {name: sim, params: {settle_iters: 20}}   # the circuit model, no boards
-budget: {evaluations: 30000, stop_when_solved: true}
+budget:
+  evaluations: 30000             # stop after 30 000 genome evaluations
+  stop_when_solved: true         # stop early once a held-out check solves the task
 validate_every: 20               # held-out check of the best genome every 20 generations
-recorder: {root: runs}           # where run directories go
+recorder:
+  root: runs                     # run directories go to runs/<date>_<name> (not in git)

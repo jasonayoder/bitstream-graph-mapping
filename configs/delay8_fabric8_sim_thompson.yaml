@@ -27,5 +27,7 @@ backend:
     settle_iters: 20             # sweeps per clock cycle for combinational signals to settle
     workers: 1                   # parallel processes
 
-budget: {generations: 300, stop_when_solved: true}   # stop after 300 generations, or earlier when solved
+budget:                          # stop after 300 generations, or earlier when solved
+  generations: 300               # stop after 300 generations
+  stop_when_solved: true         # stop early once a held-out check solves the task
 validate_every: 10               # check the best genome on the held-out stimulus every 10 generations
