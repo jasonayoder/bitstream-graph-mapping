@@ -31,6 +31,7 @@ quoted in entries before 2026-12-11 refer to the old layout (research code at th
 | 22–24 | input-free VarMax, ablation, digital vs analog readout and cross-board study |
 | 25–26 | VarMax replicate, (contaminated) temperature, interleaved knockouts; pulse-count task and oscillation QD |
 | 27 | firmware hang during long measurements: evidence, reproduction (it follows two specific circuits), next tests |
+| 28 | firmware hang explained: result-line length L ≡ 116 mod 128 loses the last 64 bytes (ready line); fix candidate |
 
 The planning checklist used until 2026-12-11 is archived as [TODO_ARCHIVE_2026-12-11](history/TODO_ARCHIVE_2026-12-11.md).
 

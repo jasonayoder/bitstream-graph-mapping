@@ -28,7 +28,7 @@ health check at the end. Lab start-up and recovery scripts are in [`lab/yatima/`
 ## Firmware hang investigation (journal 27)
 | Tool | Hardware | What |
 |---|---|---|
-| `hang_repro.py` | yes | `exact` / `replay` / `soak` reproduction with per-evaluation timeouts, automatic recovery (worker restart + health checks, max 5 hangs) and worker thread diagnostics at each hang; `report` |
+| `hang_repro.py` | yes | `exact` / `replay` / `soak` / `pairs` reproduction and `lengths` (constant 0 with stimuli that give exact result-line lengths — the deterministic hang test, journal 28), per-evaluation timeouts, automatic recovery (worker restart + health checks) and diagnostics (worker threads, raw-log tail) at each hang; `report` (also hangs by result-line length from the diag1 raw log) |
 
 ## Experiments and sweeps
 | Tool | Hardware | What |

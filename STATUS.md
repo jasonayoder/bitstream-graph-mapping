@@ -4,16 +4,18 @@ The ONE current-status page. Update it whenever something changes; the dated det
 (`docs/history/NN_*.md`). Local machine, boards and iCEFARM: [`lab/yatima/README.md`](lab/yatima/README.md).
 The old checklist is archived (read-only) in [`docs/history/TODO_ARCHIVE_2026-12-11.md`](docs/history/TODO_ARCHIVE_2026-12-11.md).
 
-## Now (2026-12-11, evening)
-- **Hardware:** 9 pico2-ice boards (A–I) in iCEFARM on yatima, worker image `bmc/icefarm:v2-tone5-stream2-tone2-tone3`
-  (tone3 firmware). Host RAM fault fixed 2026-12-07 (15 GB, `memchk 12` = 0). Board I is the only analog-wired board.
+## Now (2026-12-11, late evening)
+- **Hardware:** 9 pico2-ice boards (A–I) in iCEFARM on yatima, worker image `bmc/icefarm:v2-tone5-stream2-tone2-tone3-diag1`
+  (= tone3 image + observation-only raw-line log; the `tone` state runs the UNCHANGED tone3 firmware). Host RAM fault fixed 2026-12-07 (15 GB, `memchk 12` = 0). Board I is the only analog-wired board.
   Details: [lab/yatima](lab/yatima/README.md).
 - **Nothing running.** All 9 boards `available` and healthy.
-- **Open problem — firmware hang (reproduced):** after two specific glitchy, mostly-high circuits (QD elites rank 253 and
-  391) have been evaluated, the NEXT upload hangs in ~2 % of cases (4/200 vs 0/399 after other circuits): the firmware's
-  `Waiting for bitstream transfer` ready line never reaches the worker, which then waits forever (board stuck in
-  `flashing_default` until `docker restart icefarm-worker-1`). Baseline for verifying a fix: 3/100 after rank 391.
-  Evidence, hypotheses and next tests: [journal 27](docs/history/27_FIRMWARE_HANG_PLAN.md); tool `tools/hang_repro.py`.
+- **Firmware hang — cause found (journal 28):** it depends only on the **length of the tone result line**: L ≡ 116
+  (mod 128) bytes (628, 756, 884) → the next upload hangs, 8/8; every other length 0/561. The burst then ends on a full
+  64-byte packet, the closing zero-length packet never arrives, and the last 64 bytes (with the ready line) stay in a
+  half-full 128-byte cdc-acm buffer on the host. Not electrical (constant 0 and FPGA-in-reset hang the same); the two
+  requested variants (blocking ready line, FPGA held in reset) do not help. Fix candidate `tone4_s` built (one burst per
+  line, no burst ends on a full packet) — **awaiting go-ahead to test it** (`hang_repro.py lengths`, deterministic).
+  Until fixed, a tone run hangs whenever a result line hits a critical length (stream2 / pulse_count_v2 very likely too).
 - **CI active** (GitHub Actions): `fast` (ruff + unit tests) on every push/PR, `slow` (IceStorm + arachne-pnr, offline
   equivalence with `legacy/`) nightly and on demand, `docs` (strict build; Pages deploy once the repo is public). All green.
 - **Docs site on yatima:** http://127.0.0.1:8008 (`systemctl --user status bgm-docs`; live reload; see the lab README).
@@ -23,6 +25,7 @@ The old checklist is archived (read-only) in [`docs/history/TODO_ARCHIVE_2026-12
 ## Recent results (newest first)
 | Date | What | Where |
 |---|---|---|
+| 12-11 | Firmware hang explained: result-line length L ≡ 116 mod 128 → lost last 64 bytes (8/8 vs 0/561); not electrical | [28](docs/history/28_FIRMWARE_HANG_ROOT_CAUSE.md), `results/2026-12-11_hang_rootcause/` |
 | 12-11 | Firmware hang reproduced: follows two specific glitchy circuits left on the FPGA; the ready line is lost | [27](docs/history/27_FIRMWARE_HANG_PLAN.md), `results/2026-12-11_hang_repro/` |
 | 12-11 | Repository reorganised (legacy/, lab/yatima/, examples/, STATUS); CI enabled; docs site | `README.md` |
 | 12-10 | Oscillation MAP-Elites, board I, 10,016 evaluations: 591/736 cells; validated: steady oscillators reproduce above ~3 MHz, below that the elites are erratic | [26](docs/history/26_PULSECOUNT_TASK.md), `results/2026-12-10_qd_oscillation_boardI/` |
@@ -34,10 +37,9 @@ The old checklist is archived (read-only) in [`docs/history/TODO_ARCHIVE_2026-12
 
 ## Roadmap
 **Next**
-- Firmware hang (journal 27): tell "ready line dropped by the non-blocking write" from "running circuit disturbs USB"
-  — worker raw-line log (image change, observation only); firmware variants with a blocking ready write and with the FPGA
-  held in reset after each evaluation; replay on an unwired board. Fix → verify against the baseline (0 hangs in ≥ 100
-  uploads after rank 391) → then the worker-side result timeout as mitigation (and report upstream).
+- Firmware hang (journal 28): with the user's go-ahead, test the fix `tone4_s` (`hang_repro.py lengths` 628/756/884, e.g.
+  10 rounds → 0 hangs expected), then a pairs/replay soak and the regression stages, then make it the `tone` firmware;
+  apply the same fix to stream2 / pulse_count_v2; then the worker-side result timeout as mitigation; report upstream.
 - Further refactoring of the repository (user guidance to come).
 - Pulse-count stepping stones toward 1 MHz: 10 → 5 → 2 → 1 MHz, seeded from the validated ~2 MHz elites (journal 26).
 - Reproduce one legacy result with bgm (the rest of M8).

@@ -7,3 +7,4 @@ FROM bmc/icefarm:v2-tone5-stream2-tone2-tone3
 COPY UploadState.py /usr/local/app/src/icefarm/worker/device/state/core/UploadState.py
 COPY tone4b.uf2 /usr/local/app/src/icefarm/worker/firmware/tone/tone4b.uf2
 COPY tone4r.uf2 /usr/local/app/src/icefarm/worker/firmware/tone/tone4r.uf2
+COPY tone4s.uf2 /usr/local/app/src/icefarm/worker/firmware/tone/tone4s.uf2

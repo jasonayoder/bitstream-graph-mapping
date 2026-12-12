@@ -1,0 +1,112 @@
+# Raw-line log (worker diag1 image), board I, the 10 records before every stall of the 2026-12-11 sessions.
+# Unix time <TAB> kind <TAB> text; result lines shortened. Journal 28.
+---- stall #1
+1797030748.714385	line	Bitstream transfer started
+1797030748.714436	line	Receiving bitstream
+1797030748.891231	write_end	e4aad6de-cf26-4ca2-bc77-4029558acd94
+1797030748.891663	line	Received bitstream in 176757 us :)
+1797030748.915231	line	Flashing FPGA
+1797030748.915362	line	FPGA Flash times (us): init 22, start 2, open 1406, write 22209, close 47, cdone 2361 mV
+1797030754.016366	line	pulses: 75586 tone: ok n=11 fa=0.000 fb=0.000 clk=0 div=1 se ... [result line, 756 bytes incl. CRLF]
+1797030754.017166	line	IDLE
+1797030757.069681	wait_ready	4d0cffbe-e65c-442d-adb8-7b643979b610 104258
+1797030777.070035	stall_ready	20s in_waiting=0 reader_alive=True partial='USB Co'
+---- stall #2
+1797031168.385717	line	Bitstream transfer started
+1797031168.385769	line	Receiving bitstream
+1797031168.561234	write_end	0f06d9d0-c46d-49ae-b059-e35e83037490
+1797031168.561625	line	Received bitstream in 175457 us :)
+1797031168.585131	line	Flashing FPGA
+1797031168.585261	line	FPGA Flash times (us): init 16, start 2, open 1406, write 22209, close 46, cdone 2360 mV
+1797031173.686358	line	pulses: 81120 tone: ok n=11 fa=0.000 fb=0.000 clk=0 div=1 se ... [result line, 756 bytes incl. CRLF]
+1797031173.687103	line	IDLE
+1797031176.705661	wait_ready	b9b75931-c248-4745-8e9b-e48c6aa61c58 104258
+1797031196.706035	stall_ready	20s in_waiting=0 reader_alive=True partial='USB Co'
+---- stall #3
+1797032774.861984	line	Bitstream transfer started
+1797032774.862070	line	Receiving bitstream
+1797032775.038742	line	Received bitstream in 176749 us :)
+1797032775.038987	write_end	a89f4723-6ab8-4410-85b9-dabb96ddd53d
+1797032775.062690	line	Flashing FPGA
+1797032775.062820	line	FPGA Flash times (us): init 20, start 3, open 1409, write 22208, close 45, cdone 2316 mV
+1797032775.433988	line	pulses: 0 tone: ok n=26 fa=0.000 fb=0.000 clk=0 div=1 settle ... [result line, 884 bytes incl. CRLF]
+1797032775.434469	line	IDLE
+1797032778.438996	wait_ready	e06d6e77-d6ba-43ae-9f99-6dd6964de6de 104318
+1797032798.439342	stall_ready	20s in_waiting=0 reader_alive=True partial='USB Co'
+---- stall #4
+1797033058.375512	line	Bitstream transfer started
+1797033058.375613	line	Receiving bitstream
+1797033058.550584	line	Received bitstream in 175052 us :)
+1797033058.550773	write_end	a09c6e69-84d0-4a04-97c8-3782da924874
+1797033058.574552	line	Flashing FPGA
+1797033058.574642	line	FPGA Flash times (us): init 19, start 4, open 1406, write 22209, close 47, cdone 2317 mV
+1797033058.905988	line	pulses: 0 tone: ok n=17 fa=0.000 fb=0.000 clk=0 div=1 settle ... [result line, 628 bytes incl. CRLF]
+1797033058.906804	line	IDLE
+1797033062.009930	wait_ready	601e6b51-272e-4f47-862e-d33719669005 104353
+1797033082.010267	stall_ready	20s in_waiting=0 reader_alive=True partial='USB Co'
+---- stall #5
+1797033333.722507	line	Bitstream transfer started
+1797033333.722583	line	Receiving bitstream
+1797033333.879434	write_end	836ace28-2cb3-49f7-ba19-863452e0f710
+1797033333.879792	line	Received bitstream in 157195 us :)
+1797033333.903699	line	Flashing FPGA
+1797033333.903788	line	FPGA Flash times (us): init 25, start 7, open 1445, write 22209, close 52, cdone 2309 mV
+1797033334.395192	line	pulses: 0 tone: ok n=21 fa=0.000 fb=0.000 clk=0 div=1 settle ... [result line, 756 bytes incl. CRLF]
+1797033334.396113	line	IDLE
+1797033337.459750	wait_ready	9eb5797e-b6b1-4dff-8d2e-182c455f0b17 104335
+1797033357.460074	stall_ready	20s in_waiting=0 reader_alive=True partial='USB Co'
+---- stall #6
+1797033620.313034	line	Bitstream transfer started
+1797033620.313103	line	Receiving bitstream
+1797033620.488720	line	Received bitstream in 175576 us :)
+1797033620.488962	write_end	f3a2b506-ac44-4402-8e82-967a56c77107
+1797033620.512629	line	Flashing FPGA
+1797033620.512759	line	FPGA Flash times (us): init 18, start 3, open 1405, write 22209, close 44, cdone 2317 mV
+1797033620.843740	line	pulses: 0 tone: ok n=17 fa=0.000 fb=0.000 clk=0 div=1 settle ... [result line, 628 bytes incl. CRLF]
+1797033620.844546	line	IDLE
+1797033623.887731	wait_ready	cf1ec504-626b-4aa4-a1d4-18921a70bcb6 104318
+1797033643.888055	stall_ready	20s in_waiting=0 reader_alive=True partial='USB Co'
+---- stall #7
+1797033896.178861	line	Bitstream transfer started
+1797033896.179060	line	Receiving bitstream
+1797033896.354006	write_end	9af03a70-dc41-43cb-8e70-bac05790b248
+1797033896.354392	line	Received bitstream in 175144 us :)
+1797033896.377969	line	Flashing FPGA
+1797033896.378100	line	FPGA Flash times (us): init 26, start 7, open 1443, write 22209, close 53, cdone 2309 mV
+1797033896.749485	line	pulses: 0 tone: ok n=26 fa=0.000 fb=0.000 clk=0 div=1 settle ... [result line, 884 bytes incl. CRLF]
+1797033896.750394	line	IDLE
+1797033899.840196	wait_ready	07ef601b-90d0-4232-8bd7-6eeb9f3d2c15 104335
+1797033919.840525	stall_ready	20s in_waiting=0 reader_alive=True partial='USB Co'
+---- stall #8
+1797034175.154226	line	Bitstream transfer started
+1797034175.154297	line	Receiving bitstream
+1797034175.329459	line	Received bitstream in 175176 us :)
+1797034175.329637	write_end	557781b8-3340-4b4b-be31-130638e57f54
+1797034175.353520	line	Flashing FPGA
+1797034175.353652	line	FPGA Flash times (us): init 20, start 6, open 1418, write 22209, close 48, cdone 2317 mV
+1797034175.844797	line	pulses: 0 tone: ok n=21 fa=0.000 fb=0.000 clk=0 div=1 settle ... [result line, 756 bytes incl. CRLF]
+1797034175.845651	line	IDLE
+1797034178.919649	wait_ready	1c4744e9-c9bb-4e9c-866e-c9e834ff70e5 104304
+1797034198.919959	stall_ready	20s in_waiting=0 reader_alive=True partial='USB Co'
+---- stall #9
+1797034674.724121	line	Bitstream transfer started
+1797034674.724190	line	Receiving bitstream
+1797034674.898836	line	Received bitstream in 174707 us :)
+1797034674.899068	write_end	a1665e47-e3a0-48f6-9a41-9a504c553f38
+1797034674.922790	line	Flashing FPGA
+1797034674.922921	line	FPGA Flash times (us): init 22, start 4, open 1421, write 22209, close 51, cdone 2317 mV
+1797034675.414161	line	pulses: 0 tone: ok n=21 fa=0.000 fb=0.000 clk=0 div=1 settle ... [result line, 756 bytes incl. CRLF]
+1797034675.415003	line	IDLE
+1797034678.435176	wait_ready	5251a233-e88a-4f58-95db-b511a388e4c4 104304
+1797034698.435520	stall_ready	20s in_waiting=0 reader_alive=True partial='USB Co'
+---- stall #10
+1797035189.248814	line	Bitstream transfer started
+1797035189.248880	line	Receiving bitstream
+1797035189.424041	write_end	3f0d792c-0285-404f-b9e4-bb14f48c6dc7
+1797035189.424467	line	Received bitstream in 175124 us :)
+1797035189.447967	line	Flashing FPGA
+1797035189.448094	line	FPGA Flash times (us): init 18, start 3, open 1410, write 22208, close 47, cdone 2317 mV
+1797035189.939269	line	pulses: 0 tone: ok n=21 fa=0.000 fb=0.000 clk=0 div=1 settle ... [result line, 756 bytes incl. CRLF]
+1797035189.940032	line	IDLE
+1797035193.049106	wait_ready	063846f1-e73f-40ae-b72a-d2e0c58fc3b8 104318
+1797035213.049463	stall_ready	20s in_waiting=0 reader_alive=True partial='USB Co'

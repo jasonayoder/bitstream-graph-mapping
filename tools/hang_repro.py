@@ -5,7 +5,9 @@
   .venv312/bin/python tools/hang_repro.py replay <qd run dir> <board> --out runs/hang_repro_x --rounds 30
   .venv312/bin/python tools/hang_repro.py soak   <qd run dir> <board> --out runs/hang_repro_x --rounds 100
   .venv312/bin/python tools/hang_repro.py pairs  <qd run dir> <board> --out runs/hang_repro_x --rounds 200
-  .venv312/bin/python tools/hang_repro.py report  runs/hang_repro_x
+  .venv312/bin/python tools/hang_repro.py lengths <qd run dir> <board> --out runs/hang_repro_x --rounds 3 \
+          --lengths 756,628,884 --controls 692,820,755,757
+  .venv312/bin/python tools/hang_repro.py report  runs/hang_repro_x   (+ hangs by result-line length, raw log)
 
 exact   re-sends the validation batches that hung, in their original composition and order (16 elites with rank 253 at
         position 14; then ranks 389-392), with the held-out stimulus (100 ms lead + 10 x 500 ms windows).
@@ -18,6 +20,11 @@ soak    tests the "lost ready line" hypothesis (journal 27): constant 0 only (no
         200/200 ok — but the TX residue is <= 512 bytes whatever the line length, so this is a weak test.)
 pairs   the verification protocol (journal 27): rank 391 then constant 0, repeated --rounds times (one bitstream per
         call); the hang shows on the upload that follows rank 391 (baseline: 3/100 with tone3).
+lengths constant 0 only; each evaluation's stimulus is chosen so that its result line has an exact length L (bytes incl.
+        CRLF; const0 lines have fixed field widths). Raw-line log finding (journal 27): the hang follows a 756-byte
+        result line — the burst result + 76 status bytes ends with a full 64-byte packet that half-fills a 128-byte
+        host read buffer. Per round: each --lengths target, each --controls target, in a random order (seeded);
+        the upload AFTER an L evaluation shows whether L hangs.
 Every evaluation has a timeout (--timeout, default 60 s). A timeout counts as a HANG; recovery: end the reservation,
 wait for the board, restart the worker if it stays `flashing_default` (re-flashes all boards), health check on every
 board of the lab; the session stops after --max-hangs hangs or any failed health check. Everything is written to
@@ -41,6 +48,45 @@ DB = ["docker", "exec", "icefarm-db-1", "psql", "-U", "postgres", "-p", "5433", 
 
 class Hang(Exception):
     pass
+
+
+class SegStimulus:
+    """Arbitrary segment list (first = lead) in the pulsecount header format; tonesrc=none, so any duration is valid."""
+
+    kind = "pulsecount"
+    div = 1
+
+    def __init__(self, segs):
+        self.segs = list(segs)
+        self.windows = len(self.segs) - 1
+
+    def header(self, clocked: bool, report: str = "edges", tonesrc: str = "none") -> str:
+        seq = ",".join(f"A{u}" for u in self.segs)
+        return (
+            f"T clk={int(clocked)} div={self.div} fa=1000 fb=1000 settle_us=0 report=edges tonesrc=none vdec=25 "
+            f"seq={seq}\n"
+        )
+
+
+def const0_line_len(segs):
+    """Length (incl. CRLF) of the tone3 result line of constant 0 for this segment list (fields: dur = us - ~64,
+    adc1 2 digits, adc3 4 digits, var 2+2 digits; checked against 226 logged held-out lines of 467 bytes)."""
+    n = len(segs)
+    return 126 + (len(str(n)) - 2) + 2 + sum(24 + len(str(u - 64)) for u in segs) + (n - 1)
+
+
+def segs_for_length(target):
+    """Shortest stimulus (lead 100 ms + windows of 10 / 20 / 200 ms, >= 10 segments) with a const0 line of `target`."""
+    best = None
+    for a in range(40):
+        for b in range(40):
+            for c in range(6):
+                segs = [100_000] + [10_000] * a + [20_000] * b + [200_000] * c
+                if len(segs) >= 10 and const0_line_len(segs) == target and (best is None or sum(segs) < sum(best)):
+                    best = segs
+    if best is None:
+        raise SystemExit(f"no stimulus gives a {target}-byte line")
+    return best
 
 
 def _alarm(*_):
@@ -134,7 +180,7 @@ def recover(serial, log):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("cmd", choices=["exact", "replay", "soak", "pairs", "report"])
+    ap.add_argument("cmd", choices=["exact", "replay", "soak", "pairs", "lengths", "report"])
     ap.add_argument("run", nargs="?")
     ap.add_argument("board", nargs="?")
     ap.add_argument("--out", default=None)
@@ -142,6 +188,8 @@ def main():
     ap.add_argument("--timeout", type=int, default=60)
     ap.add_argument("--max-hangs", type=int, default=5)
     ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--lengths", default="756", help="lengths: result-line lengths predicted to hang")
+    ap.add_argument("--controls", default="692,820,755,757", help="lengths: result-line lengths predicted not to hang")
     a = ap.parse_args()
     if a.cmd == "report":
         return report(a.run)
@@ -177,7 +225,17 @@ def main():
         "long50x20ms": PulseCountStimulus(lead_us=100_000, window_us=20_000, windows=50),
         "short1x1s": PulseCountStimulus(lead_us=100_000, window_us=1_000_000, windows=1),
     }
-    if a.cmd == "soak":
+    if a.cmd == "lengths":
+        tl = [int(x) for x in a.lengths.split(",") if x] + [int(x) for x in a.controls.split(",") if x]
+        for t in tl:
+            STIM[f"L{t}"] = SegStimulus(segs_for_length(t))
+        rnd = random.Random(a.seed)
+        plan = []
+        for _ in range(a.rounds):
+            order = [f"L{t}" for t in tl]
+            rnd.shuffle(order)
+            plan += [[("const0", v)] for v in order]
+    elif a.cmd == "soak":
         plan = [[("const0", v)] for _ in range(a.rounds) for v in ("long50x20ms", "short1x1s")]
     elif a.cmd == "pairs":
         plan = [[(c, "heldout")] for _ in range(a.rounds) for c in ("rank391", "const0")]
@@ -247,7 +305,7 @@ def main():
                     {
                         "event": "eval",
                         "batch": bi,
-                        "names": [n for n, _ in batch],
+                        "names": [f"{n}@{v}" if a.cmd == "lengths" else n for n, v in batch],
                         "stim": batch[0][1],
                         "status": "HANG",
                         "seconds": round(time.time() - t0, 1),
@@ -270,6 +328,9 @@ def main():
                 continue
             dt = round(time.time() - t0, 1)
             for (n, v), e in zip(batch, evs):
+                if a.cmd == "lengths":
+                    log({"event": "eval", "batch": bi, "names": [f"{n}@{v}"], "stim": v, "status": "ok", "seconds": dt})
+                    continue
                 sc = task.heldout_evaluation(st, e)
                 log(
                     {
@@ -296,6 +357,38 @@ def main():
         finally:
             signal.alarm(0)
     log({"event": "end", "hangs": hangs, "health_after": health(a.board)})
+
+
+def report_by_length(ev):
+    """diag1 raw-line log: uploads and hangs per ACTUAL length (incl. CRLF) of the result line just before. A hang =
+    a `stall_ready` record while waiting for the ready line that followed that result."""
+    serial = next((e["serial"] for e in ev if e.get("event") == "session"), None)
+    p = os.path.join(RAWLOG, f"{serial}.log")
+    if not serial or not os.path.exists(p):
+        return
+    t0, t1 = ev[0]["t"], ev[-1]["t"] + 1
+    res, prev, cur = {}, None, None
+    with open(p) as f:
+        for line in f:
+            r = line.rstrip("\n").split("\t")
+            if len(r) != 3 or not t0 <= float(r[0]) <= t1:
+                continue
+            k, x = r[1], r[2]
+            if k == "open":
+                prev = cur = None
+            elif k == "line" and x.startswith("pulses:") and "tone:" in x:
+                prev = len(x) + 2
+            elif k == "wait_ready" and prev is not None:
+                res.setdefault(prev, [0, 0, set()])[0] += 1
+                cur, prev = prev, None
+            elif k == "stall_ready" and x.startswith("20s") and cur is not None:
+                res[cur][1] += 1
+                res[cur][2].add(x.split("partial=")[-1])
+    if res:
+        print("result-line length just before: next uploads / hangs  [L mod 128]  partial line at the stall")
+        for L in sorted(res):
+            n, h, part = res[L]
+            print(f"  {L:5d}: {n:4d} / {h}  [{L % 128:3d}]  {' '.join(sorted(part))}")
 
 
 def report(out):
@@ -329,6 +422,7 @@ def report(out):
         if e.get("event") == "session":
             keys = ("cmd", "board", "evaluations", "resume_at", "image", "tone_firmware")
             print("  session", {k: e.get(k) for k in keys})
+    report_by_length(ev)
     for e in ev:
         if (
             e.get("event") in ("worker_restart", "recovered_by_itself", "stop", "end", "health")

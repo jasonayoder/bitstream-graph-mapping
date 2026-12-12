@@ -8,6 +8,14 @@
  *                         BEFORE the result line and the ready line are written, so no circuit runs while the board
  *                         talks to the host -> tests H4, the running circuit disturbing the RP2350 / USB.
  *   The next bitstream load (ice_fpga_init/start, ice_cram_open) takes the FPGA out of reset as before.
+ *   TX_SAFE=1             FIX candidate (journal 27 finding): every line the firmware sends goes through cdc_line(),
+ *                         which (a) pads a line whose length is a multiple of 64 with one space before CRLF and (b)
+ *                         waits (<= 200 ms) until the TX FIFO is empty and the CDC IN endpoint is idle, so each line
+ *                         is its own burst and every burst ends with a SHORT packet. Found 2026-12-11: when a burst
+ *                         ended on a full 64-byte packet (result line of 628/756/884 bytes + the 76 status bytes),
+ *                         the closing zero-length packet never reached the host, the last 64 bytes (ending with the
+ *                         ready line) stayed in a half-filled 128-byte cdc-acm read buffer, and the worker waited
+ *                         forever. With TX_SAFE no burst ever needs a zero-length packet.
  * tone2_fw (bgm, 2026-12-05) = tone_fw + tonesrc=none (GPIO 24 never driven: input-free circuits) + per-segment
  *   ADC1 variance (mean |delta| of consecutive samples, decimated by vdec and raw) for variance maximisation.
  * tone_fw - Thompson-style tone-discrimination firmware for pico2-ice (plan docs/09).
@@ -56,6 +64,9 @@
 //   9401BCDE..    a load step failed: digits = init/start/open/write/close succeeded (1/0)
 #ifndef READY_BLOCKING
 #define READY_BLOCKING 0
+#endif
+#ifndef TX_SAFE
+#define TX_SAFE 0
 #endif
 #ifndef FPGA_OFF_AFTER_EVAL
 #define FPGA_OFF_AFTER_EVAL 0
@@ -119,9 +130,8 @@ static ToneCfg cfg;                       // one-shot: cleared after every bitst
 static uint pwm_slice, pwm_chan;
 
 // ---------------------------------------------------------------- output helpers
-static void cdc_write_all(const char *s)
+static void cdc_write_n(const char *s, size_t len)
 {
-    size_t len = strlen(s);
     while (len) {
         uint32_t n = tud_cdc_n_write(0, s, len);
         s += n;
@@ -130,6 +140,51 @@ static void cdc_write_all(const char *s)
         tud_task();
         feed();
     }
+}
+
+#if TX_SAFE
+#include "device/usbd_pvt.h"                  // usbd_edpt_busy
+static const uint8_t CDC0_EP_IN = 0x82;       // usb_descriptors.c: TUD_CDC_DESCRIPTOR(ITF_NUM_CDC0, ..., EPIN+2, 64)
+
+static void cdc_drain(uint32_t timeout_ms)    // TX FIFO empty and the IN endpoint idle (or timeout: host not reading)
+{
+    absolute_time_t deadline = make_timeout_time_ms(timeout_ms);
+    while (absolute_time_diff_us(get_absolute_time(), deadline) > 0) {
+        tud_cdc_n_write_flush(0);
+        tud_task();
+        feed();
+        if (tud_cdc_n_write_available(0) == CFG_TUD_CDC_TX_BUFSIZE && !usbd_edpt_busy(0, CDC0_EP_IN))
+            return;
+    }
+}
+#endif
+
+// every line goes through here (TX_SAFE: padded so no burst ends on a full packet, one burst per line)
+static void cdc_write_all(const char *s)
+{
+    size_t len = strlen(s);
+#if TX_SAFE
+    cdc_drain(200);
+    if (len >= 2 && len % 64 == 0 && s[len - 2] == '\r' && s[len - 1] == '\n') {
+        cdc_write_n(s, len - 2);
+        cdc_write_n(" \r\n", 3);
+    } else {
+        cdc_write_n(s, len);
+    }
+    cdc_drain(200);
+#else
+    cdc_write_n(s, len);
+#endif
+}
+
+// status lines: tone3 writes them non-blocking (dropped if the FIFO is full); TX_SAFE sends them like every line
+static inline void cdc_status(const char *s)
+{
+#if TX_SAFE
+    cdc_write_all(s);
+#else
+    cdc_status(s);
+#endif
 }
 
 // ---------------------------------------------------------------- header lines ("H", "T ...")
@@ -697,8 +752,7 @@ int main(void)
             tud_task();
             sleep_ms(10);
         }
-        tud_cdc_write_str("USB Connected :)\r\n");
-        tud_cdc_n_write_flush(0);
+        cdc_status("USB Connected :)\r\n");
         currentState = USB_CONNECTED;
         green_status = true;
         ice_led_green(green_status);
@@ -724,8 +778,7 @@ int main(void)
                     ice_led_red(red_status);
                     green_status = true;
                     ice_led_green(green_status);
-                    tud_cdc_n_write_str(0, "USB Reconnected :)\r\n");
-                    tud_cdc_n_write_flush(0);
+                    cdc_status("USB Reconnected :)\r\n");
                     previousState = currentState;
                 }
                 currentState = WAIT_FOR_BITSTREAM_TRANSFER;
@@ -739,7 +792,11 @@ int main(void)
                         ice_led_red(red_status);
                         green_status = false;
                         ice_led_green(green_status);
+#if TX_SAFE
+                        cdc_status("USB Disconnected :(\r\n");
+#else
                         tud_cdc_n_write_str(0, "USB Disconnected :(\r\n");
+#endif
                         previousState = currentState;
                     }
                     else if (absolute_time_diff_us(startTime, get_absolute_time()) > blinkPeriod_us / 2)
@@ -762,8 +819,7 @@ int main(void)
 #if READY_BLOCKING
                     cdc_write_all("Waiting for bitstream transfer\r\n");
 #else
-                    tud_cdc_n_write_str(0, "Waiting for bitstream transfer\r\n");
-                    tud_cdc_n_write_flush(0);
+                    cdc_status("Waiting for bitstream transfer\r\n");
 #endif
                     previousState = currentState;
                 }
@@ -777,8 +833,7 @@ int main(void)
                 {
                     if (try_read_header())
                         break;
-                    tud_cdc_n_write_str(0, "Bitstream transfer started\r\n");
-                    tud_cdc_n_write_flush(0);
+                    cdc_status("Bitstream transfer started\r\n");
                     currentState = TRANSFER_BITSTREAM;
                 }
                 if (!tud_cdc_connected())
@@ -793,8 +848,7 @@ int main(void)
                     ice_led_green(green_status);
                     blue_status = true;
                     ice_led_blue(blue_status);
-                    tud_cdc_n_write_str(0, "Receiving bitstream\r\n");
-                    tud_cdc_n_write_flush(0);
+                    cdc_status("Receiving bitstream\r\n");
                     previousState = currentState;
                 }
                 if (!tud_cdc_connected())
@@ -817,8 +871,7 @@ int main(void)
                     char buf[64];
                     snprintf(buf, 64, "Watchdog timeout, %lu bytes received of %lu\r\n",
                              (unsigned long)numReceivedBitstreamBytes, (unsigned long)bitstreamSizeLengthBytes);
-                    tud_cdc_n_write_str(0, buf);
-                    tud_cdc_n_write_flush(0);
+                    cdc_status(buf);
                     previousState = currentState;
                     currentState = WAIT_FOR_BITSTREAM_TRANSFER;
                     blue_status = false;
@@ -839,8 +892,7 @@ int main(void)
                     char buf[64];
                     snprintf(buf, 64, "Received bitstream in %lu us :)\r\n",
                              (unsigned long)absolute_time_diff_us(bitstreamStartTime, get_absolute_time()));
-                    tud_cdc_n_write_str(0, buf);
-                    tud_cdc_n_write_flush(0);
+                    cdc_status(buf);
                     previousState = currentState;
                     currentState = FLASH_FPGA;
                 }
@@ -852,8 +904,7 @@ int main(void)
                     ice_led_blue(blue_status);
                     red_status = true;
                     ice_led_red(red_status);
-                    tud_cdc_n_write_str(0, "Flashing FPGA\r\n");
-                    tud_cdc_n_write_flush(0);
+                    cdc_status("Flashing FPGA\r\n");
                     previousState = currentState;
                 }
                 flash_and_evaluate();
@@ -868,8 +919,7 @@ int main(void)
                     ice_led_green(green_status);
                     red_status = true;
                     ice_led_red(red_status);
-                    tud_cdc_n_write_str(0, "IDLE\r\n");
-                    tud_cdc_n_write_flush(0);
+                    cdc_status("IDLE\r\n");
                     previousState = currentState;
                 }
                 done = true;
@@ -883,8 +933,7 @@ int main(void)
                 ice_led_red(red_status);
                 if (absolute_time_diff_us(startTime, get_absolute_time()) > blinkPeriod_us * 2)
                 {
-                    tud_cdc_n_write_str(0, "UNKNOWN STATE\r\n");
-                    tud_cdc_n_write_flush(0);
+                    cdc_status("UNKNOWN STATE\r\n");
                     startTime = get_absolute_time();
                 }
                 break;

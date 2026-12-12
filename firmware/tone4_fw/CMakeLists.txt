@@ -27,3 +27,4 @@ endfunction()
 add_variant(t1d TONE_ARMED=1 TONE_DIAG=1 READY_BLOCKING=0 FPGA_OFF_AFTER_EVAL=0)   # = tone3_t1d (build control)
 add_variant(b_t1d TONE_ARMED=1 TONE_DIAG=1 READY_BLOCKING=1 FPGA_OFF_AFTER_EVAL=0) # blocking ready line (H7)
 add_variant(r_t1d TONE_ARMED=1 TONE_DIAG=1 READY_BLOCKING=0 FPGA_OFF_AFTER_EVAL=1) # FPGA in reset before reporting (H4)
+add_variant(s_t1d TONE_ARMED=1 TONE_DIAG=1 TX_SAFE=1)                              # fix candidate: no burst ends on a full packet

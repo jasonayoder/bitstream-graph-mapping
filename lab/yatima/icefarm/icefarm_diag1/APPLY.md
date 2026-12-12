@@ -12,6 +12,10 @@
   - tone4b: the `Waiting for bitstream transfer` ready line is written with the blocking `cdc_write_all` (H7).
   - tone4r: the FPGA is held in reset (`ice_fpga_stop`, CRESET low) right after the timed window, before the result and
     ready lines are written (H4). The next load takes it out of reset as before.
+  - `tone4s.uf2` (`tone4_s_t1d.uf2`, sha256 e74d213d…, built from the later `tone4_fw` source with TX_SAFE): fix candidate
+    (one burst per line, no burst ends on a full 64-byte packet). Added in a rebuild of the same tag; **not yet run**
+    (needs the user's go-ahead). tone4b/tone4r in the image are the binaries built at commit b316676 (the later source
+    is behaviourally identical for them).
 
 The override picks the `tone` firmware through `ICEFARM_TONE` and bind-mounts `runs/icefarm_rawlog` (untracked) as
 `/rawlog` (files are root-owned, mode 666; the directory is the user's, so they can be deleted):
@@ -21,6 +25,7 @@ The override picks the `tone` firmware through `ICEFARM_TONE` and bind-mounts `r
 | `compose.override.diag1-tone3.yml` | tone3 (unchanged) |
 | `compose.override.diag1-tone4b.yml` | tone4b (blocking ready line) |
 | `compose.override.diag1-tone4r.yml` | tone4r (FPGA in reset before reporting) |
+| `compose.override.diag1-tone4s.yml` | tone4s (fix candidate; not yet run) |
 
 Build: `docker build -f Dockerfile.diag1 -t bmc/icefarm:v2-tone5-stream2-tone2-tone3-diag1 .` (in this folder).
 Offline test: the patched `Reader` against a pseudo-terminal inside the image (lines logged, a stall logs the partial
@@ -32,5 +37,9 @@ C="docker compose -p icefarm -f $HOME/Desktop/claude-swarm-icefarm/iCEFARM/docke
 $C up -d --no-deps --no-build --pull never --dry-run worker    # then without --dry-run
 ```
 then 9 ReadyState, 9 `available`, health check on all 9 boards.
+
+Applied 2026-12-11: diag1-tone3 (17:08), tone4b (19:0x), tone4r, back to diag1-tone3 (19:3x); each time 9 ReadyState,
+9 available, health 9/9. Results: journal 28 (`docs/history/28_FIRMWARE_HANG_ROOT_CAUSE.md`) — tone3, tone4b and tone4r
+all hang after a 628/756/884-byte result line. **Currently applied: diag1-tone3** (unchanged tone3 firmware).
 
 Rollback: the same with `../icefarm_tone3/compose.override.tone3.yml` (image `v2-tone5-stream2-tone2-tone3`).
