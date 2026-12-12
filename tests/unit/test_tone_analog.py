@@ -88,7 +88,7 @@ def test_varmax_task_and_config(tmp_path):
     assert load_config(str(p)).backend.name == "varmax"
     for bad in (
         dict(base, backend={"name": "sim"}),
-        dict(base, backend={"name": "stream"}),
+        dict(base, backend={"name": "clocked-digital-stream"}),
         dict(base, task={"name": "delay-line"}, backend={"name": "varmax"}),
     ):
         p.write_text(yaml.safe_dump(bad))

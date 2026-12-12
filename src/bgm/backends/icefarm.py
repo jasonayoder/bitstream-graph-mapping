@@ -92,6 +92,14 @@ def _make_client(state: str, url: str, name: str, logger):
 
 class _IcefarmBackend:
     state = "?"
+    old_state = None  # the state's name before the 2026-12-12 rename (for rollback worker images)
+
+    def icefarm_state(self) -> str:
+        """The iCEFARM state to reserve boards in. Why: worker images before the rename only know the old names
+        (`tone`, `stream`); with BGM_OLD_STATE_NAMES=1 bgm uses those, so a rollback image still works."""
+        if os.environ.get("BGM_OLD_STATE_NAMES") == "1" and self.old_state:
+            return self.old_state
+        return self.state
 
     def __init__(
         self,
@@ -144,7 +152,8 @@ class _IcefarmBackend:
         if self.client is not None:
             return
         lg = logging.getLogger("bgm.hw")
-        self.client = self._factory(self.state, self.url, f"bgm-{self.state}-{os.getpid()}", lg)
+        st = self.icefarm_state()
+        self.client = self._factory(st, self.url, f"bgm-{st}-{os.getpid()}", lg)
         atexit.register(self.close)
         got = None
         for _ in range(self.reserve_tries):
@@ -212,9 +221,13 @@ class _IcefarmBackend:
         return [res[e.id] for e in evs]
 
 
-@register_backend("stream")
-class StreamBackend(_IcefarmBackend):
-    state = "stream"
+@register_backend("clocked-digital-stream")
+class ClockedDigitalStreamBackend(_IcefarmBackend):
+    """Digital tasks on hardware: the iCEFARM state `clocked-digital-stream` (firmware of the same name, formerly
+    `stream`) steps the FPGA clock, feeds one input bit per cycle and samples the output(s) after each cycle."""
+
+    state = "clocked-digital-stream"
+    old_state = "stream"
 
     def configure(self, hz: int = 1_000_000, outs=None):
         """outs: FPGA pins to sample (needs the stream2 firmware); the S4 check then allows exactly these outputs."""
@@ -283,9 +296,13 @@ class VarMaxBackend(_IcefarmBackend):
             return out
 
 
-@register_backend("tone")
-class ToneBackend(_IcefarmBackend):
-    state = "tone"
+@register_backend("timed-analog-measurement")
+class TimedAnalogMeasurementBackend(_IcefarmBackend):
+    """Analog tone, frequency (pulse count, oscillation) and variance tasks on hardware: the iCEFARM state
+    `timed-analog-measurement` (firmware of the same name, formerly `tone`) measures timed segments of the output."""
+
+    state = "timed-analog-measurement"
+    old_state = "tone"
 
     def configure(self, tonesrc: str = "gpout", report: str = "high"):
         self.tonesrc, self.report = tonesrc, report
@@ -305,7 +322,9 @@ class ToneBackend(_IcefarmBackend):
     def evaluate(self, genomes, stimulus, need_trace: bool = False) -> list[Evaluation]:
         kind = getattr(stimulus, "kind", None)
         if kind not in ("tone", "varmax", "pulsecount"):
-            raise ValueError("tone backend: analog tone task, varmax or pulsecount only")
+            raise ValueError(
+                "timed-analog-measurement backend: analog tone, varmax or pulsecount/oscillation tasks only"
+            )
         header = stimulus.header(self.clocked, report=self.report, tonesrc=self.tonesrc)
         with tempfile.TemporaryDirectory(dir=self.workdir) as td:
             out = []
@@ -327,3 +346,8 @@ class ToneBackend(_IcefarmBackend):
                         )
                 out.append(Evaluation(None, None, True, info))
             return out
+
+
+# former class names (before 2026-12-12)
+StreamBackend = ClockedDigitalStreamBackend
+ToneBackend = TimedAnalogMeasurementBackend

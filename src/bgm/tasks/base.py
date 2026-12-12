@@ -73,7 +73,8 @@ def concat_inputs(episodes) -> list[int]:
 
 class Task(ABC):
     name = "?"
-    kind = "digital"  # "digital" (stream backend / Step model) or "analog" (tone backend)
+    # "digital" (clocked-digital-stream backend / Step model) or "analog" (timed-analog-measurement backend)
+    kind = "digital"
     train_offset = 0  # training corpus seed = run seed + offset
     heldout_seed = 0
 

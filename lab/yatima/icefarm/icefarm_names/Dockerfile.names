@@ -1,0 +1,15 @@
+# Overlay on bmc/icefarm:v2-tone5-stream2-tone2-tone3-diag1-tone4-txsafe (bgm, 2026-12-12, WORKLOG item 2): the worker
+# states are renamed after their firmware — `tone` -> `timed-analog-measurement`, `stream` -> `clocked-digital-stream`,
+# `pulsecount_v2` -> `edge-counter-10ch` — with matching config settings (ICEFARM_TIMED_ANALOG_MEASUREMENT, ...) and
+# firmware files. The firmware code is unchanged (same functions as tone4 / stream3 / s3f; rebuilt under the new names).
+# iCEFARM's own states (`pulsecount`, `variance`) are untouched. The raw-line log of diag1 stays.
+# Rollback = ../icefarm_txsafe/compose.override.txsafe.yml (old state names; bgm then needs BGM_OLD_STATE_NAMES=1).
+FROM bmc/icefarm:v2-tone5-stream2-tone2-tone3-diag1-tone4-txsafe
+ARG W=/usr/local/app/src/icefarm/worker
+COPY TimedAnalogMeasurementState.py ClockedDigitalStreamState.py EdgeCounter10chState.py ${W}/device/state/reservable/
+COPY reservable__init__.py ${W}/device/state/reservable/__init__.py
+COPY Config.py ${W}/Config.py
+RUN rm -f ${W}/device/state/reservable/ToneState.py ${W}/device/state/reservable/StreamState.py ${W}/device/state/reservable/PulseCountV2State.py
+COPY timed-analog-measurement.uf2 ${W}/firmware/timed-analog-measurement/timed-analog-measurement.uf2
+COPY clocked-digital-stream.uf2 ${W}/firmware/clocked-digital-stream/clocked-digital-stream.uf2
+COPY edge-counter-10ch.uf2 ${W}/firmware/edge-counter-10ch/edge-counter-10ch.uf2

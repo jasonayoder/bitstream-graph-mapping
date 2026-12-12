@@ -6,14 +6,14 @@
 #   lab/yatima/icefarm_up.sh --go --health   ... then run the board health check on all boards
 #   lab/yatima/icefarm_up.sh --compose       fallback when the containers no longer exist: Compose dry run
 #   lab/yatima/icefarm_up.sh --compose --go  ... and really run `compose up` (project icefarm + the applied override)
-# Without the override, Compose would recreate the worker from the upstream image (no tone/stream states) and
+# Without the override, Compose would recreate the worker from the upstream image (none of the bgm states such as timed-analog-measurement / clocked-digital-stream) and
 # re-flash all boards. Never pass --build or --pull.
 set -u
 ICEFARM_DIR=${ICEFARM_DIR:-$HOME/Desktop/claude-swarm-icefarm/iCEFARM/docker}
 REPO=$(cd "$(dirname "$0")/../.." && pwd)
 LAB=$(cd "$(dirname "$0")" && pwd)
 # The applied worker image is defined by this override (keep in sync with lab/yatima/README.md and icefarm/README.md):
-ICEFARM_OVERRIDE=${ICEFARM_OVERRIDE:-$LAB/icefarm/icefarm_txsafe/compose.override.txsafe.yml}
+ICEFARM_OVERRIDE=${ICEFARM_OVERRIDE:-$LAB/icefarm/icefarm_names/compose.override.names.yml}
 C="docker compose -p icefarm -f $ICEFARM_DIR/compose.yml -f $ICEFARM_OVERRIDE"
 SERIALS=$(grep -o "serial: [0-9A-F]*" "$LAB/boards.yaml" | awk '{print $2}' | xargs)   # from boards.yaml (the only list)
 NB=$(echo $SERIALS | wc -w)   # boards expected

@@ -179,7 +179,9 @@ def cmd_calib(a):
         per = 2 ** (k + 1)
         assert all(o[i] != o[i + per // 2] for i in range(8, 100)) and all(o[i] == o[i + per] for i in range(8, 90)), k
     consts = {"const0": m.constant_genome(0), "const1": m.constant_genome(1)}
-    be = get_backend("tone", mode=m, serials=[a.serial], clocked=True, health_check=False, workers=1)
+    be = get_backend(
+        "timed-analog-measurement", mode=m, serials=[a.serial], clocked=True, health_check=False, workers=1
+    )
     rows = []
     try:
         for div in [int(x) for x in a.divs.split(",")]:
@@ -205,7 +207,9 @@ def cmd_calib(a):
         be.close()
     json.dump(rows, open(os.path.join(a.out, "calib.json"), "w"))
     hc = subprocess.run(
-        [os.path.join(ROOT, "tools", "hardware_checks", "health_check_serial.sh"), a.serial], capture_output=True, text=True
+        [os.path.join(ROOT, "tools", "hardware_checks", "health_check_serial.sh"), a.serial],
+        capture_output=True,
+        text=True,
     )
     print("health after:", "1/1 evaluations passed" in hc.stdout)
 
@@ -236,7 +240,9 @@ def cmd_cross(a):
     cfg = load_config(os.path.join(a.run, "config.yaml"))
     m = get_mode(cfg.mode.name, **cfg.mode.params)
     stim = get_task(cfg.task.name, **cfg.task.params).stimulus("train", 1)
-    be = get_backend("tone", mode=m, serials=[a.serial], clocked=cfg.clocked, health_check=False, workers=1)
+    be = get_backend(
+        "timed-analog-measurement", mode=m, serials=[a.serial], clocked=cfg.clocked, health_check=False, workers=1
+    )
     out = []
     try:
         gs = [hex_genome(x["genome"]) for x in sel]

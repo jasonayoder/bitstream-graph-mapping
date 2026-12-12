@@ -29,7 +29,8 @@ Every evaluation has a timeout (--timeout, default 60 s). A timeout counts as a 
 wait for the board, restart the worker if it stays `flashing_default` (re-flashes all boards), health check on every
 board of the lab; the session stops after --max-hangs hangs or any failed health check. Everything is written to
 <out>/events.jsonl as it happens (resumable: rerun the same command). The session record names the worker image and
-the firmware of the `tone` state (ICEFARM_TONE); with the diag1 image each hang record carries the tail of the worker's
+the firmware of the `timed-analog-measurement` state (ICEFARM_TIMED_ANALOG_MEASUREMENT; before 2026-12-12 `tone`,
+ICEFARM_TONE); with the diag1 image each hang record carries the tail of the worker's
 raw-line log for the board (lab/yatima/icefarm/icefarm_diag1)."""
 
 import argparse
@@ -125,7 +126,8 @@ def worker_config():
     """Image and tone firmware of the running worker (recorded with every session)."""
     r = sh(["docker", "inspect", "icefarm-worker-1", "--format", "{{.Config.Image}}|{{json .Config.Env}}"])
     img, _, env = r.stdout.strip().partition("|")
-    tone = next((e.split("=", 1)[1] for e in json.loads(env or "[]") if e.startswith("ICEFARM_TONE=")), None)
+    names = ("ICEFARM_TIMED_ANALOG_MEASUREMENT=", "ICEFARM_TONE=")  # the setting's name after / before 2026-12-12
+    tone = next((e.split("=", 1)[1] for e in json.loads(env or "[]") if e.startswith(names)), None)
     return {"image": img, "tone_firmware": tone}
 
 
@@ -286,7 +288,7 @@ def main():
     signal.signal(signal.SIGALRM, _alarm)
     assert sh([os.path.join(ROOT, "tools", "host", "hw_guard.sh")]).returncode == 0, "hw_guard"
     assert health(a.board), "health check failed before the session"
-    be = get_backend("tone", mode=m, serials=[serial], clocked=False, health_check=False, workers=1)
+    be = get_backend("timed-analog-measurement", mode=m, serials=[serial], clocked=False, health_check=False, workers=1)
     i = done
     try:
         while i < len(flat):
@@ -324,7 +326,9 @@ def main():
                 if hangs >= a.max_hangs or not recover(serial, log):
                     log({"event": "stop", "reason": "max hangs" if hangs >= a.max_hangs else "health check failed"})
                     return
-                be = get_backend("tone", mode=m, serials=[serial], clocked=False, health_check=False, workers=1)
+                be = get_backend(
+                    "timed-analog-measurement", mode=m, serials=[serial], clocked=False, health_check=False, workers=1
+                )
                 continue
             dt = round(time.time() - t0, 1)
             for (n, v), e in zip(batch, evs):

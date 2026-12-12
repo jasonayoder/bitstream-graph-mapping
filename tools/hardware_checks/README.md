@@ -21,7 +21,7 @@ All use hardware (one board via iCEFARM; ask first) and end with a health check.
   `runs/health_checks.jsonl`; exit code 0 = healthy.
 
 ### `hw_adc1_check.py` — the analog readout (ADC1) of an analog-wired board
-- **What it does:** loads three designs through the `tone` state — output pin 27 held high, held low, and copying the
+- **What it does:** loads three designs through the `timed-analog-measurement` state — output pin 27 held high, held low, and copying the
   tone — and prints, per segment, the ADC1 mean voltage (the J3-9 → J3-19 wire, [analog wiring](../../docs/reference/analog-wiring.md))
   and the digital duty cycle.
 - **Run:** `python tools/hardware_checks/hw_adc1_check.py I`  (board letter or serial)

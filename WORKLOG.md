@@ -136,7 +136,12 @@ with links to the code and docs it maps to. I would add a test that fails when a
 is missing from the README, so the documentation cannot silently fall behind.
 **Why:** YAML files are how experiments are defined; today you have to read the code to know what a key does.
 
-### Item 2 — Firmware: review, needed?, naming options, one folder per firmware — `decided, step 2 queued after item 4` (approved 2026-12-12)
+### Item 2 — Firmware: review, needed?, naming options, one folder per firmware — `in review` (approved 2026-12-12)
+Done (commits 6cde40f + the state-rename commit): four family folders with README + CHANGELOG + build.sh, old
+generations retired, renamed builds = identical code (same functions) and reproducible; worker states and bgm backends
+renamed (image bgm-names-1, applied; old backend names still load; `BGM_OLD_STATE_NAMES=1` for the rollback image);
+verified on board I (USB length tests, H4, H1, H11, route B; health 9/9). Journal 30.
+Review: https://github.com/jasonayoder/bitstream-graph-mapping/tree/main/firmware
 Step 1 done: review + naming options in `firmware/REVIEW_2026-12-12.md` (3 questions: naming A/B/C, retire old
 generations how, keep pulse_count_v2?). Step 2 (restructure) starts after the decision.
 **User decision (2026-12-12, verbatim):** "Re: Naming for the firmware, I agree with keep the 4 different families, but

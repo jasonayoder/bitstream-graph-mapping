@@ -35,7 +35,11 @@ client = PulseCountV2Client("http://localhost:8080", f"bitstream-mapping-claude-
 atexit.register(client.stop)
 
 print("Reserving", SERIAL, "as pulsecount_v2 ...")
-got = client.reserveSpecific([SERIAL])  # list of serials, or False when the board could not be reserved
+for _ in range(20):  # the board may still be re-flashing after a previous reservation: retry for up to ~60 s
+    got = client.reserveSpecific([SERIAL])  # list of serials, or False when the board could not be reserved
+    if got:
+        break
+    time.sleep(3)
 print("Reserved:", got)
 got_list = got is True or (not isinstance(got, bool) and list(got) == [SERIAL])
 assert got_list and list(client.getSerials()) == [SERIAL], "did not get exactly our board"

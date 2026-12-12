@@ -356,7 +356,12 @@ class VarmaxMeasurer(Measurer):
         from bgm.backends import get_backend
 
         self.be = get_backend(
-            "tone", mode=self.mode, serials=[self.serial], clocked=self.cfg.clocked, health_check=False, workers=1
+            "timed-analog-measurement",
+            mode=self.mode,
+            serials=[self.serial],
+            clocked=self.cfg.clocked,
+            health_check=False,
+            workers=1,
         )
         self.stim = self.task.stimulus("train", 1)
 
@@ -365,8 +370,8 @@ class VarmaxMeasurer(Measurer):
 
 
 class ToneMeasurer(Measurer):
-    """Analog tone task (tone backend): the same held-out sequence every time; signed level difference A - B,
-    Thompson fitness, noise-aware fitness, overall duty and edge rate."""
+    """Analog tone task (timed-analog-measurement backend): the same held-out sequence every time; signed level
+    difference A - B, Thompson fitness, noise-aware fitness, overall duty and edge rate."""
 
     metrics, primary = ("diff", "thompson_raw", "noise_aware", "duty", "edges_per_ms"), ("diff", "edges_per_ms")
 
@@ -374,7 +379,12 @@ class ToneMeasurer(Measurer):
         from bgm.backends import get_backend
 
         self.be = get_backend(
-            "tone", mode=self.mode, serials=[self.serial], clocked=self.cfg.clocked, health_check=False, workers=1
+            "timed-analog-measurement",
+            mode=self.mode,
+            serials=[self.serial],
+            clocked=self.cfg.clocked,
+            health_check=False,
+            workers=1,
         )
         self.stim = self.task.stimulus("heldout", self.cfg.seed)
 
@@ -396,8 +406,8 @@ class ToneMeasurer(Measurer):
 
 
 class StreamMeasurer(Measurer):
-    """Digital tasks (stream backend): task score on the fixed training stream, fraction of output bits that differ
-    from the original circuit's first recorded output (`mismatch`), duty and toggle rate."""
+    """Digital tasks (clocked-digital-stream backend): task score on the fixed training stream, fraction of output bits
+    that differ from the original circuit's first recorded output (`mismatch`), duty and toggle rate."""
 
     metrics, primary = ("score", "mismatch", "duty", "toggle"), ("score", "mismatch")
 
@@ -409,7 +419,7 @@ class StreamMeasurer(Measurer):
 
         hz = {k: v for k, v in self.cfg.backend.params.items() if k == "hz"}
         self.be = get_backend(
-            "stream",
+            "clocked-digital-stream",
             mode=self.mode,
             serials=[self.serial],
             clocked=self.cfg.clocked,

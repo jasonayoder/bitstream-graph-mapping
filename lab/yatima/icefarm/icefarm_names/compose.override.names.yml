@@ -1,0 +1,12 @@
+# Worker with the renamed states (timed-analog-measurement, clocked-digital-stream, edge-counter-10ch) and their
+# firmware (bgm 2026-12-12, WORKLOG item 2) + raw-line log. Rollback: ../icefarm_txsafe/compose.override.txsafe.yml
+services:
+  worker:
+    image: bmc/icefarm:bgm-names-1
+    volumes:
+      - /home/yoder1/Desktop/bitstream-mapping-claude/runs/icefarm_rawlog:/rawlog
+    environment:
+      ICEFARM_TIMED_ANALOG_MEASUREMENT: src/icefarm/worker/firmware/timed-analog-measurement/timed-analog-measurement.uf2
+      ICEFARM_CLOCKED_DIGITAL_STREAM: src/icefarm/worker/firmware/clocked-digital-stream/clocked-digital-stream.uf2
+      ICEFARM_EDGE_COUNTER_10CH: src/icefarm/worker/firmware/edge-counter-10ch/edge-counter-10ch.uf2
+      ICEFARM_RAWLOG_DIR: /rawlog

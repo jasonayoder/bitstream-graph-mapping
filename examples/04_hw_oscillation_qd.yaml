@@ -22,7 +22,7 @@ algorithm:
     cxpb: 0.3
     threshold_min: 0.0           # dead circuits (objective -1) never enter the archive
 
-backend: {name: tone, params: {workers: 2}}
+backend: {name: timed-analog-measurement, params: {workers: 2}}
 descriptors: [log_freq, cone_size]
 budget: {evaluations: 256}
 validate_every: 0                # one held-out check at the end only

@@ -18,7 +18,7 @@ task:
     lead_us: 100000              # after 100 ms of settling
 
 algorithm: {name: microbial, params: {pop: 32, radius: 2, infection: 0.5, flips: 2.0}}
-backend: {name: tone, params: {workers: 2}}   # hardware-timed edge counter (tone firmware)
+backend: {name: timed-analog-measurement, params: {workers: 2}}   # hardware-timed edge counter (timed-analog-measurement firmware)
 budget: {evaluations: 600, wall_hours: 0.75, stop_when_solved: true}
 validate_every: 5
 clocked: false                   # no FPGA clock: the circuit runs free

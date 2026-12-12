@@ -60,7 +60,9 @@ def main():
         raise TimeoutError
 
     signal.signal(signal.SIGALRM, _alarm)
-    be = get_backend("tone", mode=m, serials=[a.serial], clocked=False, health_check=False, workers=1)
+    be = get_backend(
+        "timed-analog-measurement", mode=m, serials=[a.serial], clocked=False, health_check=False, workers=1
+    )
     try:
         for k in range(0, len(todo), a.chunk):
             ranks = todo[k : k + a.chunk]
@@ -99,7 +101,8 @@ def main():
     tr = np.array([o["objective_train"] for o in alive]); va = np.array([o["consistency"] for o in alive])
     print(f"validated {len(out)} elites: alive {len(alive)}, moved cell {sum(o['moved'] for o in out)}, "
           f"median consistency train {np.median(tr):.3f} -> held-out {np.median(va):.3f} (mean change {np.mean(va - tr):+.3f})")
-    hc = subprocess.run([os.path.join(ROOT, "tools", "hardware_checks", "health_check_serial.sh"), a.serial], capture_output=True, text=True)
+    hc_script = os.path.join(ROOT, "tools", "hardware_checks", "health_check_serial.sh")
+    hc = subprocess.run([hc_script, a.serial], capture_output=True, text=True)
     print("health after:", "1/1 evaluations passed" in hc.stdout)
 
 

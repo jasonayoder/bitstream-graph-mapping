@@ -9,6 +9,8 @@ from typing import Any, Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+TAM, CDS = "timed-analog-measurement", "clocked-digital-stream"  # the two hardware backends (renamed 2026-12-12)
+
 
 class _Strict(BaseModel):
     model_config = ConfigDict(extra="forbid")
@@ -85,6 +87,9 @@ class RunConfig(_Strict):
 
     @model_validator(mode="after")
     def _combinations(self):
+        from bgm.backends import canonical_backend
+
+        self.backend.name = canonical_backend(self.backend.name)  # former names ("tone", "stream") still load
         from bgm.algorithms import ALGORITHMS
         from bgm.backends import BACKENDS
         from bgm.descriptors import DESCRIPTORS, get_descriptors
@@ -122,26 +127,28 @@ class RunConfig(_Strict):
         if (
             _T[self.task.name].kind != "freq"
             and (_T[self.task.name].kind == "varmax") != (self.backend.name == "varmax")
-            and not (_T[self.task.name].kind == "varmax" and self.backend.name == "tone")
+            and not (_T[self.task.name].kind == "varmax" and self.backend.name == TAM)
         ):
-            raise ValueError("the varmax task runs on the tone (tone2 firmware) or varmax backend only")
+            raise ValueError("the varmax task runs on the timed-analog-measurement or varmax backend only")
         if _T[self.task.name].kind == "varmax" and any(
             set(d.needs) & {"outs", "trace"} for d in get_descriptors(self.descriptors)
         ):
             raise ValueError("varmax has no output stream: use genome-based descriptors only")
-        if _T[self.task.name].kind == "analog" and self.backend.name == "stream":
-            raise ValueError("analog tasks need the tone backend (or sim)")
-        if _T[self.task.name].kind == "varmax" and self.clocked and self.backend.name == "tone":
+        if _T[self.task.name].kind == "analog" and self.backend.name == CDS:
+            raise ValueError("analog tasks need the timed-analog-measurement backend (or sim)")
+        if _T[self.task.name].kind == "varmax" and self.clocked and self.backend.name == TAM:
             import warnings
 
             warnings.warn("varmax with clocked: true is for testing only", stacklevel=2)
         if _T[self.task.name].kind == "freq":
-            if self.backend.name != "tone":
-                raise ValueError("the pulsecount task runs on the tone backend only (hardware-timed edge counter)")
+            if self.backend.name != TAM:
+                raise ValueError(
+                    "the pulsecount task runs on the timed-analog-measurement backend only (hardware-timed counter)"
+                )
             if any(set(d.needs) & {"outs", "trace"} for d in get_descriptors(self.descriptors)):
                 raise ValueError("pulsecount has no output stream: use genome-based descriptors only")
-        if _T[self.task.name].kind == "digital" and self.backend.name == "tone":
-            raise ValueError("digital tasks need the stream backend (or sim)")
+        if _T[self.task.name].kind == "digital" and self.backend.name == TAM:
+            raise ValueError("digital tasks need the clocked-digital-stream backend (or sim)")
         if self.schedule == "async" and not alg.uses_measures:
             raise ValueError("async scheduling is for QD algorithms only (decision 14)")
         if self.backend.name != "sim" and not self.boards.serials:

@@ -50,7 +50,7 @@ def _components():
 
 
 QD_SHARED = "Quality-diversity algorithms (`map_elites`, `cma_mae`, `novelty`, `dns`)"
-HW_SHARED = "`stream`, `tone`, `varmax` (hardware, through iCEFARM)"
+HW_SHARED = "`clocked-digital-stream`, `timed-analog-measurement`, `varmax` (hardware, through iCEFARM)"
 
 
 @pytest.mark.parametrize("kind,name,cls", list(_components()), ids=lambda x: x if isinstance(x, str) else "")

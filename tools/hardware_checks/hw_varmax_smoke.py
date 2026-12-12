@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""VarMax smoke test (tone2 firmware, `tone` state): input-free, clockless designs on an analog-wired board; each
+"""VarMax smoke test (`timed-analog-measurement` state): input-free, clockless designs on an analog-wired board; each
 evaluated twice. Prints variance (mean |delta| of ADC1 at 10 kS/s and raw 250 kS/s, counts) and ADC1 mean.
     python tools/hardware_checks/hw_varmax_smoke.py <serial>"""
 
@@ -24,7 +24,7 @@ def main():
                ("ring oscillator (own inverter) at output", m.encode_nodes(osc, far))]
     rnd = random.Random(5)
     designs += [(f"random {i}", m.random_genome(rnd)) for i in range(5)]
-    be = get_backend("tone", mode=m, serials=[serial], clocked=False, health_check=False, workers=1)
+    be = get_backend("timed-analog-measurement", mode=m, serials=[serial], clocked=False, health_check=False, workers=1)
     try:
         for rep in range(2):
             evs = be.evaluate([g for _, g in designs], t.stimulus("train", 1))

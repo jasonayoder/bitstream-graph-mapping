@@ -35,6 +35,7 @@ quoted in entries before 2026-12-11 refer to the old layout (research code at th
 | 27 | firmware hang during long measurements: evidence, reproduction (it follows two specific circuits), next tests |
 | 28 | firmware hang explained: result-line length L ≡ 116 mod 128 loses the last 64 bytes (ready line); fix candidate |
 | 29 | the USB output fix in all bgm firmwares (tone4, stream3, pulse_count_v2 s3f): verified, deployed; upstream reports |
+| 30 | firmware and worker states renamed after what they do: timed-analog-measurement, clocked-digital-stream, edge-counter-10ch |
 
 The planning checklist used until 2026-12-11 is archived as [TODO_ARCHIVE_2026-12-11](history/TODO_ARCHIVE_2026-12-11.md).
 

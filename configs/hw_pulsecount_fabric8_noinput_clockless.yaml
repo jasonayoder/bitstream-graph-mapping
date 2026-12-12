@@ -1,5 +1,5 @@
 # HARDWARE: evolve a circuit that oscillates at a target frequency ("pulse count"): input-free and clockless; the
-# RP2350 counts rising edges on the output pin in hardware-timed windows (tone firmware). The fitness rewards the
+# RP2350 counts rising edges on the output pin in hardware-timed windows (timed-analog-measurement firmware). The fitness rewards the
 # WORST window, so the frequency must also be stable. Ask before using boards. Options: configs/README.md.
 #   bgm run configs/hw_pulsecount_fabric8_noinput_clockless.yaml --set 'boards.serials=["I"]' \
 #       --set task.params.target_hz=1000000 --set 'seed_genomes=["runs/<run dir>"]' --set seed_mutants=31
@@ -17,7 +17,7 @@ task:
     window_us: 200000            # ... of 200 ms each
 
 algorithm: {name: microbial, params: {pop: 32, radius: 2, infection: 0.5, flips: 2.0}}
-backend: {name: tone, params: {workers: 2}}   # hardware-timed edge counter in the `tone` firmware
+backend: {name: timed-analog-measurement, params: {workers: 2}}   # hardware-timed edge counter in the timed-analog-measurement firmware
 
 budget:
   generations: null              # no generation limit ...

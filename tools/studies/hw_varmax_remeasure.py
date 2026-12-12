@@ -19,7 +19,7 @@ def main():
     m = get_mode(cfg.mode.name, **cfg.mode.params)
     t = get_task(cfg.task.name, **cfg.task.params)
     g = hex_genome(json.load(open(f"{run}/best.json"))["genome"])
-    be = get_backend("tone", mode=m, serials=[serial], clocked=False, health_check=False, workers=1)
+    be = get_backend("timed-analog-measurement", mode=m, serials=[serial], clocked=False, health_check=False, workers=1)
     out = []
     try:
         for i in range(n):

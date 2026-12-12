@@ -25,7 +25,7 @@ def main():
     gs = [hex_genome(e["genome"]) for e in pick]
     res = {}
     for serial, reps in (("0DD72323B12CBB01", 3), ("34F650D6EEA51406", 1)):
-        be = get_backend("stream", mode=m, serials=[serial], health_check=False, workers=2)
+        be = get_backend("clocked-digital-stream", mode=m, serials=[serial], health_check=False, workers=2)
         try:
             for r in range(reps):
                 evs = be.evaluate(gs, st)

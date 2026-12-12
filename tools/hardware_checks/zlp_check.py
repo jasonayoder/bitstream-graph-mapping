@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Exact-result-line-length check of a firmware's USB output (journal 28: the missing zero-length packet).
 
-  python tools/hardware_checks/zlp_check.py tone   <board> --out runs/zlp_x [--rounds 5] [--lengths 628,756,884]
-  python tools/hardware_checks/zlp_check.py stream <board> --out runs/zlp_x [--rounds 5] [--lengths 628,756,884]
+  python tools/hardware_checks/zlp_check.py timed-analog-measurement <board> --out runs/zlp_x [--rounds 5]
+  python tools/hardware_checks/zlp_check.py clocked-digital-stream <board> --out runs/zlp_x [--rounds 5]
+      (both also take [--lengths 628,756,884] [--controls 692,757])
   python tools/hardware_checks/zlp_check.py report runs/zlp_x
 
 Constant 0 only (one bitstream per call). Each evaluation's stimulus is chosen so the firmware's result line has an
@@ -42,6 +43,8 @@ from hang_repro import (  # noqa: E402
 )
 
 QD_RUN = os.path.join(ROOT, "runs", "2026-12-10_qd-osc-boardI")
+# the word each firmware puts in its result line ("pulses: N tone: ok ..." / "pulses: N stream: ok ...")
+LINE_KIND = {"timed-analog-measurement": "tone", "clocked-digital-stream": "stream"}
 
 
 def last_result_len(serial, kind):
@@ -58,7 +61,7 @@ def last_result_len(serial, kind):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("state", choices=["tone", "stream", "report"])
+    ap.add_argument("state", choices=["timed-analog-measurement", "clocked-digital-stream", "report"])
     ap.add_argument("board", nargs="?")
     ap.add_argument("--out")
     ap.add_argument("--rounds", type=int, default=5)
@@ -78,7 +81,7 @@ def main():
 
     os.makedirs(a.out, exist_ok=True)
     serial = resolve_serial(a.board)
-    if a.state == "tone":
+    if a.state == "timed-analog-measurement":
         cfg = load_config(os.path.join(QD_RUN, "config.yaml"))  # the mode the tone length model was checked with
         m = get_mode(cfg.mode.name, **cfg.mode.params)
     else:
@@ -115,7 +118,7 @@ def main():
 
     def send(target):
         nonlocal prefix4
-        if a.state == "tone":
+        if a.state == "timed-analog-measurement":
             st = SegStimulus(segs_for_length(target))
             return be.evaluate([g0], st), st.header(False)
         if prefix4 is None:
@@ -127,7 +130,7 @@ def main():
         return be._send([path0], header), header
 
     hangs = 0
-    i = -1 if a.state == "stream" else 0  # stream: one calibration evaluation first (i = -1)
+    i = -1 if a.state == "clocked-digital-stream" else 0  # stream: one calibration evaluation first (i = -1)
     try:
         while i < len(plan):
             target = plan[i] if i >= 0 else 0  # i = -1: calibration / warm-up evaluation
@@ -155,8 +158,8 @@ def main():
                 be = backend()
                 i += 1
                 continue
-            got = last_result_len(serial, a.state)
-            if a.state == "stream" and prefix4 is None and got:
+            got = last_result_len(serial, LINE_KIND[a.state])
+            if a.state == "clocked-digital-stream" and prefix4 is None and got:
                 prefix4 = got - math.ceil(2000 / 4)
             log({"event": "eval", "i": i, "names": [f"const0@L{target}" if i >= 0 else "const0@calibration"],
                  "status": "ok", "seconds": round(time.time() - t0, 1), "target": target, "actual_len": got,
@@ -181,7 +184,7 @@ def report(out):
     miss = [e for e in okl if e.get("actual_len") != e["target"]]
     print(f"evaluations ok: {len(okl)}, of which length != target: {len(miss)}; hangs:",
           sum(1 for e in ev if e.get("status") == "HANG"))  # fmt: skip
-    if s.get("cmd") == "tone":
+    if s.get("cmd") in ("tone", "timed-analog-measurement"):  # event logs before 2026-12-12 say "tone"
         report_by_length(ev)
     else:
         _stream_by_length(ev, s["serial"])

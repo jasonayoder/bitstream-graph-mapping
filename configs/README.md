@@ -172,8 +172,8 @@ logic and register bits. Used for the analog tone task.
 
 ## task
 The task supplies the stimulus (training stimuli change every generation; a fixed **held-out** stimulus decides
-"solved") and turns the measured output into a fitness between 0 and 1. *Digital* tasks need the `stream` backend
-(or `sim`), *analog* and frequency tasks the `tone` backend.
+"solved") and turns the measured output into a fitness between 0 and 1. *Digital* tasks need the `clocked-digital-stream` backend
+(or `sim`), *analog* and frequency tasks the `timed-analog-measurement` backend.
 
 Shared by the digital tasks: `train_episodes` (episodes per generation), `heldout_episodes` (episodes of the held-out
 test), `cycles` (clock cycles per episode); fitness = balanced accuracy of the output over the scored cycles.
@@ -203,7 +203,7 @@ equals `target`. Params: `target` (8), `cycles` (96 per presentation), `warmup` 
 each presentation), `heldout_per_period` (16 held-out presentations per period).
 
 #### `tone-analog`
-Thompson's analog tone discriminator on hardware (`tone` backend): the board plays tone A (`fa` Hz) and tone B (`fb`
+Thompson's analog tone discriminator on hardware (`timed-analog-measurement` backend): the board plays tone A (`fa` Hz) and tone B (`fb`
 Hz) into the circuit in segments and measures how long the output is high in each; the circuit should be high for
 one tone and low for the other.
 
@@ -323,11 +323,14 @@ simulated (bit-for-bit equal to the boards for settling circuits, checked on har
 | `tone_hz` | Hz (100000) | For the analog tone task: the simulated clock at which the tone is sampled (a digital approximation; clockless circuits cannot be predicted). |
 | `clocked` | from the top level | (set by the runner) |
 
-#### `stream`, `tone`, `varmax` (hardware, through iCEFARM)
-`stream` = digital tasks (stepped clock, one input bit per cycle, the output sampled after each cycle; firmware state
-`stream`). `tone` = analog tone, pulse-count, oscillation and variance tasks (tones, hardware-timed counters, ADC;
-firmware state `tone`). `varmax` = iCEFARM's own `variance` state, kept only for comparison (it once hung a board —
-prefer `tone` with task `varmax`). Every bitstream is checked before it is sent: the client-side verifier
+#### `clocked-digital-stream`, `timed-analog-measurement`, `varmax` (hardware, through iCEFARM)
+`clocked-digital-stream` = digital tasks (stepped clock, one input bit per cycle, the output sampled after each cycle;
+iCEFARM state and firmware of the same name — see `firmware/clocked-digital-stream/`). `timed-analog-measurement` =
+analog tone, pulse-count, oscillation and variance tasks (tones, hardware-timed counters, ADC; state and firmware of the
+same name — `firmware/timed-analog-measurement/`). `varmax` = iCEFARM's own `variance` state, kept only for comparison
+(it once hung a board — prefer `timed-analog-measurement` with task `varmax`). **Former names:** `stream` and `tone`
+(before 2026-12-12) are still accepted and translated on load, so old configs and run directories keep working; with
+a worker image from before the rename, set `BGM_OLD_STATE_NAMES=1`. Every bitstream is checked before it is sent: the client-side verifier
 (safety rule S4) refuses any design that would drive the pins the RP2350 drives (FPGA pins 26 and 35), and the
 firmware checks again (S3) — see [operations](../docs/guide/operations.md).
 
@@ -344,14 +347,14 @@ Shared params:
 | `client_factory` | (tests only) | Replaces the iCEFARM client with a fake in unit tests. |
 | `serials`, `clocked` | from `boards.serials` and the top level | (set by the runner) |
 
-`stream` only:
+`clocked-digital-stream` only:
 
 | Param | Type (default) | What it does |
 |---|---|---|
 | `hz` | 125000 / 250000 / 500000 / 1000000 (1000000) | Rate of the stepped FPGA clock (input bits per second). |
 | `outs` | list of FPGA pins or null (null: pin 27 only) | Sample several output pins (27, 18, 19, 20, 21, 23, 25, 9, 11); the bitstream check then allows exactly these outputs. |
 
-`tone` only:
+`timed-analog-measurement` only:
 
 | Param | Type (default) | What it does |
 |---|---|---|
@@ -381,8 +384,9 @@ archive axis). Some need data only the simulator has ("needs").
 
 ## Allowed combinations
 The checker refuses, before anything runs:
-- digital tasks on the `tone` backend, and analog/frequency/variance tasks on `stream` (each firmware measures
-  different things); `pulsecount`/`oscillation` only on `tone`; `varmax` only on `tone` or `varmax`;
+- digital tasks on the `timed-analog-measurement` backend, and analog/frequency/variance tasks on
+  `clocked-digital-stream` (each firmware measures different things); `pulsecount`/`oscillation` only on
+  `timed-analog-measurement`; `varmax` only on `timed-analog-measurement` or `varmax`;
 - descriptors that need an output stream with analog, frequency or variance tasks (they have none), and descriptors
   that need node traces on hardware;
 - `pulse-counter` with `scoring: joint` on hardware (needs node traces);

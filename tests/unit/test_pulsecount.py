@@ -91,7 +91,7 @@ BASE = {
     },
     "task": {"name": "pulsecount", "params": {"target_hz": 1e6}},
     "algorithm": {"name": "microbial", "params": {"pop": 8, "radius": 2, "infection": 0.5, "flips": 2.0}},
-    "backend": {"name": "tone", "params": {}},
+    "backend": {"name": "timed-analog-measurement", "params": {}},
     "budget": {"generations": 2},
     "clocked": False,
     "boards": {"serials": ["0000000000000000"]},
@@ -106,11 +106,11 @@ def write(tmp_path, cfg, name="c.yaml"):
 
 def test_config_rules(tmp_path):
     load_config(write(tmp_path, BASE))
-    bad = {**BASE, "backend": {"name": "stream", "params": {}}}
-    with pytest.raises(Exception, match="tone backend"):
+    bad = {**BASE, "backend": {"name": "clocked-digital-stream", "params": {}}}
+    with pytest.raises(Exception, match="timed-analog-measurement backend"):
         load_config(write(tmp_path, bad, "b.yaml"))
     bad = {**BASE, "backend": {"name": "sim", "params": {}}}
-    with pytest.raises(Exception, match="tone backend"):
+    with pytest.raises(Exception, match="timed-analog-measurement backend"):
         load_config(write(tmp_path, bad, "b2.yaml"))
 
 

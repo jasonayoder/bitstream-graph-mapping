@@ -2,9 +2,10 @@
 
 H8  full-fabric twoin (22 x 30, RAM-column span crossings, both directions): flood genomes (every node copies the
     neighbour towards the input; registered = exact delay = BFS distance) and constants equal the model bit for bit
-H9  thompson mode on the stream state: wire / constants / random genomes equal the model (converged ones)
+H9  thompson mode on the clocked-digital-stream state: wire / constants / random genomes equal the model (converged
+    ones)
 H10 pin gene: all 63 output routes (flood genome, output = x(t)) drive pin 27
-H11 tone-analog task through the runner on hardware (2 generations, thompson mode, tone backend)
+H11 tone-analog task through the runner on hardware (2 generations, thompson mode, timed-analog-measurement backend)
 H12 pool of two boards: the same genomes give identical outputs on both
 H13 checkpoint/resume of a hardware run
 H14 MAP-Elites on hardware (3 iterations)
@@ -40,7 +41,7 @@ def health(s=None):
 def board(mode, genomes, stim, serials=None):
     from bgm.backends import get_backend
 
-    be = get_backend("stream", mode=mode, serials=serials or [SERIAL], health_check=False, workers=2)
+    be = get_backend("clocked-digital-stream", mode=mode, serials=serials or [SERIAL], health_check=False, workers=2)
     try:
         return be.evaluate(genomes, stim)
     finally:
@@ -162,7 +163,7 @@ def test_h11_tone_analog_runner(tmp_path):
         "mode": {"name": "thompson"},
         "task": {"name": "tone-analog", "params": {"blocks": 1}},
         "algorithm": {"name": "thompson_ga", "params": {"pop": 6}},
-        "backend": {"name": "tone", "params": {"workers": 2}},
+        "backend": {"name": "timed-analog-measurement", "params": {"workers": 2}},
         "boards": {"serials": [SERIAL]},
         "budget": {"generations": 2},
         "validate_every": 0,
@@ -197,7 +198,7 @@ def test_h13_resume_on_hardware(tmp_path):
         "mode": {"name": "twoin", "params": {"preset": "fabric8"}},
         "task": {"name": "delay-line", "params": {"d": 2, "train_episodes": 2, "cycles": 64}},
         "algorithm": {"name": "thompson_ga", "params": {"pop": 6}},
-        "backend": {"name": "stream", "params": {"workers": 2}},
+        "backend": {"name": "clocked-digital-stream", "params": {"workers": 2}},
         "boards": {"serials": [SERIAL]},
         "budget": {"generations": 1},
         "validate_every": 0,
@@ -225,7 +226,7 @@ def test_h14_map_elites_on_hardware(tmp_path):
         "algorithm": {"name": "map_elites", "params": {"dims": [4, 4], "batch_size": 8}},
         "descriptors": ["registered_fraction", "toggle_rate"],
         "seed_references": True,
-        "backend": {"name": "stream", "params": {"workers": 2}},
+        "backend": {"name": "clocked-digital-stream", "params": {"workers": 2}},
         "boards": {"serials": [SERIAL]},
         "budget": {"generations": 3},
         "validate_every": 0,

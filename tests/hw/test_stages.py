@@ -47,7 +47,7 @@ def stream_equal_model(mode_name, n_random=8, **opts):
     rnd = random.Random(5)
     ref = reference(t, m)
     gs = [ref, m.constant_genome(0), m.constant_genome(1)] + [m.random_genome(rnd) for _ in range(n_random)]
-    be = get_backend("stream", mode=m, serials=[SERIAL], health_check=False)
+    be = get_backend("clocked-digital-stream", mode=m, serials=[SERIAL], health_check=False)
     try:
         evs = be.evaluate(gs, eps)
     finally:
@@ -91,7 +91,7 @@ def test_h4_tone_thompson_controls():
     m = get_mode("thompson")
     t = get_task("tone-analog")
     stim = t.stimulus("train", 1, 0)
-    be = get_backend("tone", mode=m, serials=[SERIAL], health_check=False, clocked=True)
+    be = get_backend("timed-analog-measurement", mode=m, serials=[SERIAL], health_check=False, clocked=True)
     try:
         wire, c0, c1 = be.evaluate([m.wire_genome(), m.constant_genome(0), m.constant_genome(1)], stim)
     finally:

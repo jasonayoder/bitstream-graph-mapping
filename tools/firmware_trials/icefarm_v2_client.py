@@ -1,10 +1,12 @@
-"""Client for the pulsecount_v2 iCEFARM state (route B). Not usable until the patch is applied.
+"""Client for the edge-counter-10ch iCEFARM state (formerly pulsecount_v2; route B).
 
     client = PulseCountV2Client("http://localhost:8080", "name", logger)
     client.reserve(1)
     for r in client.evaluateBitstreams(["a.bin"], window_us=100_000):
         r.value -> {"pulses": N, "window_us": W, "ch": {"20": N, ...}}
 """
+
+import os
 from icefarm.client.lib.BatchClient import Evaluation, BatchClient
 
 
@@ -35,7 +37,9 @@ class PulseCountV2Client(BatchClient):
     def reserveSpecific(self, serials, flush_interval_seconds=10, flush_at_bitstreams_remaining=25):
         args = {"flush_interval_seconds": flush_interval_seconds,
                 "flush_at_bitstreams_remaining": flush_at_bitstreams_remaining}
-        return super().reserveSpecific(serials, "pulsecount_v2", args)
+        old = os.environ.get("BGM_OLD_STATE_NAMES") == "1"  # worker image from before the 2026-12-12 rename
+        state = "pulsecount_v2" if old else "edge-counter-10ch"
+        return super().reserveSpecific(serials, state, args)
 
     def evaluateBitstreams(self, bitstreams, window_us=None, serials=None):
         serials = set(serials or self.getSerials())

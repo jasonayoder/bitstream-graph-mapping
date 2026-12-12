@@ -23,12 +23,14 @@ Expected at the end: 4 lines for `icefarm-*` (db healthy, control up, worker up;
 | `icefarm-worker-1` | **`bmc/icefarm:v2-tone5-stream2-tone2`** (applied 2026-12-05) | worker, **:8081**; owns `/dev/ttyACM0-7` (privileged, `/dev` + `/run/udev` mounted) | host |
 
 - Compose project **`icefarm`**, base file `~/Desktop/claude-swarm-icefarm/iCEFARM/docker/compose.yml`, plus the
-  **applied override** `patches/icefarm_tone2/compose.override.tone2.yml` (it sets the worker image and the
-  firmware paths of the `pulsecount_v2`, `tone` and `stream` states; `stream` = stream2 firmware). Rollback:
-  `patches/icefarm_pulsecount_v2/compose.override.stream.yml` (stream1).
+  **applied override** (currently `lab/yatima/icefarm/icefarm_names/compose.override.names.yml`; it sets the worker
+  image and the firmware paths of the `timed-analog-measurement`, `clocked-digital-stream` and `edge-counter-10ch`
+  states). Image history and rollbacks: `lab/yatima/icefarm/README.md`.
 - Unrelated containers on this machine (not iCEFARM; leave alone): `minikube`, `ctlptl-registry`.
-- Worker states used by this project: `pulsecount` (health check), `pulsecount_v2`, `tone` (analog tone task),
-  `stream` (digital tasks; stream2: `outs=` multi-output; it also prints `temp_c`, which is contaminated by FPGA activity and not recorded: operations.md). Images and rollbacks:
+- Worker states used by this project: `pulsecount` (health check, iCEFARM's firmware), `timed-analog-measurement`
+  (analog tone, frequency and variance tasks; formerly `tone`), `clocked-digital-stream` (digital tasks, `outs=`
+  multi-output; formerly `stream`), `edge-counter-10ch` (formerly `pulsecount_v2`). The firmwares print die
+  temperatures, which are contaminated by FPGA activity and never recorded (operations.md). Images and rollbacks:
   `patches/icefarm_pulsecount_v2/APPLY.md`, `patches/icefarm_stream2/APPLY.md`.
 
 ## Step by step (what the script does)
@@ -55,7 +57,7 @@ tools/icefarm_up.sh --compose --go     # compose up -d --no-build --pull never
 ```
 - **Never** run `docker compose up` without `-p icefarm` (it once started a second worker that re-flashed all
   boards) or without the override file (the worker would be recreated from the upstream image without the
-  `tone`/`stream` states). Never `--build` or `--pull`.
+  bgm states). Never `--build` or `--pull`.
 - The database is re-created empty if its volume is gone; flyway migrates it and the worker re-registers the
   boards (no project data lives in the iCEFARM database; reservations are short-lived).
 - The images are local only (`docker images bmc/icefarm`): `v2-tone5-stream2` (applied), `v2-tone5-stream1`

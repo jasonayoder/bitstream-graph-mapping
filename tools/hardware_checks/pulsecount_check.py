@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Hardware check of the pulsecount task path (tone backend, tone3 firmware): known frequencies, window lengths, dead
-circuits, repeatability. No AI agent; every number is printed and saved.
+"""Hardware check of the pulsecount task path (timed-analog-measurement backend and firmware): known frequencies,
+window lengths, dead circuits, repeatability. No AI agent; every number is printed and saved.
   python tools/hardware_checks/pulsecount_check.py <serial> --out runs/pulsecount_check [--genomes run1,run2]
 A  known square waves (clocked synchronous counters, f = 48 MHz / div / 2^(k+1)) through the REAL task path
    (stimulus header, segments, window_freqs): relative error and window spread per frequency.
@@ -20,7 +20,8 @@ sys.path.insert(0, os.path.join(ROOT, "tools", "studies"))
 
 
 def health(serial):
-    r = subprocess.run([os.path.join(ROOT, "tools", "hardware_checks", "health_check_serial.sh"), serial], capture_output=True, text=True)
+    hc = os.path.join(ROOT, "tools", "hardware_checks", "health_check_serial.sh")
+    r = subprocess.run([hc, serial], capture_output=True, text=True)
     return "1/1 evaluations passed" in r.stdout
 
 
@@ -44,7 +45,9 @@ def main():
     assert health(a.serial), "health before"
     m = get_mode("twoin", preset="fabric8", inputs="news_own_zero", output="pin_gene", no_input=True)
     rows = {"A": [], "B": [], "C": [], "D": []}
-    be = get_backend("tone", mode=m, serials=[a.serial], clocked=True, health_check=False, workers=1)
+    be = get_backend(
+        "timed-analog-measurement", mode=m, serials=[a.serial], clocked=True, health_check=False, workers=1
+    )
     try:
         # ---- A known frequencies
         print("A known frequencies (clocked counters)", flush=True)
@@ -94,7 +97,9 @@ def main():
     # ---- D evolved genomes (clockless, the circuits' own layout)
     if a.genomes:
         print("D evolved circuits (clockless)", flush=True)
-        be = get_backend("tone", mode=m, serials=[a.serial], clocked=False, health_check=False, workers=1)
+        be = get_backend(
+            "timed-analog-measurement", mode=m, serials=[a.serial], clocked=False, health_check=False, workers=1
+        )
         try:
             for run in a.genomes.split(","):
                 g = hex_genome(json.load(open(os.path.join(run, "best.json")))["genome"])

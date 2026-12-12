@@ -1,5 +1,5 @@
 """H7 (marker hw): every model-verified reference circuit, and the evolved seq-detect 1101 genome, on a board via the
-stream backend. Each must equal the Step() model bit for bit on the held-out stream and score the same.
+clocked-digital-stream backend. Each must equal the Step() model bit for bit on the held-out stream and score the same.
 
     BGM_HW_SERIAL=<serial> .venv312/bin/python -m pytest -m hw tests/hw/test_references_hw.py -x
 """
@@ -43,7 +43,7 @@ def health():
 def run_on_board(mode, genomes, stim):
     from bgm.backends import get_backend
 
-    be = get_backend("stream", mode=mode, serials=[SERIAL], health_check=False, workers=2)
+    be = get_backend("clocked-digital-stream", mode=mode, serials=[SERIAL], health_check=False, workers=2)
     try:
         return be.evaluate(genomes, stim)
     finally:

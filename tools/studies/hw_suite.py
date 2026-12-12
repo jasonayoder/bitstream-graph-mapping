@@ -38,7 +38,8 @@ def run_one(board, key, arm, hours):
     task, params = SUITE[key]
     alg, descs = ARMS[arm]
     cfg = {"name": f"hw-suite-{key}-{arm}", "seed": 20261204, "mode": MODE, "task": {"name": task, "params": params},
-           "algorithm": alg, "descriptors": descs, "backend": {"name": "stream", "params": {"workers": 2}},
+           "algorithm": alg, "descriptors": descs,
+           "backend": {"name": "clocked-digital-stream", "params": {"workers": 2}},
            "boards": {"serials": [board]}, "budget": {"wall_hours": hours, "stop_when_solved": True},
            "validate_every": 25}
     path = os.path.join(ROOT, "runs", f"hw-suite-{key}-{arm}.yaml")

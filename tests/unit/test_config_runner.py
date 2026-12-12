@@ -151,9 +151,9 @@ def test_oscillation_penalty(tmp_path):
 def test_analog_digital_backend_checks(tmp_path):
     ta = dict(BASE, mode={"name": "thompson"}, task={"name": "tone-analog"}, boards={"serials": ["0000000000000000"]})
     for bad in (
-        dict(ta, backend={"name": "stream"}),
+        dict(ta, backend={"name": "clocked-digital-stream"}),
         dict(ta, backend={"name": "sim"}, descriptors=["toggle_rate"]),
-        dict(BASE, backend={"name": "tone"}, boards={"serials": ["0000000000000000"]}),
+        dict(BASE, backend={"name": "timed-analog-measurement"}, boards={"serials": ["0000000000000000"]}),
     ):
         with pytest.raises(ValueError):
             load_config(write(tmp_path, bad))
@@ -169,7 +169,7 @@ def test_board_letters(tmp_path, monkeypatch):
     assert resolve_serial("0DD72323B12CBB01") == "0DD72323B12CBB01"  # serials pass through
     with pytest.raises(ValueError, match="unknown board"):
         resolve_serial("Z")
-    cfg = {**BASE, "backend": {"name": "stream", "params": {}}, "boards": {"serials": ["A", "I"]}}
+    cfg = {**BASE, "backend": {"name": "clocked-digital-stream", "params": {}}, "boards": {"serials": ["A", "I"]}}
     c = load_config(write(tmp_path, cfg))
     assert c.boards.serials == ["C47D0549D1C3DCA2", "28D025075881B72E"]
 
@@ -181,3 +181,18 @@ def test_repo_boards_file_resolves_all_letters():
     if not b:
         pytest.skip("no lab boards.yaml in this checkout")
     assert all(len(resolve_serial(k)) == 16 for k in b)
+
+
+def test_former_backend_names_still_load():
+    """Configs written before the 2026-12-12 rename (backend `tone` / `stream`) load under the new names, so old run
+    directories can still be resumed."""
+    from bgm.backends import BACKEND_ALIASES, BACKENDS, canonical_backend
+    from bgm.config.schema import RunConfig
+
+    assert canonical_backend("tone") == "timed-analog-measurement"
+    assert canonical_backend("stream") == "clocked-digital-stream"
+    assert all(new in BACKENDS for new in BACKEND_ALIASES.values())
+    cfg = RunConfig.model_validate(
+        {**BASE, "task": {"name": "delay-line"}, "backend": {"name": "stream"}, "boards": {"serials": ["A"]}}
+    )
+    assert cfg.backend.name == "clocked-digital-stream"

@@ -24,7 +24,7 @@ task:
 clocked: false                   # no FPGA clock: registers unused, the circuit runs free
 
 algorithm: {name: microbial, params: {pop: 32, radius: 2, infection: 0.5, flips: 2.0}}
-backend: {name: tone, params: {workers: 2}}   # the `tone` firmware also streams the ADC
+backend: {name: timed-analog-measurement, params: {workers: 2}}   # that firmware also streams the ADC
 boards: {serials: [I], strategy: pool}        # board I: the only analog-wired board
 budget: {wall_hours: 3}
 validate_every: 25

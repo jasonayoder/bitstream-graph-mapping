@@ -29,7 +29,7 @@ boards: {serials: [I], strategy: pool}    # hardware: board letters of lab/<lab>
 seed_genomes: [runs/<run dir>]      # start from evolved circuits: run dirs / best.json, or a pool {"genomes": [hex, ...]}
 seed_mutants: 31                    # + mutated copies of each seed (seed_flips: expected flipped bits, default 2)
 ```
-Hardware-only free-running tasks (tone backend, `no_input: true` layouts, `clocked: false`): `varmax` (ADC1 variance,
+Hardware-only free-running tasks (`timed-analog-measurement` backend, `no_input: true` layouts, `clocked: false`): `varmax` (ADC1 variance,
 analog board), `pulsecount` (`target_hz`: worst-window log error of the output frequency), `oscillation` (objective =
 consistency of the frequency; for QD with the descriptors `log_freq`, `log_spread`, `cone_size`; MAP-Elites
 `threshold_min: 0` keeps dead circuits out of the archive). Worked examples: [`examples/`](../../examples/README.md).
@@ -75,7 +75,7 @@ suite) resets at every episode and works in the sim backend only (step model).
 `<bits>:<hex>`, fitness, measures), `validation.jsonl`, `checkpoint.pkl`, `best.json`, `summary.json`.
 `runs/` is not in git (decision 18); copy summaries worth keeping to `results/`.
 
-Note for scripts that use the `stream`/`tone` backends directly: the verifier pool starts processes with
+Note for scripts that use the `clocked-digital-stream`/`timed-analog-measurement` backends (formerly `stream`/`tone`) directly: the verifier pool starts processes with
 `forkserver`, so put the script's work under `if __name__ == "__main__":` (the `bgm` CLI and pytest already do).
 
 ## Extending
