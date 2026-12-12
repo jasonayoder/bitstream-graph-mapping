@@ -24,6 +24,7 @@ nav:
   - Results: repo/results/README.md
   - Reference:
       - Architecture: reference/architecture.md
+      - Analog readout wiring: reference/analog-wiring.md
       - J3 wiring evidence: reference/j3-wiring-evidence.md
       - "Bitstream and tiles (journal 01)": history/01_ICE40_BITSTREAM_AND_TILES.md
       - "Graph to .asc (journal 02)": history/02_GRAPH_TO_ASC_MAPPING.md

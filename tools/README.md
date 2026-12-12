@@ -9,6 +9,7 @@ health check at the end. Lab start-up and recovery scripts are in [`lab/yatima/`
 | Tool | Hardware | What |
 |---|---|---|
 | `plot_twoin_circuit.py` | no | draw an evolved `twoin` circuit: node grid, output cone, functional core |
+| `draw_analog_wiring.py` | no | J2/J3 header map with the 7 analog channels (`docs/figures/pico2ice_analog_channels.*`); `--check` verifies the pad table against the KiCad board file |
 | `ablation.py` | yes | knockout study (`auto`: screen → group bisection → confirmation → report.md + figure); resumable |
 | `interleaved.py` | yes | drift-proof knockout replication: every round measures all conditions in random order; `analyze` gives paired effects |
 | `build_pair_knockouts.py` | no | build + verify (S3/S4) group knockouts (e.g. two nodes at once) for `interleaved.py` |

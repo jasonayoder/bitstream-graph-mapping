@@ -279,6 +279,8 @@ checks 2/2. A pin-35 negative test was deliberately NOT run on hardware: the RP2
 (clock), so a broken interlock would make that test itself a conflict; the host tests cover pin 35.
 
 ## 11. Analog readout (question raised 2026-11-27)
+> Consolidated, current version (channels, parts, procedure, diagrams): [reference/analog-wiring.md](../reference/analog-wiring.md) (2026-12-11).
+
 - The current plan measures the **digital** output (GPIO 20 read as 0/1, high time accumulated at 75 MHz
   sampling + edge count): graded in time, but blind to voltages between the logic thresholds, to runt
   pulses that never cross the RP2350 input threshold, and to glitches shorter than ~13 ns.

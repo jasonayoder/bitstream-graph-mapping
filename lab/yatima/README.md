@@ -34,7 +34,7 @@ General hardware safety rules (pins, interlock, health checks): [`docs/guide/ope
 Nine **pico2-ice** (tinyVision.ai; RP2350B + iCE40UP5K-SG48 — not RP2040 pico-ice) on Realtek RTS5411 USB hubs, each
 `2e8a:0009` "Pico" (CDC serial + "Reset" interface) while running iCEFARM firmware. Letters, serials and notes:
 [`boards.yaml`](boards.yaml). In short: **I** is the only analog-wired board (pin 27 → ADC1); **C** is ~4× slower;
-A, B, D carried the legacy runs. Wiring evidence and the J3 pinout: [docs/reference/j3-wiring-evidence.md](../../docs/reference/j3-wiring-evidence.md),
+A, B, D carried the legacy runs. Analog wiring (channels, parts, procedure, diagrams): [docs/reference/analog-wiring.md](../../docs/reference/analog-wiring.md); wiring evidence and the J3 pinout: [docs/reference/j3-wiring-evidence.md](../../docs/reference/j3-wiring-evidence.md),
 [docs/figures/pico2ice_J3_wiring.png](../../docs/figures/pico2ice_J3_wiring.png).
 - **New board:** a pico2-ice with tinyVision factory firmware (`1209:b1c0`, product "Board_in_FS_mode") is ignored by the worker — plug it in with
   BOOT (SW1) held; the worker flashes its default firmware. Add it to `boards.yaml`.
