@@ -46,9 +46,9 @@ The scheduler calls `ask()` for genomes to evaluate and `tell()` with their fitn
 so the same algorithm runs in simulation and on boards. Quality-diversity search (MAP-Elites) is in qd.py."""
 ```
 ```c
-/* tone4 firmware: runs one evaluation of an evolved circuit on the pico2-ice for the analog tone task.
+/* timed-analog-measurement: runs one evaluation of an evolved circuit on the pico2-ice for the analog tone task.
  * Receives a bitstream over USB, loads the FPGA, drives a tone into FPGA pin 26, measures pin 27 and reports the
- * result line the iCEFARM worker parses. Built by firmware/build_tone4.sh; flashed by the worker's `tone` state. */
+ * result line the iCEFARM worker parses. Built by firmware/timed-analog-measurement/build.sh; flashed by the iCEFARM worker. */
 ```
 ```yaml
 # Hardware run: evolve a frequency-generating circuit (pulse-count task) on one board, no input, no clock.

@@ -99,7 +99,7 @@ def main():
     tr = np.array([o["objective_train"] for o in alive]); va = np.array([o["consistency"] for o in alive])
     print(f"validated {len(out)} elites: alive {len(alive)}, moved cell {sum(o['moved'] for o in out)}, "
           f"median consistency train {np.median(tr):.3f} -> held-out {np.median(va):.3f} (mean change {np.mean(va - tr):+.3f})")
-    hc = subprocess.run([os.path.join(ROOT, "firmware", "health_check_serial.sh"), a.serial], capture_output=True, text=True)
+    hc = subprocess.run([os.path.join(ROOT, "tools", "hardware_checks", "health_check_serial.sh"), a.serial], capture_output=True, text=True)
     print("health after:", "1/1 evaluations passed" in hc.stdout)
 
 

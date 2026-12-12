@@ -127,7 +127,7 @@ Count along a column from the end **away** from USB-C (hole 1 = pins 1/2):
    J3-19 ↔ J3-17, J3-18, J3-20, J3-21; J3-37 ↔ J3-35, J3-36, J3-38, J3-39 (and the same for every other channel's
    neighbours); J3-31 ↔ USB-C shell **connected** (confirms GND and the numbering). Expect ~0 Ω J3-9 ↔ J3-19 (raw) and
    ~10 kΩ J3-9 ↔ J3-37 (RC).
-4. Plug it back in; wait for `available` in iCEFARM; health check (`firmware/health_check_serial.sh <letter>` →
+4. Plug it back in; wait for `available` in iCEFARM; health check (`tools/hardware_checks/health_check_serial.sh <letter>` →
    `1/1 evaluations passed`).
 5. Analog sanity checks with the `tone` firmware (it streams ADC1 and ADC3 and reports both per segment in 0.1 mV):
 

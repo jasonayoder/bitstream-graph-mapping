@@ -45,7 +45,7 @@ Expected at the end: 4 lines for `icefarm-*` (db healthy, control up, worker up;
 4. **Ready:** `docker logs --since <start time> icefarm-worker-1 2>&1 | grep -c "state is now ReadyState"` → 8, and
    `docker exec icefarm-db-1 psql -U postgres -p 5433 -At -c "select id, device_status from device order by id;"`
    → 8 × `available` (the database lags a few seconds behind the log).
-5. **Health check** each board: `firmware/health_check_serial.sh <serial>` → `1/1 evaluations passed`
+5. **Health check** each board: `tools/hardware_checks/health_check_serial.sh <serial>` → `1/1 evaluations passed`
    (serials in the [index](../index.md#boards)).
 
 ## If the containers are gone (e.g. `docker system prune`, re-install)

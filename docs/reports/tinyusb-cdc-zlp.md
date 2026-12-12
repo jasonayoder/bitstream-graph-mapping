@@ -59,7 +59,7 @@ request for L = 756; expect L + 76 bytes; observe L + 12. Our hardware reproduct
 Never let a burst end on a full packet: write every line as its own burst (wait until the TX FIFO is empty and the IN
 endpoint idle) and pad lines whose length is a multiple of 64 by one byte. 0 hangs in 61 critical bursts (two
 firmwares) and in 600 mixed evaluations; unfixed, every critical burst hung (12/12). Code: bgm
-`firmware/tone4_fw/main.cpp` (`TX_SAFE`), `firmware/stream3_fw/main.cpp` (`cdc_line`).
+`firmware/timed-analog-measurement/main.cpp` (`TX_SAFE`), `firmware/clocked-digital-stream/main.cpp` (`cdc_line`).
 
 ## What would help us
 - Confirmation whether a full-packet transfer followed by an empty FIFO is expected to produce a ZLP on the RP2040/RP2350

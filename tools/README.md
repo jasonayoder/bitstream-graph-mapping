@@ -22,13 +22,14 @@ scripts are in [`firmware/`](../firmware/README.md).
 | [`debugging/`](debugging/README.md) | Reproducing and diagnosing problems. | `hang_repro` |
 | [`host/`](host/README.md) | The lab computer itself. | `hw_guard.sh`, `memchk` |
 | [`repo/`](repo/README.md) | The repository: documentation site and readability rules. | `readability_check`, `mkdocs_hooks` |
+| [`firmware_trials/`](firmware_trials/README.md) | Historical: scripts from the firmware development trials of 2026-11 (route A/B tests, test-set builders). | `route_a`, `route_b_test`, `make_fwtests`, … |
 
 ## "I want to …"
 | … | Use |
 |---|---|
 | see what an evolved circuit looks like | `analysis/plot_twoin_circuit.py` |
 | find out which parts of an evolved circuit matter | `studies/ablation.py auto`, then `studies/interleaved.py` to confirm small effects |
-| check that a board works at all (after every hardware step) | `hardware_checks/health_check.py` (or `firmware/health_check_serial.sh`) |
+| check that a board works at all (after every hardware step) | `hardware_checks/health_check.py` (or `tools/hardware_checks/health_check_serial.sh`) |
 | check a board's ADC / frequency counter / USB output | `hardware_checks/hw_adc1_check.py`, `pulsecount_check.py`, `zlp_check.py` |
 | check that a QD archive is not full of lucky measurements | `studies/validate_archive.py`, then `analysis/plot_qd_archive.py --validated` |
 | compare algorithm settings cheaply | `analysis/sweep_sim.py` (simulation) |
@@ -47,3 +48,5 @@ Older journal entries and run logs cite the tools by their old location `tools/<
 | `tools/hang_repro.py` | `tools/debugging/hang_repro.py` |
 | `tools/hw_guard.sh`, `memchk.py` | `tools/host/…` |
 | `tools/readability_check.py`, `mkdocs_hooks.py` | `tools/repo/…` |
+| `firmware/health_check_serial.sh`, `health_check.sh` | `tools/hardware_checks/…` |
+| `firmware/route_a.py`, `route_a_step.sh`, `route_b_test.py`, `make_fwtests.py`, `make_discovery_tests.py`, `varmax_test.py`, `icefarm_v2_client.py`, `stress_build.sh` | `tools/firmware_trials/…` |

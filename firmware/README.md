@@ -1,44 +1,46 @@
-# Firmware
+# firmware — the programs on the boards' RP2350 microcontroller
 
-**Deployed (2026-12-12, worker image `…-tone4-txsafe`):** `tone` state = **tone4** (`tone4_fw/`, build `tone4_t1d`),
-`stream` state = **stream3** (`stream3_fw/`, build `stream3_t1`), `pulsecount_v2` state = **pulse_count_v2 s3f**
-(`pulse_count_v2/`, `TX_SAFE=1`). All three carry the USB output fix of journals 28/29 (`TX_SAFE`: every line its own
-USB burst, no burst ends on a full 64-byte packet — a burst that did needed a zero-length packet that never reached
-the host, and the worker then waited forever for the ready line). Builds: `build_tone4.sh`, `build_stream3.sh`,
-`build_pulse_count_v2.sh <outdir> s3f` (throwaway containers; never rebuild the builder image for this).
-Older generations (tone_fw … tone3_fw, stream_fw, stream2_fw) are kept for reference; item 2 of `WORKLOG.md` reviews
-names and which ones are still needed.
+**What lives here.** Each pico2-ice board has two chips: the **iCE40 FPGA**, where evolved circuits run, and the
+**RP2350 microcontroller**, which receives a circuit (a 104,090-byte bitstream) over USB, loads it into the FPGA,
+drives the FPGA's input and clock pins, measures its output pins and reports one result line. The **firmware** is the
+RP2350's program. Different experiments need different measurements, so there are four firmware families, one folder
+each, each with a README (what it does and why), a CHANGELOG (its versions) and a `build.sh`.
 
-## Original notes (Option C draft, 2026-11)
+**How a firmware gets onto a board.** The iCEFARM worker (our local board server, `lab/yatima/`) flashes the firmware
+that belongs to the **state** a client reserves the board in. The worker image (`lab/yatima/icefarm/`) contains the
+built `.uf2` files; bgm's backends reserve boards in the matching state.
 
-`build.sh` builds in a private Docker image (`bmc-pico-fw-builder`) that reproduces iCEFARM's
-firmware-builder stage: ubuntu:noble-20251013, gcc-arm-none-eabi, pico-ice-sdk @ e5f71da.
-It does not touch the running iCEFARM containers.
+| Folder | What it does | Used for | Status |
+|---|---|---|---|
+| [`timed-analog-measurement/`](timed-analog-measurement/README.md) | runs timed segments, optionally with a tone into FPGA pin 26, and measures pin 27: high time, rising edges, ADC voltage | analog tone task, pulse-count / oscillation (frequency), variance maximisation | **deployed** (v4; formerly tone4) |
+| [`clocked-digital-stream/`](clocked-digital-stream/README.md) | steps the FPGA clock one cycle at a time, one input bit per cycle, samples the output(s) after each cycle | all digital tasks; bit-for-bit comparison with the simulator | **deployed** (v3; formerly stream3) |
+| [`edge-counter-10ch/`](edge-counter-10ch/README.md) | counts rising edges on 10 FPGA pins at once in one timed window | legacy research runs; reference for multi-output designs | deployed, not used by bgm (formerly pulse_count_v2) |
+| [`upstream-pulse-count/`](upstream-pulse-count/README.md) | iCEFARM's own firmware, unmodified: 1 s edge count on pin 27 | the board health check (iCEFARM's `pulsecount` state); toolchain reference | reference copy |
 
-- `pulse_count_orig/`: unmodified copy of iCEFARM's pulse_count. Its build in `out/bitstream_over_usb.uf2`
-  is byte-identical to the deployed `out/deployed_pulse_count.uf2` except for the embedded build date
-  (2 bytes), so the toolchain is confirmed to match.
-- `pulse_count_v2/`: Option C.
-  - The window is started on all channels in one cycle (PIO multi-mask enable) and stopped by a hardware
-    alarm. The measured window is reported as `window_us`, so pulses/s = pulses / window_us.
-  - An optional `W<us>\n` line before a bitstream sets the window (1 ms - 10 s; default 1 s).
-  - It counts 10 GPIOs at once. **Use layout 2** (`FEAT_LAYOUT=2`, variants s2d/s2dr<k>/s3d): GPIO 20, 22-30,
-    = the RP2350 side of the 10 shared FPGA pins, measured on hardware (map in `docs/03`). The original
-    layout (s2/s3: GPIO 20, 22, 23, 25-28, 36-38) was **wrong twice**: 36-38 are not wired to the FPGA,
-    and it claimed every SM on pio0 and pio1, which starves pico-ice-sdk's PIO-based FPGA loader
-    (every reading 0). GPIO 21 (the FPGA clock) and the FPGA SPI/reset/done pins are never touched.
-  - `FEAT_REPORT_CH=k` reports channel k as `pulses:` so route A (which only sees that number) can read
-    any one channel.
-  - The result line `pulses: N window_us: W ch: 20=N 22=N ...` keeps "pulses:" first, so iCEFARM's
-    existing pulsecount parser still works unchanged.
+All our firmwares share the same safety rules (docs/guide/operations.md): before loading, the firmware checks that
+the bitstream does not drive FPGA pins 26 and 35 (which the RP2350 drives) — the firmware interlock — and bgm checks
+the same on the PC before sending (the client verifier); a watchdog reboots a hung board into its USB bootloader so the
+worker can re-flash it remotely. Since 2026-12-12 every line they send goes out as its own USB burst that never ends on
+a full 64-byte packet (the fix for the board hang of journals 28/29).
 
-Deploying needs a decision about the shared iCEFARM worker. Either add a new state (e.g.
-`pulsecount_v2`) that flashes `pulse_count_v2.uf2` and parses `window_us` and `ch:`, or replace the
-pulsecount firmware file, which affects every user of that state.
+## Files
+| File | What it does |
+|---|---|
+| `Dockerfile`, `build.sh` | the builder image `bmc-pico-fw-builder`: the compiler and pico-ice-sdk commit iCEFARM uses; `build.sh` builds the image (rarely needed) |
+| `repro_check.sh` | reproducibility check: builds a family twice from scratch and compares byte for byte (required before a board sees a new build) |
+| `<family>/build.sh` | builds that firmware's variants in a throwaway container → `out/<family>/` (`out/` is not in git) |
+| `REVIEW_2026-12-12.md` | the review and naming decision that produced this layout (WORKLOG item 2) |
 
-## Tone-discrimination firmware (`tone_fw/`, 2026-11-27/28)
-Thompson-style tone task (docs/09, docs/12): T header (tones, clock on/off/÷n, segment list, `tonesrc=pwm|gpout`),
-interlock (refuses bitstreams driving FPGA pins 26/35), own CDONE check via ADC, PWM or dithered GPOUT2 tone on
-GPIO 24, per-segment high time / edges / ADC1+ADC3 means. Build: `firmware/build_tone.sh` → `out/tone_t0|t0d|t1|t1d`
-(t0 = disarmed: never drives GPIO 24; d = diagnostic error codes). Deployed in the worker as `tone.uf2` (tone_t1d).
-Host test of the parser/interlock: `gcc -Itone_fw tone_fw/host_test.c`.
+**Build and check a firmware:**
+```bash
+firmware/timed-analog-measurement/build.sh                 # -> firmware/out/timed-analog-measurement/*.uf2 (+ sha256)
+firmware/repro_check.sh timed-analog-measurement           # two clean builds identical?
+gcc -Ifirmware/timed-analog-measurement firmware/timed-analog-measurement/host_test.c -o /tmp/host_test   # parser test
+```
+Deploying a new build means a new worker image overlay (`lab/yatima/icefarm/`) and needs the user's go-ahead.
+
+**Retired (2026-12-12):** the older generations `tone_fw`, `tone2_fw`, `tone3_fw`, `stream_fw`, `stream2_fw` and the
+pulse_count_v2 development variants s0 … s3e — their source is in git history, their binaries in the rollback worker
+images; each family's CHANGELOG says what every version added. Firmware test scripts from the early trials are in
+[`tools/firmware_trials/`](../tools/firmware_trials/README.md); the board health check in
+[`tools/hardware_checks/`](../tools/hardware_checks/README.md).

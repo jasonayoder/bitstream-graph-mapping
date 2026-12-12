@@ -44,7 +44,7 @@ def use_metrics(primary):
 
 
 def health(serial):
-    cmd = [os.path.join(ROOT, "firmware", "health_check_serial.sh"), serial]
+    cmd = [os.path.join(ROOT, "tools", "hardware_checks", "health_check_serial.sh"), serial]
     return "1/1 evaluations passed" in subprocess.run(cmd, capture_output=True, text=True).stdout
 
 

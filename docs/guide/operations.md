@@ -10,11 +10,11 @@ host, board serials, worker images, start-up after a reboot, recovery of stuck b
   enforce it: the client verifier **S4** (`bgm.chip.interlock.verify_file`, full decode of every bitstream before it is
   sent; any refusal stops the run) and the firmware interlock **S3** on the RP2350 (size, header, output-enable bits).
 - **Boards are used only through iCEFARM reservations.** Never open `/dev/ttyACM*` directly: the worker owns the boards.
-- **A health check after every hardware step** (`firmware/health_check_serial.sh <serial>` → `1/1 evaluations passed`);
+- **A health check after every hardware step** (`tools/hardware_checks/health_check_serial.sh <serial>` → `1/1 evaluations passed`);
   `bgm` runs one at the end of every run and after any anomaly. Stop at the first unexpected result.
 - **Ask first:** hardware runs, new firmware, worker image changes and anything that re-flashes boards need the user's
   go-ahead. Offline work (building, simulating, analysis) does not.
-- **New firmware builds:** reproducibility check (rebuild + compare, `firmware/repro_variant.sh`) and the host tests
+- **New firmware builds:** reproducibility check (rebuild + compare, `firmware/repro_check.sh`) and the host tests
   (`tests/slow`) before a board sees them.
 - **iCEFARM changes:** `docker compose -p icefarm …` with the applied override, `--no-build --pull never`, `--dry-run`
   first, no reservations active, a rollback ready (procedure: [`lab/yatima/icefarm/`](../../lab/yatima/icefarm/README.md)).

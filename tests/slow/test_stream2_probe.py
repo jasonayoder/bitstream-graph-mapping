@@ -32,7 +32,7 @@ def test_probe_verifies(tmp_path):
 
 
 def test_stream2_parser_and_firmware_host_test(tmp_path):
-    src = os.path.join(ROOT, "firmware", "stream2_fw", "host_test.c")
+    src = os.path.join(ROOT, "firmware", "clocked-digital-stream", "host_test.c")
     if not shutil.which("gcc"):
         pytest.skip("gcc missing")
     exe = tmp_path / "host"

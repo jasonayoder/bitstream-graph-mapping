@@ -106,7 +106,7 @@ def n_available():
 
 
 def health(name):
-    r = sh([os.path.join(ROOT, "firmware", "health_check_serial.sh"), name])
+    r = sh([os.path.join(ROOT, "tools", "hardware_checks", "health_check_serial.sh"), name])
     return "1/1 evaluations passed" in r.stdout
 
 

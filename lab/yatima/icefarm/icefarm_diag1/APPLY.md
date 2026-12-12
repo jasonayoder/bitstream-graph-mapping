@@ -8,7 +8,7 @@
   input buffer (`partial=`), `in_waiting` and whether the reader thread is alive. The waits still last forever; no line is
   handled differently. Unset `ICEFARM_RAWLOG_DIR` = upstream behaviour.
 - `tone4b.uf2` (`firmware/out/tone4_b_t1d.uf2`, sha256 639ef28a…) and `tone4r.uf2` (`tone4_r_t1d.uf2`, sha256 16d4eb34…)
-  next to the unchanged tone3 `tone.uf2` (sha256 9f9c3e95…). Source `firmware/tone4_fw/`, build `firmware/build_tone4.sh`:
+  next to the unchanged tone3 `tone.uf2` (sha256 9f9c3e95…). Source `firmware/timed-analog-measurement/`, build `firmware/timed-analog-measurement/build.sh`:
   - tone4b: the `Waiting for bitstream transfer` ready line is written with the blocking `cdc_write_all` (H7).
   - tone4r: the FPGA is held in reset (`ice_fpga_stop`, CRESET low) right after the timed window, before the result and
     ready lines are written (H4). The next load takes it out of reset as before.

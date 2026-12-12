@@ -205,7 +205,7 @@ def cmd_calib(a):
         be.close()
     json.dump(rows, open(os.path.join(a.out, "calib.json"), "w"))
     hc = subprocess.run(
-        [os.path.join(ROOT, "firmware", "health_check_serial.sh"), a.serial], capture_output=True, text=True
+        [os.path.join(ROOT, "tools", "hardware_checks", "health_check_serial.sh"), a.serial], capture_output=True, text=True
     )
     print("health after:", "1/1 evaluations passed" in hc.stdout)
 

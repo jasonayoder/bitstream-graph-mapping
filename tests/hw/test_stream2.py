@@ -23,7 +23,9 @@ if not SERIAL:
 
 def health():
     r = subprocess.run(
-        [os.path.join(ROOT, "firmware", "health_check_serial.sh"), SERIAL], capture_output=True, text=True
+        [os.path.join(ROOT, "tools", "hardware_checks", "health_check_serial.sh"), SERIAL],
+        capture_output=True,
+        text=True,
     )
     return "1/1 evaluations passed" in r.stdout
 

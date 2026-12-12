@@ -20,7 +20,7 @@ sys.path.insert(0, os.path.join(ROOT, "tools", "studies"))
 
 
 def health(serial):
-    r = subprocess.run([os.path.join(ROOT, "firmware", "health_check_serial.sh"), serial], capture_output=True, text=True)
+    r = subprocess.run([os.path.join(ROOT, "tools", "hardware_checks", "health_check_serial.sh"), serial], capture_output=True, text=True)
     return "1/1 evaluations passed" in r.stdout
 
 

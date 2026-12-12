@@ -185,7 +185,7 @@ then delete `legacy/` and the retired decks from `main`; docs hook points old li
 Done (step 1, nothing deleted): nothing outside `legacy/` uses it any more — proven by running the FULL test suite with
 `legacy/` moved away: 192 passed, only the 4 hardware tests skipped.
 - Board health check: `tools/hardware_checks/health_check.py` with the known-good ring16 bitstream shipped in
-  `tools/hardware_checks/data/` (was `legacy/pulse_run.py` + an untracked file in `build/`); `firmware/health_check_serial.sh`
+  `tools/hardware_checks/data/` (was `legacy/pulse_run.py` + an untracked file in `build/`); `tools/hardware_checks/health_check_serial.sh`
   is now a wrapper (same output). Verified: old and new agree on board I; all 9 boards pass the new check.
 - Slow equivalence tests: the legacy side frozen once in `tests/data/legacy_reference.json.gz`
   (`tests/data/capture_legacy_reference.py`); the tests compare bgm with it — same comparisons, no arachne-pnr, no

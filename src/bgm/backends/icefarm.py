@@ -5,8 +5,8 @@
 genome, **verify every bitstream with S3 + S4** (``bgm.chip.interlock.verify_file``; any refusal stops the run),
 send them with the state's header line, check every result. Boards: ``strategy="pool"`` assigns evaluations round
 robin over the reserved boards (one population); ``per_board`` = one run per board (``bgm run --per-board``).
-Boards are never opened directly; the health check (firmware/health_check_serial.sh) runs at the end of a run and
-after any anomaly, after the reservation has been released.
+Boards are never opened directly; the health check (tools/hardware_checks/health_check_serial.sh) runs at the end of a
+run and after any anomaly, after the reservation has been released.
 
 DIE TEMPERATURE IS DELIBERATELY NOT RECORDED (docs/history/25 "CORRECTION"). The RP2350 die-temperature sensor
 shares its ADC supply/reference with the board the FPGA switches on: with an oscillating circuit loaded the reading
@@ -35,7 +35,7 @@ from bgm.phenotype.pack import write_bin
 from bgm.tasks.base import concat_inputs
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-HEALTH = os.path.join(ROOT, "firmware", "health_check_serial.sh")
+HEALTH = os.path.join(ROOT, "tools", "hardware_checks", "health_check_serial.sh")
 STREAM_HZ = (125000, 250000, 500000, 1000000)
 STREAM_MAX_N = 16384
 

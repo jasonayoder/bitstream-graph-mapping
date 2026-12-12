@@ -62,4 +62,4 @@ fi
 docker ps --filter name=icefarm- --format '   {{.Names}}\t{{.Image}}\t{{.Status}}'
 [ $HEALTH = 1 ] || exit 0
 echo "== health check, all boards (each reserves its board briefly through iCEFARM)"
-for s in $SERIALS; do printf "%s " "$s"; "$REPO/firmware/health_check_serial.sh" "$s" 2>&1 | grep -E "evaluations passed|FAIL|Exception" | tail -1; done
+for s in $SERIALS; do printf "%s " "$s"; "$REPO/tools/hardware_checks/health_check_serial.sh" "$s" 2>&1 | grep -E "evaluations passed|FAIL|Exception" | tail -1; done

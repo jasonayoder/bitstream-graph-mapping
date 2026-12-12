@@ -81,7 +81,7 @@ A, B, D carried the legacy runs. Analog wiring (channels, parts, procedure, diag
   recovered it both times (restarts the existing container; re-flashes all boards; then counts + health checks as
   above). `usbreset` needs root. Last resort: replug with BOOT (SW1) held.
 - **Do not use iCEFARM's own `variance` (VarMax) state:** it hung after one bitstream and left the board stuck.
-- **Health check** of one board: `firmware/health_check_serial.sh <serial>` → `1/1 evaluations passed` (ring16,
+- **Health check** of one board: `tools/hardware_checks/health_check_serial.sh <serial>` → `1/1 evaluations passed` (ring16,
   1.5 MHz ± band). All boards: `lab/yatima/icefarm_up.sh --health` or loop over `boards.yaml`.
 - **Die-temperature fields** printed by the firmware are contaminated by FPGA activity and are not recorded
   ([operations](../../docs/guide/operations.md#die-temperature-is-not-recorded-2026-12-10-binding)).
