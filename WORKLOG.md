@@ -179,7 +179,9 @@ numbers). I will propose the folder split in the first commit message/README so 
 **Note:** moving tools changes paths cited in docs; current docs get updated, historical journals keep their wording
 plus a path-mapping table in the tools README.
 
-### Item 4 — Stop depending on legacy/; recommendation for removing it — `in review; removal waits for the user` (approved 2026-12-12)
+### Item 4 — Stop depending on legacy/; recommendation for removing it — `step 1 in review; removal plan approved, runs after item 9` (approved 2026-12-12)
+**User (2026-12-12):** "Legacy plan using a branch is approved" → after item 9: branch `archive/legacy` + tag `legacy-final`,
+then delete `legacy/` and the retired decks from `main`; docs hook points old links at the tag.
 Done (step 1, nothing deleted): nothing outside `legacy/` uses it any more — proven by running the FULL test suite with
 `legacy/` moved away: 192 passed, only the 4 hardware tests skipped.
 - Board health check: `tools/hardware_checks/health_check.py` with the known-good ring16 bitstream shipped in
