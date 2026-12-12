@@ -366,7 +366,9 @@ class _LutGrid(Mode):
             faces = self.face_sources(u, v)
             rows = [list(r) for r in ic.logic_tiles[tl]]
 
-            def drv(d, tl=tl, faces=faces, u=u, v=v, lc=lc):  # the logic cell that drives side d (for the netlist)
+            def drv(d, tl=tl, faces=faces, u=u, v=v, lc=lc):
+                """The logic cell that drives side ``d`` of this node (recorded in the netlist for the read-back
+                check)."""
                 if d == "own":
                     return (tl[0], tl[1], lc)
                 s = faces[d]

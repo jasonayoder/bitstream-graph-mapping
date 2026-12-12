@@ -119,6 +119,7 @@ class Thompson(Mode):
                 i += BITS_PER_CELL
 
                 def f2(j, b=b):
+                    """The 2-bit field starting at bit ``j`` of this cell's genome bits."""
                     return b[j] * 2 + b[j + 1]
 
                 cells[(u, v)] = {
@@ -309,7 +310,8 @@ class Thompson(Mode):
             luts, dff = self.cell_luts(c, f, clocked)
             rows = [list(r) for r in ic.logic_tiles[tl]]
 
-            def drv(d, tl=tl, f=f):  # the logic cell that drives side d (for the netlist)
+            def drv(d, tl=tl, f=f):
+                """The logic cell that drives side ``d`` of this cell (recorded in the netlist)."""
                 kind, nb = f[d]
                 if kind == "input":
                     return (tl[0], tl[1], self.buf_lc)

@@ -460,6 +460,8 @@ class TwoIn(Mode):
             ca, cb = self.codes[n["A"]], self.codes[n["B"]]
 
             def val(d, k, faces=faces, pin_of=pin_of):
+                """The value LUT input pattern ``k`` gives input ``d``: a constant for 0 or an off-grid side, else
+                the bit of the LUT pin that input was wired to."""
                 if d == "0" or (d in faces and faces[d] is None):
                     return 0 if d == "0" else self.edge_const
                 return (k >> pin_of[d]) & 1
