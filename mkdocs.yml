@@ -5,8 +5,16 @@ theme:
   name: material
   features: [navigation.sections, navigation.top, search.highlight, content.code.copy]
 hooks: [tools/repo/mkdocs_hooks.py]   # repo-level pages (STATUS, lab/, examples/, …) + links outside docs/
-watch: [STATUS.md, README.md, lab, examples/README.md, configs/README.md, tools, results/README.md, legacy/README.md, presentations/README.md]
-markdown_extensions: [tables, admonition, toc, pymdownx.superfences]
+watch: [STATUS.md, README.md, lab, examples/README.md, configs/README.md, tools, src, tests, firmware, results/README.md, legacy/README.md, presentations/README.md]
+markdown_extensions:
+  - tables
+  - admonition
+  - toc
+  - pymdownx.superfences:   # ```mermaid blocks render as diagrams (as on GitHub)
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
 nav:
   - Home: index.md
   - Status & roadmap: repo/STATUS.md
@@ -21,7 +29,10 @@ nav:
       - Overview: repo/lab/yatima/README.md
       - Starting iCEFARM: repo/lab/yatima/icefarm-startup.md
       - Worker images: repo/lab/yatima/icefarm/README.md
+  - Code map: repo/src/bgm/README.md
   - Tools: repo/tools/README.md
+  - Firmware: repo/firmware/README.md
+  - Tests: repo/tests/README.md
   - Configs: repo/configs/README.md
   - Results: repo/results/README.md
   - Reference:
