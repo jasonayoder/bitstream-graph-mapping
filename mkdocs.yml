@@ -40,6 +40,8 @@ nav:
       - The measurement path: learn/measurement.md
       - Search algorithms: learn/algorithms.md
       - Behaviour space: learn/behaviour.md
+      - "Explorables (plan)": explorables/index.md
+      - Explorable guide: explorables/agent-guide.md
   - Code map: repo/src/bgm/README.md
   - Tools: repo/tools/README.md
   - Firmware: repo/firmware/README.md

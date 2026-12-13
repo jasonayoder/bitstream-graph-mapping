@@ -381,9 +381,36 @@ single-bit flip moves to a neighbour.
 unleashing you to do the rest" → first a few pages (fabric modes, algorithms with pseudocode, measurement path) for
 review, then the rest; "3 save the interactives it for later, call it item 11".
 
-### Item 11 — Small interactive demos for students — `placeholder`; the user will give guidelines
+### Item 11 — Interactive explorables for learning — `plan in review` (guidelines given 2026-12-13)
 "save the interactives it for later, call it item 11, I will give you guidelines when we get there" / "I will give
 guidance on small interactive demos for students as well."
+**User guidelines (2026-12-13, verbatim):** "I have guidelines for you for the interactive websites for learning. I
+have tons of practice with this for a related body of work. Here is the guide to use for making interactive pages. You
+should make your own copy and adjust it as we work on some items.
+https://github.com/argoshell/BBE-web-education/blob/main/docs/explorable-agent-prompt.md
+I'd like to have some more basic ones (non-academic paper intros) to even simpler things related to understand
+computing, electronics, etc.
+However, it would be great to have explorables for Thompson's papers and perhaps more specific ones to specific
+experiments. Things that are especially important and probably well covered in his text is that this is an
+unconventional approach to using digital hardware and treating it as analog. One key demonstration is trying to
+bridge the huge chasm in timescale of biological circuits with electronic circuits via evolution.
+There could be some for the other papers too, but I am not sure we need all of them. I am more interested just in
+explorables that teach the whole framing and ideas, they dont have to be tied to specific papers. Ideas like
+robustness, transferability, and mortal computing are all good relevant examples.
+You may notice the linked repo includes discussion of "design for a brain" and the homeostasis, which may become
+relevant here as well if we try to re-explore some of those ideas in hardware again."
+**Paraphrase (what):** interactive explorable pages, built by the user's guide (copied to
+`docs/explorables/agent-guide.md`, adjusted as we go): (1) basic pages on computing and electronics that need no papers
+(truth tables, digital-as-analog, delays and feedback, clocks, what an FPGA is, evolution as search); (2) framing pages
+that teach the ideas rather than one paper — above all that evolution can use digital hardware as an analog medium,
+and the timescale chasm (nanosecond gates, millisecond tones, as biology builds slow rhythms from fast parts) —
+plus robustness, transferability, mortal computing, and later homeostasis / Ashby's ultrastability in hardware;
+(3) optionally pages on specific papers and experiments (Thompson 1996/1998, the group's 2021/2022 work).
+Proposed list: `docs/explorables/index.md` (B1–B6, F1–F6).
+**Why:** students and newcomers learn the framing by doing; the project's own hardware data can make the measured
+parts real.
+**Decisions needed before building:** where the pages live and on what stack; where they are published; which pages
+first; how faithful the in-browser models must be.
 
 ### Item 12 — Reproducible runs and a results script (with an agent prompt) — `in review` (approved 2026-12-13)
 **Origin:** the user's follow-up to item 7 (2026-12-13, verbatim above under item 7).
