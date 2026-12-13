@@ -161,8 +161,9 @@ def mode_examples():
             for k, src in enumerate(node.inputs):
                 label = "AB"[k] if len(node.inputs) == 2 else ""
                 if src[0] == "node" and src[1] == (u, v):  # own output: a small loop
-                    ax.add_patch(FancyArrowPatch((u + 0.18, v + 0.2), (u - 0.18, v + 0.2), connectionstyle="arc3,rad=-1.6",
-                                                 arrowstyle="-|>", mutation_scale=10, color=ORANGE, lw=1.5))  # fmt: skip
+                    loop = FancyArrowPatch((u + 0.18, v + 0.2), (u - 0.18, v + 0.2), connectionstyle="arc3,rad=-1.6",
+                                           arrowstyle="-|>", mutation_scale=10, color=ORANGE, lw=1.5)  # fmt: skip
+                    ax.add_patch(loop)
                 elif src[0] == "node":
                     su, sv = src[1]
                     ax.add_patch(FancyArrowPatch((su, sv), (u, v), shrinkA=20, shrinkB=20, arrowstyle="-|>",
