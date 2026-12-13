@@ -71,6 +71,14 @@ The chip has **660 logic tiles** (22 columns × 30 rows, in three islands betwee
 cells. A *layer* is one complete grid; several layers can share the same tiles on different logic cells, but layers
 never connect to each other.
 
+![Left: one logic tile with its 8 logic cells side by side, cells 0, 1 and 2 coloured blue, orange and green. Right: three 4×4 grids drawn pulled apart one above the other — layer 0 uses logic cell 0 of every tile, layer 1 logic cell 1, layer 2 logic cell 2; a dashed line through the same tile in all three shows they share tiles but never connect](figures/layers.png)
+
+*A layer is not a physical level.* The chip is flat: every tile holds its 8 logic cells side by side (left). Layer
+*k* is the grid made of logic cell *k* of every tile, so the figure pulls the layers apart vertically only to show
+that they share the same tiles while staying separate circuits. Several layers mean several independent circuits
+evaluated at the same time on one chip; they would need their own inputs and outputs, which is what the
+[pin map](../reference/pin-map.md) work is for.
+
 | Mode | Logic cells per node | Largest grid, one layer | Layers that fit together | Most nodes on the chip | What bgm builds today |
 |---|---|---|---|---|---|
 | `twoin` | 1 | 22 × 30 = 660 (full chip, crossing the RAM columns) | 8 | 5,280 | one layer, up to the full 22 × 30 (standard: 8 × 8) |
