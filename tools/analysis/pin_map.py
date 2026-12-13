@@ -3,6 +3,7 @@
 
     python tools/analysis/pin_map.py <path to pico2-ice.kicad_pcb>            # prints the table, writes JSON
     python tools/analysis/pin_map.py <kicad_pcb> --json docs/reference/pin_map.json
+    python tools/analysis/pin_map.py <kicad_pcb> --figure docs/figures/pico2ice_pin_map.png  # headers, coloured
 
 For every pad of the iCE40UP5K (U6, SG48 package) the tool follows its net and lists everything else on that net:
 the RP2350B pad (U3) and its GPIO number, header pads (J2, J3), the 22-pin connector J6, LEDs, resistors, the flash.
@@ -131,11 +132,104 @@ def check_names(rows: list[dict]) -> list[str]:
     return bad
 
 
+# colour and legend text of each header-pad category (figure)
+CATEGORIES = {
+    "rp_drives": ("#D64545", "FPGA pin driven by the RP2350 (26 = input, 35 = clock): a design must never drive it"),
+    "wired": ("#2A78D6", "FPGA pin wired to an RP2350 GPIO on the board (usable now)"),
+    "fpga_only": ("#EB6834", "FPGA pin on the header only: free to wire"),
+    "fpga_shared": ("#F2B48F", "FPGA pin shared with an LED, the button or the flash"),
+    "rp_only": ("#1B9E77", "RP2350 GPIO not wired to the FPGA (ADC = analog input)"),
+    "config": ("#9B7BC8", "configuration or reset (FPGA or RP2350): not for signals"),
+    "power": ("#C9C6BE", "power or ground"),
+}
+
+
+def header_pads(fps: dict, rows: list[dict], grows: list[dict]) -> dict:
+    """{"J2": [(pad, label, category)], "J3": [...]}: every header pad, what it connects to and its figure category."""
+    by_hdr = {}
+    for r in rows:
+        for h in r["headers"]:
+            by_hdr[h] = ("fpga", r)
+    for g in grows:
+        for h in g["headers"]:
+            by_hdr.setdefault(h, ("rp", g))
+    out = {}
+    for j in ("J2", "J3"):
+        pads = []
+        for pad, net in sorted(fps[j]["pads"].items(), key=lambda kv: int(kv[0])):
+            kind, r = by_hdr.get(f"{j}-{pad}", (None, None))
+            name = net.lstrip("/")
+            adc = re.search(r"ADC(\d)", name)
+            if is_power(net):  # before the FPGA test: the FPGA's own supply and ground pads share these nets
+                cat, label = "power", name.replace("_{", "").replace("}", "").replace("VIO_BANK_2", "VIO bank 2")
+            elif "DONE" in name:
+                cat, label = "config", "CDONE" + (f" · GP{r['gpio']}" if kind == "rp" else "")
+            elif kind == "fpga":
+                fp, gp = r["fpga_pad"], r["rp2350_gpio"]
+                if fp in ("26", "35"):
+                    cat = "rp_drives"
+                elif fp in ("8", "14", "15", "16", "17") or "DONE" in name:
+                    cat = "config"
+                elif gp:
+                    cat = "wired"
+                elif r["other"] and any(o.startswith(("D", "SW", "U")) for o in r["other"]):
+                    cat = "fpga_shared"
+                else:
+                    cat = "fpga_only"
+                label = f"FPGA {fp}" + (f" · GP{gp[0]}" if gp else "")
+            elif kind == "rp":
+                cat = "rp_only"
+                label = f"GP{r['gpio']}" + (f" · ADC{adc.group(1)}" if adc else "")
+            elif adc:  # an ADC input reached through a part (not a direct GPIO net)
+                cat, label = "rp_only", f"ADC{adc.group(1)}"
+            else:
+                cat, label = "config", name.replace("~{", "").replace("}", "")
+            pads.append((pad, label, cat))
+        out[j] = pads
+    return out
+
+
+def draw_headers(hp: dict, path: str) -> None:
+    """Both 2x20 headers as on the schematic (pad 1 at the top, odd pads left), each pad coloured by its category."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from matplotlib.patches import FancyBboxPatch
+
+    fig, ax = plt.subplots(figsize=(10, 11), dpi=150)
+    for hx, j in ((0, "J2"), (6.6, "J3")):
+        ax.text(hx + 2.7, 20.9, j, ha="center", fontsize=12, fontweight="bold", color="#14213D")
+        for pad, label, cat in hp[j]:
+            n = int(pad)
+            col, row = (n - 1) % 2, (n - 1) // 2
+            x, y = hx + col * 2.75, 20 - row
+            color = CATEGORIES[cat][0]
+            ax.add_patch(FancyBboxPatch((x, y - 0.42), 2.65, 0.84, boxstyle="round,pad=0,rounding_size=0.12",
+                                        fc=color, ec="white", lw=1))  # fmt: skip
+            dark = cat in ("rp_drives", "wired", "rp_only", "config")
+            ax.text(x + 0.12, y, pad, va="center", fontsize=7, color="white" if dark else "#14213D", fontweight="bold")
+            ax.text(x + 0.55, y, label, va="center", fontsize=6.6, color="white" if dark else "#14213D")
+    for i, (color, text) in enumerate(CATEGORIES.values()):
+        y = -0.6 - i * 0.62
+        ax.add_patch(FancyBboxPatch((0, y - 0.22), 0.5, 0.44, boxstyle="round,pad=0,rounding_size=0.08", fc=color))
+        ax.text(0.7, y, text, va="center", fontsize=8, color="#14213D")
+    ax.set_xlim(-0.2, 12.3)
+    ax.set_ylim(-5.2, 21.5)
+    ax.set_aspect("equal")
+    ax.axis("off")
+    ax.set_title("pico2-ice headers J2 and J3: what every pad connects to (from the Rev2 board file)", fontsize=10,
+                 loc="left", color="#14213D")  # fmt: skip
+    fig.tight_layout()
+    fig.savefig(path)
+
+
 def main() -> int:
     """Print the map as a table (and write JSON if asked)."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("kicad_pcb")
     ap.add_argument("--json", help="write the records here")
+    ap.add_argument("--figure", help="draw the two headers, coloured by what each pad connects to, into this PNG")
     a = ap.parse_args()
     fps = parse(a.kicad_pcb)
     pad_to_gpio = rp2350_pad_to_gpio(a.kicad_pcb.replace(".kicad_pcb", ".kicad_sch"))
@@ -155,6 +249,8 @@ def main() -> int:
         with open(a.json, "w") as f:
             json.dump({"source": "pico2-ice Rev2 kicad_pcb + kicad_sch", "fpga": "U6", "rp2350": "U3",
                        "fpga_pads": rows, "rp2350_gpios": grows}, f, indent=1)  # fmt: skip
+    if a.figure:
+        draw_headers(header_pads(fps, rows, grows), a.figure)
     return 1 if problems else 0
 
 

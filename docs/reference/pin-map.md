@@ -21,6 +21,13 @@ with [analog-wiring.md](analog-wiring.md). Uncertain points are marked **check**
 | Analog inputs usable for FPGA outputs | **7** | ADC1–ADC7 (GPIO 41–47), each needs one header link; ADC0 is the FPGA's CDONE |
 | **Theoretical maximum of RP2350 ↔ FPGA digital lines** | **28** (10 wired + 18 linked) | limited by the FPGA's free pins; up to 34 if the LED, button and flash pins are repurposed |
 
+![Both 2×20 headers of the pico2-ice, J2 and J3, pad by pad. J3 pads 5 to 12 are FPGA pins wired to RP2350 GPIOs (blue), with pad 10, FPGA pin 26, in red because the RP2350 drives it; pads 1 to 4 are configuration (purple); pads 17 to 30 and 37 to 40 are RP2350 GPIOs and ADC inputs not wired to the FPGA (green), except the LED pins 18, 20, 22 (light orange). J2 pads 9 to 17, 20 and 27 to 34 are FPGA pins that reach only the header (orange); J2-18 is the clock pin 35 (red); J2-19 and J2-22 are wired FPGA pins (blue); the rest is power, ground and configuration](../figures/pico2ice_pin_map.png)
+
+*How to read it:* each box is one header pad, numbered as on the board's schematic (pad 1 at the top, odd pads on the
+left). The text says what the pad connects to (`FPGA 27 · GP20` = FPGA pin 27, wired to RP2350 GPIO 20). A link for
+new wiring always joins an **orange** pad (free FPGA pin, J2) to a **green** one (free RP2350 GPIO or ADC input,
+J3) — never a red, purple or grey one. Drawn by `tools/analysis/pin_map.py --figure` from the Rev2 board file.
+
 ## A — FPGA pins wired to the RP2350 on the board
 | FPGA pin | RP2350 GPIO | Header pad | Used today | Notes |
 |---|---|---|---|---|

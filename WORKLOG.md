@@ -441,4 +441,7 @@ single row with all boards parallel vertically like books on a bookshelf" → pi
 headers on the board, each wiring configuration on a labelled female plug; rules for plugs (pin 26, 3.3 V, GND, 5 V);
 grow to 2×20 on J3 (and J2); parts. Photos in docs/figures/pico2ice_angled_header_{top,edge}.jpg (for deck slide 41).
 Open: the gap between boards in the hub vs the plug's height.
-
+**Board figure (2026-12-13):** `docs/figures/pico2ice_pin_map.png`, drawn by `tools/analysis/pin_map.py --figure` from
+the Rev2 board file: both 2×20 headers pad by pad, coloured by what each connects to (RP2350-driven FPGA pins, wired
+FPGA pins, free FPGA pins, shared FPGA pins, free RP2350 GPIOs/ADC, configuration, power); embedded in pin-map.md with
+a reading guide (a new link always joins an orange J2 pad to a green J3 pad). Still open: the hub gap check (user).

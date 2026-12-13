@@ -47,7 +47,8 @@ Everything here works on files only: run directories, results, the bgm models. S
   (the `.kicad_sch` next to it is read too; the files are tinyVision's, not in git)
 - **Use it when:** planning wiring, multi-input/multi-output firmware or several circuits per board
   ([pin map](../../docs/reference/pin-map.md)).
-- **You get:** the two tables on the terminal and the JSON used by the pin-map page.
+- **You get:** the two tables on the terminal, the JSON used by the pin-map page, and with `--figure <png>` a drawing
+  of both headers with every pad coloured by what it connects to (`docs/figures/pico2ice_pin_map.png`).
 
 ### `sweep_sim.py` — compare algorithm settings in simulation
 - **What it does:** one task, several algorithm settings ("arms"), several seeds, in the simulator, without creating
