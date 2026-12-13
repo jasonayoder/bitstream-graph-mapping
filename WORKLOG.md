@@ -245,7 +245,17 @@ site, scales well, editable as text) or rendered figures where a picture is clea
 **Why:** the code is the most precise description of the system, but there is no map from the top.
 **Answer (2026-12-12):** yes, Mermaid is the default diagram format.
 
-### Item 6 — Portable setup: no hard-coded `.venv312`, requirements, install guide — `approved 2026-12-12`
+### Item 6 — Portable setup: no hard-coded `.venv312`, requirements, install guide — `in review` (approved 2026-12-12)
+Done (2026-12-12): `docs/guide/getting-started.md` rewritten as the install guide (what you need for simulation /
+bitstreams / hardware; Python 3.12 + venv; extras table; self-test; IceStorm from source or apt with
+`BGM_ICEBOX_PATH`; yosys; hardware pointer to operations + lab/; environment variables; troubleshooting);
+`requirements.txt` = the lab's exact, tested versions (all extras) + `-e .`; README, examples, guides and test
+docstrings use plain `python`/`bgm`/`pytest` in an activated venv; the health-check wrapper finds `.venv` or
+`.venv312`; `.venv/` ignored. Lab files (lab/yatima/) keep `.venv312` (that is the lab's real path); journal entries
+(docs/history/) are records and stay unchanged. Tested: fresh clone + fresh venv + `pip install -e ".[dev,plot]"` →
+fast tests 164 passed / 9 skipped without IceStorm; fresh venv + `pip install -r requirements.txt` → bgm, icefarm,
+mkdocs, matplotlib import; example 01 runs with IceStorm hidden (the old README wrongly said simulation needs it).
+Review: https://github.com/jasonayoder/bitstream-graph-mapping/blob/main/docs/guide/getting-started.md
 **What:** replace `.venv312/bin/python` (≈ 77 files: docs, tools, scripts) with a plain `python` that assumes an
 activated virtual environment (scripts use `python3`/`$PYTHON`); keep "create a venv" as the recommendation; state the
 supported Python versions; add `requirements.txt` (and/or document `pip install -e .[hw,dev]`) and an install guide for

@@ -32,7 +32,7 @@ or an external sensor.
 
 ## Running on hardware with bgm
 - Configs name boards by letter (`boards: {serials: [I]}`); the letters resolve through the lab's `boards.yaml`.
-- Start a run in the background and keep its log: `nohup .venv312/bin/bgm run <config> > run.log 2>&1 &`. The run
+- Start a run in the background and keep its log: `nohup bgm run <config> > run.log 2>&1 &`. The run
   directory (`runs/<date>_<name>/`) holds every evaluation, checkpoints and the health checks; `bgm resume <run dir>`
   continues after an interruption.
 - Long analyses (ablation, interleaved replication, archive validation) write their measurements incrementally and

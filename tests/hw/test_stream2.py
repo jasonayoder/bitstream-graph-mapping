@@ -2,7 +2,7 @@
 applied (patches/icefarm_stream2/APPLY.md). The multi-output probe must give pin 27 = x(t), pin 18 = NOT x(t),
 pin 9 = x(t), pin 19 = x(t - 1) bit for bit, and temp_c must be plausible.
 
-    BGM_HW_SERIAL=<serial> .venv312/bin/python -m pytest -m hw tests/hw/test_stream2.py -x
+    BGM_HW_SERIAL=<serial> pytest -m hw tests/hw/test_stream2.py -x
 """
 
 from __future__ import annotations

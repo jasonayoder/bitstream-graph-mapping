@@ -5,7 +5,10 @@
 # board to become available). Output ends with "N/M evaluations passed their band".
 cd "$(dirname "$0")/../.."   # repo root
 B=${1:?usage: tools/hardware_checks/health_check_serial.sh <board letter or serial>}
+# Python: $PYTHON if set, else the activated virtual environment, else the repository's .venv or .venv312, else python3
 PY=${PYTHON:-python3}
-if [ -z "${PYTHON:-}" ] && [ -z "${VIRTUAL_ENV:-}" ] && [ -x .venv312/bin/python ]; then PY=.venv312/bin/python; fi
+if [ -z "${PYTHON:-}" ] && [ -z "${VIRTUAL_ENV:-}" ]; then
+  for v in .venv .venv312; do [ -x "$v/bin/python" ] && { PY=$v/bin/python; break; }; done
+fi
 python3 tools/firmware_trials/route_a.py status
 timeout 300 "$PY" tools/hardware_checks/health_check.py "$B" 2>&1 | grep -E "PASS|FAIL|passed|Exception|could not"

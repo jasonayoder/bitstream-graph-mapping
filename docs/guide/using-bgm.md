@@ -3,11 +3,11 @@
 `bgm` runs evolution experiments from one YAML file: fabric mode × task × algorithm × backend.
 
 ```bash
-.venv312/bin/bgm list                                   # registered modes, tasks, algorithms, backends, descriptors
-.venv312/bin/bgm validate configs/delay8_fabric8_sim_thompson.yaml
-.venv312/bin/bgm run configs/delay8_fabric8_sim_thompson.yaml --set seed=7 --set budget.generations=50
-.venv312/bin/bgm resume runs/2026-12-02_delay8-fabric8-sim   # continue from the last checkpoint
-.venv312/bin/bgm report runs/2026-12-02_delay8-fabric8-sim --plot   # summary + fitness.png
+bgm list                                   # registered modes, tasks, algorithms, backends, descriptors
+bgm validate configs/delay8_fabric8_sim_thompson.yaml
+bgm run configs/delay8_fabric8_sim_thompson.yaml --set seed=7 --set budget.generations=50
+bgm resume runs/2026-12-02_delay8-fabric8-sim   # continue from the last checkpoint
+bgm report runs/2026-12-02_delay8-fabric8-sim --plot   # summary + fitness.png
 ```
 
 ## Configuration

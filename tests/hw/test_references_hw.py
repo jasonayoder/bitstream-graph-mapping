@@ -1,7 +1,7 @@
 """H7 (marker hw): every model-verified reference circuit, and the evolved seq-detect 1101 genome, on a board via the
 clocked-digital-stream backend. Each must equal the Step() model bit for bit on the held-out stream and score the same.
 
-    BGM_HW_SERIAL=<serial> .venv312/bin/python -m pytest -m hw tests/hw/test_references_hw.py -x
+    BGM_HW_SERIAL=<serial> pytest -m hw tests/hw/test_references_hw.py -x
 """
 
 from __future__ import annotations

@@ -14,7 +14,7 @@ Measure with `python tools/repo/readability_check.py` (report-only in CI).
   (hardware safety rules — binding) and `docs/decisions/` (authoritative decisions, currently 0001-bgm-v1).
 - Keep `STATUS.md` current; record results as a numbered journal entry in `docs/history/` and keep summaries in
   `results/` (indexed in `results/README.md`). New lab facts go into `lab/yatima/` (board facts into `boards.yaml`).
-- New work goes into `src/bgm/` (editable install in `.venv312`), `tools/` (index in `tools/README.md`), `configs/`,
+- New work goes into `src/bgm/` (editable install; on yatima in `.venv312`), `tools/` (index in `tools/README.md`), `configs/`,
   `examples/`. `legacy/` is read-only (retired 2026-12-11) and nothing uses it any more (2026-12-12): the slow tests
   compare against its outputs frozen in `tests/data/legacy_reference.json.gz`, and the board health check is
   `tools/hardware_checks/health_check.py` (via `tools/hardware_checks/health_check_serial.sh`). `ctrnn/` is separate work with its own rules (`ctrnn/README.md`).

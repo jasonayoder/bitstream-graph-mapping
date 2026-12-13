@@ -11,15 +11,19 @@ the physics of the chip (combinational loops, clockless oscillators, "logically 
   oscillation for quality diversity.
 - **Algorithms:** DEAP-based GAs (microbial, Thompson's GA, …) and pyribs quality diversity (MAP-Elites, CMA-MAE,
   novelty search, DNS).
-- **Safety:** every bitstream is verified before it reaches a board (client verifier S4 + firmware interlock S3).
+- **Safety:** every bitstream is verified before it reaches a board: no design may drive the two FPGA pins the
+  microcontroller drives (bgm's client verifier on the PC, rule S4, and the firmware interlock on the board, rule S3).
 
 ## Quick start (no hardware)
 ```bash
-python3.12 -m venv .venv312 && .venv312/bin/pip install -e ".[dev,plot]"
-.venv312/bin/bgm run examples/01_sim_delay_line.yaml        # ~1 min: a GA solves a 2-cycle delay line
-.venv312/bin/bgm report --plot runs/<date>_ex01-sim-delay2
+python3.12 -m venv .venv && source .venv/bin/activate     # Python 3.12; activate in every new terminal
+pip install -e ".[dev,plot]"                              # or: pip install -r requirements.txt (the lab's exact versions)
+bgm run examples/01_sim_delay_line.yaml                   # ~1 min: a GA solves a 2-cycle delay line
+bgm report --plot runs/<date>_ex01-sim-delay2
 ```
-Needs Python 3.12 and the IceStorm database (`icebox.py`). More, including hardware runs: [`examples/`](examples/README.md).
+Simulation needs nothing else. Building bitstreams (hardware runs, slow tests) also needs Project IceStorm; hardware
+runs need an iCEFARM server with boards. Full installation guide: [`docs/guide/getting-started.md`](docs/guide/getting-started.md);
+worked examples, including hardware runs: [`examples/`](examples/README.md).
 
 ## Where to look
 | | |
@@ -30,7 +34,7 @@ Needs Python 3.12 and the IceStorm database (`icebox.py`). More, including hardw
 | [`configs/`](configs) | the configurations of the research runs |
 | [`tools/`](tools/README.md) | analysis and experiment scripts (ablation, interleaved replication, QD archives, figures) |
 | [`docs/`](docs/index.md) | guides, reference, decisions and the numbered research journal (`docs/history/`); `mkdocs serve` |
-| [`firmware/`](firmware) | RP2350 firmware sources (tone, stream, pulse count), build scripts, the board health check |
+| [`firmware/`](firmware/README.md) | RP2350 firmware: timed-analog-measurement, clocked-digital-stream, edge-counter-10ch, upstream-pulse-count; build and reproducibility scripts |
 | [`lab/yatima/`](lab/yatima/README.md) | everything about the local lab: host, boards (letters → serials), iCEFARM images, start-up, recovery |
 | [`results/`](results/README.md) | kept summaries and figures of runs (full run data in `runs/`, not in git) |
 | [`tests/`](tests) | `unit` (fast), `slow` (offline equivalence/verification), `hw` (hardware stages, marker `hw`) |
@@ -45,9 +49,9 @@ its purpose at the top, every function has a docstring (what and why), and no re
 
 ## Tests and CI
 ```bash
-.venv312/bin/python -m pytest tests/unit -q          # ~30 s
-.venv312/bin/python -m pytest tests/slow -q          # ~11 min, offline (IceStorm needed)
-BGM_HW_SERIAL=<serial> .venv312/bin/python -m pytest -m hw tests/hw -x    # hardware stages (ask first)
+pytest -m "not slow and not hw" -q          # fast tests, ~30 s
+pytest -m slow -q tests/slow                # ~11 min, offline (IceStorm needed)
+BGM_HW_SERIAL=<serial> pytest -m hw tests/hw -x    # hardware stages (ask first)
 ```
 GitHub Actions ([`.github/workflows/`](.github/workflows)): **ci** — `fast` (ruff check + format, unit tests without
 IceStorm) on every push and pull request, `slow` (IceStorm, yosys; bit-for-bit equivalence with the legacy code's frozen
@@ -55,7 +59,7 @@ outputs and read-back verification) nightly and on demand (`gh workflow run ci`)
 GitHub Pages once the repository is public. Hardware tests never run in CI.
 
 ## Documentation site
-`.venv312/bin/mkdocs serve` builds the site from `docs/` plus the repository pages (STATUS, lab, examples, tools, results,
+`mkdocs serve` (extra `docs`) builds the site from `docs/` plus the repository pages (STATUS, lab, examples, tools, results,
 legacy, presentations; `tools/repo/mkdocs_hooks.py`). On yatima it runs permanently at http://127.0.0.1:8008
 ([`lab/yatima/bgm-docs.service`](lab/yatima/bgm-docs.service)).
 

@@ -1,6 +1,7 @@
 # Regenerable outputs and environments
 build/
 .venv312/
+.venv/
 __pycache__/
 *.pyc
 firmware/out/

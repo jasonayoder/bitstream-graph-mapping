@@ -1,6 +1,6 @@
 """M6 hardware stages (marker ``hw``; never run by default). Requires a free board:
 
-    BGM_HW_SERIAL=<serial> .venv312/bin/python -m pytest -m hw tests/hw -x
+    BGM_HW_SERIAL=<serial> pytest -m hw tests/hw -x
 
 Rules (docs/guide/operations.md): boards only via iCEFARM; every bitstream passes S3 + S4 (the backends refuse
 otherwise); health check before and after; stop at the first unexpected result (-x).

@@ -1,8 +1,8 @@
 # Examples: running evolution with bgm
 
 Four small, complete runs. Examples 1–2 need no hardware (they run anywhere `bgm` is installed); 3–4 use one pico2-ice
-board through iCEFARM. All commands run from the repository root with the project venv (`.venv312/bin/...`, or
-`bgm`/`python` after `source .venv312/bin/activate`).
+board through iCEFARM. All commands run from the repository root in the project's activated virtual environment
+(installation: [`docs/guide/getting-started.md`](../docs/guide/getting-started.md); in the lab: `source activate`).
 
 | # | Config | Hardware | Time | What it shows |
 |---|---|---|---|---|
@@ -13,17 +13,17 @@ board through iCEFARM. All commands run from the repository root with the projec
 
 ## 0. Install and check
 ```bash
-python3.12 -m venv .venv312 && .venv312/bin/pip install -e ".[dev]"   # once (the lab venv already has it)
-.venv312/bin/bgm info            # versions; IceStorm tools found?
-.venv312/bin/bgm list            # registered modes, tasks, algorithms, backends, descriptors
-.venv312/bin/bgm validate examples/01_sim_delay_line.yaml
+python3.12 -m venv .venv && source .venv/bin/activate && pip install -e ".[dev,plot]"   # once (the lab venv already has it)
+bgm info            # versions; IceStorm tools found?
+bgm list            # registered modes, tasks, algorithms, backends, descriptors
+bgm validate examples/01_sim_delay_line.yaml
 ```
 The IceStorm database (`icebox.py`, `/usr/local/bin` here) is needed to compile genomes to bitstreams.
 
 ## 1. A simulated run
 ```bash
-.venv312/bin/bgm run examples/01_sim_delay_line.yaml
-.venv312/bin/bgm report --plot runs/<date>_ex01-sim-delay2        # summary + fitness.png
+bgm run examples/01_sim_delay_line.yaml
+bgm report --plot runs/<date>_ex01-sim-delay2        # summary + fitness.png
 ```
 Expected: `held-out 1.0000 SOLVED` after roughly 16,000 evaluations. Every run writes a directory under `runs/`
 (not in git): the resolved `config.yaml`, `generations.jsonl`, `evaluations.jsonl` (every genome + fitness),
@@ -32,8 +32,8 @@ Change anything from the command line: `--set seed=7`, `--set 'task.params={d: 8
 
 ## 2. Quality diversity in simulation
 ```bash
-.venv312/bin/bgm run examples/02_sim_map_elites.yaml
-.venv312/bin/bgm report --plot runs/<date>_ex02-sim-seq10-me     # elites, QD score, held-out of the best elite
+bgm run examples/02_sim_map_elites.yaml
+bgm report --plot runs/<date>_ex02-sim-seq10-me     # elites, QD score, held-out of the best elite
 ```
 The archive keeps the best genome per behaviour cell (registered fraction × output toggle rate). On these digital tasks
 QD fills an archive but does not beat the GA (journal 21); it pays off when the behaviour space itself is the question
@@ -44,7 +44,7 @@ Ask before using boards (lab rules: [`lab/yatima/README.md`](../lab/yatima/READM
 (`lab/yatima/boards.yaml`); pick a free one:
 ```bash
 docker exec icefarm-db-1 psql -U postgres -p 5433 -At -c "select id, device_status from device order by id;"
-.venv312/bin/bgm run examples/03_hw_pulsecount.yaml --set 'boards.serials=["F"]'
+bgm run examples/03_hw_pulsecount.yaml --set 'boards.serials=["F"]'
 ```
 Each evaluation loads one bitstream, waits 100 ms, counts the output edges in 5 × 200 ms hardware-timed windows and
 scores the worst window's distance to 10 MHz. Solved = held-out (10 × 500 ms) within 3 %. A run ends with a board health
@@ -52,8 +52,8 @@ check. Warm start from an earlier run: `--set 'seed_genomes=["runs/<run dir>"]' 
 
 ## 4. Hardware: MAP-Elites over oscillators
 ```bash
-.venv312/bin/bgm run examples/04_hw_oscillation_qd.yaml --set 'boards.serials=["F"]'
-.venv312/bin/python tools/analysis/plot_qd_archive.py runs/<date>_ex04-hw-oscillation-qd archive.png
+bgm run examples/04_hw_oscillation_qd.yaml --set 'boards.serials=["F"]'
+python tools/analysis/plot_qd_archive.py runs/<date>_ex04-hw-oscillation-qd archive.png
 ```
 The full experiment (10,000 evaluations, warm start from earlier runs, ~8 h) is
 [`configs/hw_oscillation_me_fabric8_noinput_clockless.yaml`](../configs/hw_oscillation_me_fabric8_noinput_clockless.yaml);
