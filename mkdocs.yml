@@ -44,6 +44,7 @@ nav:
       - Architecture: reference/architecture.md
       - Glossary (terms, codes, decisions, journal titles): reference/glossary.md
       - Analog readout wiring: reference/analog-wiring.md
+      - "Pin map: RP2350 ↔ iCE40 signal paths": reference/pin-map.md
       - "Report for iCEFARM: worker hang": reports/icefarm-worker-hang.md
       - "Report for TinyUSB: CDC zero-length packet": reports/tinyusb-cdc-zlp.md
       - J3 wiring evidence: reference/j3-wiring-evidence.md

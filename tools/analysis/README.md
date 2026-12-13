@@ -31,6 +31,16 @@ Everything here works on files only: run directories, results, the bgm models. S
 - **Use it when:** the wiring plan changes ([analog wiring](../../docs/reference/analog-wiring.md)).
 - **You get:** `docs/figures/pico2ice_analog_channels.svg` and `.png`.
 
+### `pin_map.py` — every RP2350 ↔ iCE40 signal path, from the board files
+- **What it does:** reads the pico2-ice Rev2 KiCad board and schematic and follows every FPGA pin's net to the RP2350
+  GPIO (also through a series resistor), the J2/J3 header pads, connector J6 and other parts; also lists every RP2350
+  GPIO's connections. GPIO numbers come from the schematic's pin names.
+- **Run:** `python tools/analysis/pin_map.py <…/Board/Rev2/pico2-ice.kicad_pcb> --json docs/reference/pin_map.json`
+  (the `.kicad_sch` next to it is read too; the files are tinyVision's, not in git)
+- **Use it when:** planning wiring, multi-input/multi-output firmware or several circuits per board
+  ([pin map](../../docs/reference/pin-map.md)).
+- **You get:** the two tables on the terminal and the JSON used by the pin-map page.
+
 ### `sweep_sim.py` — compare algorithm settings in simulation
 - **What it does:** one task, several algorithm settings ("arms"), several seeds, in the simulator, without creating
   run directories; runs sequentially (low memory).

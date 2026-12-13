@@ -373,7 +373,7 @@ follow-on experiments; no edits/runs without approval; paraphrase goal → notes
 Docs: recorder README, using-bgm "Writing up a run", configs/README `notes`, TEMPLATE, contributing rule 6,
 results/README, CLAUDE.md. Tests: tests/unit/test_results.py (3 tests). Tried on a simulated run and a QD run.
 
-### Item 13 — Map every RP2350 ↔ iCE40 signal path; limits and a wiring plan — `paraphrase pending approval`
+### Item 13 — Map every RP2350 ↔ iCE40 signal path; limits and a wiring plan — `first version in review` (approved 2026-12-13)
 **Request (2026-12-13, verbatim):** "Another task we need to add to the list and then perhaps augment the slide deck
 with is to map out all the possible input/output pins (ones that are wired and those that are not) between the RP and
 the iCE40. We ought to know the theoretical limit on how many signals we can read in from the RP and readout from the
@@ -398,4 +398,12 @@ evaluation (more circuits per board) and richer multi-input/multi-output tasks.
 hardware changes (soldering, new firmware or images need the user's go-ahead), no new firmware or bgm code here.
 Sources: the pico2-ice schematic and pin tables already used in `docs/reference/analog-wiring.md`, journal 03 (the 10
 RP2350-shared FPGA pins), `lab/yatima/boards.yaml`; any new datasheet download shown for approval first.
+**Done (2026-12-13, first version):** `tools/analysis/pin_map.py` (reads the Rev2 KiCad board + schematic; GPIO names
+from the schematic; agrees with journal 03's hardware measurement for all 10 wired pins), `docs/reference/pin_map.json`,
+`docs/reference/pin-map.md`: 10 wired user lines (+ clock, reset, config), 18 FPGA pins only on J2 (+6 shared), 17 free
+RP2350 GPIOs on headers + 10 on J6, 7 ADC channels → theoretical maximum 28 digital lines (34 with LED/button/flash
+pins); firmware limits (12 PIO state machines, contiguous ranges, GPIO window — marked check); wiring plan (headers,
+link sets, parts) and the follow-on list for parallel circuits / multi-output / multi-input. Open questions for the
+user: the hub spacing/orientation and what "angled male to female headers" means exactly; a board figure with the
+links drawn is still to do. Slides 41–43 of the deck use this.
 
