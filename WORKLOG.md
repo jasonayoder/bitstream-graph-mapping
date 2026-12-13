@@ -133,7 +133,7 @@ User review (2026-12-12): "excellent depth, summary, and diagram" but mode name 
 done: every mode block (and any compact task/algorithm/backend block) is now in block style with a comment per key
 (name, preset, inputs, output, no_input …); all 11 configs still load identically; fast tests pass.
 **Review queue (one link at a time, user asked):** item 1 ✔ → item 3 tools ✔ → item 2 firmware ✔ → item 4 step 1 ✔ (all reviews done 2026-12-12).
-Item 5: only the comment-pass spot-check is open. Item 6 (portable setup) in progress.
+Items 5 and 6 done. Next: item 7 (results READMEs). User note for item 8 (2026-12-12): in interlock.py "S3"/"S4" are defined in place, but the codes are still used bare elsewhere (35 places in src/tools/tests/guides) — item 8 must replace them with names (firmware interlock / client verifier) or explain them inline everywhere.
 Open from the test READMEs (for item 8): old names in tests/hw docstrings; tests/hw die-temperature check/recording
 must go (CLAUDE.md forbids recording or interpreting it).
 **What:** add inline comments to every example config in `configs/` (7 files) explaining each setting, and write
@@ -224,7 +224,7 @@ frozen reference outputs** (golden files) recorded from legacy once — so the s
 I will ask before deleting anything.
 **Why:** `legacy/` is retired but still load-bearing; it confuses readers about what is current.
 
-### Item 5 — src/: per-folder READMEs, higher-level comments (pilot first), overview with diagrams — `pilot, code map and architecture page approved; comment pass done (spot-check in review)` (approved 2026-12-12)
+### Item 5 — src/: per-folder READMEs, higher-level comments (pilot first), overview with diagrams — `done` (pilot, code map, architecture page and the comment pass approved by the user 2026-12-12)
 Done (2026-12-12): (a) `src/README.md`, `src/bgm/README.md` (code map, Mermaid diagram, reading order) and a README
 in all 14 subpackages; (c) `docs/reference/architecture.md` rewritten as the overview (big picture, layers, run loop,
 genome → bitstream, one evaluation on a board as a sequence diagram); the docs site now renders Mermaid and includes
@@ -245,7 +245,7 @@ site, scales well, editable as text) or rendered figures where a picture is clea
 **Why:** the code is the most precise description of the system, but there is no map from the top.
 **Answer (2026-12-12):** yes, Mermaid is the default diagram format.
 
-### Item 6 — Portable setup: no hard-coded `.venv312`, requirements, install guide — `in review` (approved 2026-12-12)
+### Item 6 — Portable setup: no hard-coded `.venv312`, requirements, install guide — `done` (reviewed and approved by the user 2026-12-12) (approved 2026-12-12)
 Done (2026-12-12): `docs/guide/getting-started.md` rewritten as the install guide (what you need for simulation /
 bitstreams / hardware; Python 3.12 + venv; extras table; self-test; IceStorm from source or apt with
 `BGM_ICEBOX_PATH`; yosys; hardware pointer to operations + lab/; environment variables; troubleshooting);
