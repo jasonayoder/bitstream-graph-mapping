@@ -4,6 +4,7 @@
     bgm resume RUN_DIR                     continue a run from its last checkpoint
     bgm validate CONFIG [--set ...]        check a config and print the resolved settings, without running
     bgm report RUN_DIR [--plot]            summary of a finished or running run
+    bgm results RUN_DIR OUT_DIR [--force]  write a results folder (README, figures, configs) from a finished run
     bgm list                               the registered modes, tasks, algorithms, backends and descriptors
     bgm info                               library versions and whether IceStorm was found
 
@@ -82,7 +83,7 @@ def _run(a):
             cmd = [sys.executable, "-m", "bgm.cli", "run", a.config] + [x for kv in sets for x in ("--set", kv)]
             procs.append(subprocess.Popen(cmd))
         return max(p.wait() for p in procs)
-    s = Runner.start(cfg).run()
+    s = Runner.start(cfg, source=a.config, command=["bgm", *a.argv], overrides=a.set).run()
     print(
         f"done: {s['generations']} generations, best train {s['best_train']:.4f}, held-out {s['heldout']:.4f}"
         f"{' SOLVED' if s['solved'] else ''}"
@@ -109,6 +110,19 @@ def _report(a):
     return 0
 
 
+def _results(a):
+    """``bgm results``: turn a finished run directory into a results folder with a README (no LLM involved); prints
+    the files written and the row to add to results/README.md."""
+    from bgm.recorder.results import make_results
+
+    r = make_results(a.run_dir, a.out_dir, force=a.force)
+    print(f"wrote {r['readme']} and {len(r['files'])} files: {', '.join(r['files'])}")
+    print("still to do by hand: the Conclusion in the README (and the Question if notes: was empty)")
+    print("optional: ask an agent for a first draft with results/AGENT_PROMPT.md")
+    print("row for results/README.md:", r["index_row"])
+    return 0
+
+
 def main(argv=None) -> int:
     """Parse the command line and call the chosen subcommand; returns the exit code (0 = success). Without a
     subcommand it prints the help and returns 1."""
@@ -126,10 +140,16 @@ def main(argv=None) -> int:
     s.add_argument("run_dir")
     s.add_argument("--plot", action="store_true")
     s.set_defaults(fn=_report)
+    s = sub.add_parser("results", help="write a results folder (README, figures, configs) from a finished run")
+    s.add_argument("run_dir")
+    s.add_argument("out_dir", help="e.g. results/<date>_<what>")
+    s.add_argument("--force", action="store_true", help="replace an existing README.md")
+    s.set_defaults(fn=_results)
     s = sub.add_parser("resume", help="continue a checkpointed run")
     s.add_argument("run_dir")
     s.set_defaults(fn=_resume)
     a = p.parse_args(argv)
+    a.argv = list(sys.argv[1:] if argv is None else argv)  # recorded in meta.json by `bgm run`
     if not getattr(a, "fn", None):
         p.print_help()
         return 1

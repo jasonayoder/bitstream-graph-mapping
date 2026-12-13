@@ -1,6 +1,8 @@
 # <Title: what was done, in words> (<date>)
 
-<!-- Copy this file to results/<date>_<what>/README.md and replace every <...>. Rule 6 in
+<!-- For a bgm run, `bgm results runs/<run> results/<date>_<what>` writes this README for you (only the
+     Conclusion is left to a person). For other studies copy this file to results/<date>_<what>/README.md and
+     replace every <...>. Rule 6 in
      docs/guide/contributing.md. Readers: someone who was not there, on a phone. Name boards by letter. -->
 
 **Question.** <What did we want to know, and why does it matter? One short paragraph.>

@@ -89,7 +89,8 @@ A folder in `results/` is read by people who were not there — often on a phone
 (boards by letter, firmware, config, how it was run, how long), the **result** with the figures **embedded**
 (`![what it shows](figure.png)`) and the key numbers, the **conclusion** (what it means, what it does not show), and
 the **files** of the folder, one line each, with a link to the journal entry for the full story. Write it in the
-same commit as the results; add a row to `results/README.md`.
+same commit as the results; add a row to `results/README.md`. For an ordinary `bgm run`, `bgm results` writes the
+folder and the README from the data ([using bgm](using-bgm.md#writing-up-a-run)); you write the conclusion.
 
 ## Checking the rules
 `tools/repo/readability_check.py` measures how far the repository follows rules 1–3 (folder READMEs, file headers,

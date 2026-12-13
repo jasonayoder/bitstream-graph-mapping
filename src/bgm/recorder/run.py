@@ -1,11 +1,13 @@
 """Run directories: every run's complete record, in ``runs/<date>_<name>/`` (outside git).
 
-Files: ``config.yaml`` (the resolved configuration), ``meta.json`` (git commit, library versions, host, start
-time), ``generations.jsonl`` (algorithm statistics per generation), ``evaluations.jsonl`` (every evaluation:
-generation, genome as hex, fitness, descriptors, task metrics, backend info), ``validation.jsonl`` (held-out
-checks of the best genome), ``health.jsonl`` (board health checks), ``checkpoint.pkl`` (the resumable state),
-``best.json`` and ``summary.json`` (at the end). Why: a result is only worth something if it can be traced back to
-the exact configuration, code version and genome that produced it. (Decision 18 in docs/decisions/0001-bgm-v1.md.)"""
+Files: ``config.yaml`` (the resolved configuration), ``config.original.yaml`` (the YAML file as written, comments
+included), ``reproduce.sh`` (the one line that repeats the run), ``meta.json`` (git commit, library versions, host,
+start time, the exact command and overrides), ``generations.jsonl`` (algorithm statistics per generation),
+``evaluations.jsonl`` (every evaluation: generation, genome as hex, fitness, descriptors, task metrics, backend
+info), ``validation.jsonl`` (held-out checks of the best genome), ``health.jsonl`` (board health checks),
+``checkpoint.pkl`` (the resumable state), ``best.json`` and ``summary.json`` (at the end). Why: a result is only
+worth something if it can be traced back to the exact configuration, code version and genome that produced it.
+(Decision 18 in docs/decisions/0001-bgm-v1.md.)"""
 
 from __future__ import annotations
 
@@ -14,6 +16,7 @@ import json
 import os
 import pickle
 import platform
+import shutil
 import subprocess
 
 from bgm import __version__
@@ -58,9 +61,17 @@ class Recorder:
         os.makedirs(path, exist_ok=True)
 
     @classmethod
-    def create(cls, root: str, name: str, config_yaml: str) -> Recorder:
+    def create(
+        cls, root: str, name: str, config_yaml: str, source: str | None = None, command=None, overrides=()
+    ) -> Recorder:
         """Create a new run directory ``<root>/<today>_<name>`` (with ``_2``, ``_3``, ... if it exists already)
-        holding the resolved config and ``meta.json``."""
+        holding the resolved config (``config.yaml``), ``meta.json`` and, when the run was started from a file,
+        ``config.original.yaml`` (that file byte for byte, comments included) and ``reproduce.sh``.
+
+        Why: a result must be repeatable from its folder alone. ``config.yaml`` is everything the run used (defaults
+        filled in, ``--set`` overrides applied); the original file keeps the author's comments; ``meta.json``
+        records the exact command, the overrides and the git commit; ``reproduce.sh`` is the one line to run it
+        again."""
         base = os.path.join(root, f"{dt.date.today().isoformat()}_{name}")
         path, i = base, 1
         while os.path.exists(path):
@@ -69,6 +80,8 @@ class Recorder:
         rec = cls(path)
         with open(rec.file("config.yaml"), "w") as f:
             f.write(config_yaml)
+        if source:
+            shutil.copyfile(source, rec.file("config.original.yaml"))
         import deap
         import numpy
         import ribs
@@ -82,9 +95,36 @@ class Recorder:
             "deap": deap.__version__,
             "ribs": ribs.__version__,
             "started": dt.datetime.now().isoformat(timespec="seconds"),
+            "config_source": os.path.abspath(source) if source else None,
+            "command": list(command) if command else None,
+            "overrides": list(overrides),
         }
         rec.write_json("meta.json", meta)
+        if source:
+            rec._write_reproduce(meta["git"])
         return rec
+
+    def _write_reproduce(self, git: str) -> None:
+        """Write ``reproduce.sh``: run the saved resolved configuration again (a new, dated run directory), with a
+        note on the code version. Why: the shortest possible answer to "how was this made?"."""
+        commit = git.split("+")[0]
+        dirty = git.endswith("+dirty")
+        lines = [
+            "#!/bin/sh",
+            "# Repeat this run: the resolved configuration saved next to this script (every default filled in, the",
+            "# --set overrides applied). The result goes to a new, dated run directory.",
+            f"# Code version of the original run: git {git}"
+            + (" (it had uncommitted changes in src/, which are not recorded)" if dirty else ""),
+            f"# To use exactly that code first:  git checkout {commit}",
+            "# (works from the run directory and from a copy of it in results/)",
+            'HERE=$(cd "$(dirname "$0")" && pwd)',
+            'cd "$(git -C "$HERE" rev-parse --show-toplevel 2>/dev/null || pwd)"',
+            'bgm run "$HERE/config.yaml"',
+            "",
+        ]
+        with open(self.file("reproduce.sh"), "w") as f:
+            f.write("\n".join(lines))
+        os.chmod(self.file("reproduce.sh"), 0o755)
 
     def file(self, name: str) -> str:
         """Full path of a file inside the run directory."""

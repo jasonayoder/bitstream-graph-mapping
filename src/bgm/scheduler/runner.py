@@ -117,9 +117,13 @@ class Runner:
         return get_algorithm(cfg.algorithm.name, n_bits=self.mode.genome_length, seed=cfg.seed, initial=init, **kw)
 
     @classmethod
-    def start(cls, cfg: RunConfig, log=print) -> Runner:
-        """Begin a new run: create its run directory (which stores the resolved config) and a fresh algorithm."""
-        rec = Recorder.create(cfg.recorder.root, cfg.name, dump_config(cfg))
+    def start(cls, cfg: RunConfig, log=print, source: str | None = None, command=None, overrides=()) -> Runner:
+        """Begin a new run: create its run directory and a fresh algorithm. The run directory stores the resolved
+        config; with ``source`` (the YAML file the run was started from) also a byte-for-byte copy of that file and,
+        with ``command``/``overrides``, how the run was started — so the run can be repeated from its folder."""
+        rec = Recorder.create(
+            cfg.recorder.root, cfg.name, dump_config(cfg), source=source, command=command, overrides=overrides
+        )
         r = cls(cfg, rec, log)
         r.alg = r.new_algorithm()
         log(f"run dir {rec.path}; genome {r.mode.genome_length} bits; task {r.task.name} {r.task.params()}")

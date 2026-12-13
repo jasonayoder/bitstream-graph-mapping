@@ -71,9 +71,21 @@ suite) resets at every episode and works in the sim backend only (step model).
 
 ## Run directory
 
-`config.yaml` (resolved), `meta.json` (git hash, versions), `generations.jsonl`, `evaluations.jsonl` (every genome as
+`config.yaml` (resolved), `config.original.yaml` (the file you ran, comments included), `reproduce.sh` (repeats the
+run), `meta.json` (git hash, versions, the exact command), `generations.jsonl`, `evaluations.jsonl` (every genome as
 `<bits>:<hex>`, fitness, measures), `validation.jsonl`, `checkpoint.pkl`, `best.json`, `summary.json`.
-`runs/` is not in git (decision 18: run data outside git); copy summaries worth keeping to `results/`.
+`runs/` is not in git (decision 18: run data outside git); results worth keeping go to `results/` (below).
+
+## Writing up a run
+1. **Before the run**, write its question into the config's `notes:` field ("Does … reach … within …?"). When an
+   agent starts a run for you, it first paraphrases your goal and, after you confirm, writes that into `notes:`.
+2. **After the run**: `bgm results runs/<date>_<name> results/<date>_<what>` copies the configs, `reproduce.sh`,
+   summaries and logs, draws the fitness figure (and the archive map for quality-diversity runs) and writes
+   `README.md` following `results/TEMPLATE.md`: the question from `notes:`, setup and numbers from the data. No LLM
+   is involved; an existing README is never overwritten without `--force`.
+3. **Write the Conclusion** in the README (what it means, what it does not show, what next) and add the printed row
+   to `results/README.md`. For a first draft and ideas for follow-on experiments you can give an agent the shared
+   prompt [`results/AGENT_PROMPT.md`](../../results/AGENT_PROMPT.md).
 
 Note for scripts that use the `clocked-digital-stream`/`timed-analog-measurement` backends (formerly `stream`/`tone`) directly: the verifier pool starts processes with
 `forkserver`, so put the script's work under `if __name__ == "__main__":` (the `bgm` CLI and pytest already do).

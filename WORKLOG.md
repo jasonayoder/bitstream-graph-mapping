@@ -136,7 +136,7 @@ User review (2026-12-12): "excellent depth, summary, and diagram" but mode name 
 done: every mode block (and any compact task/algorithm/backend block) is now in block style with a comment per key
 (name, preset, inputs, output, no_input …); all 11 configs still load identically; fast tests pass.
 **Review queue (one link at a time, user asked):** item 1 ✔ → item 3 tools ✔ → item 2 firmware ✔ → item 4 step 1 ✔ (all reviews done 2026-12-12).
-Items 5, 6 done; item 7 in review. Item 8 in review; item 12 in progress, then 9, 10. User note for item 8 (2026-12-12): in interlock.py "S3"/"S4" are defined in place, but the codes are still used bare elsewhere (35 places in src/tools/tests/guides) — item 8 must replace them with names (firmware interlock / client verifier) or explain them inline everywhere.
+Items 5, 6 done; item 7 in review. Items 8 and 12 in review; item 9 in progress (outline first), then 10. User note for item 8 (2026-12-12): in interlock.py "S3"/"S4" are defined in place, but the codes are still used bare elsewhere (35 places in src/tools/tests/guides) — item 8 must replace them with names (firmware interlock / client verifier) or explain them inline everywhere.
 Open from the test READMEs (for item 8): old names in tests/hw docstrings; tests/hw die-temperature check/recording
 must go (CLAUDE.md forbids recording or interpreting it).
 **What:** add inline comments to every example config in `configs/` (7 files) explaining each setting, and write
@@ -328,7 +328,7 @@ review, then the rest; "3 save the interactives it for later, call it item 11".
 "save the interactives it for later, call it item 11, I will give you guidelines when we get there" / "I will give
 guidance on small interactive demos for students as well."
 
-### Item 12 — Reproducible runs and a results script (with an agent prompt) — `approved 2026-12-13`, after item 8
+### Item 12 — Reproducible runs and a results script (with an agent prompt) — `in review` (approved 2026-12-13)
 **Origin:** the user's follow-up to item 7 (2026-12-13, verbatim above under item 7).
 **What:** (A) `bgm run` also copies the YAML as written (`config.original.yaml`, comments included) into the run
 directory and records the exact command line, overrides and git commit (`meta.json`, a one-line `reproduce.sh`);
@@ -343,4 +343,14 @@ field, the **conclusion** stays a marked placeholder for a human; (C) **one shar
 a run on a human's instruction, it paraphrases the human's stated goal and, after the human confirms, writes it into
 `notes:`; 3 one shared template; 4 start with ordinary `bgm run` runs (studies with their own tools later).
 **Order:** item 8 (in progress) → item 12 → item 9 → item 10.
+Done (2026-12-13): (A) `bgm run` copies the YAML as written to `config.original.yaml`, records command, overrides
+and config source in `meta.json`, and writes `reproduce.sh` (works from the run folder and from its copy in
+results/); (B) `bgm results RUN_DIR OUT_DIR [--force]` (`src/bgm/recorder/results.py`): copies configs, reproduce.sh,
+meta, summary, best genome and the small logs (not evaluations.jsonl / checkpoint), draws fitness.png and, for QD
+runs, archive.png + elites.json, writes the README (question from `notes:` or a marked placeholder; setup as a short
+list; numbers; figures; files; marked Conclusion placeholder), prints the row for results/README.md; never
+overwrites a README without --force; (C) `results/AGENT_PROMPT.md` (shared; draft conclusion, fact check, 2–4
+follow-on experiments; no edits/runs without approval; paraphrase goal → notes: after confirmation; safety rules).
+Docs: recorder README, using-bgm "Writing up a run", configs/README `notes`, TEMPLATE, contributing rule 6,
+results/README, CLAUDE.md. Tests: tests/unit/test_results.py (3 tests). Tried on a simulated run and a QD run.
 

@@ -20,6 +20,8 @@ Measure with `python tools/repo/readability_check.py` (report-only in CI).
   `tools/hardware_checks/health_check.py` (via `tools/hardware_checks/health_check_serial.sh`). `ctrnn/` is separate work with its own rules (`ctrnn/README.md`).
 - WORKLOG items: when one is pushed for review or the user approves something, start the next approved item in the
   same turn without being asked (reviews run in parallel); never stop at "next I will start item N".
+- Starting a run for the user: paraphrase their goal in one or two sentences, and after they confirm, write it into
+  the config's `notes:` (it becomes the Question of the `bgm results` README). Write up runs with `bgm results`.
 - Configs and tools name boards by letter (`lab/yatima/boards.yaml`); do not hard-code serials.
 - Never open `/dev/ttyACM*` directly; boards are used only via iCEFARM, health check after every hardware step.
 - FPGA designs must never drive FPGA pins 26 or 35 (RP2350-driven); every bitstream passes the S4 client verifier.

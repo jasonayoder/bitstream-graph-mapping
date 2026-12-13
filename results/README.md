@@ -4,6 +4,9 @@ Full run data lives in `runs/` (not in git: every evaluation, checkpoints). What
 resolved config, summaries, small logs, figures. One folder per result, named `<date>_<what>`, each with a `README.md` (question, setup, embedded figures, key
 numbers, conclusion, files) that follows [`TEMPLATE.md`](TEMPLATE.md) — rule 6 of
 [the development rules](../docs/guide/contributing.md). The journal entry linked in each row has the full story.
+For a `bgm run`, `bgm results runs/<run> results/<date>_<what>` writes the folder and its README from the data; the
+conclusion is written by a person — [`AGENT_PROMPT.md`](AGENT_PROMPT.md) is a shared prompt for asking an agent for a
+first draft and follow-on experiments.
 
 | Folder | What | Journal |
 |---|---|---|

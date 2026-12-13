@@ -64,7 +64,7 @@ flowchart LR
 | `boards` | see [boards](#boards) | Which boards a hardware backend uses. |
 | `recorder` | see [recorder](#recorder) | What is written to the run directory. |
 | `oscillation` | see [oscillation](#oscillation) | What to do with genomes whose simulated output never settles (sim only). |
-| `notes` | text (`""`) | Free text kept with the run (why it was started, what to compare it with). |
+| `notes` | text (`""`) | The run's **question**, written before it starts ("Does … reach … within …?"); kept with the run and used by `bgm results` as the Question of the results README. An agent starting a run for a person paraphrases the person's goal and, after confirmation, writes it here. |
 
 ### budget
 At least one of `generations`, `evaluations`, `wall_hours` must be set; the run stops at whichever comes first.
