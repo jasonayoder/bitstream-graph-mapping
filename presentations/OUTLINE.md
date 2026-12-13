@@ -6,9 +6,10 @@ where its content can be harvested from (old deck and page, a journal figure, a 
 freely — reorder, cut, add — and then give the go-ahead to build the slides. After that the old decks move to
 `legacy/` (with the legacy archive plan of item 4).
 
-**Audience and length (assumption, please correct):** researchers and students who know what an FPGA is but not the
-iCE40's bitstream; about 32 slides, 40–50 minutes; every number on a slide comes from a journal entry or a results
-folder (cited in small print).
+**Audience and length (confirmed 2026-12-13):** researchers and students who know what an FPGA is but not the
+iCE40's bitstream; about 45 slides (longer than first planned: a hardware part, a results part and a future-directions
+part were added); every number on a slide comes from a journal entry or a results folder (cited in small print).
+**Format (proposed, see the end):** a web deck (the Slides artifact), exportable to PowerPoint and PDF.
 
 ## Part 1 — Motivation and history (5 slides)
 1. **Evolving circuits directly in an FPGA's bitstream** — title slide: what the project does in one sentence and
@@ -79,15 +80,52 @@ folder (cited in small print).
     checks, the model and hardware evaluation for free; only `decode` is new. [*new*; architecture §1–3]
 29. **What a new encoding has to provide** — the `Mode` interface in five methods, with `twoin` as the worked example;
     templates fix what evolution cannot break. [*new*; `src/bgm/modes/README.md`]
-30. **Sketches of encodings we could try** — symmetric / repeated tiles, a CPPN painting truth tables over the
-    grid, grammar-grown graphs, encodings that control loop structure (for oscillators). [*new*, ideas — please
-    choose]
+30. **Work in progress: indirect encodings on the simulated fabric** — Eduardo is testing indirect encodings with
+    bgm's simulated fabric: tiling (one evolved tile repeated), CPPNs (a small network paints node settings over the
+    grid), cellular automata and neural cellular automata (local rules grow the circuit). Kept general; status and
+    first results from Eduardo. [*new*; content from Eduardo]
 31. **Search beyond one best circuit** — quality diversity maps behaviours (the oscillation archive: 591 of 736 cells;
     reliable above ~3 MHz) — a natural partner for indirect encodings. [`results/2026-12-10_qd_oscillation_boardI/archive_validated.png`]
 
+## Part 6 — Results so far (6 slides)
+32. **Input-free variance maximisation** — an autonomous oscillator found with no input and no clock (run 1: a 2-node
+    ring, fitness 0.19; the replicate: 8 nodes, 0.47); why the VarMax fitness is partly an aliasing artefact.
+    [`results/2026-12-05_*`, `2026-12-08_*`, `2026-12-06_proxy_varmax/calib.png`]
+33. **Ablation: what matters on silicon** — dead nodes wired to the core change the oscillator by 8–12 % on every
+    board; unconnected nodes matter on some boards, with board-specific sign; the interleaved design that proves it.
+    [`results/2026-12-07_cross_board`, `2026-12-10_rep2_pair_maps`]
+34. **Boards differ** — the same bitstream runs 4× slower on board C; frequencies vary by a third between boards, but
+    their ranking holds. [`results/2026-12-07_cross_board`]
+35. **Pulse count: a chosen frequency** — 10 MHz solved in 40 generations from an evolved seed; 1 MHz out of reach so
+    far. [`results/2026-12-10_pulsecount/pulsecount_runs.png`]
+36. **A map of oscillators** — oscillation MAP-Elites: 591 of 736 cells; reliable above ~3 MHz, erratic below.
+    [`results/2026-12-10_qd_oscillation_boardI`]
+37. **When the measurement itself fails: the firmware hang** — a missing USB zero-length packet after result lines of
+    628/756/884 bytes; found by exact-length tests, fixed in all firmwares, reported upstream.
+    [`results/2026-12-11_hang_rootcause/hang_by_length.png`, `2026-12-12_usb_fix_all_firmwares`]
+
+## Part 7 — Hardware work: more analog readouts and the tone-discrimination replication (4–5 slides)
+38. **Why the boards need modifying** — the ADC inputs reach only unfitted header pads; today only board I has one raw
+    analog channel; replicating Thompson's tone discrimination needs an integrating (RC) readout on more boards.
+    [`docs/reference/analog-wiring.md`]
+39. **The board with the wiring overlaid** — the pico2-ice pinout with the J2/J3 links drawn on it: raw channel and RC
+    integrator (layout A), up to 7 channels (layout B). [`docs/figures/pico2ice_J3_wiring.png`, `pico2ice_analog_channels.png`]
+40. **Parts list** — headers, resistors, film capacitors, spare time constants, leads, tools (and the solderless
+    options). [`docs/reference/analog-wiring.md` "Parts"]
+41. **The plan for angled male-to-female headers** — so boards can stay plugged into yatima's hub while their
+    signals are brought out and rewired. [*new*: the plan is part of WORKLOG item 13]
+42. **How many signals can we wire? (pin map)** — every RP2350 ↔ iCE40 connection, wired or possible; the theoretical
+    limits on inputs and outputs per board. [*new*: from WORKLOG item 13]
+
+## Part 8 — Future directions (2 slides)
+43. **Several circuits, several signals per board** — what the pin map makes possible: parallel evolution of several
+    circuits on one board (each with its own inputs and outputs), multi-output readout of one circuit, multi-input
+    circuits, and combinations — and the software needed. [*new*: WORKLOG item 13]
+44. **Next experiments** — indirect encodings on hardware, the tone-discrimination replication with the RC readout,
+    stepping-stone runs toward 1 MHz, the 0.94 plateau, board-to-board transfer. [*new*; STATUS.md roadmap]
+
 ## Closing (1 slide)
-32. **Summary and next steps** — what is solid, what is open (board-to-board timing, slow steady oscillators, the
-    0.94 plateau), and the next experiments. [*new*; STATUS.md roadmap]
+45. **Summary** — what is solid, what is open, where to find everything (repository, docs site, results). [*new*]
 
 ## Not included from the old decks (proposed to drop)
 - Deck 1's per-bit evolution loop and raw-bit statistics beyond slide 11 (superseded by genes and modes).
@@ -95,10 +133,11 @@ folder (cited in small print).
 - Deck 3's rejection-cause details (kept as one sentence on slide 19).
 - The combined deck (it is the three decks concatenated).
 
-## Questions for you
-1. Audience and length right (researchers/students, ~32 slides)?
-2. Part 5: which indirect-encoding ideas should the deck show — or should it stay general?
-3. Should results beyond verification (VarMax, pulse count, the firmware hang) get their own part, or stay as the
-   examples on slides 25–26 and 31?
-4. Format: the Slides artifact (web deck, exportable to PowerPoint/PDF) or a rebuilt `.pptx` with the existing
-   JavaScript tooling?
+## Answers (2026-12-13)
+1. Audience and length: yes; can be longer — add the hardware-modification part (parts list, board diagram with
+   wiring overlaid, plan for angled male-to-female headers) → Part 7.
+2. Part 5 stays general, but mentions Eduardo's work in progress on indirect encodings on the simulated fabric
+   (tiling, CPPNs, CAs, NCAs) → slide 30.
+3. Results get their own part, plus future results and directions → Parts 6 and 8.
+4. Format: a web deck exportable to PowerPoint/PDF — what it looks like is described in the reply of 2026-12-13;
+   building starts after the user's go-ahead.
