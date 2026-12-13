@@ -101,6 +101,8 @@ never settles; real hardware would oscillate or settle unpredictably.
 ---
 
 ## mode
+*Background for students: [Learn — fabric modes](../docs/learn/fabric-modes.md).*
+
 The mode decides how a genome (a bit string) maps onto the FPGA fabric: which logic tiles hold nodes, what each node
 computes, how nodes connect, where the input (FPGA pin 26) and output (pin 27) are. The algorithm never sees the
 fabric, and the backend never sees the genome; the mode translates between them. Background:
@@ -257,6 +259,8 @@ objective −1, so a `threshold_min: 0.0` archive never keeps it).
 ---
 
 ## algorithm
+*Background for students: [Learn — algorithms](../docs/learn/algorithms.md).*
+
 Every algorithm gets `n_bits` (genome length, from the mode), `seed` (from the top level) and `initial` (genomes from
 `seed_genomes` / `seed_references`) from the runner — do not set them in the config. "Flips" are expected flipped
 bits per mutated genome.
@@ -309,6 +313,8 @@ Dominated Novelty Search with a fixed-size archive. Params: `capacity` (256), `k
 ---
 
 ## backend
+*Background for students: [Learn — measurement](../docs/learn/measurement.md).*
+
 Where a genome is evaluated. Every backend gets the mode and `clocked` from the runner; hardware backends get
 `serials` from `boards.serials`.
 

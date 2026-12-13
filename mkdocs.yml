@@ -29,6 +29,11 @@ nav:
       - Overview: repo/lab/yatima/README.md
       - Starting iCEFARM: repo/lab/yatima/icefarm-startup.md
       - Worker images: repo/lab/yatima/icefarm/README.md
+  - Learn:
+      - Overview: learn/index.md
+      - Fabric modes: learn/fabric-modes.md
+      - Search algorithms: learn/algorithms.md
+      - The measurement path: learn/measurement.md
   - Code map: repo/src/bgm/README.md
   - Tools: repo/tools/README.md
   - Firmware: repo/firmware/README.md

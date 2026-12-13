@@ -136,7 +136,7 @@ User review (2026-12-12): "excellent depth, summary, and diagram" but mode name 
 done: every mode block (and any compact task/algorithm/backend block) is now in block style with a comment per key
 (name, preset, inputs, output, no_input …); all 11 configs still load identically; fast tests pass.
 **Review queue (one link at a time, user asked):** item 1 ✔ → item 3 tools ✔ → item 2 firmware ✔ → item 4 step 1 ✔ (all reviews done 2026-12-12).
-Items 5, 6 done; item 7 in review. Items 8 and 12 in review; item 9 outline in review; item 10 in progress (first pages for review). User note for item 8 (2026-12-12): in interlock.py "S3"/"S4" are defined in place, but the codes are still used bare elsewhere (35 places in src/tools/tests/guides) — item 8 must replace them with names (firmware interlock / client verifier) or explain them inline everywhere.
+Items 5, 6 done; item 7 in review. Items 8 and 12 in review; item 9 outline in review; item 10 first pages in review. Waiting on the user for: item 9 outline edits + go-ahead, item 10 review, item 11 guidelines. User note for item 8 (2026-12-12): in interlock.py "S3"/"S4" are defined in place, but the codes are still used bare elsewhere (35 places in src/tools/tests/guides) — item 8 must replace them with names (firmware interlock / client verifier) or explain them inline everywhere.
 Open from the test READMEs (for item 8): old names in tests/hw docstrings; tests/hw die-temperature check/recording
 must go (CLAUDE.md forbids recording or interpreting it).
 **What:** add inline comments to every example config in `configs/` (7 files) explaining each setting, and write
@@ -312,7 +312,7 @@ equivalence, references, regression stages); (4) how the graph layer makes many 
 outline, then give permission to generate slides; afterwards the old decks move to legacy.
 **Why:** several generated decks overlap and contradict; one deck should tell the story correctly.
 
-### Item 10 — Learning section `docs/learn/` (educational explanations and figures) — `approved 2026-12-12`, scheduled after items 5 and 8
+### Item 10 — Learning section `docs/learn/` (educational explanations and figures) — `first pages in review` (approved 2026-12-12)
 **Origin:** the user's review of item 1 (2026-12-12): "have a bit more educational explanation and visualization for the
 various parameters that students might not know about … a special place for that to live and then link to it from
 places like this … Fabric modes … could have figures that give a visual depiction, the algorithms could have pseudo
@@ -324,6 +324,12 @@ captions on every figure, text never relies on the figure alone, colour-blind-sa
 the shared glossary (item 8). Topics: hardware basics, fabric modes, encoding ideas (pin gene, Gray code, clocked vs
 clockless, settling), tasks as timing diagrams, fitness ideas, algorithms with pseudocode and papers, behaviour space,
 the measurement path, the evolvable-hardware background.
+First pages (2026-12-13): `docs/learn/index.md` (what the section is, reading path, planned pages),
+`fabric-modes.md` (five modes figure at real chip tiles, one twoin node + its genome bits, a worked 11-bit example
+checked against `decode`), `algorithms.md` (ask/tell, microbial GA and Thompson GA and MAP-Elites as pseudocode,
+papers), `measurement.md` (the path from genome to fitness, simulated timing diagram, tone segments, edge windows,
+worked examples); figures generated from the code by `docs/learn/figures/make_figures.py`; "Learn" in the docs nav;
+configs/README.md links each section's background page. Not yet: hover definitions (needs a markdown extension).
 **User answers (2026-12-12):** "1 yes" (a new item 10); "2 yes, that is a good start, I should review a couple before
 unleashing you to do the rest" → first a few pages (fabric modes, algorithms with pseudocode, measurement path) for
 review, then the rest; "3 save the interactives it for later, call it item 11".
