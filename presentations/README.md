@@ -3,6 +3,9 @@
 Slide decks and the figure scripts behind them. Kept in the repo to be reworked and extended (decks are built from
 the scripts here; the PDFs/PPTX are the last builds).
 
+**Being replaced (WORKLOG item 9):** one coherent deck is planned; its outline for review is
+[`OUTLINE.md`](OUTLINE.md). The decks below stay until the new one is built, then move to `legacy/`.
+
 | Folder | Deck | Built with |
 |---|---|---|
 | `slides/` | iCE40 bit evolution (`ice40_bit_evolution.pdf/.pptx`) | `make_figures.py` (reads `build/anatomy.json`), `build_deck.js` |

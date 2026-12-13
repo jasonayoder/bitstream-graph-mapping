@@ -136,7 +136,7 @@ User review (2026-12-12): "excellent depth, summary, and diagram" but mode name 
 done: every mode block (and any compact task/algorithm/backend block) is now in block style with a comment per key
 (name, preset, inputs, output, no_input …); all 11 configs still load identically; fast tests pass.
 **Review queue (one link at a time, user asked):** item 1 ✔ → item 3 tools ✔ → item 2 firmware ✔ → item 4 step 1 ✔ (all reviews done 2026-12-12).
-Items 5, 6 done; item 7 in review. Items 8 and 12 in review; item 9 in progress (outline first), then 10. User note for item 8 (2026-12-12): in interlock.py "S3"/"S4" are defined in place, but the codes are still used bare elsewhere (35 places in src/tools/tests/guides) — item 8 must replace them with names (firmware interlock / client verifier) or explain them inline everywhere.
+Items 5, 6 done; item 7 in review. Items 8 and 12 in review; item 9 outline in review; item 10 in progress (first pages for review). User note for item 8 (2026-12-12): in interlock.py "S3"/"S4" are defined in place, but the codes are still used bare elsewhere (35 places in src/tools/tests/guides) — item 8 must replace them with names (firmware interlock / client verifier) or explain them inline everywhere.
 Open from the test READMEs (for item 8): old names in tests/hw docstrings; tests/hw die-temperature check/recording
 must go (CLAUDE.md forbids recording or interpreting it).
 **What:** add inline comments to every example config in `configs/` (7 files) explaining each setting, and write
@@ -299,7 +299,11 @@ cited ("decision 11 (connector placement)"), and add a short glossary page for t
 what the referenced thing is, not just its number.
 **Why:** bare codes are meaningless to anyone who was not here when they were coined.
 
-### Item 9 — One coherent presentation: outline first — `approved 2026-12-12`
+### Item 9 — One coherent presentation: outline first — `outline in review` (approved 2026-12-12)
+Outline (2026-12-13): `presentations/OUTLINE.md` — 32 slides in 5 parts (motivation and history; the fabric from the
+bits up; the graph-to-fabric mapping; what is verified and how; indirect encodings) + closing, each with a
+one-sentence purpose and the old deck page / figure to harvest; 4 questions (audience, which encodings, results
+part, format). Waiting for the user's edits and go-ahead before building slides.
 **What:** read the existing decks (`presentations/slides`, `slides2`, `slides3`, `slides_combined`), harvest what is
 useful, and propose an **outline only**: each slide with a one-sentence statement of what it achieves, covering
 (1) motivation and history of the repo; (2) how the graph-to-fabric mapping was created and how it works — modes,
