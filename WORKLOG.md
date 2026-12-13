@@ -344,6 +344,8 @@ number of nodes each mode supports; unsure what is different about Thompson (den
 with arrows for the 1- and 2-input modes → done: colour key in the figure and caption, "Why the zigzag?" section with
 a track-budget figure, capacity table (per layer / layers / most nodes / what bgm builds), Thompson comparison table,
 example-circuit figure (random genomes decoded by bgm).
+**User (2026-12-13): "Learning pages look good!"** → first pages approved; the remaining planned pages follow at the
+same level (item 10 continues).
 **User answers (2026-12-12):** "1 yes" (a new item 10); "2 yes, that is a good start, I should review a couple before
 unleashing you to do the rest" → first a few pages (fabric modes, algorithms with pseudocode, measurement path) for
 review, then the rest; "3 save the interactives it for later, call it item 11".
@@ -411,4 +413,10 @@ pins); firmware limits (12 PIO state machines, contiguous ranges, GPIO window �
 link sets, parts) and the follow-on list for parallel circuits / multi-output / multi-input. Open questions for the
 user: the hub spacing/orientation and what "angled male to female headers" means exactly; a board figure with the
 links drawn is still to do. Slides 41–43 of the deck use this.
+**User answers on the headers (2026-12-13):** photos of the prototype (2×6 right-angle male header in J3-9…J3-20, a
+2×6 female header as a removable plug with the raw wire J3-9 → J3-19) and "The boards stand upright in the hub in a
+single row with all boards parallel vertically like books on a bookshelf" → pin-map.md section E rewritten: angled male
+headers on the board, each wiring configuration on a labelled female plug; rules for plugs (pin 26, 3.3 V, GND, 5 V);
+grow to 2×20 on J3 (and J2); parts. Photos in docs/figures/pico2ice_angled_header_{top,edge}.jpg (for deck slide 41).
+Open: the gap between boards in the hub vs the plug's height.
 

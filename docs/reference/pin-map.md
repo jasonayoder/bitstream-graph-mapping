@@ -94,13 +94,31 @@ channels: the RP2350 samples them in turn (about 500 kS/s in total), so 7 channe
   costs nothing extra, driving more pins needs a wider `out`. Timed measurements are per-pin hardware counters.
 
 ## E — Wiring plan for the boards in yatima's hub
-**Step 1 — headers that let boards stay plugged in.** J2 and J3 are unfitted. Proposed: solder **right-angle
-(90°) 2×20 male headers** on J2 and J3, pins pointing outward from the board's long edges, so wires leave sideways
-and the boards can stay in the hub; links are female–female jumper leads (or a small patch board with right-angle
-female sockets). Alternatives: straight headers (taller), or the solderless pogo clips of analog-wiring.md.
-**check with the user:** the boards' spacing and orientation in the hub (do sideways pins collide with a neighbour?),
-and whether "angled male to female" means right-angle male pins on the board plus female leads, or right-angle
-stacking headers (female socket on top, long male pins through the board).
+**Step 1 — angled male headers on the board, wiring on a removable female plug.** The prototype (photos below, user
+2026-12-13): a **2×6 right-angle (90°) male header** soldered into J3-9…J3-20 (the rows labelled 27/26, 21/20, G/G,
+3.3/3.3, ~0/R, ~1/G on the silkscreen), its pins bent so they stick out **past the board's long edge, in the board's
+plane**; a **2×6 female header** plugs onto them, and the wiring lives on that female "plug" — here one wire from the
+row of pin 27 (J3-9) to the row of ADC1 (J3-19): analog channel 1, the raw link board I has.
+
+![The prototype seen from above: a 2×6 right-angle male header in J3, rows 27/26 to ~1/G, with a black 2×6 female plug on its pins beyond the board edge; a grey wire on the plug joins the pin-27 row and the ADC1 row](../figures/pico2ice_angled_header_top.jpg)
+
+![The same header seen along the board edge: the right-angle pins soldered in J3 next to the ICE PMOD and RP PMOD labels, and the 2×6 female header with its sockets facing outward](../figures/pico2ice_angled_header_edge.jpg)
+
+Why this fits the hub: the boards stand upright in one row, parallel like books on a shelf. Pins that leave in the
+board's plane point along the board, not towards the neighbouring board, so the boards can stay plugged in; and a
+wiring change means swapping the plug, not soldering on the board. The plug's thickness (two pin rows, about 5 mm
+above the component side, plus the wire) is the only part facing the neighbour: **check** the gap between boards
+before fitting all nine.
+
+**Rules for the plugs** (each plug is a small wiring diagram; label it): never connect J3-10 (FPGA pin 26: the
+RP2350 drives it with no series resistor) to anything but its own socket; never bridge the 3.3 V rows (J3-15/16) or
+GND rows (J3-13/14) to a signal; keep VBUS/VIN (J3-35/36, 5 V) uncovered. Before a plug goes on a board, check it
+with a multimeter (continuity only where intended), then run the board health check.
+
+**Growing it:** the 2×6 header reaches channel 1 (J3-9 → J3-19) and channel 7 (J3-11/12 → J3-21 needs one more row).
+Channels 2–5 need J3-5…J3-8 and the ADC pads J3-37…J3-40 at the far end of J3, and the extra digital lines need J2 and
+the RP PMOD rows J3-23…J3-30. So the full plan is **2×20 right-angle male headers on J3 (and J2)**, with **2×20 female
+plugs** carrying each configuration (for example "analog channels 1–7", "8 extra digital inputs").
 
 **Step 2 — links, in order of value:**
 
@@ -111,9 +129,11 @@ stacking headers (female socket on top, long male pins through the board).
 | GPIO 2, 3 → FPGA pins 36, 37 | 2 more lines | 2 |
 | J6 breakout GPIO 10–19 → FPGA pins 38, 42–48 | 8 more lines (needs the J6 breakout) | 8 |
 
-**Parts (per board, first two link sets):** 2 × right-angle 2×20 0.1" male headers; about 20 female–female jumper
-leads (10–15 cm) or a patch board; for RC channels the resistors and film capacitors listed in analog-wiring.md;
-labels. Tools as in analog-wiring.md. **check:** exact part numbers once the header style is chosen.
+**Parts (per board):** 1–2 right-angle 2×20 0.1" (2.54 mm) male headers, through-hole (J3; J2 for the extra digital
+lines) — or 2×6 pieces as in the prototype for channel 1 only; per wiring configuration one 2×20 (or 2×6) 0.1" female
+header as the plug, hook-up wire (26–30 AWG) on its back, and a label; for RC channels the resistors and film
+capacitors of analog-wiring.md (they can sit on the plug). Tools as in analog-wiring.md, plus a multimeter for checking
+each plug. **check:** exact part numbers, and that the female plug's height clears the neighbouring board.
 
 ## F — What each use would need (follow-on items, not built here)
 1. **Several circuits on one board, each with its own inputs and outputs (parallel evolution).**
