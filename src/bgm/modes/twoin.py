@@ -1,4 +1,5 @@
-"""Mode ``twoin``: one 2-input LUT node per tile on a square N/E/S/W grid (docs/history/15, docs/history/17).
+"""Mode ``twoin``: one 2-input LUT node per tile on a square N/E/S/W grid (journals 15, two-input nodes and the full
+fabric, and 17, the digital task pilot).
 
 Layout: logical column u -> physical x ``cols[u]``, row v -> y ``rows[v]``; one node per tile on LC ``node_lc``.
 RAM-column crossings use fixed span paths (PathFinder) ending on reserved local tracks. Dead-end edges read
@@ -16,8 +17,7 @@ Output: ``output="fixed"`` (``out_node``) or ``output="pin_gene"``: 8 extra geno
 in row-major order (the user's task suite, docs/references/user). Every reachable output node has a precomputed,
 collateral-free route to pin 27.
 
-``clamp_input``: the input node's output is the input bit (its genome is ignored) - the fabric contract.
-"""
+``clamp_input``: the input node's output is the input bit (its genome is ignored) - the fabric contract."""
 
 from __future__ import annotations
 

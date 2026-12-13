@@ -145,7 +145,8 @@ class PulseCount(Task):
         """Score one evaluation from its measured segments (the lead segment skipped)."""
         freqs = window_freqs(evaluation.info["segments"], lead)
         f, m = self.fitness_of(freqs)
-        # die temperature is not recorded: the sensor reading is contaminated by FPGA activity (docs/history/25)
+        # die temperature is not recorded: the sensor reading is contaminated by FPGA activity (journal 25, section
+        # CORRECTION)
         return Score(f, m)
 
     def score_evaluation(self, stimulus, evaluation) -> Score:

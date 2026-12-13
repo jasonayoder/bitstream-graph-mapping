@@ -1,6 +1,8 @@
-"""M7 hardware stage H6 (marker hw): stream2 firmware on a free board, after the image bmc/icefarm:v2-tone5-stream2 is
-applied (patches/icefarm_stream2/APPLY.md). The multi-output probe must give pin 27 = x(t), pin 18 = NOT x(t),
-pin 9 = x(t), pin 19 = x(t - 1) bit for bit, and temp_c must be plausible.
+"""Hardware stage H6 — the multi-output probe (marker hw): the clocked-digital-stream firmware (formerly stream2)
+sampling several FPGA pins per cycle, on a free board. The hand-built probe circuit (bgm.phenotype.probe) must give
+pin 27 = x(t), pin 18 = NOT x(t), pin 9 = x(t), pin 19 = x(t - 1) bit for bit. (Added with milestone M7, the
+multi-output firmware. The firmware's die-temperature field is not checked: that reading is contaminated by FPGA
+activity, CLAUDE.md.)
 
     BGM_HW_SERIAL=<serial> pytest -m hw tests/hw/test_stream2.py -x
 """
@@ -41,7 +43,8 @@ def test_h6_stream2_probe():
     pins = list(PROBE_OUTPUTS)
     with tempfile.TemporaryDirectory() as td:
         b = write_bin(ic, os.path.join(td, "probe"))
-        assert verify_file(b, outputs=output_cells(pins)) == (True, "ok")  # S3 + S4 for exactly these outputs
+        # firmware interlock (S3) + client verifier (S4), these outputs allowed
+        assert verify_file(b, outputs=output_cells(pins)) == (True, "ok")
         rnd = random.Random(7)
         x = [rnd.randint(0, 1) for _ in range(512)]
         import logging
@@ -55,7 +58,7 @@ def test_h6_stream2_probe():
         finally:
             cl.stop()
     v = r.value
-    assert v["status"] == "ok" and v["n"] == len(x) and 10.0 < float(v["temp_c"]) < 80.0
+    assert v["status"] == "ok" and v["n"] == len(x)
     exp = expected(x)
     for p in pins:
         assert stream_decode(str(v[f"o{p}"]), len(x)) == exp[p], p

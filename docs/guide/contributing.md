@@ -74,9 +74,10 @@ function gets one. Dunder methods (`__init__`, …) are covered by the class doc
 
 ### 4. Never cite only a number or a code
 Not `S4`, `H7`, `decision 11` or `docs/history/18` on their own: add the meaning in words and, where useful, a link —
-"the client-side bitstream check (safety rule S4, docs/guide/operations.md)", "decision 11 (where the connector
-goes)". A reader must understand the sentence without opening the reference. (A glossary of recurring terms follows in
-WORKLOG item 8.)
+"the client-side bitstream check (safety rule S4, docs/guide/operations.md)", "decision 11 (algorithms: DEAP and
+pyribs)", "journal 25 (VarMax replicate and interleaved ablation)". A reader must understand the sentence without
+opening the reference. Every code, decision and journal entry has its name in the
+[glossary](../reference/glossary.md); use those names.
 
 ### 5. Keep the explanations true
 Change the README, the file header and the docstrings **in the same commit** as the code they describe. Stale

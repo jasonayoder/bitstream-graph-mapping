@@ -2,7 +2,7 @@
 
 The one place for wiring FPGA outputs to the RP2350's ADC inputs: why, which pads, what is fitted today, parts, step-by-step
 procedure, checks, and what firmware/software exists or is still needed. Consolidated 2026-12-11 from
-[history/09 §11](../history/09_TONE_DISCRIMINATION_PLAN.md) (tone discrimination plan, analog readout, 27–30 Nov), the
+[journal 09 — tone discrimination plan, §11](../history/09_TONE_DISCRIMINATION_PLAN.md) (tone discrimination plan, analog readout, 27–30 Nov), the
 board's KiCad file and [J3 wiring evidence](j3-wiring-evidence.md). Lab facts (which board is wired) live in
 `lab/yatima/boards.yaml`; hardware rules in the [operations guide](../guide/operations.md) (binding).
 
@@ -146,7 +146,7 @@ Count along a column from the end **away** from USB-C (hole 1 = pins 1/2):
 - **RP2350 ADC:** 12 bit, 9.2 ENOB, 500 kS/s in total (48 MHz ADC clock), 0–3.3 V, shared by all inputs in round robin
   (2 inputs → 250 kS/s each; 7 → ~71 kS/s each). The input is capacitive (~1 pF while sampling); the effective input
   impedance is > 100 kΩ even at 500 kS/s (datasheet §12.4.3) — a raw wire barely loads pin 27, but board I's duty
-  cycle does differ slightly from unwired boards ([history/24](../history/24_DIGITAL_VS_ANALOG_PROXY.md)).
+  cycle does differ slightly from unwired boards ([journal 24 — digital vs analog readout](../history/24_DIGITAL_VS_ANALOG_PROXY.md)).
 - **ADC pins are only ever analog inputs**: the firmware calls `adc_gpio_init` (digital input buffer and pulls off) and
   never drives them, so a raw wire onto an FPGA output is safe. With a 10 kΩ series resistor the current stays
   < 0.33 mA.

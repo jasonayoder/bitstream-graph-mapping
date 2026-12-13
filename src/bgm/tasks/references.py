@@ -1,10 +1,10 @@
 """Hand-built reference circuits: genomes known to solve a task in a mode (controls).
 
-A reference shows that a task *can* be solved in a given layout — if evolution fails, the reason is the search,
-not the representation — and with ``seed_references: true`` it can start a population. Each builder writes a
-simple, understandable circuit (buffer chains, shift registers, an AND accumulator, a ripple counter ...) node by
-node; the tests check that every reference solves its task in the model, and hardware stage H7 checks them on
-boards."""
+A reference shows that a task *can* be solved in a given layout — if evolution fails, the reason is the search, not
+the representation — and with ``seed_references: true`` it can start a population. Each builder writes a simple,
+understandable circuit (buffer chains, shift registers, an AND accumulator, a ripple counter ...) node by node; the
+tests check that every reference solves its task in the model, and hardware stage H7 (reference circuits on a board,
+tests/hw) checks them on boards."""
 
 from __future__ import annotations
 

@@ -21,7 +21,8 @@ line shows whether the output stalled. Controls: lengths that never hung (565, 6
 | `stream` state: stream2 → **stream3** | 4 / 4 (`lengths_stream2_unfixed`) | **0 / 15** (`lengths_stream3`) |
 | `pulsecount_v2` state: s3e → **s3f** | cannot occur (result ≤ 320 bytes is sent alone; the last burst is always a short status line) | — (fix is defensive) |
 
-Nothing else changed (all on board I, health check after every step, all passed):
+Nothing else changed (all on board I, health check after every step, all passed; H1–H11 are the hardware test
+stages of `tests/hw/README.md`):
 
 | Check | Firmware | Result |
 |---|---|---|

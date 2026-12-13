@@ -93,7 +93,7 @@ class PulseCounter(Task):
     ``reset="stream"`` (default): the count runs from the start of the stream (episodes are played back to back after
     one zero start - the only option on hardware); ``reset="episode"``: registers return to zero at every episode
     (the user's suite; sim backend only, step model). Selection fitness: ``scoring="joint"`` (per-node traces: sim)
-    or ``"pin"`` (hardware, decision 10)."""
+    or ``"pin"`` (hardware: decision 10, pin-only scoring on hardware)."""
 
     train_offset, heldout_seed = 130363, 2026111504
 

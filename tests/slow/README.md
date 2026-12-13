@@ -12,7 +12,7 @@ are used.
 - **Read-back verification.** The bitstream bgm builds is decoded again and checked against the circuit the genome
   describes: every wire, every logic-table and register bit, no two drivers on one wire.
 - **The safety checks.** Every bitstream passes the client verifier (bgm's check on the PC that a design never drives
-  FPGA pins 26 or 35, which the microcontroller drives; called S4 in `docs/guide/operations.md`), and designs that
+  FPGA pins 26 or 35, which the microcontroller drives; safety rule S4 in `docs/guide/operations.md`), and designs that
   would drive them are refused.
 
 | File | What it checks |

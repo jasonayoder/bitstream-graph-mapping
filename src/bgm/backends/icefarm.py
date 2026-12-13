@@ -1,31 +1,32 @@
 """The hardware backends: evaluating genomes on real pico2-ice boards through iCEFARM.
 
 Boards are never opened directly; every evaluation goes through iCEFARM (our local board server, lab/yatima/). A
-backend reserves its boards in an iCEFARM *state* named like the firmware it needs — the worker flashes that
-firmware onto each board — and then, for every batch:
+backend reserves its boards in an iCEFARM *state* named like the firmware it needs — the worker flashes that firmware
+onto each board — and then, for every batch:
 
-1. extends the reservation (iCEFARM leases expire after an hour); 2. compiles every genome to a bitstream file and
-**verifies each one** with the safety rules S3 and S4 (``bgm.chip.interlock.verify_file``: no design may drive
-FPGA pins 26 or 35); one refusal raises ``SafetyError`` and nothing is sent; 3. sends each bitstream with the
-state's header line (the stimulus), round robin over the reserved boards (one population shared by all boards;
-``boards.strategy: per_board`` instead starts one run per board); 4. checks every result line and turns it into an
-``Evaluation``.
+1. extends the reservation (iCEFARM leases expire after an hour);
+2. compiles every genome to a bitstream file and **verifies each one** with the firmware interlock (rule S3) and the
+   client verifier (rule S4) (``bgm.chip.interlock.verify_file``: no design may drive FPGA pins 26 or 35); one
+   refusal raises ``SafetyError`` and nothing is sent;
+3. sends each bitstream with the state's header line (the stimulus), round robin over the reserved boards (one
+   population shared by all boards; ``boards.strategy: per_board`` instead starts one run per board);
+4. checks every result line and turns it into an ``Evaluation``.
 
 At the end of a run, and after any unexpected error, the reservation is released and every board gets the health
-check (tools/hardware_checks/health_check_serial.sh) — the operations rule of docs/guide/operations.md. (Decisions
-13 and 14 in docs/decisions/0001-bgm-v1.md: board pool or one population per board; batch-synchronous scheduling.)
+check (tools/hardware_checks/health_check_serial.sh) — the operations rule of docs/guide/operations.md. (Decisions 13
+and 14 in docs/decisions/0001-bgm-v1.md: board pool or one population per board; batch-synchronous scheduling.)
 
-Backends: ``clocked-digital-stream`` (digital tasks: the firmware steps the FPGA clock, one input bit per cycle,
-and samples the output), ``timed-analog-measurement`` (analog tone, frequency and variance tasks: timed segments)
-and ``varmax`` (iCEFARM's own ``variance`` state).
+Backends: ``clocked-digital-stream`` (digital tasks: the firmware steps the FPGA clock, one input bit per cycle, and
+samples the output), ``timed-analog-measurement`` (analog tone, frequency and variance tasks: timed segments) and
+``varmax`` (iCEFARM's own ``variance`` state).
 
-DIE TEMPERATURE IS DELIBERATELY NOT RECORDED (docs/history/25 "CORRECTION"). The RP2350 die-temperature sensor
-shares its ADC supply/reference with the board the FPGA switches on: with an oscillating circuit loaded the
-reading moved by up to 25 C between bitstreams on the same board (constants 27.5 C, a 17 MHz oscillator ~4 C).
-Such values are not a temperature and must never be logged or correlated with behaviour. The firmware still prints
-``temp_c=`` (clocked-digital-stream) / ``temp0=``/``temp1=`` (timed-analog-measurement) on the result line; this
-module drops those fields. A valid reading needs the sensor sampled while the FPGA is unconfigured or in reset (a
-firmware change) or an external sensor."""
+DIE TEMPERATURE IS DELIBERATELY NOT RECORDED (journal 25, VarMax replicate, section "CORRECTION"). The RP2350
+die-temperature sensor shares its ADC supply/reference with the board the FPGA switches on: with an oscillating
+circuit loaded the reading moved by up to 25 C between bitstreams on the same board (constants 27.5 C, a 17 MHz
+oscillator ~4 C). Such values are not a temperature and must never be logged or correlated with behaviour. The
+firmware still prints ``temp_c=`` (clocked-digital-stream) / ``temp0=``/``temp1=`` (timed-analog-measurement) on the
+result line; this module drops those fields. A valid reading needs the sensor sampled while the FPGA is unconfigured
+or in reset (a firmware change) or an external sensor."""
 
 from __future__ import annotations
 
@@ -51,7 +52,8 @@ STREAM_MAX_N = 16384
 
 
 class SafetyError(RuntimeError):
-    """A bitstream failed the S3/S4 interlock: nothing was sent; the run must stop."""
+    """A bitstream failed the safety checks (firmware interlock S3 or client verifier S4): nothing was sent; the run
+    must stop."""
 
 
 def stream_encode(bits) -> str:
@@ -219,8 +221,9 @@ class _IcefarmBackend:
 
     # ---------------------------------------------------------------- evaluation
     def _build(self, genomes, td):
-        """Compile every genome to a ``.bin`` file and verify each with S3 + S4 (in parallel); raises ``SafetyError``
-        if any is refused, so nothing unsafe is ever sent. Returns the file paths."""
+        """Compile every genome to a ``.bin`` file and verify each with the firmware interlock and the client verifier
+        (S3 + S4, in parallel); raises ``SafetyError`` if any is refused, so nothing unsafe is ever sent. Returns the
+        file paths."""
         paths = []
         for i, g in enumerate(genomes):
             ic, _ = self.mode.compile(self.template, list(map(int, g)), clocked=self.clocked)
@@ -240,7 +243,8 @@ class _IcefarmBackend:
         ext = None
         for _ in range(self.extend_tries):  # a board that is still flashing its state's firmware is not listed yet
             # one call per board: iCEFARM's ControlDatabase.extend returns only the first row (data[0]), so a
-            # multi-serial call extends every board but lists just one (upstream bug, noted in docs/history/20)
+            # multi-serial call extends every board but lists just one (upstream bug, noted in journal 20, bgm hardware
+            # rollout)
             ext = [x for x in self.serials if x in (self.client.extend([x]) or [])]
             if sorted(ext) == sorted(self.serials):
                 break
@@ -272,7 +276,8 @@ class ClockedDigitalStreamBackend(_IcefarmBackend):
     old_state = "stream"
 
     def configure(self, hz: int = 1_000_000, outs=None):
-        """outs: FPGA pins to sample (needs the stream2 firmware); the S4 check then allows exactly these outputs."""
+        """outs: FPGA pins to sample (multi-output mode of the firmware, formerly stream2); the client verifier (S4)
+        then allows exactly these outputs."""
         if hz not in STREAM_HZ:
             raise ValueError(f"hz in {STREAM_HZ}")
         self.hz = hz
@@ -319,8 +324,9 @@ class ClockedDigitalStreamBackend(_IcefarmBackend):
 
 @register_backend("varmax")
 class VarMaxBackend(_IcefarmBackend):
-    """iCEFARM `variance` state: raw bitstream (no header), result = VarMax fitness (mean |Δ| of 500 ADC1 samples).
-    The variance firmware has no on-board interlock: the client S3 + S4 check (always run here) is the protection."""
+    """iCEFARM `variance` state: raw bitstream (no header), result = VarMax fitness (mean |Δ| of 500 ADC1 samples). The
+    variance firmware has no on-board interlock: the client-side checks (firmware-interlock rule S3 and client
+    verifier S4, always run here) are the protection."""
 
     state = "variance"
 

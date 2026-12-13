@@ -50,7 +50,7 @@ class FakeClient:
         for e in evs:
             self.sent.append((e.serial, e.path))
             assert open(e.path, "rb").read()  # a real bitstream was written
-            if self.state == "stream":
+            if self.state in ("stream", "clocked-digital-stream"):  # current name, or the former one (rollback)
                 hdr = dict(kv.split("=") for kv in e.header.split()[1:])
                 n = int(hdr["n"])
                 bits = [(int(hdr["bits"][i // 4], 16) >> (i % 4)) & 1 for i in range(n)]

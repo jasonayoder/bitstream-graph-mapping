@@ -23,13 +23,13 @@
  * multiple of 64 padded by one space — so no burst ends on a full 64-byte packet (that needed a zero-length packet
  * which never reached the host: the ready line stayed stuck and the worker waited forever).
  *
- * SAFETY (docs/history/09 section 3; docs/guide/operations.md):
+ * SAFETY RULES (each named in docs/guide/operations.md; from the tone-task safety design, journal 09 section 3):
  *  S1 GPIO 24 is driven only after the interlock passed, the load succeeded and CDONE reads high; it is
  *     released (SIO input, pull-down) after the run and on every error path. GPIO 21 is left low.
  *  S2 GPIO 24 at 2 mA drive, slow slew.
  *  S3 the firmware interlock, interlock_check(): size, header, and the output-enable bits of FPGA pins 26 and 35
  *     (driven by the RP2350) must be off, else the bitstream is not loaded.
- *  STREAM_ARMED=0 builds never run the stream (interlock tests on hardware, rule S8).
+ *  STREAM_ARMED=0 builds never run the stream (interlock tests on hardware, rule S8, disarmed builds for failure tests).
  */
 #ifndef STREAM_ARMED
 #define STREAM_ARMED 0
@@ -182,7 +182,7 @@ static bool try_read_header(void)
 }
 
 // ---------------------------------------------------------------- pins
-static void pins_release(void)                // S1: always safe to call
+static void pins_release(void)                // S1 (drive only after a verified load): always safe to call
 {
     gpio_init(IN_GPIO);                       // SIO input with pull-down
     gpio_set_dir(IN_GPIO, GPIO_IN);
@@ -197,7 +197,7 @@ static uint32_t outw[STREAM_MAX_N / 32];
 static uint32_t outm[STREAM_MAX_OUTS][STREAM_MAX_N / 32];     // multi-output samples per pin
 static char res[STREAM_MAX_OUTS * (STREAM_MAX_N / 4 + 8) + 256];
 
-// WARNING (docs/history/25 CORRECTION): contaminated by FPGA activity while a circuit runs (see timed-analog-measurement v3): not a temperature, not
+// WARNING (journal 25, VarMax replicate, section CORRECTION): contaminated by FPGA activity while a circuit runs (see timed-analog-measurement v3): not a temperature, not
 // recorded by bgm.
 // RP2350 die temperature (datasheet: T = 27 - (V - 0.706) / 0.001721), averaged over 32 conversions.
 static float temp_c(void)
@@ -212,7 +212,7 @@ static float temp_c(void)
     return 27.0f - (v - 0.706f) / 0.001721f;
 }
 
-// GPIOs of every possible FPGA output: SIO inputs, no pulls (the FPGA may drive them; S1 for outputs).
+// GPIOs of every possible FPGA output: SIO inputs, no pulls (the FPGA may drive them; rule S1 applies to outputs too).
 static void outputs_as_inputs(void)
 {
     for (int j = 0; j < STREAM_MAX_OUTS; j++) {
@@ -242,7 +242,7 @@ static bool run_stream(void)
     sm_config_set_clkdiv(&c, (float)clock_get_hz(clk_sys) / ((multi ? 31.0f : 30.0f) * (float)cfg.hz));
     outputs_as_inputs();                                 // includes OUT_GPIO (20)
     if (multi) memset(outm, 0, sizeof(outm));
-    gpio_set_drive_strength(IN_GPIO, GPIO_DRIVE_STRENGTH_2MA);   // S2
+    gpio_set_drive_strength(IN_GPIO, GPIO_DRIVE_STRENGTH_2MA);   // S2 (weakest drive)
     gpio_set_slew_rate(IN_GPIO, GPIO_SLEW_RATE_SLOW);
     gpio_put(CLK_GPIO, 0);
     pio_gpio_init(pio0, IN_GPIO);
@@ -272,7 +272,7 @@ static bool run_stream(void)
     pio_sm_set_enabled(pio0, sm, false);
     pio_sm_unclaim(pio0, sm);
     pio_remove_program(pio0, prog, off);
-    pins_release();                                         // S1
+    pins_release();                                         // S1 (drive only after a verified load)
     return ok;
 }
 
@@ -374,7 +374,7 @@ int main(void)
     ice_usb_init();
     stdio_init_all();
 
-    pins_release();                 // GPIO 24 input/pull-down, clock pin low (S1)
+    pins_release();                 // GPIO 24 input/pull-down, clock pin low (S1, drive only after a verified load)
     outputs_as_inputs();            // every FPGA output pin's GPIO is an input
 
     feed();
@@ -572,7 +572,7 @@ int main(void)
 }
 
 
-// ---------------------------------------------------------------- load + evaluate (S1, S3)
+// ---------------------------------------------------------------- load + evaluate (safety rules S1 drive only after a verified load, S3 firmware interlock)
 static FlashTimePacket load_with_clock_stopped(const uint8_t *bs, uint32_t size)
 {
     // like benchmarkFlashTime(), but the 48 MHz clock that ice_fpga_init() starts on GPIO 21 is stopped
@@ -597,7 +597,7 @@ static void flash_and_evaluate(void)
 {
     char buf[160];
     const char *bad = interlock_check(bitstream, bitstreamSizeLengthBytes);
-    if (bad) {                                          // S3: never load, never drive
+    if (bad) {                                          // S3 (firmware interlock): never load, never drive
         snprintf(buf, sizeof(buf), "pulses: 0 stream: rejected interlock %s\r\n", bad);
         cdc_write_all(buf);
         memset(&cfg, 0, sizeof(cfg));
@@ -609,7 +609,7 @@ static void flash_and_evaluate(void)
         memset(&cfg, 0, sizeof(cfg));
         return;
     }
-    pins_release();                                     // S1 before (re)loading
+    pins_release();                                     // S1 (drive only after a verified load): release before (re)loading
     FlashTimePacket ft = load_with_clock_stopped(bitstream, bitstreamSizeLengthBytes);
     feed();
     uint32_t mv = cdone_mv();

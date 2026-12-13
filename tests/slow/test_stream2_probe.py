@@ -1,5 +1,7 @@
-"""M7: the multi-output probe for the stream2 firmware - read-back netlist, S3/S4 with the stream2 output set (and
-refusal by the single-output S4), stream2 header/parser, and the logic in a yosys simulation of the bitstream."""
+"""The multi-output probe (milestone M7) for the clocked-digital-stream firmware's multi-output mode (formerly stream2):
+read-back netlist, the safety checks (firmware interlock S3, client verifier S4) with the multi-output pin set (and
+refusal by the single-output client verifier), the stream header/parser, and the logic in a yosys simulation of the
+bitstream."""
 
 from __future__ import annotations
 

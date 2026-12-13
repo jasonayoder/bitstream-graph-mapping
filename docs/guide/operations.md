@@ -9,6 +9,19 @@ host, board serials, worker images, start-up after a reboot, recovery of stuck b
   **pin 35** (clock, GPIO 21). Evolution changes graphs only; IO comes from the fixed template. Two independent checks
   enforce it: the client verifier **S4** (`bgm.chip.interlock.verify_file`, full decode of every bitstream before it is
   sent; any refusal stops the run) and the firmware interlock **S3** on the RP2350 (size, header, output-enable bits).
+- **The eight safety rules by name** (from the tone-task safety design, [journal 09](../history/09_TONE_DISCRIMINATION_PLAN.md);
+  code and older notes cite them by their short codes S1–S8):
+
+  | Code | Name | What it means |
+  |---|---|---|
+  | S1 | **drive only after a verified load** | the firmware drives the FPGA's input pin (GPIO 24 → pin 26) only after the bitstream passed the interlock, loaded, and the FPGA reports "configured"; it releases the pin before reporting and on every error |
+  | S2 | **weakest drive** | GPIO 24 at 2 mA drive strength and slow slew, so a conflict would be as gentle as possible |
+  | S3 | **firmware interlock** | before loading, the firmware checks size, header and the output-enable bits of pins 26 and 35, and refuses an unsafe bitstream |
+  | S4 | **client verifier** | before sending, bgm decodes every bitstream completely and refuses any design with an unexpected output (`bgm.chip.interlock.verify_file`) |
+  | S5 | **the compiler owns the IO** | evolution changes only the logic; all IO cells come from the fixed template (input 26, output 27, clock 35) |
+  | S6 | **the usual hardware rules** | boards only via iCEFARM, a watchdog that reboots a hung board, a health check after every step, a go-ahead before hardware steps |
+  | S7 | **care with clockless loops** | combinational loops can oscillate very fast; watch long clockless runs (the die-temperature part of this rule is void, see below) |
+  | S8 | **disarmed builds for failure tests** | tests that deliberately send a bad bitstream use a firmware build with the input drive compiled out (`t0` variants) |
 - **Boards are used only through iCEFARM reservations.** Never open `/dev/ttyACM*` directly: the worker owns the boards.
 - **A health check after every hardware step** (`tools/hardware_checks/health_check_serial.sh <serial>` → `1/1 evaluations passed`);
   `bgm` runs one at the end of every run and after any anomaly. Stop at the first unexpected result.
@@ -26,7 +39,7 @@ The RP2350 die-temperature sensor (`temp_c` in stream2, `temp0`/`temp1` in tone3
 same board, same firmware, 6 reads each — constants 27.5 C, a 6 MHz counter 24–33 C, a 17 MHz oscillator 1.4–5.4 C. It is
 not a temperature while a circuit runs. Rules: do **not** record it, plot it or correlate behaviour with it (the host code
 drops the fields: `src/bgm/backends/icefarm.py` module docstring; the firmware sources carry the same warning). Earlier
-"temperature" results ([history/25](../history/25_REP2_VARMAX_TEMP_ABLATION.md)) are correlations with a supply-noise
+"temperature" results ([journal 25 — VarMax replicate and interleaved ablation](../history/25_REP2_VARMAX_TEMP_ABLATION.md)) are correlations with a supply-noise
 proxy, not thermal effects. A valid reading needs the sensor sampled with the FPGA unconfigured/in reset (new firmware)
 or an external sensor.
 
@@ -42,5 +55,5 @@ or an external sensor.
 
 ## Legacy runs (retired)
 The legacy research code and its continuous runs (r2c, r2n, d8a) were retired on 2026-12-11: [`legacy/README.md`](../../legacy/README.md).
-The host memory fault of 2026-12-02 that stopped them is documented in [history/19](../history/19_HOST_RAM_FAULT.md) and
+The host memory fault of 2026-12-02 that stopped them is documented in [journal 19 — host memory fault](../history/19_HOST_RAM_FAULT.md) and
 summarised in the [lab README](../../lab/yatima/README.md#host).

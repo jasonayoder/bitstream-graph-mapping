@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build + verify (S3/S4) group knockouts of an evolved twoin circuit for interleaved studies.
+"""Build and safety-check (firmware interlock S3, client verifier S4) group knockouts of an evolved twoin circuit for interleaved studies.
   python tools/studies/build_pair_knockouts.py <run dir> <out bits dir> <name>=<u,v;u,v>@<level> ...
 e.g.  pair_c0=4,4;5,6@0   -> nodes (4,4) and (5,6) set to constant 0 (inputs disconnected), like the single knockouts.
 Each bitstream may differ from the original only in the knocked-out nodes' tiles (asserted)."""

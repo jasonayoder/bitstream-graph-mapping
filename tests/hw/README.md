@@ -37,8 +37,6 @@ The stages are numbered H0, H1, … in the order they were introduced:
 | | H13 | stopping and resuming a run on hardware |
 | | H14 | MAP-Elites (quality diversity) on hardware |
 
-**Known to be out of date (to be fixed in WORKLOG item 8, human-readable references):** some docstrings still use
-the old names (`stream2` firmware, the image `bmc/icefarm:v2-tone5-stream2`, the folder `patches/`) and codes like
-"M6"/"S3". `test_stream2.py` also checks that the board's die temperature is in a plausible range, and
-`test_references_hw.py` writes it into its results; that reading is contaminated by FPGA activity and must not be recorded or interpreted
-(CLAUDE.md), so both should be removed.
+The die-temperature field the firmware still prints is neither checked nor recorded by these tests (removed
+2026-12-13): the reading is contaminated by FPGA activity (CLAUDE.md). Codes used here: H0–H14 = the stages above;
+S1–S8 = the safety rules ([operations](../../docs/guide/operations.md)); [glossary](../../docs/reference/glossary.md).

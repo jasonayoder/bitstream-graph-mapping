@@ -1,5 +1,6 @@
-"""M3: modes thompson (equal to the hardware-proven legacy stage-7 template), onein, zigzag, alt4 (read-back
-verification, S3/S4, contention, delay-line reference in the model)."""
+"""Fabric modes (milestone M3): modes thompson (equal to the hardware-proven legacy stage-7 template), onein, zigzag,
+alt4 (read-back verification, firmware interlock and client verifier (S3/S4), no wire with two drivers, delay-line
+reference in the model)."""
 
 from __future__ import annotations
 

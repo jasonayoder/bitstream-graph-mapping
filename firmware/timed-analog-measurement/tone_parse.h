@@ -134,7 +134,7 @@ static int tone_parse(const char *line, ToneCfg *c) {
     return 1;
 }
 
-// Interlock (rule S3): NULL if the 104,090-byte bitstream is safe, else the reason.
+// Firmware interlock (safety rule S3): NULL if the 104,090-byte bitstream is safe, else the reason.
 static const char *interlock_check(const uint8_t *b, uint32_t len) {
     if (len != IL_SIZE) return "size";
     for (uint32_t i = 0; i < IL_HDR_LEN; i++)

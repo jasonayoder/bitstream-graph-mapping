@@ -1,4 +1,5 @@
-"""More hardware stages (marker hw), rollout 2026-12-03. Board(s) via BGM_HW_SERIAL (and BGM_HW_SERIAL2 for the pool).
+"""More hardware stages H8–H14 (marker hw), rollout 2026-12-03; tests/hw/README.md describes each. Board(s) via
+BGM_HW_SERIAL (and BGM_HW_SERIAL2 for the pool).
 
 H8  full-fabric twoin (22 x 30, RAM-column span crossings, both directions): flood genomes (every node copies the
     neighbour towards the input; registered = exact delay = BFS distance) and constants equal the model bit for bit

@@ -1,13 +1,13 @@
-"""M6 hardware stages (marker ``hw``; never run by default). Requires a free board:
+"""The first hardware test stages H0–H5 (marker ``hw``; never run by default; added with milestone M6, the hardware
+backends). Requires a free board:
 
     BGM_HW_SERIAL=<serial> pytest -m hw tests/hw -x
 
-Rules (docs/guide/operations.md): boards only via iCEFARM; every bitstream passes S3 + S4 (the backends refuse
-otherwise); health check before and after; stop at the first unexpected result (-x).
-Stages: H0 health; H1 stream: reference delay line, constants and random genomes on twoin/fabric8 equal the Step()
-model bit for bit; H2 stream on the own/0 + pin-gene variant; H3 stream on zigzag and alt4; H4 tone: Thompson wire
-and constant controls; H5 health.
-"""
+Rules (docs/guide/operations.md): boards only via iCEFARM; every bitstream passes the firmware interlock (S3) and the
+client verifier (S4) — the backends refuse otherwise; health check before and after; stop at the first unexpected
+result (-x). Stages: H0 health; H1 clocked-digital-stream: reference delay line, constants and random genomes on
+twoin/fabric8 equal the Step() model bit for bit; H2 the same on the own/0 + pin-gene variant; H3 the same on zigzag
+and alt4; H4 timed-analog-measurement: Thompson wire and constant controls; H5 health."""
 
 from __future__ import annotations
 

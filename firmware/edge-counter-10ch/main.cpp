@@ -28,7 +28,7 @@
  *
  * How it connects: the iCEFARM worker flashes it for the `edge-counter-10ch` state (formerly `pulsecount_v2`); a
  * client sends a bitstream (104090 bytes, optionally preceded by "W<us>\n"); the firmware loads it, counts edges on
- * GPIO 20, 22, 23, ..., 30 (= FPGA pins 27, 20, 19, 26, 23, 21, 18, 9, 11, 25; map in docs/history/03) and prints
+ * GPIO 20, 22, 23, ..., 30 (= FPGA pins 27, 20, 19, 26, 23, 21, 18, 9, 11, 25; map in journal 03, IO template and span routing) and prints
  * "pulses: N window_us: W ch: 20=N 22=N ...". Used by the legacy research runs and kept as a reference design for
  * multi-output measurements; bgm itself counts frequency with timed-analog-measurement. Built variant: STAGE=3,
  * FEAT_LAYOUT=2, FEAT_CHANNELS=10, FEAT_WINDOW_ONESHOT=1, TX_SAFE=1 (see CMakeLists.txt).

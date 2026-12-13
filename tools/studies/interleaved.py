@@ -8,7 +8,7 @@
 Design: every round measures every condition exactly once, in a fresh random order: the original twice (orig_a and
 orig_b, the null: identical bitstream) and each knockout once. Slow drift (temperature, supply, oscillator mode)
 therefore hits all conditions alike; each knockout is compared with the mean of the two originals of the SAME round
-(paired, on log scale). The null is orig_a vs orig_b. Every bitstream passes S4 (verify_file); hw_guard every 10
+(paired, on log scale). The null is orig_a vs orig_b. Every bitstream passes the client verifier (safety rule S4, verify_file); hw_guard every 10
 rounds; board health check before and after. Resumable (rerun the same command).
 """
 
@@ -151,7 +151,7 @@ def cmd_analyze(a):
                                                  "p": p, "beyond_null_band": bool(beyond), "n": int(np.isfinite(x).sum())}
             lines.append(f"| {c} | {100 * (np.exp(mean) - 1):+.1f} | {100 * (np.exp(lo) - 1):+.1f} … {100 * (np.exp(hi) - 1):+.1f} | {p:.4f} | {'YES' if beyond and p < 0.01 else 'no'} |")
         lines.append("")
-    # No temperature analysis: the RP2350 die sensor is contaminated by FPGA activity (docs/history/25 CORRECTION).
+    # No temperature analysis: the RP2350 die sensor is contaminated by FPGA activity (journal 25, VarMax replicate, section CORRECTION).
     open(os.path.join(a.out, "report.md"), "w").write("\n".join(lines))
     json.dump(res, open(os.path.join(a.out, "analysis.json"), "w"), indent=1)
     print("\n".join(lines))

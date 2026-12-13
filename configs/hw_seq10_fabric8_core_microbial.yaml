@@ -1,6 +1,6 @@
 # HARDWARE: the first bgm evolution run on a real board (2026-12-03): detect a falling edge (input sequence 1,0) on
 # board C with the stream firmware at 1 MHz. Every bitstream is checked before it is sent (it must not drive the pins
-# the RP2350 drives: safety rules S3/S4, docs/guide/operations.md). Ask before using boards. Options: configs/README.md.
+# the RP2350 drives: the firmware interlock and the client verifier, safety rules S3/S4 in docs/guide/operations.md). Ask before using boards. Options: configs/README.md.
 #   bgm run configs/hw_seq10_fabric8_core_microbial.yaml
 name: hw-seq10-fabric8-core      # run directory: runs/<date>_<name>
 seed: 20261203                   # random seed (GA choices and training stimuli)

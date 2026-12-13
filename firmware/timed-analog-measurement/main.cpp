@@ -16,7 +16,7 @@
  * The tone is a square wave on GPIO 24 -> FPGA pin 26; the output is FPGA pin 27 -> GPIO 20.
  * Without a T line: no tone, clock 48 MHz, 1 s count of GPIO 20 edges ("pulses: N"), like iCEFARM's pulsecount.
  *
- * SAFETY (docs/history/09 section 3; docs/guide/operations.md):
+ * SAFETY RULES (each named in docs/guide/operations.md; from the tone-task safety design, journal 09 section 3):
  *  S1 GPIO 24 (the tone) is driven only after the bitstream passed the interlock, the load succeeded and CDONE
  *     (GPIO 40) reads high (ice_cram_close() does NOT report CDONE); it is released (SIO input with pull-down)
  *     before reporting and on every error path.
@@ -24,7 +24,7 @@
  *  S3 the firmware interlock, interlock_check() (tone_parse.h): size, header, and the output-enable bits of FPGA pins
  *     26 and 35 (driven by the RP2350) must be off, else the bitstream is NOT loaded and nothing is driven
  *     ("tone: rejected").
- *  TONE_ARMED=0 builds never drive GPIO 24 at all (used for interlock tests on hardware, rule S8).
+ *  TONE_ARMED=0 builds never drive GPIO 24 at all (used for interlock tests on hardware, rule S8, disarmed builds for failure tests).
  *
  * Result line (first field stays "pulses: N" so a pulsecount-style parser also works):
  *   pulses: N tone: ok n=<segs> fa=<Hz> fb=<Hz> clk=<0|1> div=<n> settle_us=<us> armed=<0|1> adc_overrun=<0|1>
@@ -38,7 +38,7 @@
  *   and the CDC IN endpoint idle — each line is its own USB burst ending with a SHORT packet. Without this, a burst
  *   ending on a full 64-byte packet needed a zero-length packet that never reached the host: the last 64 bytes (the
  *   ready line) stayed stuck and the worker waited forever.
- * DITHERING (docs/history/12): tonesrc=gpout makes the tone with clock generator GPOUT2 (GPIO 24 function 9) from
+ * DITHERING (journal 12, dithered readout): tonesrc=gpout makes the tone with clock generator GPOUT2 (GPIO 24 function 9) from
  *   clk_usb (48 MHz) with an ODD number of 48 MHz cycles per half period (e.g. 24001 -> 999.958 Hz), so tone edges fall
  *   at 16 different phases of the 13.33 ns sample grid instead of always the same one: the high-time readout then
  *   resolves ~0.83 ns instead of 13.33 ns. tonesrc=pwm keeps the PWM tone (locked to the sampler); tonesrc=none never
@@ -421,7 +421,7 @@ static bool tone_setup_gpout(uint32_t fa, uint32_t fb)
     return true;
 }
 
-static void tone_release(void)            // S1: always safe to call
+static void tone_release(void)            // S1 (drive only after a verified load): always safe to call
 {
     gpio_init(TONE_GPIO);                 // function SIO, input -> no longer driven
     gpio_set_dir(TONE_GPIO, GPIO_IN);
@@ -528,7 +528,7 @@ static uint64_t tone_switch(char cur, char t)
 // ---------------------------------------------------------------- one evaluation
 static char res[22000];
 
-// WARNING (docs/history/25 CORRECTION): this reading is CONTAMINATED by FPGA activity (the sensor shares the ADC supply with the
+// WARNING (journal 25, VarMax replicate, section CORRECTION): this reading is CONTAMINATED by FPGA activity (the sensor shares the ADC supply with the
 // switching FPGA: 27.5 C with constants, ~4 C with a 17 MHz oscillator on the same board). It is NOT a temperature while a circuit
 // runs; the host (bgm) deliberately does not record it. A valid reading needs the sensor sampled with the FPGA unconfigured.
 // v3 (2026-12-09): RP2350 die temperature, as in clocked-digital-stream v2 (datasheet: T = 27 - (V - 0.706) / 0.001721,
@@ -621,7 +621,7 @@ static void evaluate_and_report(void)
                           (unsigned long long)high_ns, (unsigned long)var_dec, (unsigned long)var_raw);
         seg_start = next_start;
     }
-    tone_release();                                    // S1: release before reporting
+    tone_release();                                    // S1 (drive only after a verified load): release before reporting
     counters_stop();
     adc_stream_stop();
     float temp1 = temp_c();                            // after the timed window (fixed width 5, left-aligned: fills %TMP%)
@@ -901,12 +901,12 @@ int main(void)
 }
 
 
-// ---------------------------------------------------------------- load + evaluate (S1, S3)
+// ---------------------------------------------------------------- load + evaluate (safety rules S1 drive only after a verified load, S3 firmware interlock)
 static void flash_and_evaluate(void)
 {
     char buf[160];
     const char *bad = interlock_check(bitstream, bitstreamSizeLengthBytes);
-    if (bad) {                                          // S3: never load, never drive
+    if (bad) {                                          // S3 (firmware interlock): never load, never drive
         unsigned long code = 0;
 #if TONE_DIAG
         code = 91000000ul + (!strcmp(bad, "header") ? 8 : !strcmp(bad, "size") ? 9 : 0);
@@ -923,7 +923,7 @@ static void flash_and_evaluate(void)
         memset(&cfg, 0, sizeof(cfg));
         return;
     }
-    tone_release();                                     // S1: GPIO 24 released before (re)loading
+    tone_release();                                     // S1 (drive only after a verified load): GPIO 24 released before (re)loading
     FlashTimePacket ft = benchmarkFlashTime(bitstream, bitstreamSizeLengthBytes);
     feed();
     uint32_t mv = cdone_mv();                           // ice_cram_close() does not report CDONE

@@ -1,4 +1,5 @@
-"""Mode ``thompson``: Thompson-style cells (XC6200 cell restricted to nearest neighbours), docs/history/13-14.
+"""Mode ``thompson``: Thompson-style cells (XC6200 cell restricted to nearest neighbours); design in journals 13 (grid
+modes) and 14 (first evolution in Thompson mode).
 
 One cell per logic tile in a W x H block at (x0, y0); 5 LCs per cell (roles F, N, S, E, W): the function unit F and
 four output multiplexers. Input pin 26 -> buffer LC ``buf_lc`` in the input cell's tile -> its N face; output = the
@@ -6,13 +7,12 @@ output cell's N-out LC -> pin 27. Dead-end faces read ``edge_const``. Routing is
 changes LUT/DFF bits.
 
 Genome per cell (19 bits, raster v then u): x1, x2, x3 (2 bits each: source of the function-unit inputs, N, S, E, W
-arriving signal); y2, y3 (2 bits: 0 = X, 1 = NOT X, 2 = 0, 3 = 1); F = Y2 if X1 else Y3; oN, oS, oE, oW (2 bits:
-0 = F, 1..3 = the arriving signal of the other faces in N, S, E, W order); reg (F registered, clocked runs only).
-Outputs are ``selection XOR inv`` (Thompson: the output multiplexer connects "via an inversion").
+arriving signal); y2, y3 (2 bits: 0 = X, 1 = NOT X, 2 = 0, 3 = 1); F = Y2 if X1 else Y3; oN, oS, oE, oW (2 bits: 0 =
+F, 1..3 = the arriving signal of the other faces in N, S, E, W order); reg (F registered, clocked runs only). Outputs
+are ``selection XOR inv`` (Thompson: the output multiplexer connects "via an inversion").
 
 Phenotype: per cell the nodes ("F", u, v) (3 inputs) and ("N" | "S" | "E" | "W", u, v) (1 input: a buffer or an
-inverter of the selected signal), in that order per cell (the legacy cell-level sweep order).
-"""
+inverter of the selected signal), in that order per cell (the legacy cell-level sweep order)."""
 
 from __future__ import annotations
 

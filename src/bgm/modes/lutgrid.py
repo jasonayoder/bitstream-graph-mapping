@@ -1,5 +1,5 @@
-"""LUT-grid modes on one logic island (docs/history/13): ``onein`` (1 input chosen per node), ``zigzag`` (4 inputs,
-period-3 zigzag rows, 100 % density) and ``alt4`` (4 inputs, LC alternating with the column parity, 50 %).
+"""LUT-grid modes on one logic island (journal 13, grid modes): ``onein`` (1 input chosen per node), ``zigzag`` (4
+inputs, period-3 zigzag rows, 100 % density) and ``alt4`` (4 inputs, LC alternating with the column parity, 50 %).
 
 Layout (dead-end edges reading ``edge_const``; torus/RAM-column crossings for these modes: later):
 
@@ -15,8 +15,7 @@ Genome per node, row-major (v outer, u inner):
   for input 0, for input 1), reg.
 
 I/O as in ``twoin``: pin 26 -> identity LUT on ``buf_lc`` in the input node's tile, read on its dead-end face (or the
-input node is clamped to the input: ``clamp_input``); output fixed (``out_node``) or the 8-bit Gray pin gene.
-"""
+input node is clamped to the input: ``clamp_input``); output fixed (``out_node``) or the 8-bit Gray pin gene."""
 
 from __future__ import annotations
 

@@ -1,19 +1,19 @@
 """Ablation of evolved circuits: knock out one part at a time and measure whether the behaviour changes.
 
-Evolved hardware circuits often rely on parts that look irrelevant (Thompson's tone discriminator needed cells
-that were not even connected to its output). Ablation tests which parts matter on the real chip: each *knockout*
-is a modified genome that disables one component; the original and the knockout are measured in interleaved blocks
-on the same board, and a permutation test with a correction for many tests (Benjamini-Hochberg) says which changes
-are real. "Sham" knockouts (changes that should do nothing) control for measurement drift.
+Evolved hardware circuits often rely on parts that look irrelevant (Thompson's tone discriminator needed cells that
+were not even connected to its output). Ablation tests which parts matter on the real chip: each *knockout* is a
+modified genome that disables one component; the original and the knockout are measured in interleaved blocks on the
+same board, and a permutation test with a correction for many tests (Benjamini-Hochberg) says which changes are real.
+"Sham" knockouts (changes that should do nothing) control for measurement drift.
 
-Components (``twoin``): nodes (output forced to a constant, both inputs disconnected) and connections (one input
-of a node rewired to the constant 0, function kept); ``thompson`` cells and their function units. Classes of a
-node, from the genome alone: ``core`` (the output logically depends on it), ``dead`` (wired into the output's cone
-but without logical effect) and ``unconnected`` (no wired path to the output).
+Components (``twoin``): nodes (output forced to a constant, both inputs disconnected) and connections (one input of a
+node rewired to the constant 0, function kept); ``thompson`` cells and their function units. Classes of a node, from
+the genome alone: ``core`` (the output logically depends on it), ``dead`` (wired into the output's cone but without
+logical effect) and ``unconnected`` (no wired path to the output).
 
-Measurers turn one hardware evaluation into metrics for each kind of task (variance, tone, digital stream). The
-die temperature is never among them (the reading is contaminated by FPGA activity, docs/history/25). The studies
-that use this module are in tools/studies/."""
+Measurers turn one hardware evaluation into metrics for each kind of task (variance, tone, digital stream). The die
+temperature is never among them (the reading is contaminated by FPGA activity: journal 25, VarMax replicate). The
+studies that use this module are in tools/studies/."""
 
 from __future__ import annotations
 
@@ -149,7 +149,8 @@ def metrics_of(seg: dict) -> dict:
     """The metrics of one measured segment of the timed-analog-measurement firmware: ADC variance at 10 kS/s and 250
     kS/s, mean ADC voltage, edge rate, duty cycle."""
     dur = max(1, seg["dur_us"])
-    # No die temperature here on purpose: the RP2350 sensor reading is contaminated by FPGA activity (docs/history/25).
+    # No die temperature here on purpose: the RP2350 sensor reading is contaminated by FPGA activity (journal 25,
+    # section CORRECTION).
     mt = {
         "var10k": seg["var1_dec_x100"] / 100.0,
         "var250k": seg["var1_raw_x100"] / 100.0,

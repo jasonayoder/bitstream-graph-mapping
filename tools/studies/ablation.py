@@ -17,7 +17,7 @@ every decision below is a fixed rule with its threshold on the command line.
 
 Protocol per knockout: k evaluations of the knockout, then k of the original again; the knockout is compared with the
 original blocks directly before and after it (cancels drift); "after" vs "before" tests carry-over (note: confounded by
-slow drift). Sham knockouts (the original under another name) estimate false positives. Every bitstream passes S3 + S4
+slow drift). Sham knockouts (the original under another name) estimate false positives. Every bitstream passes the safety checks (firmware interlock S3 + client verifier S4)
 and must differ from the original only in the knocked-out nodes' tiles. Resumable: rerun the same command.
 tools/host/hw_guard.sh every 10 items; board health check before and after each stage.
 """

@@ -230,7 +230,7 @@ def fig_drift(args, out):
     axs[0].set_ylabel("edge rate (MHz)")
     axs[0].legend(frameon=False, fontsize=8, ncol=2)
     axs[0].set_title("Drift of the original circuit (same bitstream, two slots per round)", fontsize=10, loc="left")
-    # HISTORICAL DATA ONLY: the die-temperature sensor is contaminated by FPGA activity (docs/history/25 CORRECTION); new runs
+    # HISTORICAL DATA ONLY: the die-temperature sensor is contaminated by FPGA activity (journal 25, VarMax replicate, section CORRECTION); new runs
     # no longer record it, and this panel is then empty. Do not interpret it as a temperature.
     axs[1].plot(full, temp, color="#aaaaaa", lw=1)
     axs[1].set_ylabel("sensor (°C)\ncontaminated", fontsize=8)

@@ -1,19 +1,20 @@
 """Analog tone discrimination (Thompson 1996): the classic evolved-hardware task, measured in real time.
 
-The timed-analog-measurement firmware plays a sequence of tone segments into FPGA pin 26 (tone A = ``fa`` Hz, tone
-B = ``fb`` Hz, square waves) and measures, per segment, how long the output pin 27 was high. A good circuit is
-high during one tone and low during the other (docs/history/09, 12, 14 for the design and the noise analysis).
+The timed-analog-measurement firmware plays a sequence of tone segments into FPGA pin 26 (tone A = ``fa`` Hz, tone B
+= ``fb`` Hz, square waves) and measures, per segment, how long the output pin 27 was high. A good circuit is high
+during one tone and low during the other (journals 09 tone discrimination plan, 12 dithered readout and 14 first
+evolution: the design and the noise analysis).
 
-Fitness (decision 15 in docs/decisions/0001-bgm-v1.md): ``noise_aware`` (default) = |mean_A - mean_B| - z * SE,
-with per-segment levels h = high_us / dur_us (after ``k1``/``k2`` calibration, if given) and SE the standard error
-of the difference; subtracting z standard errors removes the upward bias that the absolute value gives a circuit
-that only reacts to readout noise (docs/history/14). ``thompson`` = Thompson's equation 1 (normalised, absolute
-value). Raw and calibrated Thompson values are always reported in the metrics.
+Fitness (decision 15 in docs/decisions/0001-bgm-v1.md): ``noise_aware`` (default) = |mean_A - mean_B| - z * SE, with
+per-segment levels h = high_us / dur_us (after ``k1``/``k2`` calibration, if given) and SE the standard error of the
+difference; subtracting z standard errors removes the upward bias that the absolute value gives a circuit that only
+reacts to readout noise (journal 14). ``thompson`` = Thompson's equation 1 (normalised, absolute value). Raw and
+calibrated Thompson values are always reported in the metrics.
 
-Sequences: ``counterbalanced`` (default; blocks ABBA / BAAB in seeded random order, which cancels slow linear
-drift), ``thompson`` (5 A + 5 B segments of 500 ms, random order), ``random`` (equal total time per tone, random
-lengths). A new training sequence is drawn every generation (seed = run seed and generation), so a circuit cannot
-learn one sequence; the held-out sequence uses a fixed seed."""
+Sequences: ``counterbalanced`` (default; blocks ABBA / BAAB in seeded random order, which cancels slow linear drift),
+``thompson`` (5 A + 5 B segments of 500 ms, random order), ``random`` (equal total time per tone, random lengths). A
+new training sequence is drawn every generation (seed = run seed and generation), so a circuit cannot learn one
+sequence; the held-out sequence uses a fixed seed."""
 
 from __future__ import annotations
 

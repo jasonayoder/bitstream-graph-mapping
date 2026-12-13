@@ -331,8 +331,8 @@ same name — `firmware/timed-analog-measurement/`). `varmax` = iCEFARM's own `v
 (it once hung a board — prefer `timed-analog-measurement` with task `varmax`). **Former names:** `stream` and `tone`
 (before 2026-12-12) are still accepted and translated on load, so old configs and run directories keep working; with
 a worker image from before the rename, set `BGM_OLD_STATE_NAMES=1`. Every bitstream is checked before it is sent: the client-side verifier
-(safety rule S4) refuses any design that would drive the pins the RP2350 drives (FPGA pins 26 and 35), and the
-firmware checks again (S3) — see [operations](../docs/guide/operations.md).
+(the client verifier, safety rule S4) refuses any design that would drive the pins the RP2350 drives (FPGA pins 26 and 35), and the
+firmware checks again (the firmware interlock, S3) — see [operations](../docs/guide/operations.md).
 
 Shared params:
 

@@ -136,7 +136,7 @@ User review (2026-12-12): "excellent depth, summary, and diagram" but mode name 
 done: every mode block (and any compact task/algorithm/backend block) is now in block style with a comment per key
 (name, preset, inputs, output, no_input …); all 11 configs still load identically; fast tests pass.
 **Review queue (one link at a time, user asked):** item 1 ✔ → item 3 tools ✔ → item 2 firmware ✔ → item 4 step 1 ✔ (all reviews done 2026-12-12).
-Items 5, 6 done; item 7 in review. Item 8 in progress (started 2026-12-13), then item 12, 9, 10. User note for item 8 (2026-12-12): in interlock.py "S3"/"S4" are defined in place, but the codes are still used bare elsewhere (35 places in src/tools/tests/guides) — item 8 must replace them with names (firmware interlock / client verifier) or explain them inline everywhere.
+Items 5, 6 done; item 7 in review. Item 8 in review; item 12 in progress, then 9, 10. User note for item 8 (2026-12-12): in interlock.py "S3"/"S4" are defined in place, but the codes are still used bare elsewhere (35 places in src/tools/tests/guides) — item 8 must replace them with names (firmware interlock / client verifier) or explain them inline everywhere.
 Open from the test READMEs (for item 8): old names in tests/hw docstrings; tests/hw die-temperature check/recording
 must go (CLAUDE.md forbids recording or interpreting it).
 **What:** add inline comments to every example config in `configs/` (7 files) explaining each setting, and write
@@ -282,7 +282,16 @@ journal — readable on GitHub from a phone. Applied to every new result from no
 **Why:** results are currently raw files plus a pointer to a journal entry; you cannot review an experiment from the web.
 **Answer (2026-12-12):** yes, backfill READMEs for the existing results folders too.
 
-### Item 8 — Human-readable references — `approved 2026-12-12`
+### Item 8 — Human-readable references — `in review` (approved 2026-12-12)
+Done (2026-12-13): the eight safety rules S1–S8 named in docs/guide/operations.md (only S3/S4 were defined there);
+`docs/reference/glossary.md` (terms; S1–S8; hardware stages H0–H14; milestones M1–M8; decisions 1–24 and journal
+entries 00–30 with short titles to cite them by) in the docs nav; every bare S/H/M code, decision number and journal
+number in src/, tools/, tests/, firmware/, configs/, the guides, README/STATUS and results/ now carries its meaning
+("the client verifier (S4)", "journal 25, VarMax replicate"); refusal messages say "firmware interlock (S3)" /
+"client verifier (S4)"; contributing rule 4 points at the glossary (its example decision title was wrong). Journal
+entries themselves and the lab's image records (APPLY.md) are left as written (records). Also: tests/hw no longer
+checks or records the die temperature; old firmware names in tests/hw docstrings replaced; found and fixed a slow-test
+breakage from item 2 (the fake iCEFARM client still expected the old state name `stream`).
 **What:** wherever code or docs say only a code or number — S1–S8 safety rules (e.g. "S4" = the client-side bitstream
 verifier), H0–H14 hardware stages, M-milestones, "decision 11", "docs/history/18" — add the meaning in words (a few
 words inline, a link for depth). Give decisions and history entries descriptive titles that are used whenever they are

@@ -1,4 +1,4 @@
-"""Package smoke tests (M1)."""
+"""Package smoke tests (milestone M1, the package skeleton): imports, version, the `bgm info` command."""
 
 import importlib
 

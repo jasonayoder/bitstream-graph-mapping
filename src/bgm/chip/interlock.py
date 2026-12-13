@@ -14,7 +14,8 @@ hardware. Evolution can produce any bit pattern, so every bitstream is checked b
   not look at.
 - ``verify_file(path)`` — both; what the hardware backends call for every bitstream (one refusal stops the run).
 
-(The rule names S3/S4 come from the safety design in docs/history/09.)"""
+(The rule codes S3/S4 come from the eight safety rules S1–S8 of the tone-task safety design, journal 09; all
+eight are listed by name in docs/guide/operations.md.)"""
 
 from __future__ import annotations
 
@@ -39,8 +40,8 @@ def interlock_config() -> dict:
 
 
 def firmware_check(data: bytes, cfg: dict | None = None) -> tuple[bool, str]:
-    """Rule S3, as the firmware does it: the bitstream has the expected size and header, and none of the
-    output-enable bits for pins 26/35 is set. Returns (passed, reason)."""
+    """Rule S3, the firmware interlock, exactly as the firmware does it: the bitstream has the expected size and header,
+    and none of the output-enable bits for pins 26/35 is set. Returns (passed, reason)."""
     cfg = cfg or interlock_config()
     if len(data) != cfg["size"]:
         return False, f"size {len(data)} != {cfg['size']}"
@@ -55,9 +56,9 @@ def firmware_check(data: bytes, cfg: dict | None = None) -> tuple[bool, str]:
 def client_check(
     path: str, inputs: frozenset = TONE_STREAM_INPUTS, outputs: frozenset = TONE_STREAM_OUTPUTS
 ) -> tuple[bool, str]:
-    """Rule S4: decode the bitstream completely and check its IO ports — only ``inputs`` may be inputs, only
-    ``outputs`` may be outputs, and no pin may be bidirectional. Returns (passed, reason); a bitstream that cannot
-    be decoded fails."""
+    """Rule S4, the client verifier: decode the bitstream completely and check its IO ports — only ``inputs`` may be
+    inputs, only ``outputs`` may be outputs, and no pin may be bidirectional. Returns (passed, reason); a bitstream
+    that cannot be decoded fails."""
     if os.path.getsize(path) != BITSTREAM_SIZE:
         return False, "size"
     with tempfile.TemporaryDirectory() as d:
@@ -82,12 +83,12 @@ def client_check(
 
 
 def verify_file(path: str, **kw) -> tuple[bool, str]:
-    """S3 and S4 together (what every bitstream must pass before it is sent)."""
+    """Firmware interlock (S3) and client verifier (S4) together: what every bitstream must pass before it is sent."""
     ok, why = firmware_check(open(path, "rb").read())
     if not ok:
-        return False, f"S3: {why}"
+        return False, f"firmware interlock (S3): {why}"
     ok, why = client_check(path, **kw)
-    return (ok, "ok") if ok else (False, f"S4: {why}")
+    return (ok, "ok") if ok else (False, f"client verifier (S4): {why}")
 
 
 STREAM2_OUTPUT_PINS = ("27", "18", "19", "20", "21", "23", "25", "9", "11")  # stream2 firmware outs= (never 26/35)

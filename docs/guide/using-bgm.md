@@ -73,7 +73,7 @@ suite) resets at every episode and works in the sim backend only (step model).
 
 `config.yaml` (resolved), `meta.json` (git hash, versions), `generations.jsonl`, `evaluations.jsonl` (every genome as
 `<bits>:<hex>`, fitness, measures), `validation.jsonl`, `checkpoint.pkl`, `best.json`, `summary.json`.
-`runs/` is not in git (decision 18); copy summaries worth keeping to `results/`.
+`runs/` is not in git (decision 18: run data outside git); copy summaries worth keeping to `results/`.
 
 Note for scripts that use the `clocked-digital-stream`/`timed-analog-measurement` backends (formerly `stream`/`tone`) directly: the verifier pool starts processes with
 `forkserver`, so put the script's work under `if __name__ == "__main__":` (the `bgm` CLI and pytest already do).

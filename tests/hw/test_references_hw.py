@@ -1,5 +1,6 @@
-"""H7 (marker hw): every model-verified reference circuit, and the evolved seq-detect 1101 genome, on a board via the
-clocked-digital-stream backend. Each must equal the Step() model bit for bit on the held-out stream and score the same.
+"""Hardware stage H7 — reference circuits on a board (marker hw): every model-verified reference circuit, and the
+evolved seq-detect 1101 genome, on a board via the clocked-digital-stream backend. Each must equal the Step() model
+bit for bit on the held-out stream and score the same.
 
     BGM_HW_SERIAL=<serial> pytest -m hw tests/hw/test_references_hw.py -x
 """
@@ -75,7 +76,6 @@ def test_h7_reference_on_hardware(task, params, mopts):
                     "serial": SERIAL,
                     "heldout_hw": hw_score,
                     "equal_model": e.outs == model,
-                    "temp_c": e.info.get("temp_c"),
                 }
             )
             + "\n"

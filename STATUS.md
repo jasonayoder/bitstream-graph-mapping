@@ -35,7 +35,7 @@ The old checklist is archived (read-only) in [`docs/history/TODO_ARCHIVE_2026-12
 | 12-09 | Interleaved knockouts: two unconnected nodes change the oscillator on 3 boards, with board-specific sign | [25](docs/history/25_REP2_VARMAX_TEMP_ABLATION.md) |
 | 12-08 | VarMax replicate: fitness 0.47 (run 1: 0.19), a different 8-node circuit | [25](docs/history/25_REP2_VARMAX_TEMP_ABLATION.md) |
 | 12-05…07 | Input-free VarMax, ablation tool, digital-vs-analog readout, cross-board study | [22](docs/history/22_VARMAX_INPUT_FREE.md)–[24](docs/history/24_DIGITAL_VS_ANALOG_PROXY.md) |
-| 12-03/04 | bgm on hardware (H0–H14 pass), task suite on hardware (none solved) | [20](docs/history/20_BGM_HARDWARE_ROLLOUT.md), [21](docs/history/21_SUITE_ON_HARDWARE.md) |
+| 12-03/04 | bgm on hardware (all hardware test stages H0–H14 pass), task suite on hardware (none solved) | [20](docs/history/20_BGM_HARDWARE_ROLLOUT.md), [21](docs/history/21_SUITE_ON_HARDWARE.md) |
 
 ## Roadmap
 **Next**
@@ -44,14 +44,14 @@ The old checklist is archived (read-only) in [`docs/history/TODO_ARCHIVE_2026-12
 - The user's TODO list in `WORKLOG.md` (items 0–9).
 - Further refactoring of the repository (user guidance to come).
 - Pulse-count stepping stones toward 1 MHz: 10 → 5 → 2 → 1 MHz, seeded from the validated ~2 MHz elites (journal 26).
-- Reproduce one legacy result with bgm (the rest of M8).
+- Reproduce one legacy result with bgm (the rest of milestone M8, moving the research code to legacy/).
 - Presentations (`presentations/`): rework and extend (user guidance to come).
 
 **Soon**
 - QD: noise handling during the run (re-measure elites), per-board archives and cross-board transfer of elites.
 - Valid temperature reading: sample the sensor with the FPGA unconfigured (firmware change) or an external sensor.
 - Board C runs oscillators ~4× slower than the others: find out why before timing-sensitive runs on it.
-- A better VarMax fitness (the 10 kS/s variance is an aliasing comb, history/24).
+- A better VarMax fitness (the 10 kS/s variance is an aliasing comb: journal 24, digital vs analog readout).
 - Ablation follow-ups: Thompson-mode and analog-tone adapters on hardware; edge counter above 24 MHz.
 - Multi-seed hardware vs sim comparisons (one seed each so far).
 
@@ -60,7 +60,7 @@ The old checklist is archived (read-only) in [`docs/history/TODO_ARCHIVE_2026-12
 - Report iCEFARM issues upstream (`Reader.waitUntilPulse()` has no timeout — the hang leaves boards stuck;
   `ControlDatabase.extend` returns one row; `variance` state hangs; RP2040 boards grabbed and marked broken).
 - Firmware: build and host-test the RP2350 firmware in CI (needs a public builder image).
-- Integrator RC parts for the analog readout (docs/history/09 §11.1b); wire a second analog board.
+- Integrator RC parts for the analog readout (journal 09, tone discrimination plan, §11.1b); wire a second analog board.
 - Modes: torus/folded layouts and RAM-column crossings for the 4-input modes; debounce m ≥ 4, tone-discrim T = 16.
 - Async QD scheduling.
 - CTRNN compiler: separate work in [`ctrnn/`](ctrnn/README.md).

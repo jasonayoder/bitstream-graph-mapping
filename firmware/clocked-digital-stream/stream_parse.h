@@ -5,7 +5,7 @@
 //   bits: input bit for cycle i = (hexdigit[i / 4] >> (i % 4)) & 1   (LSB-first nibbles), ceil(n/4) digits.
 //   Limits: hz in {125000, 250000, 500000, 1000000}; 1 <= n <= STREAM_MAX_N.
 // Output (firmware): out bit i = pin 27 sampled after rising edge i, same hex convention.
-// stream2 (M7): optional  outs=<FPGA pin>[,<pin>...]  samples up to 9 FPGA outputs per cycle (pins 27, 18, 19, 20,
+// multi-output mode (added as stream2, milestone M7): optional  outs=<FPGA pin>[,<pin>...]  samples up to 9 FPGA outputs per cycle (pins 27, 18, 19, 20,
 //   21, 23, 25, 9, 11 = RP2350 GPIOs 20, 27, 23, 22, 26, 25, 30, 28, 29; never 26 or 35). Absent = pin 27 only.
 #pragma once
 #include <stdint.h>

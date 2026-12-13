@@ -1,4 +1,5 @@
-"""M2: bgm.chip / bgm.route / bgm.phenotype reproduce the legacy research code exactly (slow: builds bitstreams).
+"""Chip, routing and phenotype layers (milestone M2): bgm.chip / bgm.route / bgm.phenotype reproduce the legacy research
+code exactly (slow: builds bitstreams).
 
 The legacy side of every comparison is frozen in tests/data/legacy_reference.json.gz (captured once from `legacy/`,
 see tests/slow/_legacy_reference.py), so these tests no longer import the retired code and need no arachne-pnr."""

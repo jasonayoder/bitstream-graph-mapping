@@ -1,10 +1,10 @@
 """The net tracer: given a wire, find what drives it, by following the switches that are switched ON.
 
-Starting from a wire (e.g. a LUT input), the tracer walks backwards through every active buffer and routing switch
-— across span wires and tiles — until it reaches a logic cell's output or an IO cell's input. The read-back check
+Starting from a wire (e.g. a LUT input), the tracer walks backwards through every active buffer and routing switch —
+across span wires and tiles — until it reaches a logic cell's output or an IO cell's input. The read-back check
 (``phenotype/verify.py``) uses it to confirm that every LUT input of a compiled genome is driven by exactly the
-source the mode intended. It replaced the legacy decompiler, which could not follow span wires (docs/history/14,
-issue 4)."""
+source the mode intended. It replaced the legacy decompiler, which could not follow span wires (journal 14, first
+evolution in Thompson mode, issue 4)."""
 
 from __future__ import annotations
 

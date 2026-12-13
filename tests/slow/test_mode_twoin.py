@@ -1,6 +1,6 @@
-"""M3: mode twoin - equivalence with the legacy pilot (tone/fabric.py, hardware-proven; frozen outputs in
-tests/data/legacy_reference.json.gz), read-back verification of every variant (tracer + LUT/DFF, S3/S4, contention),
-deterministic templates."""
+"""Fabric modes (milestone M3): mode twoin - equivalence with the legacy pilot (tone/fabric.py, hardware-proven; frozen
+outputs in tests/data/legacy_reference.json.gz), read-back verification of every variant (tracer + LUT/DFF, firmware
+interlock and client verifier S3/S4, no wire with two drivers), deterministic templates."""
 
 from __future__ import annotations
 
