@@ -616,9 +616,13 @@ def eh_timeline():
         (2000, "Miller & Thomson: Cartesian genetic programming (circuits as graphs)"),
         (2002, "Bird & Layzell: the 'evolved radio' (evolution exploits its environment)"),
         (2015, "Mouret & Clune: MAP-Elites (quality diversity)"),
+        (2021, "Whitley, Yoder, Carpenter: FPGA intrinsic analog evolution resurrected (open-source platform)"),
+        (2022, "Whitley, Yoder, Carpenter: analog circuits evolved intrinsically on FPGAs (Artificial Life)"),
+        (2024, "Whitley: neuroevolution of dynamical networks with FPGA partial reconfiguration"),
+        (2025, "Loyd, …, Whitley, Yoder: Bitstream Evolution, an open-source intrinsic EHW toolkit"),
         (2026, "this project: graphs written straight into iCE40 bitstreams, boards via iCEFARM"),
     ]
-    fig, ax = plt.subplots(figsize=(8, 4.2), dpi=150)
+    fig, ax = plt.subplots(figsize=(8, 5.6), dpi=150)
     n = len(events)
     ax.plot([0, 0], [0.5, n + 0.3], color=MUTED, lw=1.5)
     for i, (year, text) in enumerate(events):

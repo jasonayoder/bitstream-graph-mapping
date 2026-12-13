@@ -72,6 +72,15 @@ IceStorm's generated per-tile bit pages exist online only for the 1K and 384 dev
 | `references/xc6200/xc6200_datasheet_v1.10_1997.pdf` | Xilinx XC6200 data sheet v1.10 (24 Apr 1997); config tables, reset state, edge behaviour. Comparison: `references/xc6200/NOTES.md` | https://ls12-www.cs.tu-dortmund.de/daes/media/documents/teaching/courses/ws1213/ses/6kconf.pdf (approved by the user 2026-11-29) |
 | `references/xc6200/xilinx_databook_1996.pdf` | 1996 Xilinx Programmable Logic Data Book; XC6200 v1.0 (1 Jun 1996) at PDF pp. 486-521 | https://ftp.mirrorservice.org/sites/www.bitsavers.org/components/xilinx/_dataBooks/1996_Xilinx_Programmable_Logic_Data_Book.pdf (approved by the user 2026-11-29) |
 
+**Papers of the group this project grows out of (added 2026-12-13, from https://evolvablehardware.github.io; cited,
+not downloaded):** Whitley, Yoder, Carpenter, *Resurrecting FPGA intrinsic analog evolvable hardware*, ALIFE 2021,
+doi:10.1162/isal_a_00448 · Whitley, Yoder, Carpenter, *Intrinsic evolution of analog circuits using field programmable
+gate arrays*, Artificial Life 28(4), 2022, doi:10.1162/artl_a_00377 · Whitley, *Neuroevolving electronic dynamical
+networks*, arXiv:2404.04587, 2024 · Loyd, Gaull, Manthey, Carpenter, Whitley, Yoder, *Bitstream Evolution: an
+open-source FPGA intrinsic evolvable hardware toolkit*, IEEE Access 13:194896–194914, 2025,
+doi:10.1109/ACCESS.2025.3631393 · Loyd, Yoder, *Evolution of wavelets and hardware for satellite image compression*,
+IJCCI 2025, Springer, 442–457. Summarised in [the learning page on the background](../learn/background.md).
+
 **Not in git (2026-12-01):** the downloaded third-party files and repository clones listed here are excluded
 from the repository (`.gitignore`); re-download them from the links above. `references/user/` (the user's own
 files) and small notes such as `references/xc6200/NOTES.md` are tracked.
