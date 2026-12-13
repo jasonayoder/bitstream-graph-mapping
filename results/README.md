@@ -1,26 +1,34 @@
 # Results (kept summaries)
 
 Full run data lives in `runs/` (not in git: every evaluation, checkpoints). What is worth keeping is copied here: the
-resolved config, summaries, small logs, figures. One folder per result, named `<date>_<what>`; the journal entry explains it.
+resolved config, summaries, small logs, figures. One folder per result, named `<date>_<what>`, each with a `README.md` (question, setup, embedded figures, key
+numbers, conclusion, files) that follows [`TEMPLATE.md`](TEMPLATE.md) — rule 6 of
+[the development rules](../docs/guide/contributing.md). The journal entry linked in each row has the full story.
 
 | Folder | What | Journal |
 |---|---|---|
-| `2026-12-02_seq1101_fabric8_core_sim` | first bgm result: seq-detect 1101 solved in simulation (held-out 0.974) | [20](../docs/history/20_BGM_HARDWARE_ROLLOUT.md) |
-| `2026-12-03_hw_seq10_fabric8_core{,_s2,_s3}` | falling-edge detector evolved on hardware, 3 seeds | [20](../docs/history/20_BGM_HARDWARE_ROLLOUT.md) |
-| `hw_references.jsonl` | all 11 reference circuits on hardware (score 1.0) | [20](../docs/history/20_BGM_HARDWARE_ROLLOUT.md) |
-| `2026-12-04_hw_suite/` | the digital task suite on hardware (11 settings) | [21](../docs/history/21_SUITE_ON_HARDWARE.md) |
-| `2026-12-05_hw_varmax_noinput_clockless` | input-free clockless VarMax, run 1 (best 0.19, 2-node ring) | [22](../docs/history/22_VARMAX_INPUT_FREE.md) |
-| `2026-12-06_ablation_*` | ablation of the run-1 VarMax circuit and of seq-detect 1101 | [23](../docs/history/23_ABLATION_VARMAX.md) |
-| `2026-12-06_proxy_varmax` | digital vs analog readout (calibration, across circuits) | [24](../docs/history/24_DIGITAL_VS_ANALOG_PROXY.md) |
-| `2026-12-07_cross_board` | run-1 circuit and its knockouts on all 9 boards | [24 §C](../docs/history/24_DIGITAL_VS_ANALOG_PROXY.md) |
-| `2026-12-08_hw_varmax_rep2` | VarMax replicate (best 0.50, 8-node circuit), remeasures, its ablation report | [25](../docs/history/25_REP2_VARMAX_TEMP_ABLATION.md) |
-| `2026-12-09_rep2_ablation_maps`, `2026-12-10_rep2_pair_maps` | board × knockout matrix, fabric map, drift strip | [25](../docs/history/25_REP2_VARMAX_TEMP_ABLATION.md) |
-| `2026-12-09_interleaved/` | interleaved knockout replications (board I twice, B6E5, 0DD7) | [25](../docs/history/25_REP2_VARMAX_TEMP_ABLATION.md) |
-| `2026-12-10_pulsecount/` | target-frequency runs (1 MHz ×3, 5 MHz, 10 MHz solved, pilot) | [26](../docs/history/26_PULSECOUNT_TASK.md) |
-| `2026-12-12_usb_fix_all_firmwares/` | the USB output fix in tone4, stream3, pulse_count_v2 s3f: before/after hang test, regression stages (README with figure) | [29](../docs/history/29_USB_FIX_ALL_FIRMWARES.md) |
-| `2026-12-11_hang_rootcause/` | raw-line-log sessions: pairs, replay, exact-length tests (tone3, tone4b, tone4r), the fix tone4s (lengths, 600-evaluation replay); the 10 stalls in the raw log | [28](../docs/history/28_FIRMWARE_HANG_ROOT_CAUSE.md) |
-| `2026-12-11_hang_repro/` | firmware-hang reproduction: exact replay, constant-0 soak, 600-evaluation replay (event logs) | [27](../docs/history/27_FIRMWARE_HANG_PLAN.md) |
-| `2026-12-10_qd_oscillation_boardI` | oscillation MAP-Elites (591/736 cells), warm-start pool, archive figures (training and validated), validation of 388 elites, the two genomes that hung the firmware | [26](../docs/history/26_PULSECOUNT_TASK.md) |
+| [`2026-12-02_seq1101_fabric8_core_sim`](2026-12-02_seq1101_fabric8_core_sim/README.md) | first bgm result: sequence detector 1101 evolved in simulation, solved (held-out 0.974; 0.974 on hardware too) | [20](../docs/history/20_BGM_HARDWARE_ROLLOUT.md) |
+| [`2026-12-03_hw_seq10_fabric8_core`](2026-12-03_hw_seq10_fabric8_core/README.md) | falling-edge detector evolved on hardware, seed 1 (0.837); hardware = model wherever the model settles | [20](../docs/history/20_BGM_HARDWARE_ROLLOUT.md) |
+| [`2026-12-03_hw_seq10_fabric8_core_s2`](2026-12-03_hw_seq10_fabric8_core_s2/README.md) | the same, seed 2 (stays at chance) | [20](../docs/history/20_BGM_HARDWARE_ROLLOUT.md) |
+| [`2026-12-03_hw_seq10_fabric8_core_s3`](2026-12-03_hw_seq10_fabric8_core_s3/README.md) | the same, seed 3 (0.942, as in simulation) | [20](../docs/history/20_BGM_HARDWARE_ROLLOUT.md) |
+| [`2026-12-04_hw_suite`](2026-12-04_hw_suite/README.md) | the digital task suite on hardware: 11 settings, none solved in 2.5 h each; the plateau breaks in simulation with population 128 and 40,000 evaluations | [21](../docs/history/21_SUITE_ON_HARDWARE.md) |
+| [`2026-12-05_hw_varmax_noinput_clockless`](2026-12-05_hw_varmax_noinput_clockless/README.md) | input-free, clockless variance maximisation, run 1: a 2-node ring oscillator (fitness 0.19) | [22](../docs/history/22_VARMAX_INPUT_FREE.md) |
+| [`2026-12-06_ablation_varmax_auto`](2026-12-06_ablation_varmax_auto/README.md) | ablation of that oscillator (automatic pipeline): logically dead nodes wired to the core change it by 8–12 % | [23](../docs/history/23_ABLATION_VARMAX.md) |
+| [`2026-12-06_ablation_varmax_cone`](2026-12-06_ablation_varmax_cone/README.md) | the first manual screen of the oscillator's cone | [23](../docs/history/23_ABLATION_VARMAX.md) |
+| [`2026-12-06_ablation_varmax_all`](2026-12-06_ablation_varmax_all/README.md) | every component knocked out individually (199 knockouts) | [23](../docs/history/23_ABLATION_VARMAX.md) |
+| [`2026-12-06_ablation_seq1101_auto`](2026-12-06_ablation_seq1101_auto/README.md) | the digital control: in a clocked circuit only the logical core matters | [23](../docs/history/23_ABLATION_VARMAX.md) |
+| [`2026-12-06_proxy_varmax`](2026-12-06_proxy_varmax/README.md) | the digital readout (edge rate) vs the analog one (ADC variance): digital is exact and 6× less noisy | [24](../docs/history/24_DIGITAL_VS_ANALOG_PROXY.md) |
+| [`2026-12-07_cross_board`](2026-12-07_cross_board/README.md) | the oscillator and its knockouts on all nine boards: effects replicate everywhere; board C is 4× slower | [24](../docs/history/24_DIGITAL_VS_ANALOG_PROXY.md) |
+| [`2026-12-08_hw_varmax_rep2`](2026-12-08_hw_varmax_rep2/README.md) | variance maximisation, replicate run: a better, less stable 8-node oscillator (0.47); its ablation | [25](../docs/history/25_REP2_VARMAX_TEMP_ABLATION.md) |
+| [`2026-12-09_rep2_ablation_maps`](2026-12-09_rep2_ablation_maps/README.md) | the replicate's knockouts on nine boards and the interleaved test on board I: two unconnected nodes matter | [25](../docs/history/25_REP2_VARMAX_TEMP_ABLATION.md) |
+| [`2026-12-09_interleaved`](2026-12-09_interleaved/README.md) | interleaved (drift-proof) replications on boards I, G, C | [25](../docs/history/25_REP2_VARMAX_TEMP_ABLATION.md) |
+| [`2026-12-10_rep2_pair_maps`](2026-12-10_rep2_pair_maps/README.md) | both unconnected nodes knocked out together, three boards: real everywhere, sign board-specific | [25](../docs/history/25_REP2_VARMAX_TEMP_ABLATION.md) |
+| [`2026-12-10_pulsecount`](2026-12-10_pulsecount/README.md) | target-frequency runs: 10 MHz solved from an evolved seed; 1 and 5 MHz not | [26](../docs/history/26_PULSECOUNT_TASK.md) |
+| [`2026-12-10_qd_oscillation_boardI`](2026-12-10_qd_oscillation_boardI/README.md) | oscillation MAP-Elites: 591 of 736 cells; validated above ~3 MHz, erratic below | [26](../docs/history/26_PULSECOUNT_TASK.md) |
+| [`2026-12-11_hang_repro`](2026-12-11_hang_repro/README.md) | the firmware hang reproduced: it follows particular circuits, on the next upload | [27](../docs/history/27_FIRMWARE_HANG_PLAN.md) |
+| [`2026-12-11_hang_rootcause`](2026-12-11_hang_rootcause/README.md) | its cause: result lines of 628/756/884 bytes and a missing USB zero-length packet; the fix | [28](../docs/history/28_FIRMWARE_HANG_ROOT_CAUSE.md) |
+| [`2026-12-12_usb_fix_all_firmwares`](2026-12-12_usb_fix_all_firmwares/README.md) | the fix verified in all bgm firmwares (timed-analog-measurement, clocked-digital-stream, edge-counter-10ch) | [29](../docs/history/29_USB_FIX_ALL_FIRMWARES.md) |
+| `hw_references.jsonl` | all 11 hand-built reference circuits on hardware: every one scores 1.0, bit for bit equal to the model | [20](../docs/history/20_BGM_HARDWARE_ROLLOUT.md) |
 
 Notes: "temperature" values in results before 2026-12-10 come from a die sensor that is contaminated by FPGA activity —
 do not interpret them ([operations](../docs/guide/operations.md)). Board serials ↔ letters: `lab/yatima/boards.yaml`.

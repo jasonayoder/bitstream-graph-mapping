@@ -1,3 +1,5 @@
+# Resolved configuration of this run, as bgm saved it (a record: do not edit). Every option: configs/README.md.
+# The folder's README.md explains the experiment. Former backend names (tone, stream) still load.
 name: hw-suite-count2-microbial128
 seed: 20261204
 mode:

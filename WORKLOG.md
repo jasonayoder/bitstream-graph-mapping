@@ -263,7 +263,16 @@ humans: Python + venv, the package, IceStorm tools (icepack etc.), the optional 
 simulation only vs. hardware, and a quick self-test. Lab-specific setup stays in `lab/yatima/`.
 **Why:** the repo should work on someone else's machine, not just yatima.
 
-### Item 7 — results/: a README per experiment with embedded figures — `approved 2026-12-12`
+### Item 7 — results/: a README per experiment with embedded figures — `in review` (approved 2026-12-12)
+Done (2026-12-12/13): rule 6 in docs/guide/contributing.md + `results/TEMPLATE.md`; a README in all 21 results folders
+and their subfolders (question, setup with boards by letter, embedded figures, key numbers, conclusion, files, journal
+link); new figures with their scripts where a folder had none (suite_heldout, cross_board_knockouts, pulsecount_runs,
+replay_hangs, hang_by_length; rep2 fitness drawn from its generations.jsonl); contaminated die-temperature values
+flagged; purpose header on every saved run config; `results/README.md` index rewritten with links.
+**User follow-up (2026-12-13, to iterate on together — not started):** "I'd like the yaml copied when the experiment
+is run to make it easy to reproduce the results! The results script need to be created without the use of an LLM, but
+could have an example prompt to give an agent to analyze the results and consider next steps or follow on
+experiments. We should probably iterate on this together a bit"
 **What:** a rule plus a template: every results folder gets a `README.md` — the question, the setup (boards, firmware,
 config, how it was run), the results with **embedded images** and key numbers, and the conclusion with links to the
 journal — readable on GitHub from a phone. Applied to every new result from now on.
