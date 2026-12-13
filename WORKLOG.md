@@ -16,6 +16,9 @@ User answers (2026-12-12): (1) yes, start the next approved item while one is in
 4. When an item is complete: push, record the commits here, and ask the user to review, with a web link to the
    repository folder in question (`https://github.com/jasonayoder/bitstream-graph-mapping/tree/main/<folder>`).
 5. Review feedback becomes follow-up commits on the same item; the item is closed when the user says so.
+6. **Never wait between items.** As soon as an item is pushed for review (or the user approves something), start the
+   next approved item in the same turn, without being asked; reviews run in parallel. Do not end a turn announcing
+   "next I will start item N" — start it. (The user had to point this out twice: items 7 and 8.)
 
 Status values: `paraphrase pending approval` → `approved` → `in progress` → `in review` → `done`.
 
@@ -133,7 +136,7 @@ User review (2026-12-12): "excellent depth, summary, and diagram" but mode name 
 done: every mode block (and any compact task/algorithm/backend block) is now in block style with a comment per key
 (name, preset, inputs, output, no_input …); all 11 configs still load identically; fast tests pass.
 **Review queue (one link at a time, user asked):** item 1 ✔ → item 3 tools ✔ → item 2 firmware ✔ → item 4 step 1 ✔ (all reviews done 2026-12-12).
-Items 5 and 6 done. Next: item 7 (results READMEs). User note for item 8 (2026-12-12): in interlock.py "S3"/"S4" are defined in place, but the codes are still used bare elsewhere (35 places in src/tools/tests/guides) — item 8 must replace them with names (firmware interlock / client verifier) or explain them inline everywhere.
+Items 5, 6 done; item 7 in review. Item 8 in progress (started 2026-12-13), then item 12, 9, 10. User note for item 8 (2026-12-12): in interlock.py "S3"/"S4" are defined in place, but the codes are still used bare elsewhere (35 places in src/tools/tests/guides) — item 8 must replace them with names (firmware interlock / client verifier) or explain them inline everywhere.
 Open from the test READMEs (for item 8): old names in tests/hw docstrings; tests/hw die-temperature check/recording
 must go (CLAUDE.md forbids recording or interpreting it).
 **What:** add inline comments to every example config in `configs/` (7 files) explaining each setting, and write
@@ -269,7 +272,7 @@ and their subfolders (question, setup with boards by letter, embedded figures, k
 link); new figures with their scripts where a folder had none (suite_heldout, cross_board_knockouts, pulsecount_runs,
 replay_hangs, hang_by_length; rep2 fitness drawn from its generations.jsonl); contaminated die-temperature values
 flagged; purpose header on every saved run config; `results/README.md` index rewritten with links.
-**User follow-up (2026-12-13, to iterate on together — not started):** "I'd like the yaml copied when the experiment
+**User follow-up (2026-12-13) → became item 12 below:** "I'd like the yaml copied when the experiment
 is run to make it easy to reproduce the results! The results script need to be created without the use of an LLM, but
 could have an example prompt to give an agent to analyze the results and consider next steps or follow on
 experiments. We should probably iterate on this together a bit"
@@ -315,3 +318,20 @@ review, then the rest; "3 save the interactives it for later, call it item 11".
 ### Item 11 — Small interactive demos for students — `placeholder`; the user will give guidelines
 "save the interactives it for later, call it item 11, I will give you guidelines when we get there" / "I will give
 guidance on small interactive demos for students as well."
+
+### Item 12 — Reproducible runs and a results script (with an agent prompt) — `approved 2026-12-13`, after item 8
+**Origin:** the user's follow-up to item 7 (2026-12-13, verbatim above under item 7).
+**What:** (A) `bgm run` also copies the YAML as written (`config.original.yaml`, comments included) into the run
+directory and records the exact command line, overrides and git commit (`meta.json`, a one-line `reproduce.sh`);
+(B) a deterministic results script (no LLM), e.g. `bgm results runs/<run> results/<date>_<name>`: copies configs,
+summary, best genome; draws the standard figures (fitness curve; archive map for QD runs); writes the README from
+`results/TEMPLATE.md`, filling every factual part from the data; the **question** comes from the config's `notes:`
+field, the **conclusion** stays a marked placeholder for a human; (C) **one shared** agent-prompt template in
+`results/` for analysing a results folder and proposing next steps / follow-on experiments (with the safety rules and
+"hardware needs the user's go-ahead").
+**Why:** results should be reproducible from their folder alone and quick to write up without hand work.
+**User answers (2026-12-13):** 1 yes (copy the original YAML); 2 yes, question from `notes:` — and when an agent starts
+a run on a human's instruction, it paraphrases the human's stated goal and, after the human confirms, writes it into
+`notes:`; 3 one shared template; 4 start with ordinary `bgm run` runs (studies with their own tools later).
+**Order:** item 8 (in progress) → item 12 → item 9 → item 10.
+
