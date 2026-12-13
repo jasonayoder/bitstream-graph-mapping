@@ -12,6 +12,13 @@ import yaml
 
 from bgm.cli import main
 
+try:
+    import matplotlib  # noqa: F401
+
+    HAVE_MPL = True
+except ImportError:
+    HAVE_MPL = False
+
 EXAMPLE = os.path.join(os.path.dirname(__file__), "..", "..", "examples", "01_sim_delay_line.yaml")
 
 
@@ -45,13 +52,16 @@ def test_results_folder_and_readme(tmp_path):
     run = _run(tmp_path, notes="Does the GA solve a 2-cycle delay line within 400 evaluations?")
     out = tmp_path / "results" / "2026-01-01_test"
     assert main(["results", str(run), str(out)]) == 0
-    for f in ("README.md", "config.yaml", "config.original.yaml", "reproduce.sh", "summary.json", "fitness.png"):
+    for f in ("README.md", "config.yaml", "config.original.yaml", "reproduce.sh", "summary.json"):
         assert (out / f).exists(), f
+    if HAVE_MPL:  # figures need the optional extra `plot`; CI's fast job runs without it
+        assert (out / "fitness.png").exists()
     assert not (out / "evaluations.jsonl").exists() and not (out / "checkpoint.pkl").exists()
     text = (out / "README.md").read_text()
     summary = json.loads((run / "summary.json").read_text())
     assert "**Question.** Does the GA solve a 2-cycle delay line within 400 evaluations?" in text
-    assert f"{summary['heldout']:.4f}" in text and "`delay-line` (d = 2)" in text and "![" in text
+    assert f"{summary['heldout']:.4f}" in text and "`delay-line` (d = 2)" in text
+    assert ("![" in text) == HAVE_MPL
     assert "<CONCLUSION" in text and "## Files" in text
     with pytest.raises(FileExistsError):
         main(["results", str(run), str(out)])

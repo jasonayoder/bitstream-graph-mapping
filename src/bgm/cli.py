@@ -117,6 +117,8 @@ def _results(a):
 
     r = make_results(a.run_dir, a.out_dir, force=a.force)
     print(f"wrote {r['readme']} and {len(r['files'])} files: {', '.join(r['files'])}")
+    if not r["figures"]:
+        print("no figures: matplotlib is not installed (pip install -e '.[plot]'), then run again with --force")
     print("still to do by hand: the Conclusion in the README (and the Question if notes: was empty)")
     print("optional: ask an agent for a first draft with results/AGENT_PROMPT.md")
     print("row for results/README.md:", r["index_row"])

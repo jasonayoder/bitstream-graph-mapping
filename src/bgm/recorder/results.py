@@ -245,7 +245,13 @@ def make_results(run_dir: str, out_dir: str, force: bool = False) -> dict:
     meta = json.load(open(rec.file("meta.json"))) if os.path.exists(rec.file("meta.json")) else {}
     summary = json.load(open(rec.file("summary.json")))
     figures = []
-    if rec.read_jsonl("generations.jsonl"):
+    try:  # figures need the optional extra `plot` (matplotlib); without it the README is written without them
+        import matplotlib  # noqa: F401
+
+        can_plot = True
+    except ImportError:
+        can_plot = False
+    if can_plot and rec.read_jsonl("generations.jsonl"):
         from bgm.recorder.report import plot
 
         plot(run_dir, os.path.join(out_dir, "fitness.png"))
@@ -255,7 +261,7 @@ def make_results(run_dir: str, out_dir: str, force: bool = False) -> dict:
         with open(os.path.join(out_dir, "elites.json"), "w") as f:
             json.dump({"descriptors": cfg.get("descriptors") or [], "elites": alg.elites()}, f)
         files.append("elites.json")
-        if archive_figure(alg, cfg.get("descriptors") or [], os.path.join(out_dir, "archive.png")):
+        if can_plot and archive_figure(alg, cfg.get("descriptors") or [], os.path.join(out_dir, "archive.png")):
             figures.append("archive.png")
     files += figures
     gens = rec.read_jsonl("generations.jsonl")
@@ -265,4 +271,4 @@ def make_results(run_dir: str, out_dir: str, force: bool = False) -> dict:
         f"| [`{folder}`]({folder}/README.md) | {cfg.get('name')}: held-out {summary.get('heldout', 0):.3f}"
         f"{', solved' if summary.get('solved') else ''} | <journal entry> |"
     )
-    return {"files": files, "readme": readme, "index_row": row}
+    return {"files": files, "readme": readme, "index_row": row, "figures": can_plot}
