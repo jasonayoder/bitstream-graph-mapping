@@ -1,6 +1,6 @@
 site_name: bitstream-graph-mapping (bgm)
 site_description: Direct-bitstream evolvable hardware on Lattice iCE40UP5K
-repo_url: https://github.com/jasonayoder/bitstream-graph-mapping-claude
+repo_url: https://github.com/jasonayoder/bitstream-graph-mapping
 theme:
   name: material
   features: [navigation.sections, navigation.top, search.highlight, content.code.copy]
