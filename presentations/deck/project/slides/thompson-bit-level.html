@@ -1,0 +1,13 @@
+<section id="thompson-bit-level" data-transition="fade">
+<p class="eyebrow">Part 1 · Motivation and history</p>
+<h2>Evolving raw bits exploited the chip’s physics</h2>
+<div class="numbers">
+<div class="number-card" style="--i:1"><p class="big">10 × 10</p><p class="what">cells of a Xilinx XC6216 FPGA, configured bit by bit, with no clock</p></div>
+<div class="number-card" style="--i:2"><p class="big">2 tones</p><p class="what">1 kHz vs 10 kHz: output high for one, low for the other</p></div>
+<div class="number-card" style="--i:3"><p class="big">~4,100</p><p class="what">generations to perfect behaviour (population 50, 1,800-bit genomes)</p></div>
+</div>
+<p class="statement"><span class="flag">The surprise:</span> cells not connected to the output still mattered, and the circuit worked best on its own chip. Synthesis and place-and-route hide exactly this physics — so we write the bits ourselves.</p>
+<p class="statement" style="margin-top:28px"><span class="flag">Revived on modern FPGAs:</span> Whitley, Yoder &amp; Carpenter (2021, 2022) evolved analog circuits intrinsically again; Loyd et al. (2025) released the Bitstream Evolution toolkit. This project builds on it.</p>
+<div class="footer"><span class="source">Thompson 1996 (ICES) · Whitley et al. 2021 (ALIFE), 2022 (Artificial Life) · Loyd et al. 2025 (IEEE Access) · journal 09</span><span class="page"></span></div>
+<aside>In 1996 Adrian Thompson let a genetic algorithm set the configuration bits of a 10 by 10 corner of a Xilinx XC6216 directly, and asked it to tell a 1 kHz tone from a 10 kHz tone without any clock. After about 4,100 generations the circuit was perfect, but it used cells that were not logically connected to the output, and it worked best on the chip and at the temperature it was evolved on. Normal tools never let evolution see that level: they synthesise and place a design for you. The XC6200 family could not be damaged by bad bits and its format was public; its successors closed their bitstreams, and only the open iCE40 format, documented by Project IceStorm, makes this kind of experiment possible again — with safety checks we add ourselves. Our group brought intrinsic analog evolution back on such FPGAs from 2021 on, reproducing amplitude maximisation and pulse oscillation, and published the open Bitstream Evolution toolkit in 2025; bgm continues that line, and its varmax and pulsecount tasks are those experiments.</aside>
+</section>

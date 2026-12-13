@@ -1,0 +1,18 @@
+<section id="track-rules" data-transition="fade">
+<style>
+#track-rules .split { margin-top: 32px; gap: 48px; }
+#track-rules .split img { width: 1140px; height: 580px; }
+</style>
+<p class="eyebrow">Part 2 · The iCE40 fabric, from the bits up</p>
+<h2>Two wiring rules decide what can ride where</h2>
+<div class="split">
+<img src="/_blob/907461b1877aeeeeccb43a93a751bb49" alt="Three panels computed from bgm's tile tables. Rule 1: of the 32 local tracks (4 groups × 8 indices), logic cell 6's output can only use the 4 tracks with index 6. Rule 2: from top, bottom, left and bottom-right neighbours only groups 0 and 1 (blue) are reachable, from right, top-left, top-right and bottom-left only groups 2 and 3 (orange); the tile's own cells reach all 4. Bottom: in_0 and in_2 of a logic cell can select one half of the 32 tracks, in_1 and in_3 the other half">
+<div class="points">
+<div class="point" style="--i:1"><p class="label">Rule 1 · index</p><p class="text">cell <i>i</i>'s output rides only on the 4 tracks ending in <i>i</i>.</p></div>
+<div class="point" style="--i:2"><p class="label">Rule 2 · direction</p><p class="text">from one neighbour, only 2 of those 4.</p></div>
+<div class="point warm" style="--i:3"><p class="label">A puzzle per tile</p><p class="text">sources → tracks → input pins; bgm solves it by backtracking search.</p></div>
+</div>
+</div>
+<div class="footer"><span class="source">Computed from bgm.chip.tables (IceStorm logic-tile database) · journal 02 (mux encodings, track rules, compiler pipeline)</span><span class="page"></span></div>
+<aside>Two rules of the hardware limit what a tile can carry. A track named g-something underscore i can only carry the output of some logic cell number i, so there are only 4 tracks for each cell index. And from any one neighbour direction only 2 of those 4 are reachable: blue directions use groups 0 and 1, orange directions groups 2 and 3, the same colours as on the zigzag slide later. On top of that, each LUT input sees only half of the tracks. Routing a tile is therefore an assignment puzzle; bgm's router solves each tile separately with a backtracking search, and re-orders the truth table to match the pins it chose.</aside>
+</section>

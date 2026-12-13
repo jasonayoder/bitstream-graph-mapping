@@ -32,7 +32,7 @@ def page(slide_id: str) -> str:
             html = html.replace(f"/_blob/{blob}", "file://" + os.path.join(REPO, path))
     html = html.replace('src="asset:', 'src="file://' + REPO + "/")
     html = html.replace("<aside>", "<aside style='display:none'>")
-    return (f'<html><head><link href="{FONTS}" rel="stylesheet"><style>*{{margin:0;box-sizing:border-box}} '
+    return (f'<html><head><meta charset="utf-8"><link href="{FONTS}" rel="stylesheet"><style>*{{margin:0;box-sizing:border-box}} '
             f"body{{width:1920px;height:1080px;overflow:hidden}} section{{width:1920px;height:1080px;position:relative;"
             f"overflow:hidden;counter-reset:page}} *{{animation:none!important}} {css}</style></head>"
             f"<body>{html}</body></html>")  # fmt: skip

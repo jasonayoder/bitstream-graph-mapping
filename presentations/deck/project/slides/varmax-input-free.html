@@ -1,0 +1,14 @@
+<section id="varmax-input-free" data-transition="fade">
+<p class="eyebrow">Part 6 · Results so far</p>
+<h2>No input, no clock, yet oscillators evolved</h2>
+<div class="split big">
+<img src="/_blob/4b59576675a3504baf550f7ca4cb1e07" alt="VarMax fitness of 45 known full-swing square waves on board I, from 1.5 kHz to 24 MHz, read by the ADC at 10 kS/s: although every signal has the same full swing, the fitness jumps between 0 and 1 depending on frequency below about 500 kHz, and is about 0 above 500 kHz">
+<div class="points">
+<div class="point" style="--i:1"><p class="label">Run 1 (3 h, board I)</p><p class="text">a 2-node ring oscillator; fitness 0.19, repeatable.</p></div>
+<div class="point" style="--i:2"><p class="label">Replicate (another seed)</p><p class="text">8 working nodes; fitness ≈ 0.47, also at 250 kS/s.</p></div>
+<div class="point warm" style="--i:3"><p class="label">The catch</p><p class="text">the VarMax fitness aliases: it rewards certain frequencies, not more swing.</p></div>
+</div>
+</div>
+<div class="footer"><span class="source">Journals 22, 24, 25 · results/2026-12-05_hw_varmax_noinput_clockless, 2026-12-08_hw_varmax_rep2, 2026-12-06_proxy_varmax (calib.json)</span><span class="page"></span></div>
+<aside>The task, variance maximisation, rewards a circuit whose output voltage changes as much as possible, measured by the ADC of board I at 10 thousand samples per second; the fabric had no input route and no clock. Run 1 found a two-node ring oscillator scoring 0.19 on re-measurement; a second run with another seed found an eight-node oscillator with combinational loops at about 0.47, and its variance at 250 thousand samples per second agrees, so that score is not an aliasing artefact. The figure is the calibration that changed how we read these numbers: square waves of known frequency, all with the same full swing, get anything from 0 to 1 depending on how they alias against the sampling rate. So the VarMax fitness partly measures aliasing; for comparing circuits we switched to the digital edge counter, which is exact.</aside>
+</section>

@@ -1,0 +1,34 @@
+<section id="three-checks" data-transition="fade">
+<style>
+#three-checks .checks { display: flex; gap: 32px; margin-top: 48px; }
+#three-checks .check { flex: 1; background: var(--paper2); border-radius: 16px; padding: 28px 32px; border-top: 8px solid var(--blue); display: flex; flex-direction: column; gap: 18px; animation: rise 500ms ease-out both; animation-delay: calc(var(--i, 0) * 120ms); }
+#three-checks .check.board { border-top-color: var(--orange); }
+#three-checks .name { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 40px; font-weight: 600; color: var(--ink); }
+#three-checks .name .n { color: var(--blue); margin-right: 12px; }
+#three-checks .check.board .name .n { color: var(--orange-text); }
+#three-checks .row .k { font-size: 22px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
+#three-checks .row .v { font-size: 28px; line-height: 1.3; color: var(--body); margin-top: 4px; }
+</style>
+<p class="eyebrow">Part 4 · What is verified, and how</p>
+<h2>Three checks: bits, behaviour, board</h2>
+<div class="checks">
+<div class="check" style="--i:1">
+<p class="name"><span class="n">1</span>Read-back</p>
+<div class="row"><p class="k">Compares</p><p class="v">the bits, decoded again with IceStorm’s own database, with the graph</p></div>
+<div class="row"><p class="k">Catches</p><p class="v">a wrong truth table, register or wire driver; two drivers on one wire</p></div>
+</div>
+<div class="check" style="--i:2">
+<p class="name"><span class="n">2</span>Model</p>
+<div class="row"><p class="k">Compares</p><p class="v">the graph’s cycle-by-cycle simulation with the task’s target</p></div>
+<div class="row"><p class="k">Catches</p><p class="v">wrong behaviour; a simulation of the bitstream itself must agree with it</p></div>
+</div>
+<div class="check board" style="--i:3">
+<p class="name"><span class="n">3</span>Board</p>
+<div class="row"><p class="k">Compares</p><p class="v">the real chip’s output, bit for bit, with the model’s</p></div>
+<div class="row"><p class="k">Catches</p><p class="v">what no simulation sees: clock wiring, timing, oscillating loops</p></div>
+</div>
+</div>
+<p class="statement"><span class="flag">So far:</span> read-back passes for every mode, nightly; on boards, all 11 reference circuits score exactly what the model predicts.</p>
+<div class="footer"><span class="source">docs/reference/architecture.md §3 · tests/README.md, tests/slow · journals 15 and 20 (hardware stages H0–H14)</span><span class="page"></span></div>
+<aside>No single check is enough, so every layer is checked by something that does not share its code. The read-back check decodes the configuration with the generic IceStorm database and a wire tracer, independently of the compiler, and compares every truth table, register bit and wire driver with the graph; it runs in the nightly slow tests for every mode. The model is a cycle simulation of the graph; for loop-free circuits a pin-level simulation of the actual bitstream agrees with it cycle for cycle. The board is the final word: it sees things no simulation models, like the clock's column buffers, real delays and oscillating loops. The next slides show how far these checks reach.</aside>
+</section>

@@ -1,0 +1,14 @@
+<section id="qd-partner" data-transition="fade">
+<p class="eyebrow">Part 5 · The graph layer opens up indirect encodings</p>
+<h2>Search for many kinds of circuit, not one best</h2>
+<div class="split">
+<img src="/_blob/2eb566e04ce1bc5419b0846a7c91f0bd" alt="MAP-Elites illustrated: a grid of behaviour cells, behaviour descriptor 1 (for example frequency) across and descriptor 2 (for example cone size) up; about half the cells hold a coloured elite, colour = fitness; a highlighted cell shows that a new genome whose behaviour falls there enters if the cell is empty or replaces the elite if it is fitter">
+<div class="points">
+<div class="point" style="--i:1"><p class="label">Quality diversity</p><p class="text">keeps the best circuit for every kind of behaviour: a map.</p></div>
+<div class="point" style="--i:2"><p class="label">For encodings</p><p class="text">the map shows which behaviours an encoding can reach at all.</p></div>
+<div class="point warm" style="--i:3"><p class="label">Stepping stones</p><p class="text">elites far from the goal can seed the next search.</p></div>
+</div>
+</div>
+<div class="footer"><span class="source">docs/learn/algorithms.md, docs/learn/behaviour.md · MAP-Elites: Mouret and Clune (2015)</span><span class="page"></span></div>
+<aside>A genetic algorithm asks which circuit scores highest; quality diversity asks what kinds of circuit exist and which is the best of each kind. MAP-Elites, which bgm already runs on hardware, divides a behaviour space such as frequency against circuit size into cells and keeps one elite per cell. That makes it a natural partner for indirect encodings: an encoding is judged not only by its best circuit but by how much of the behaviour map it can fill. And the elites in other cells are ready-made starting points when a later search targets a behaviour that is hard to reach directly; we will see a real map of this kind in the results.</aside>
+</section>

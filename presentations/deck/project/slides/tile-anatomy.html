@@ -1,0 +1,12 @@
+<section id="tile-anatomy" data-transition="fade">
+<style>
+#tile-anatomy .wide-figure { height: 560px; margin-top: 28px; }
+#tile-anatomy .statement { margin-top: 24px; }
+</style>
+<p class="eyebrow">Part 2 · The iCE40 fabric, from the bits up</p>
+<h2>Anatomy of a logic tile: 864 bits</h2>
+<img class="wide-figure" src="/_blob/e87d29e7082dc828c5851741d9ca29fd" alt="The 16 rows by 54 columns of one logic tile's configuration bits, coloured by function: clock select 30 bits (columns 0–2), track multiplexers 160 (columns 14–25), input multiplexers 160 plus 7 cascade bits (columns 26–35 and column 50), LUT truth tables 128 (columns 36–43, two rows per logic cell), LC configuration 32 (columns 44–45); span wiring 280 bits spread over the rest, never evolved; column buffer and carry-in 10; no function 57">
+<p class="statement">A graph needs only the <b>coloured</b> bits; <span class="flag">the 280 span-wiring bits are never evolved.</span></p>
+<div class="footer"><span class="source">Bit functions: IceStorm logic-tile database (classification of legacy/tile_anatomy.py) · journal 01 (iCE40 bitstream and tiles)</span><span class="page"></span></div>
+<aside>This is one logic tile as it appears in the text form of a bitstream: 16 rows of 54 bits, and every bit has at most one job. The blue columns are the truth tables of the 8 logic cells, two rows per cell; next to them are the flip-flop and carry settings. The green bits are the multiplexers that pick each LUT input, the orange ones pick what each of the 32 local tracks carries, and the pale orange ones at the left choose the clock. Everything grey belongs to the long span wires, which leave the tile; evolution never touches them, and only the fixed templates use them, for example to bring a node's output to a pin.</aside>
+</section>

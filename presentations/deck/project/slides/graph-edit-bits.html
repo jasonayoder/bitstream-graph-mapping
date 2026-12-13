@@ -1,0 +1,14 @@
+<section id="graph-edit-bits" data-transition="fade">
+<p class="eyebrow">Part 3 · The graph-to-fabric mapping</p>
+<h2>Every edit writes fixed bit fields in one tile</h2>
+<div class="split big">
+<img src="/_blob/df5a51e1a3fdd96efdfecbf5e1dabc55" alt="Stacked bars of the bits flipped in each of the six steps, by kind: add node A 19 (16 truth table, 1 register, 2 tile clock); add self-edge 12 (8 truth table, 2 input multiplexer, 2 local track); add node B 16 (8 truth table, 1 register, 5 input multiplexer, 2 local track); add node C in the next tile 16 (4 truth table, 1 register, 3 input multiplexer, 6 local track, 2 tile clock); change C's function 8 (truth table only); remove edge B to C 8 (4 truth table, 1 input multiplexer, 3 local track)">
+<div class="points">
+<div class="point" style="--i:1"><p class="label">A node</p><p class="text">16 truth-table bits + 1 register bit (+ the tile clock, once).</p></div>
+<div class="point" style="--i:2"><p class="label">An edge</p><p class="text">a 5-bit track multiplexer + a 5-bit input multiplexer.</p></div>
+<div class="point warm" style="--i:3"><p class="label">Only one tile</p><p class="text">untouched tiles keep identical bits: routing keeps earlier choices.</p></div>
+</div>
+</div>
+<div class="footer"><span class="source">Journal 02, graph-to-.asc mapping (bit subsets, mutations → bit diffs) · presentations/slides2/story.json</span><span class="page"></span></div>
+<aside>Here the same six steps are split by what the flipped bits configure. A node is its truth table and its register bit; the first node in a tile also switches on the tile's clock. An edge is two multiplexers, 5 bits each: one puts the source on a local track of the destination tile, one connects that track to an input pin of the destination node; the truth table is re-indexed to the pin that was used. Each change lands in one tile, and the router keeps the earlier track and pin choices, so all other tiles stay bit-for-bit the same.</aside>
+</section>

@@ -1,0 +1,8 @@
+<section id="graph-edits" data-transition="fade">
+<p class="eyebrow">Part 3 · The graph-to-fabric mapping</p>
+<h2>Each graph edit flips a handful of known bits</h2>
+<img class="wide-figure tall" src="/_blob/9869238deb5858994d7b8fbffd557fb7" alt="Six panels building a small graph in two neighbouring logic tiles, (10, 12) and (11, 12), with the number of configuration bits each step flips: 1 one node A with constant output, 19 bits; 2 a self-edge making A a toggle (NOT A), 12 bits; 3 node B = A XOR B in the same tile, 16 bits; 4 node C = A AND B in the next tile, 16 bits; 5 C's function changed to A OR B, 8 bits; 6 the edge B to C removed, C copies A, 8 bits">
+<p class="statement">All nodes registered (a 2-bit counter plus C). <span class="flag">After every step:</span> decoding the bits gives back the same graph, and simulation matches.</p>
+<div class="footer"><span class="source">Journal 02, graph-to-.asc mapping · presentations/slides2/story.json (research compiler)</span><span class="page"></span></div>
+<aside>This is the mapping at its smallest: we build a graph one edit at a time and count the bits that change in the 864-bit matrix of the tile. Adding the first node costs 19 bits: 16 for its truth table, one for the register, two to give the tile the clock. An edge costs a track multiplexer and an input multiplexer; changing a function touches only the 8 truth-table bits that differ. After every step the bits were decoded again with the independent IceStorm database and simulated against a reference model: the same graph, zero mismatches.</aside>
+</section>

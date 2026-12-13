@@ -15,29 +15,84 @@
   "cover": "cover",
   "order": [
     "cover",
+    "thompson-bit-level",
+    "platform-icefarm",
+    "project-timeline",
+    "deck-questions",
+    "up5k-floorplan",
+    "tile-anatomy",
+    "lut-truth-table",
+    "edge-two-muxes",
+    "track-rules",
+    "raw-bits-vs-genes",
+    "graph-contract",
+    "graph-edits",
+    "graph-edit-bits",
     "fabric-modes",
     "fabric-circuits",
     "fabric-zigzag",
     "fabric-layers",
+    "fabric8-standard",
+    "templates-cached",
+    "clock-colbuf",
+    "full-fabric-stress",
+    "three-checks",
+    "safety-pins",
+    "legacy-equivalence",
     "hw-equals-model",
-    "ablation-boards"
+    "evolution-on-chips",
+    "encodings-direct-indirect",
+    "graph-layer-reuse",
+    "mode-interface",
+    "indirect-wip",
+    "qd-partner",
+    "varmax-input-free",
+    "ablation-boards",
+    "boards-differ",
+    "pulsecount-target",
+    "qd-oscillator-map",
+    "firmware-hang",
+    "hw-analog-why",
+    "hw-wiring-plan",
+    "hw-parts-list",
+    "hw-angled-headers",
+    "hw-pin-map",
+    "future-multi-circuit",
+    "future-next-experiments",
+    "closing-summary"
   ],
   "sections": {
     "s1": {
-      "description": "Motivation and history: why evolve hardware at the bit level",
+      "description": "Part 1 · Motivation and history",
       "start": "cover"
     },
+    "s2": {
+      "description": "Part 2 · The iCE40 fabric, from the bits up",
+      "start": "up5k-floorplan"
+    },
     "s3": {
-      "description": "The graph-to-fabric mapping: how a genome becomes a circuit",
-      "start": "fabric-modes"
+      "description": "Part 3 · The graph-to-fabric mapping",
+      "start": "graph-contract"
     },
     "s4": {
-      "description": "What is verified, and how",
-      "start": "hw-equals-model"
+      "description": "Part 4 · What is verified, and how",
+      "start": "three-checks"
+    },
+    "s5": {
+      "description": "Part 5 · The graph layer opens up indirect encodings",
+      "start": "encodings-direct-indirect"
     },
     "s6": {
-      "description": "Results so far",
-      "start": "ablation-boards"
+      "description": "Part 6 · Results so far",
+      "start": "varmax-input-free"
+    },
+    "s7": {
+      "description": "Part 7 · Hardware work",
+      "start": "hw-analog-why"
+    },
+    "s8": {
+      "description": "Part 8 · Future directions and summary",
+      "start": "future-multi-circuit"
     }
   },
   "faces": {

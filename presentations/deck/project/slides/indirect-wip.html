@@ -1,0 +1,21 @@
+<section id="indirect-wip" data-transition="fade">
+<style>
+#indirect-wip .grid4 { display: grid; grid-template-columns: 1fr 1fr; gap: 28px; margin-top: 48px; }
+#indirect-wip .card { background: var(--paper2); border-radius: 16px; padding: 28px 36px; border-top: 8px solid var(--blue); }
+#indirect-wip .card .name { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 40px; font-weight: 600; color: var(--ink); }
+#indirect-wip .card .line { font-size: 30px; line-height: 1.3; color: var(--body); margin-top: 8px; }
+#indirect-wip .placeholder { margin-top: 36px; border: 3px dashed var(--orange); border-radius: 12px; padding: 16px 28px; font-size: 30px; color: var(--orange-text); font-weight: 600; align-self: flex-start; }
+#indirect-wip .card { animation: rise 500ms ease-out both; animation-delay: calc(var(--i, 0) * 120ms); }
+</style>
+<p class="eyebrow">Part 5 · The graph layer opens up indirect encodings</p>
+<h2>In simulation now: four indirect encodings</h2>
+<div class="grid4">
+<div class="card" style="--i:1"><p class="name">Tiling</p><p class="line">Evolve one small tile of nodes; repeat it across the grid.</p></div>
+<div class="card" style="--i:2"><p class="name">CPPNs</p><p class="line">A small network maps each node’s position to its settings.</p></div>
+<div class="card" style="--i:3"><p class="name">Cellular automata</p><p class="line">A local rule, applied over and over, grows the settings.</p></div>
+<div class="card" style="--i:4"><p class="name">Neural cellular automata</p><p class="line">The same, but the local rule is a small neural network.</p></div>
+</div>
+<p class="placeholder">Status and first results: Eduardo</p>
+<div class="footer"><span class="source">Work in progress by Eduardo, on bgm’s simulated fabric</span><span class="page"></span></div>
+<aside>Eduardo presents this part. In short: he is testing indirect encodings with bgm's simulated fabric, so the ideas can be compared quickly before anything goes to the boards. The four families are tiling, where one evolved tile is repeated; compositional pattern-producing networks, where a small network paints node settings over the grid as a function of position; cellular automata, where a local rule grows the circuit; and neural cellular automata, where that local rule is itself a small neural network. Eduardo, over to you for the status and first results.</aside>
+</section>

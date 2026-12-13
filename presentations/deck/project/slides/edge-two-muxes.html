@@ -1,0 +1,12 @@
+<section id="edge-two-muxes" data-transition="fade">
+<style>
+#edge-two-muxes .wide-figure { height: 520px; margin-top: 28px; }
+#edge-two-muxes .statement { margin-top: 32px; }
+</style>
+<p class="eyebrow">Part 2 · The iCE40 fabric, from the bits up</p>
+<h2>An edge is two multiplexer settings: 10 bits</h2>
+<img class="wide-figure" src="/_blob/14497870a72527e6c3c0d4c86fb8b389" alt="Edge from A, logic cell 0 of tile (10, 12), to C, logic cell 0 of tile (11, 12). A's output reaches C's tile on a hard-wired neighbour wire (0 bits). In C's tile a track multiplexer, set by 5 bits 1 0 1 0 1 at B4[14] and B5[14–17], puts it on local track local_g1_0; a LUT-input multiplexer, set by 5 bits 0 1 0 1 0 at B0[31–34] and B1[31], connects that track to C's input 3">
+<p class="statement"><span class="flag">Both settings live in the destination tile.</span> A source already on a track costs only 5 more bits.</p>
+<div class="footer"><span class="source">Bit patterns: bgm.chip.tables (track_src, lcin) · journal 02 (graph → .asc mapping) · worked example of old deck slides3, page 3</span><span class="page"></span></div>
+<aside>Here is one edge end to end, from node A to node C in the tile to its right. The first part costs nothing: every logic cell's output is hard-wired into all eight neighbouring tiles. In C's tile, a track multiplexer chooses which of 16 possible sources drives local track g1_0, and 5 bits select "left neighbour, cell 0". Then the multiplexer of C's input 3 chooses that track, another 5 bits. So an edge is 10 bits, all in the destination tile, and it never touches anything outside it; if a second node in the tile also reads A, it reuses the track and pays only its own 5 input bits.</aside>
+</section>

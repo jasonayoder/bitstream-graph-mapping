@@ -1,0 +1,18 @@
+<section id="raw-bits-vs-genes" data-transition="fade">
+<style>
+#raw-bits-vs-genes .split img { width: 900px; height: 590px; }
+#raw-bits-vs-genes .split { margin-top: 32px; }
+</style>
+<p class="eyebrow">Part 2 · The iCE40 fabric, from the bits up</p>
+<h2>Raw bits are dangerous; genes are safe</h2>
+<div class="split">
+<img src="/_blob/c0da62493998ec2698c99ac4586d37c4" alt="The 16 enabled settings of the multiplexer of local track local_g0_0, each a pattern of 5 bits: 5 settings (blue) pick a local source — the tile's own cell 0, or cell 0 of the bottom-right, bottom, left or top neighbour; the other 11 (orange) pick span wires such as sp4_h_r_0 or sp12_h_r_8 that leave the tile">
+<div class="points">
+<div class="point warm" style="--i:1"><p class="label">Raw random bits</p><p class="text">65&#160;% of tracks read span wires; 50 of 60 genomes short.</p></div>
+<div class="point" style="--i:2"><p class="label">Genes</p><p class="text">each multiplexer picks exactly one local source.</p></div>
+<div class="point" style="--i:3"><p class="label">Result</p><p class="text">0 of 60 leave the tile or short; same behaviour in any tile.</p></div>
+</div>
+</div>
+<div class="footer"><span class="source">60 random genomes per encoding, 17 Nov (legacy/TILE_ANATOMY.md; journal 06, results log) · mux settings: IceStorm database</span><span class="page"></span></div>
+<aside>The first idea was to evolve the tile's bits directly. But a multiplexer's 5 bits are a code, not independent switches: of the 16 settings with the enable bit on, only 5 pick a local source and 11 pick a long span wire that leaves the tile. With random raw bits in the logic and multiplexer bits, 65 percent of local tracks read a span wire, and 50 of 60 genomes had a short, two drivers on one wire. Treating every multiplexer as one gene that names exactly one local source fixes this: in 60 random gene-encoded genomes nothing left the tile, nothing shorted, and the same genome behaved identically in any interior tile. bgm's fabric modes go one step further and expose only a few safe choices per node.</aside>
+</section>

@@ -1,0 +1,32 @@
+<section id="hw-angled-headers" data-transition="fade">
+<style>
+#hw-angled-headers .row { display: flex; gap: 48px; margin-top: 32px; align-items: flex-start; }
+#hw-angled-headers .photos { display: flex; gap: 16px; }
+#hw-angled-headers .photos figure { margin: 0; }
+#hw-angled-headers .photos figure.p { width: 300px; }
+#hw-angled-headers .photos figure.l { width: 533px; }
+#hw-angled-headers .photos img { height: 400px; border-radius: 12px; display: block; }
+#hw-angled-headers .photos figcaption { font-size: 22px; color: var(--muted); margin-top: 6px; }
+#hw-angled-headers .points { flex: 1; display: flex; flex-direction: column; gap: 24px; }
+#hw-angled-headers .rules { margin-top: 24px; background: var(--paper2); border-left: 6px solid var(--orange); border-radius: 12px; padding: 16px 24px; }
+#hw-angled-headers .rules p { font-size: 26px; line-height: 1.35; color: var(--ink); }
+#hw-angled-headers .rules b { color: var(--orange-text); }
+</style>
+<p class="eyebrow">Part 7 · Hardware work</p>
+<h2>Angled headers: rewire by swapping a plug</h2>
+<div class="row">
+<div class="photos">
+<figure class="p"><img src="/_blob/d68341f6bd5d7a3858d31b5a33e772a0" alt="Prototype seen from above: a 2×6 right-angle male header soldered into J3, rows 27/26 to ~1/G, its pins leaving past the board's long edge; a black 2×6 female plug sits on them, with one grey wire on its back joining the pin-27 row and the ADC1 row"><figcaption>From above: plug with the channel-1 wire</figcaption></figure>
+<figure class="l"><img src="/_blob/43b50bb8bac53d103abe1fb55a6cfd58" alt="The same prototype seen along the board edge: right-angle pins soldered in J3 beside the RP PMOD label, and the 2×6 female header below the edge with its 12 sockets facing outward"><figcaption>Along the edge: pins leave in the board's plane</figcaption></figure>
+</div>
+<div class="points">
+<div class="point" style="--i:1"><p class="label">Male pins on the board</p><p class="text">right-angle header on J3, bent out past the long edge.</p></div>
+<div class="point" style="--i:2"><p class="label">Wiring on a female plug</p><p class="text">one labelled plug per wiring; swap it, no soldering.</p></div>
+<div class="point" style="--i:3"><p class="label">Boards stay in the hub</p><p class="text">upright in one row, like books; pins point along the board.</p></div>
+<div class="point warm" style="--i:4"><p class="label">Status: prototype</p><p class="text">2×6 built for channel 1; plan: 2×20 on J3 and J2. Needs go-ahead.</p></div>
+</div>
+</div>
+<div class="rules"><p><b>Plug rules:</b> never connect pad 10 (FPGA pin 26: the RP2350 drives it with no resistor) · never bridge 3.3&#160;V or GND rows to a signal · keep the 5&#160;V pads uncovered · multimeter check, then health check</p></div>
+<div class="footer"><span class="source">docs/reference/pin-map.md §E, wiring plan for the hub · photos of the prototype, 2026-12-13</span><span class="page"></span></div>
+<aside>The boards stand upright in the hub in a single row, parallel like books on a shelf, so anything sticking out of the face of a board points at its neighbour. The prototype solves this with a right-angle male header whose pins leave past the board's long edge, in the board's plane; the wiring lives on a small female header that plugs onto those pins, here one wire from FPGA pin 27 to the ADC1 row, the same raw channel board I has. Changing the wiring then means swapping a labelled plug instead of soldering on a board in the hub. Every plug must leave pad J3-10 alone, because the RP2350 drives FPGA pin 26 with no series resistor, so nothing would limit the current if anything else drove it; it must not tie the 3.3-volt or ground rows to a signal or touch the 5-volt pads, and it is checked with a multimeter before it goes on. Fitting 2×20 headers on all nine boards is a plan that needs the go-ahead, and we still have to check that a plug clears the neighbouring board.</aside>
+</section>

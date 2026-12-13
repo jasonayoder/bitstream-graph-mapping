@@ -435,7 +435,7 @@ def chip_floorplan():
     ax.set_ylabel("y (tile row)", fontsize=8.5, color=INK2)
     ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.07), ncol=2, frameon=False, fontsize=8)
     ax.set_title(
-        "The iCE40UP5K: 660 logic tiles in three islands, two RAM columns, IO around the edge",
+        "The iCE40UP5K: 660 logic tiles in three islands, two RAM columns, IO along top and bottom",
         fontsize=9.5,
         loc="left",
         color=INK,

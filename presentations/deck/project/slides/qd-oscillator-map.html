@@ -1,0 +1,14 @@
+<section id="qd-oscillator-map" data-transition="fade">
+<p class="eyebrow">Part 6 · Results so far</p>
+<h2>A map of oscillators: reliable above about 3 MHz</h2>
+<div class="split big">
+<img src="/_blob/bdeaf4a4778cfb115900a53869194a04" alt="Oscillation MAP-Elites archive of board I after validation: mean frequency from 1 kHz to 40 MHz across, nodes wired to the output from 1 to 16 up; 591 of 736 cells filled. Above about 3 MHz most cells are green to yellow, re-measured consistency 0.4 to 0.9; below about 3 MHz almost all cells are dark, consistency near 0, and many elites moved to another cell when re-measured; circuits with 1 to 3 nodes appear only above about 5 MHz">
+<div class="points">
+<div class="point" style="--i:1"><p class="label">591 of 736 cells</p><p class="text">10,016 evaluations on board I, 1 kHz to 40 MHz.</p></div>
+<div class="point" style="--i:2"><p class="label">Above ≈ 3 MHz</p><p class="text">re-measured, frequencies reproduce (median ratio 0.99).</p></div>
+<div class="point warm" style="--i:3"><p class="label">Below</p><p class="text">most elites move cells when re-measured: stepping stones, not results.</p></div>
+</div>
+</div>
+<div class="footer"><span class="source">Journal 26 · results/2026-12-10_qd_oscillation_boardI (archive, validated.json; redrawn from archive_validated.png)</span><span class="page"></span></div>
+<aside>Instead of one target frequency, MAP-Elites collected the steadiest oscillator for every combination of frequency, in tenth-of-a-decade bins, and number of nodes wired to the output: after 10,016 evaluations in 7.9 hours, 591 of the 736 cells were filled. We then re-measured 388 elites with longer windows; colours are the re-measured steadiness. Above about 3 MHz the map is real: frequencies reproduce and almost all steady elites stay steady. Below 3 MHz most elites land in another cell and only one steady circuit remains between 100 kHz and 3 MHz, so that half of the map is stepping stones for later searches, for example toward 1 MHz.</aside>
+</section>

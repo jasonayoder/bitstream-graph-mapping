@@ -1,0 +1,49 @@
+<section id="platform-icefarm" data-transition="fade">
+<style>
+#platform-icefarm .chain { display: flex; align-items: stretch; gap: 0; margin-top: 40px; }
+#platform-icefarm .box { background: var(--paper2); border-radius: 16px; padding: 22px 28px; border-top: 8px solid var(--blue); }
+#platform-icefarm .box .name { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 34px; font-weight: 600; color: var(--ink); }
+#platform-icefarm .box .does { font-size: 26px; line-height: 1.3; color: var(--body); margin-top: 6px; }
+#platform-icefarm .pc, #platform-icefarm .farm { width: 430px; }
+#platform-icefarm .boards { flex: 1; border-top-color: var(--orange); display: flex; gap: 28px; align-items: center; }
+#platform-icefarm .grid9 { display: grid; grid-template-columns: repeat(3, 54px); gap: 8px; }
+#platform-icefarm .grid9 span { height: 46px; border-radius: 8px; background: var(--ink); color: var(--paper); font-family: 'Space Grotesk', Arial, sans-serif; font-size: 26px; font-weight: 600; display: flex; align-items: center; justify-content: center; }
+#platform-icefarm .arrow { width: 76px; display: flex; align-items: center; justify-content: center; font-size: 44px; color: var(--muted); }
+#platform-icefarm .zoom { display: flex; align-items: center; margin-top: 36px; background: #FCFCFB; border: 2px dashed #D3CFC4; border-radius: 16px; padding: 24px 32px; gap: 0; }
+#platform-icefarm .chip { width: 520px; border-radius: 14px; padding: 20px 26px; color: var(--paper); }
+#platform-icefarm .chip.mcu { background: var(--ink); }
+#platform-icefarm .chip.fpga { background: var(--blue); }
+#platform-icefarm .chip .name { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 34px; font-weight: 600; color: #FFFFFF; }
+#platform-icefarm .chip .does { font-size: 26px; line-height: 1.3; color: #E6ECF5; margin-top: 4px; }
+#platform-icefarm .pins { flex: 1; display: flex; flex-direction: column; gap: 14px; padding: 0 18px; }
+#platform-icefarm .pin { display: flex; align-items: center; gap: 12px; font-size: 24px; color: var(--ink); }
+#platform-icefarm .pin b { font-family: 'Space Grotesk', Arial, sans-serif; white-space: nowrap; width: 92px; }
+#platform-icefarm .pin .wire { flex: 1; height: 4px; background: var(--ink); position: relative; }
+#platform-icefarm .pin .wire::after { content: ''; position: absolute; top: -9px; border: 11px solid transparent; }
+#platform-icefarm .pin.to-fpga .wire::after { right: -4px; border-left: 16px solid var(--ink); border-right: 0; }
+#platform-icefarm .pin.to-mcu .wire { background: var(--orange); }
+#platform-icefarm .pin.to-mcu .wire::after { left: -4px; border-right: 16px solid var(--orange); border-left: 0; }
+#platform-icefarm .pin .role { width: 150px; color: var(--body); }
+</style>
+<p class="eyebrow">Part 1 · Motivation and history</p>
+<h2>Nine real boards, shared through one server</h2>
+<div class="chain">
+<div class="box pc"><p class="name">bgm on the lab PC</p><p class="does">turns a genome into a bitstream and checks it is safe</p></div>
+<div class="arrow">→</div>
+<div class="box farm"><p class="name">iCEFARM</p><p class="does">hands out boards, flashes the right firmware</p></div>
+<div class="arrow">→</div>
+<div class="box boards"><div class="grid9"><span>A</span><span>B</span><span>C</span><span>D</span><span>E</span><span>F</span><span>G</span><span>H</span><span>I</span></div><div><p class="name">9 pico2-ice boards</p><p class="does">on USB hubs of one lab PC, named by letter</p></div></div>
+</div>
+<div class="zoom">
+<div class="chip mcu"><p class="name">RP2350 microcontroller</p><p class="does">our firmware: loads the circuit, plays the input, clocks it, measures</p></div>
+<div class="pins">
+<div class="pin to-fpga"><b>pin 26</b><span class="wire"></span><span class="role">input</span></div>
+<div class="pin to-fpga"><b>pin 35</b><span class="wire"></span><span class="role">clock</span></div>
+<div class="pin to-mcu"><b>pin 27</b><span class="wire"></span><span class="role">output</span></div>
+</div>
+<div class="chip fpga"><p class="name">iCE40UP5K FPGA</p><p class="does">5,280 logic cells; the evolved circuit lives here</p></div>
+</div>
+<p class="statement"><span class="flag">No design may drive pins 26 or 35:</span> every bitstream is checked on the PC and again in the firmware. One hardware evaluation takes about 1.8&#160;s.</p>
+<div class="footer"><span class="source">docs/learn/hardware (board, pins, 1.8 s per evaluation) · lab/yatima (boards A–I, iCEFARM) · journal 04 (hardware and iCEFARM)</span><span class="page"></span></div>
+<aside>Every experiment runs on a pico2-ice board: an iCE40UP5K FPGA, where the evolved circuit lives, next to an RP2350 microcontroller whose firmware is our lab instrument. Nine boards, A to I, sit in a USB hub on the lab computer and are served by iCEFARM, which reserves a board for an experiment and flashes the firmware that experiment needs; bgm never talks to a board directly. Three FPGA pins carry every standard experiment: 26 is the circuit's input and 35 its clock, both driven by the RP2350, and 27 is the output the RP2350 measures. A design must never drive 26 or 35, so every bitstream is checked twice, on the PC and in the firmware. One hardware evaluation takes about 1.8 seconds, roughly a thousand times slower than the simulator.</aside>
+</section>

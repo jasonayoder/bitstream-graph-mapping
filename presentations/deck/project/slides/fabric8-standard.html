@@ -1,0 +1,14 @@
+<section id="fabric8-standard" data-transition="fade">
+<p class="eyebrow">Part 3 · The graph-to-fabric mapping</p>
+<h2>The standard fabric: 8 × 8 nodes beside the pins</h2>
+<div class="split big">
+<img src="/_blob/30d0347b512dc86413eaf3e1cbb19468" alt="Left: the chip corner with the 8 by 8 twoin grid on tiles x 10 to 17, y 23 to 30, next to the IO tile holding pins 26 and 27 and left of the RAM column at x 19; the input node at grid position (0, 0) is in the top-right corner, beside the pins; two precomputed output routes run from node (column 7, row 7) and node (column 4, row 2) along column 18 up to pin 27. Right: the worked pin-gene example: bits 0110 1100; row field 0110 is Gray code for 4, giving row 4 × 8 ÷ 16 = 2; column field 1100 is 8, giving column 4; node (column 4, row 2) drives pin 27; 63 output nodes, each with its own route">
+<div class="points">
+<div class="point" style="--i:1"><p class="label">The grid</p><p class="text">64 nodes, one per tile, next to pins 26 and 27.</p></div>
+<div class="point" style="--i:2"><p class="label">Input</p><p class="text">the corner node is clamped: it copies pin 26 into the fabric.</p></div>
+<div class="point warm" style="--i:3"><p class="label">Output</p><p class="text">an 8-bit pin gene picks 1 of 63 nodes; all 63 routes passed on a board.</p></div>
+</div>
+</div>
+<div class="footer"><span class="source">src/bgm/modes/twoin.py (preset fabric8) · docs/learn/encoding.md · journal 20, stage H10: 63/63 routes on board</span><span class="page"></span></div>
+<aside>Almost every experiment uses this layout: mode twoin with its preset fabric8, 64 nodes on tiles x 10 to 17 and y 23 to 30, in the corner nearest the input and output pins. The node at grid position (0, 0) ignores its genome and passes the input through, so the signal always enters; whether it reaches the output is up to evolution. The last 8 genome bits choose the output node: two Gray-coded 4-bit fields for row and column, so a neighbouring row is always one mutation away. Each of the 63 possible output nodes has its own precomputed route to pin 27, and all 63 were tested on a real board. In total a genome is 64 × 11 + 8 = 712 bits.</aside>
+</section>

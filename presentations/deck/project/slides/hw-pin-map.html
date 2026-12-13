@@ -1,0 +1,33 @@
+<section id="hw-pin-map" data-transition="fade">
+<style>
+#hw-pin-map .wide-figure { height: 425px; margin-top: 24px; }
+#hw-pin-map .legend { display: flex; flex-wrap: wrap; gap: 4px 28px; margin-top: 12px; font-size: 24px; color: var(--body); }
+#hw-pin-map .legend span { display: inline-flex; align-items: center; gap: 10px; }
+#hw-pin-map .legend i { display: inline-block; width: 24px; height: 24px; border-radius: 5px; }
+#hw-pin-map .limits { display: flex; gap: 24px; margin-top: 16px; }
+#hw-pin-map .limit { flex: 1; background: var(--paper2); border-radius: 12px; padding: 14px 22px; border-top: 6px solid var(--blue); }
+#hw-pin-map .limit.o { border-top-color: var(--orange); }
+#hw-pin-map .limit.g { border-top-color: #1B9E77; }
+#hw-pin-map .limit .n { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 40px; font-weight: 600; color: var(--ink); line-height: 1.1; }
+#hw-pin-map .limit .w { font-size: 24px; color: var(--body); line-height: 1.25; }
+</style>
+<p class="eyebrow">Part 7 · Hardware work</p>
+<h2>At most 28 digital lines and 7 analog channels</h2>
+<img class="wide-figure" src="/_blob/cc44204a9fffbf646057f66161f2dcc5" alt="Both 2×20 headers of the pico2-ice drawn as wide strips, every pad coloured by what it connects to. J3 (top): pads 5 to 12 are FPGA pins wired to RP2350 GPIOs (blue), except pad 10, FPGA pin 26, in red because the RP2350 drives it; pads 1 to 4 and 17 are configuration (purple); pads 19, 21, 23 to 30 and 37 to 40 are RP2350 GPIOs and ADC inputs not wired to the FPGA (green); pads 18, 20, 22 are FPGA pins shared with the LED (light orange). J2 (bottom): pads 9 to 17, 20 and 27 to 34 are FPGA pins that reach only the header (orange); pad 18 is the clock pin 35 (red); pads 19 and 22 are wired FPGA pins 11 and 9 (blue); pads 35, 37, 39 are free RP2350 GPIOs and ADC7 (green); the rest is power, ground and configuration">
+<div class="legend">
+<span><i style="background:#2A78D6"></i>FPGA pin wired to the RP2350</span>
+<span><i style="background:#D64545"></i>driven by the RP2350: never an FPGA output</span>
+<span><i style="background:#EB6834"></i>FPGA pin on the header only</span>
+<span><i style="background:#1B9E77"></i>free RP2350 GPIO / ADC input</span>
+<span><i style="background:#F2B48F"></i>shared with LED, button, flash</span>
+<span><i style="background:#9B7BC8"></i>configuration</span>
+<span><i style="background:#C9C6BE"></i>power</span>
+</div>
+<div class="limits">
+<div class="limit"><p class="n">10</p><p class="w">lines wired on the board today (F = FPGA pin, GP = RP2350 GPIO)</p></div>
+<div class="limit o"><p class="n">+18 → 28</p><p class="w">by linking an orange pad to a green one; FPGA pins are the limit</p></div>
+<div class="limit g"><p class="n">7</p><p class="w">analog channels, ADC1–ADC7, sharing one 500&#160;kS/s ADC</p></div>
+</div>
+<div class="footer"><span class="source">docs/reference/pin-map.md (summary, limits) · drawn from the Rev2 board file with tools/analysis/pin_map.py</span><span class="page"></span></div>
+<aside>This is every pad of the board's two unfitted headers, read from the board's own design file, with the board turned a quarter turn so the headers lie flat. Ten FPGA pins are already wired to the RP2350 on the board, in blue; today one is the input and up to nine are outputs. Eighteen more FPGA pins reach only header J2, in orange; linking each to a free RP2350 pin, in green, gives at most 28 digital lines, or 34 if we also take the pins shared with the LED, the button and the flash. Any mix of inputs and outputs is possible, but every pin the RP2350 drives must be added to the safety interlock, like pins 26 and 35 in red today. Separately, seven ADC inputs can each read one FPGA output in analog; they share one converter, so seven channels split its rate.</aside>
+</section>

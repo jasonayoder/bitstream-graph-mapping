@@ -1,0 +1,40 @@
+<section id="graph-layer-reuse" data-transition="fade">
+<style>
+#graph-layer-reuse .flow { display: flex; align-items: center; gap: 28px; margin-top: 48px; }
+#graph-layer-reuse .col { display: flex; flex-direction: column; gap: 16px; }
+#graph-layer-reuse .head { font-size: 24px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
+#graph-layer-reuse .box { background: var(--paper2); border-radius: 12px; padding: 18px 24px; border-left: 8px solid var(--blue); }
+#graph-layer-reuse .box.new { border-left-color: var(--orange); }
+#graph-layer-reuse .box.contract { background: var(--ink); border-left-color: var(--ink); }
+#graph-layer-reuse .box .t { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 32px; font-weight: 600; color: var(--ink); line-height: 1.15; }
+#graph-layer-reuse .box .s { font-size: 24px; color: var(--body); line-height: 1.3; margin-top: 4px; }
+#graph-layer-reuse .box.contract .t { color: var(--paper); }
+#graph-layer-reuse .box.contract .s { color: var(--on-dark); }
+#graph-layer-reuse .arrow { font-size: 56px; color: var(--ink); line-height: 1; }
+#graph-layer-reuse .reused .box { padding: 12px 24px; }
+</style>
+<p class="eyebrow">Part 5 · The graph layer opens up indirect encodings</p>
+<h2>An encoding only has to output the graph</h2>
+<div class="flow">
+<div class="col" style="width:400px">
+<p class="head">New</p>
+<div class="box new"><p class="t">Short description</p><p class="s">tile, rule, small network</p></div>
+<div class="box new"><p class="t">Generator</p><p class="s">expands it, node by node</p></div>
+</div>
+<p class="arrow">→</p>
+<div class="col" style="width:400px">
+<p class="head">The contract</p>
+<div class="box contract"><p class="t">The graph</p><p class="s">node settings: inputs, truth table, register; the output node</p></div>
+</div>
+<p class="arrow">→</p>
+<div class="col reused" style="flex:1">
+<p class="head">Reused as is</p>
+<div class="box"><p class="t">Bits in milliseconds</p><p class="s">compile with the cached template</p></div>
+<div class="box"><p class="t">Read-back check</p><p class="s">bits decoded again, compared with the graph</p></div>
+<div class="box"><p class="t">Safety verifier</p><p class="s">pins 26 and 35 never driven</p></div>
+<div class="box"><p class="t">Model and boards</p><p class="s">cycle simulation; hardware through iCEFARM</p></div>
+</div>
+</div>
+<div class="footer"><span class="source">docs/reference/architecture.md §1–3 · src/bgm/modes (decode, compile, twoin encode_nodes) · src/bgm/phenotype</span><span class="page"></span></div>
+<aside>The node settings, which nodes feed each node, its truth table and whether it is registered, are the contract every other part of bgm works with. An indirect encoding only has to produce them; for twoin there is already a function, encode_nodes, that turns node settings into the mode's direct genome. From there the existing code does the rest: it compiles the bits in milliseconds using the cached template, the read-back check confirms the bits implement exactly that graph, the safety verifier refuses anything that drives the microcontroller's pins, and the same circuit runs in the model or on a board. So a new encoding is a small piece of code on top, not a new compiler.</aside>
+</section>

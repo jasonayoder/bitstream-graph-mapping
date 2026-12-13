@@ -1,0 +1,12 @@
+<section id="full-fabric-stress" data-transition="fade">
+<p class="eyebrow">Part 3 &#183; The graph-to-fabric mapping</p>
+<h2>Full fabric: 5,280 nodes, no collisions</h2>
+<div class="numbers">
+<div class="number-card" style="--i:1"><p class="big">5,280</p><p class="what">nodes: every logic cell of all 660 tiles</p></div>
+<div class="number-card" style="--i:2"><p class="big">21,120</p><p class="what">edges at maximum density: every input of every node used</p></div>
+<div class="number-card" style="--i:3"><p class="big">9.7 %</p><p class="what">of 3,190 candidate edges refused: no free track left</p></div>
+</div>
+<p class="statement"><span class="flag">All 8 checks pass</span> at normal (13,156 edges) and maximum density: one driver per wire, no span wires, decoded graph = compiled graph, simulation matches.</p>
+<div class="footer"><span class="source">Journal 02, graph-to-.asc mapping (scale results; why candidate edges get rejected)</span><span class="page"></span></div>
+<aside>This is the stress test of the mapping itself, done with the research compiler that bgm grew from: random graphs that fill the whole chip, 8 nodes in each of the 660 logic tiles, with up to four inputs each. At maximum density every input pin of every node is used and a tile needs 18 to 30 of its 32 local tracks. A rejected edge is not a collision: the router refuses rather than share a track, and 308 of the 309 refusals were exactly that, five sources wanting the same four tracks. The test generator then simply picked another source. Every check passed: unique placement, no stray bits, no span wires, no wire with two drivers, deterministic packing, and decode and simulation equal to the graph.</aside>
+</section>
