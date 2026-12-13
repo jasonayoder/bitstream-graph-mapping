@@ -299,7 +299,7 @@ cited ("decision 11 (connector placement)"), and add a short glossary page for t
 what the referenced thing is, not just its number.
 **Why:** bare codes are meaningless to anyone who was not here when they were coined.
 
-### Item 9 — One coherent presentation: outline first — `sample slides in review` (approved 2026-12-12)
+### Item 9 — One coherent presentation: outline first — `building the deck` (approved 2026-12-12)
 Outline (2026-12-13): `presentations/OUTLINE.md` — 32 slides in 5 parts (motivation and history; the fabric from the
 bits up; the graph-to-fabric mapping; what is verified and how; indirect encodings) + closing, each with a
 one-sentence purpose and the old deck page / figure to harvest; 4 questions (audience, which encodings, results
@@ -323,6 +323,7 @@ colour key and capacity; example circuits with arrows; why the zigzag; layers); 
 figure: hardware vs model score for all 5,879 evaluations of the 3 December run, re-simulated offline by the new
 `tools/analysis/hw_vs_model.py` (5,358 of 5,359 settling genomes equal; 433 of 520 oscillating differ; the one
 exception was evaluated once). Waiting for the user's OK on the look before building the remaining slides.
+**User (2026-12-13): "Slides are great now"** → the look is approved; building the remaining slides of the outline.
 **What:** read the existing decks (`presentations/slides`, `slides2`, `slides3`, `slides_combined`), harvest what is
 useful, and propose an **outline only**: each slide with a one-sentence statement of what it achieves, covering
 (1) motivation and history of the repo; (2) how the graph-to-fabric mapping was created and how it works — modes,
