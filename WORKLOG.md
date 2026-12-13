@@ -133,7 +133,7 @@ User review (2026-12-12): "excellent depth, summary, and diagram" but mode name 
 done: every mode block (and any compact task/algorithm/backend block) is now in block style with a comment per key
 (name, preset, inputs, output, no_input …); all 11 configs still load identically; fast tests pass.
 **Review queue (one link at a time, user asked):** item 1 ✔ → item 3 tools ✔ → item 2 firmware ✔ → item 4 step 1 ✔ (all reviews done 2026-12-12).
-Item 5: comment pass done; architecture page in review. Then item 6 (portable setup).
+Item 5: only the comment-pass spot-check is open. Item 6 (portable setup) in progress.
 Open from the test READMEs (for item 8): old names in tests/hw docstrings; tests/hw die-temperature check/recording
 must go (CLAUDE.md forbids recording or interpreting it).
 **What:** add inline comments to every example config in `configs/` (7 files) explaining each setting, and write
@@ -224,7 +224,7 @@ frozen reference outputs** (golden files) recorded from legacy once — so the s
 I will ask before deleting anything.
 **Why:** `legacy/` is retired but still load-bearing; it confuses readers about what is current.
 
-### Item 5 — src/: per-folder READMEs, higher-level comments (pilot first), overview with diagrams — `pilot and code map approved; comment pass done; architecture page in review` (approved 2026-12-12)
+### Item 5 — src/: per-folder READMEs, higher-level comments (pilot first), overview with diagrams — `pilot, code map and architecture page approved; comment pass done (spot-check in review)` (approved 2026-12-12)
 Done (2026-12-12): (a) `src/README.md`, `src/bgm/README.md` (code map, Mermaid diagram, reading order) and a README
 in all 14 subpackages; (c) `docs/reference/architecture.md` rewritten as the overview (big picture, layers, run loop,
 genome → bitstream, one evaluation on a board as a sequence diagram); the docs site now renders Mermaid and includes
@@ -234,7 +234,7 @@ the non-obvious lines; code unchanged (AST-identical apart from docstrings). The
 look great!") and the code map ("Code map is good!"). Comment pass done at the pilot's level: every file in src/bgm
 has a module overview (what, why, how it connects) and every function/class a docstring (readability check: 0 gaps
 in src/); decision numbers and codes explained in words; code AST-identical apart from docstrings and comments
-(checked per file). Still in review: docs/reference/architecture.md.
+(checked per file). Architecture page approved ("Arch looks good"); comment pass spot-check in review.
 **What:** (a) a `README.md` in every `src/bgm/` subpackage (algorithms, analysis, backends, chip, config, data,
 descriptors, models, modes, phenotype, recorder, route, scheduler, tasks) explaining how its modules work together and
 linking the existing docs; (b) higher-level comments inside files — first on **one pilot file** that you review to set
