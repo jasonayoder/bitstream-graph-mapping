@@ -127,7 +127,8 @@ that chooses which node drives the output pin make the standard 712-bit genome.
 - **Clamped input**: the node at the input corner simply copies the external input (its genome bits are ignored), so
   the input always enters the fabric.
 - **Pin gene** and **Gray code**: the output node is chosen by 8 genome bits read as two Gray-coded numbers (row,
-  column). In Gray code neighbouring values differ in one bit, so one mutation moves the output to a nearby node.
+  column). In Gray code neighbouring values differ in one bit, so the neighbouring node is always one mutation
+  away (other mutations can still jump further). Details: [encoding ideas](encoding.md).
 - **Clocked vs clockless**: with `clocked: false` the registers are switched off and the FPGA gets no clock at all —
   circuits then run free, which is how evolution finds oscillators (`no_input: true` also removes the input).
 - **Template**: the parts of a mode that never change (the wires to the pins, long wires across the chip's RAM

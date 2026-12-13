@@ -299,7 +299,7 @@ cited ("decision 11 (connector placement)"), and add a short glossary page for t
 what the referenced thing is, not just its number.
 **Why:** bare codes are meaningless to anyone who was not here when they were coined.
 
-### Item 9 — One coherent presentation: outline first — `outline in review` (approved 2026-12-12)
+### Item 9 — One coherent presentation: outline first — `sample slides in review` (approved 2026-12-12)
 Outline (2026-12-13): `presentations/OUTLINE.md` — 32 slides in 5 parts (motivation and history; the fabric from the
 bits up; the graph-to-fabric mapping; what is verified and how; indirect encodings) + closing, each with a
 one-sentence purpose and the old deck page / figure to harvest; 4 questions (audience, which encodings, results
@@ -313,6 +313,16 @@ CPPNs, CAs, NCAs" — "Should results … get their own part …? Yes, they shou
 and directions" — "Format: … I like the idea of a web deck exportable to ppt/pdf. Tell me more about that before you
 begin so I know what it will look like". → OUTLINE.md updated (45 slides: + Part 6 results, Part 7 hardware work,
 Part 8 future directions; slide 30 Eduardo's work). Building waits for the user's OK on the format description.
+**User (2026-12-13):** "The deck should be added to git and can use the claude web format as long as I can view it
+easily from my phone. Start with samples for my approval" → 4 sample slides (cover, fabric modes, hardware = model,
+ablation across boards) in `presentations/deck/`, published at https://claude.ai/artifact/BxG6nV8h8CJJDNJhXcxUEq.
+**User review of the samples (2026-12-13, verbatim):** "The slide on fabric modes should benefit from the same changes
+just made to the learning pages" — "The hardware equals the model slide doesn't really communicate much or well" —
+"The last sample slide is good, a nice visual to show and discuss". → fabric modes split into four slides (modes with
+colour key and capacity; example circuits with arrows; why the zigzag; layers); hardware = model rebuilt around a
+figure: hardware vs model score for all 5,879 evaluations of the 3 December run, re-simulated offline by the new
+`tools/analysis/hw_vs_model.py` (5,358 of 5,359 settling genomes equal; 433 of 520 oscillating differ; the one
+exception was evaluated once). Waiting for the user's OK on the look before building the remaining slides.
 **What:** read the existing decks (`presentations/slides`, `slides2`, `slides3`, `slides_combined`), harvest what is
 useful, and propose an **outline only**: each slide with a one-sentence statement of what it achieves, covering
 (1) motivation and history of the repo; (2) how the graph-to-fabric mapping was created and how it works — modes,
@@ -321,7 +331,7 @@ equivalence, references, regression stages); (4) how the graph layer makes many 
 outline, then give permission to generate slides; afterwards the old decks move to legacy.
 **Why:** several generated decks overlap and contradict; one deck should tell the story correctly.
 
-### Item 10 — Learning section `docs/learn/` (educational explanations and figures) — `first pages in review` (approved 2026-12-12)
+### Item 10 — Learning section `docs/learn/` (educational explanations and figures) — `all pages in review` (approved 2026-12-12)
 **Origin:** the user's review of item 1 (2026-12-12): "have a bit more educational explanation and visualization for the
 various parameters that students might not know about … a special place for that to live and then link to it from
 places like this … Fabric modes … could have figures that give a visual depiction, the algorithms could have pseudo
@@ -346,6 +356,18 @@ a track-budget figure, capacity table (per layer / layers / most nodes / what bg
 example-circuit figure (random genomes decoded by bgm).
 **User (2026-12-13): "Learning pages look good!"** → first pages approved; the remaining planned pages follow at the
 same level (item 10 continues).
+**User (2026-12-13):** "For the learning pages on fabric it might be good to find a way to visualize the fact that
+there are layers (which i think means vertically stacked like 3d space?)" → `layers.png` on the fabric-modes page: an
+exploded view (one tile's 8 logic cells side by side; layer k = logic cell k of every tile, drawn pulled apart), with
+the text stating that the chip is flat and layers are not physical levels.
+Remaining pages (2026-12-13): `background.md` (Thompson and after, timeline), `hardware.md` (board, chip floorplan
+from IceStorm's database, the three pins), `encoding.md` (pin gene + Gray code with a worked example checked against
+`gray_to_int`, clamped input, clocked vs clockless, settling with `converged = False`, template), `tasks.md` (timing
+diagrams of the five digital tasks from bgm's episodes, training vs held-out, a worked seq-detect example),
+`fitness.md` (balanced accuracy with a bgm-computed figure and worked example, held-out tests, noise and
+re-measurement), `behaviour.md` (the descriptor registry as a table, a worked MAP-Elites cell placement); index
+reading path and nav updated. Also corrected: Gray code makes the neighbouring row one mutation away, but not every
+single-bit flip moves to a neighbour.
 **User answers (2026-12-12):** "1 yes" (a new item 10); "2 yes, that is a good start, I should review a couple before
 unleashing you to do the rest" → first a few pages (fabric modes, algorithms with pseudocode, measurement path) for
 review, then the rest; "3 save the interactives it for later, call it item 11".

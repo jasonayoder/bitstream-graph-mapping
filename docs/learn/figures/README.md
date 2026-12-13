@@ -15,3 +15,10 @@ bgm's own code where possible, so they stay true when the code changes. Each PNG
 | `stream_timing.png` | measurement path | a clocked evaluation, simulated with bgm's model |
 | `tone_segments.png` | measurement path | tone segments and the output's high time (example values) |
 | `edge_windows.png` | measurement path | the frequency measurement windows (example counts) |
+| `layers.png` | fabric modes | what a layer is: logic cell k of every tile, drawn as an exploded stack |
+| `chip_floorplan.png` | hardware basics | the iCE40UP5K's tiles from IceStorm's database, the pins, `fabric8` |
+| `gray_code.png` | encoding ideas | the 16 Gray codes, their values and rows (bgm's `gray_to_int`) |
+| `settling.png` | encoding ideas | a latch that settles vs an inverter loop that never does |
+| `task_diagrams.png` | tasks | timing diagrams of the five digital tasks (bgm's own episodes) |
+| `balanced_accuracy.png` | fitness ideas | plain vs balanced accuracy of constant, random and perfect outputs (bgm's scoring) |
+| `eh_timeline.png` | background | milestones of evolvable hardware |

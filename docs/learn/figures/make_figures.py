@@ -402,6 +402,320 @@ def edge_windows():
     _save(fig, "edge_windows.png")
 
 
+def chip_floorplan():
+    """The iCE40UP5K as bgm sees it: tile types from IceStorm's database, the IO tiles of pins 26/27/35, fabric8."""
+    from bgm.chip.env import empty_chip
+
+    ic = empty_chip()
+    kinds = [
+        ("logic tile (8 logic cells)", ic.logic_tiles, "#9cc1ee"),
+        ("RAM", list(ic.ramb_tiles) + list(ic.ramt_tiles), "#f2b48f"),
+        ("IO (pins)", ic.io_tiles, "#9ad9bd"),
+        ("DSP (multiplier)", [t for d in ic.dsp_tiles for t in d], "#c9b3e6"),
+    ]
+    fig, ax = plt.subplots(figsize=(8.2, 9.2), dpi=150)
+    for label, tiles, color in kinds:
+        for x, y in tiles:
+            ax.add_patch(Rectangle((x - 0.45, y - 0.45), 0.9, 0.9, fc=color, ec="white", lw=0.5))
+        ax.add_patch(Rectangle((0, 0), 0, 0, fc=color, label=f"{label}: {len(tiles)}"))
+    ax.add_patch(Rectangle((9.5, 22.5), 8, 8, fill=False, ec=INK, lw=2, label="fabric8: the standard 8×8 grid"))
+    for (x, y), txt in (((18, 31), "pins 26, 27"), ((12, 31), "pin 35 (clock)")):
+        ax.annotate(
+            txt,
+            xy=(x, y),
+            xytext=(x + (2 if x > 15 else -9), y + 2.2),
+            fontsize=8,
+            color=INK,
+            arrowprops={"arrowstyle": "-|>", "color": INK},
+        )
+    ax.set_xlim(-1, ic.max_x + 1)
+    ax.set_ylim(-1, ic.max_y + 4)
+    ax.set_aspect("equal")
+    ax.set_xlabel("x (tile column)", fontsize=8.5, color=INK2)
+    ax.set_ylabel("y (tile row)", fontsize=8.5, color=INK2)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.07), ncol=2, frameon=False, fontsize=8)
+    ax.set_title(
+        "The iCE40UP5K: 660 logic tiles in three islands, two RAM columns, IO around the edge",
+        fontsize=9.5,
+        loc="left",
+        color=INK,
+    )
+    fig.tight_layout()
+    _save(fig, "chip_floorplan.png")
+
+
+def gray_code():
+    """The output-pin gene: 4-bit Gray code -> value -> row (value × 8 // 16), from bgm's own gray_to_int."""
+    from bgm.modes.twoin import gray_to_int
+
+    fig, ax = plt.subplots(figsize=(9.5, 3.4), dpi=150)
+    _clean(ax)
+    codes = sorted(range(16), key=lambda g: gray_to_int([(g >> (3 - i)) & 1 for i in range(4)]))
+    for i, g in enumerate(codes):
+        bits = [(g >> (3 - k)) & 1 for k in range(4)]
+        val = gray_to_int(bits)
+        x = i * 0.6
+        for k, b in enumerate(bits):
+            ax.add_patch(Rectangle((x, 2.2 - k * 0.32), 0.5, 0.28, fc=BLUE if b else SURF, ec=GRID))
+        ax.text(x + 0.25, 0.75, str(val), ha="center", fontsize=9, color=INK)
+        ax.text(x + 0.25, 0.3, str(val * 8 // 16), ha="center", fontsize=9, color=ORANGE, fontweight="bold")
+    ax.text(-0.15, 1.9, "gene bits\n(Gray code)", ha="right", va="center", fontsize=8.5, color=INK)
+    ax.text(-0.15, 0.8, "value", ha="right", va="center", fontsize=8.5, color=INK)
+    ax.text(-0.15, 0.35, "row on 8×8", ha="right", va="center", fontsize=8.5, color=ORANGE)
+    ax.set_xlim(-1.6, 16 * 0.6)
+    ax.set_ylim(0.1, 2.75)
+    ax.set_title(
+        "Gray code: neighbouring values differ in exactly one bit (blue = 1): the next row is always one mutation away",
+        fontsize=9.5,
+        loc="left",
+        color=INK,
+    )
+    fig.tight_layout()
+    _save(fig, "gray_code.png")
+
+
+def settling():
+    """Settling: a loop through OR (a latch) settles after every input change; a loop through NOT never settles."""
+    fig, axes = plt.subplots(1, 2, figsize=(9.5, 3.3), dpi=150)
+    xin = [0, 0, 0, 1, 1, 1, 0, 0, 0, 0, 0, 0]  # the latch's input: a short pulse
+    v, latch, osc, w = 0, [], [], 0
+    for x in xin:  # one value per settling sweep, as the step model sweeps a loop (Gauss-Seidel)
+        v = v | x
+        latch.append(v)
+        w = 1 - w
+        osc.append(w)
+
+    def wave(ax, seq, y0, color, label):
+        xs, ys = [], []
+        for t, b in enumerate(seq):
+            xs += [t, t + 1]
+            ys += [y0 + 0.8 * b] * 2
+        ax.plot(xs, ys, color=color, lw=2)
+        ax.text(-0.3, y0 + 0.4, label, ha="right", va="center", fontsize=8, color=INK)
+
+    wave(axes[0], xin, 1.3, BLUE, "input x")
+    wave(axes[0], latch, 0, GREEN, "node = node OR x")
+    axes[0].set_title("Latch (loop through OR): settles; remembers the pulse", fontsize=8.5, color=INK, loc="left")
+    wave(axes[1], osc, 0, ORANGE, "node = NOT node")
+    axes[1].set_title("Loop through NOT: never settles (converged = False)", fontsize=8.5, color=INK, loc="left")
+    for ax in axes:
+        _clean(ax)
+        ax.set_xlim(-0.2, len(xin) + 0.2)
+        ax.set_ylim(-0.3, 2.3)
+        ax.text(len(xin) / 2, -0.25, "settling sweeps →", ha="center", fontsize=8, color=INK2)
+    fig.tight_layout(rect=(0.06, 0, 1, 1))
+    _save(fig, "settling.png")
+
+
+def task_diagrams():
+    """The five digital tasks as timing diagrams: input, target, and the unscored cycles, from bgm's own episodes."""
+    from bgm.tasks import get_task
+
+    tasks = [
+        ("delay-line", {"d": 2}, "delay line d = 2: target = input 2 cycles earlier"),
+        ("seq-detect", {"pattern": "101"}, "sequence detector 101: target 1 in the cycle the input completes 1, 0, 1"),
+        ("pulse-counter", {"k": 1}, "pulse counter k = 1: target = bit 1 of the count of 1s so far"),
+        ("debounce", {"m": 3}, "debounce m = 3: target follows the input once it was stable 3 cycles"),
+        ("tone-discrim", {"target": 8}, "tone discrimination T = 8: target 1 only for period-8 square waves"),
+    ]
+    n = 32
+    fig, axes = plt.subplots(len(tasks), 1, figsize=(9.5, 9.0), dpi=150)
+    for ax, (name, kw, title) in zip(axes, tasks):
+        t = get_task(name, **kw)
+        eps = t.episodes("train", 1)
+        if name == "tone-discrim":  # show one period-8 presentation followed by a period-4 one
+            e8 = next(e for e in eps if e.meta["T"] == 8)
+            e4 = next(e for e in eps if e.meta["T"] == 4)
+            inp = e8.inputs[40:56] + e4.inputs[40:56]
+            tgt = e8.targets[40:56] + e4.targets[40:56]
+            mask = e8.mask[40:56] + e4.mask[40:56]
+        else:
+            ep = eps[0]
+            inp, tgt, mask = ep.inputs[:n], ep.targets[:n], ep.mask[:n]
+        for c in range(n):
+            if not mask[c]:
+                ax.add_patch(Rectangle((c, -0.2), 1, 3.0, fc=GRID, ec="none"))
+        for row, (seq, color, label) in enumerate(((inp, BLUE, "input"), (tgt, ORANGE, "target"))):
+            y0 = 1.5 - 1.5 * row
+            xs, ys = [], []
+            for c, b in enumerate(seq):
+                xs += [c, c + 1]
+                ys += [y0 + 0.9 * b] * 2
+            ax.plot(xs, ys, color=color, lw=2)
+            ax.text(-0.5, y0 + 0.45, label, ha="right", va="center", fontsize=8, color=INK)
+        ax.set_xlim(-0.2, n + 0.2)
+        ax.set_ylim(-0.3, 2.7)
+        _clean(ax)
+        ax.set_title(title, fontsize=9, loc="left", color=INK)
+    fig.text(
+        0.01,
+        0.01,
+        "Grey = cycles that are not scored (warm-up after a reset or a change of tone). First 32 cycles "
+        "of a training episode, generated by bgm's tasks.",
+        fontsize=8,
+        color=INK2,
+    )
+    fig.tight_layout(rect=(0.08, 0.03, 1, 1))
+    _save(fig, "task_diagrams.png")
+
+
+def balanced_accuracy():
+    """Why balanced accuracy: plain accuracy rewards a constant output when the target is mostly 0."""
+    from bgm.tasks import get_task
+    from bgm.tasks.base import balanced_accuracy as bacc
+    from bgm.tasks.base import scored_pairs
+
+    t = get_task("seq-detect", pattern="101")
+    eps = t.episodes("train", 1)
+    targets = [tt for e in eps for tt, m in zip(e.targets, e.mask) if m]
+    ones = sum(targets) / len(targets)
+    rnd = random.Random(1)
+    flat = [b for e in eps for b in e.targets]
+    cands = {
+        "always 0": [0] * len(flat),
+        "always 1": [1] * len(flat),
+        "random": [rnd.randint(0, 1) for _ in flat],
+        "perfect": flat,
+    }
+    rows = []
+    for name, outs in cands.items():
+        pairs = list(scored_pairs(eps, outs))
+        acc = sum(1 for a, b in pairs if a == b) / len(pairs)
+        rows.append((name, acc, bacc(pairs)))
+    fig, ax = plt.subplots(figsize=(8, 3.6), dpi=150)
+    w = 0.36
+    for i, (_name, acc, ba) in enumerate(rows):
+        ax.bar(i - w / 2 - 0.01, acc, w, color=MUTED, label="plain accuracy" if i == 0 else None)
+        ax.bar(i + w / 2 + 0.01, ba, w, color=BLUE, label="balanced accuracy" if i == 0 else None)
+        ax.text(i - w / 2 - 0.01, acc + 0.02, f"{acc:.2f}", ha="center", fontsize=8, color=INK2)
+        ax.text(i + w / 2 + 0.01, ba + 0.02, f"{ba:.2f}", ha="center", fontsize=8, color=INK)
+    ax.set_xticks(range(len(rows)), [r[0] for r in rows], fontsize=9)
+    ax.set_ylim(0, 1.15)
+    ax.axhline(0.5, color=GRID, lw=1, zorder=0)
+    for sp in ("top", "right"):
+        ax.spines[sp].set_visible(False)
+    ax.legend(frameon=False, fontsize=8, loc="upper left")
+    ax.set_title(
+        f"Sequence detector 101: only {100 * ones:.0f} % of scored cycles have target 1 — a constant 0 looks "
+        "good on plain accuracy",
+        fontsize=9,
+        loc="left",
+        color=INK,
+    )
+    fig.tight_layout()
+    _save(fig, "balanced_accuracy.png")
+
+
+def eh_timeline():
+    """A short timeline of evolvable hardware and of this project (only well-documented milestones), drawn
+    vertically so it reads on a phone."""
+    events = [
+        (1993, "Higuchi et al.: 'evolvable hardware' on reconfigurable chips"),
+        (1996, "Thompson: a tone discriminator evolved intrinsically on a Xilinx XC6200"),
+        (1999, "Thompson, Layzell, Zebulum: explorations in design space (unconventional circuits)"),
+        (2000, "Miller & Thomson: Cartesian genetic programming (circuits as graphs)"),
+        (2002, "Bird & Layzell: the 'evolved radio' (evolution exploits its environment)"),
+        (2015, "Mouret & Clune: MAP-Elites (quality diversity)"),
+        (2026, "this project: graphs written straight into iCE40 bitstreams, boards via iCEFARM"),
+    ]
+    fig, ax = plt.subplots(figsize=(8, 4.2), dpi=150)
+    n = len(events)
+    ax.plot([0, 0], [0.5, n + 0.3], color=MUTED, lw=1.5)
+    for i, (year, text) in enumerate(events):
+        y = n - i
+        ax.plot(0, y, "o", color=ORANGE if year == 2026 else BLUE, ms=8, zorder=3)
+        ax.text(-0.15, y, str(year), ha="right", va="center", fontsize=9.5, color=INK, fontweight="bold")
+        ax.text(0.15, y, text, ha="left", va="center", fontsize=9, color=INK)
+    ax.set_xlim(-1.2, 8)
+    ax.set_ylim(0.4, n + 0.6)
+    _clean(ax)
+    ax.set_title(
+        "Evolvable hardware: a few milestones (papers in this page's reading list)", fontsize=9.5, loc="left", color=INK
+    )
+    fig.tight_layout()
+    _save(fig, "eh_timeline.png")
+
+
+def layers():
+    """Layers: up to 8 independent grids share the same tiles, one per logic cell; drawn as an exploded stack."""
+    fig, (ax0, ax) = plt.subplots(1, 2, figsize=(10, 5.2), dpi=150, gridspec_kw={"width_ratios": [1, 2.6]})
+    colors = [BLUE, ORANGE, GREEN]
+    # left: one tile, as the chip has it: 8 logic cells side by side in one tile (flat, not stacked)
+    _clean(ax0)
+    ax0.add_patch(Rectangle((0, 0), 2.2, 8.6, fc=SURF, ec=INK2, lw=1.2))
+    for k in range(8):
+        c = colors[k] if k < 3 else "white"
+        ax0.add_patch(Rectangle((0.3, 0.3 + k * 1.0), 1.6, 0.8, fc=c, ec=GRID, alpha=0.85 if k < 3 else 1))
+        ax0.text(
+            1.1,
+            0.7 + k * 1.0,
+            f"logic cell {k}",
+            ha="center",
+            va="center",
+            fontsize=7.5,
+            color="white" if k < 3 else INK2,
+        )
+    ax0.text(1.1, 9.0, "one logic tile", ha="center", fontsize=9, color=INK)
+    ax0.set_xlim(-0.3, 2.5)
+    ax0.set_ylim(-0.4, 9.6)
+    ax0.set_aspect("equal")
+
+    # right: three layers of a 4x4 grid, exploded upward (an oblique projection)
+    _clean(ax)
+
+    def proj(x, y, z):
+        return x + 0.55 * y, 0.35 * y + 2.2 * z
+
+    n = 4
+    for z in range(3):
+        corners = [proj(-0.5, -0.5, z), proj(n - 0.5, -0.5, z), proj(n - 0.5, n - 0.5, z), proj(-0.5, n - 0.5, z)]
+        ax.add_patch(plt.Polygon(corners, fc=colors[z], alpha=0.10, ec=colors[z], lw=1.2))
+        for x in range(n):
+            for y in range(n):
+                px, py = proj(x, y, z)
+                if x < n - 1:
+                    qx, qy = proj(x + 1, y, z)
+                    ax.plot([px, qx], [py, qy], color=colors[z], lw=0.8, alpha=0.5)
+                if y < n - 1:
+                    qx, qy = proj(x, y + 1, z)
+                    ax.plot([px, qx], [py, qy], color=colors[z], lw=0.8, alpha=0.5)
+                ax.plot(px, py, "o", color=colors[z], ms=6, mec="white", mew=0.8, zorder=3)
+        lx, ly = proj(n - 0.2, -0.5, z)
+        ax.text(lx + 0.3, ly, f"layer {z}: logic cell {z} of every tile", fontsize=8.5, color=colors[z], va="center")
+    for z in range(2):  # the same tile in every layer: a dashed line through tile (1, 1)
+        ax.plot(*zip(proj(1, 1, z), proj(1, 1, z + 1)), color=INK2, lw=1, ls="--", zorder=2)
+    tx, ty = proj(1, 1, 2)
+    ax.annotate(
+        "same tile, different logic cells:\nthe layers never connect",
+        xy=(tx, ty + 0.1),
+        xytext=(tx - 1.6, ty + 1.5),
+        fontsize=8,
+        color=INK,
+        arrowprops={"arrowstyle": "-|>", "color": INK2},
+    )
+    ax.text(
+        proj(1.5, 0, 0)[0],
+        -1.3,
+        "… up to 8 layers (logic cells 0–7) on the same tiles",
+        ha="center",
+        fontsize=8,
+        color=INK2,
+    )
+    ax.set_xlim(-1.5, 9.5)
+    ax.set_ylim(-1.7, 7.5)
+    ax.set_aspect("equal")
+    fig.suptitle(
+        "Layers: the chip is flat, but each tile has 8 logic cells, so up to 8 separate grids can share the "
+        "same tiles (drawn pulled apart)",
+        fontsize=9.5,
+        x=0.01,
+        ha="left",
+        color=INK,
+    )
+    fig.tight_layout()
+    _save(fig, "layers.png")
+
+
 if __name__ == "__main__":
     modes_layouts()
     zigzag_why()
@@ -412,3 +726,10 @@ if __name__ == "__main__":
     stream_timing()
     tone_segments()
     edge_windows()
+    chip_floorplan()
+    gray_code()
+    settling()
+    task_diagrams()
+    balanced_accuracy()
+    eh_timeline()
+    layers()

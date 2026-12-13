@@ -31,9 +31,15 @@ nav:
       - Worker images: repo/lab/yatima/icefarm/README.md
   - Learn:
       - Overview: learn/index.md
+      - Background: learn/background.md
+      - Hardware basics: learn/hardware.md
       - Fabric modes: learn/fabric-modes.md
-      - Search algorithms: learn/algorithms.md
+      - Encoding ideas: learn/encoding.md
+      - Tasks as timing diagrams: learn/tasks.md
+      - Fitness ideas: learn/fitness.md
       - The measurement path: learn/measurement.md
+      - Search algorithms: learn/algorithms.md
+      - Behaviour space: learn/behaviour.md
   - Code map: repo/src/bgm/README.md
   - Tools: repo/tools/README.md
   - Firmware: repo/firmware/README.md
