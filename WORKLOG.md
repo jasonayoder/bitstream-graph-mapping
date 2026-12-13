@@ -339,6 +339,11 @@ checked against `decode`), `algorithms.md` (ask/tell, microbial GA and Thompson 
 papers), `measurement.md` (the path from genome to fitness, simulated timing diagram, tone segments, edge windows,
 worked examples); figures generated from the code by `docs/learn/figures/make_figures.py`; "Learn" in the docs nav;
 configs/README.md links each section's background page. Not yet: hover definitions (needs a markdown extension).
+User review of fabric-modes (2026-12-13): colours not explained; no reason given for the zigzag; wants the total
+number of nodes each mode supports; unsure what is different about Thompson (density etc.); wants example circuits
+with arrows for the 1- and 2-input modes → done: colour key in the figure and caption, "Why the zigzag?" section with
+a track-budget figure, capacity table (per layer / layers / most nodes / what bgm builds), Thompson comparison table,
+example-circuit figure (random genomes decoded by bgm).
 **User answers (2026-12-12):** "1 yes" (a new item 10); "2 yes, that is a good start, I should review a couple before
 unleashing you to do the rest" → first a few pages (fabric modes, algorithms with pseudocode, measurement path) for
 review, then the rest; "3 save the interactives it for later, call it item 11".

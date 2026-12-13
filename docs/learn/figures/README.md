@@ -7,6 +7,8 @@ bgm's own code where possible, so they stay true when the code changes. Each PNG
 |---|---|---|
 | `make_figures.py` | — | draws every figure below |
 | `modes_layouts.png` | fabric modes | a 4×4 corner of each mode at the real chip tiles |
+| `zigzag_why.png` | fabric modes | why 4-input nodes need the zigzag (local-track budget per direction) |
+| `mode_examples.png` | fabric modes | example circuits of the 1- and 2-input modes (random genomes decoded by bgm) |
 | `twoin_node.png` | fabric modes | one `twoin` node and its 11 genome bits |
 | `microbial_ring.png` | search algorithms | the microbial GA's ring tournament |
 | `map_elites.png` | search algorithms | the MAP-Elites archive idea |

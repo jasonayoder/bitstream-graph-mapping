@@ -3,6 +3,8 @@
     python docs/learn/figures/make_figures.py        # writes the PNGs next to this script
 
 - modes_layouts.png: where each fabric mode puts its nodes on the chip (positions from ``mode.tile``/``lc_of``)
+- zigzag_why.png: why 4-input nodes need the zigzag (the local-track budget per direction, journal 13)
+- mode_examples.png: example circuits of the 1- and 2-input modes (a random genome decoded by bgm)
 - twoin_node.png: one ``twoin`` node and its 11 genome bits (bit layout from ``TwoIn.node_bits`` / ``ibits``)
 - microbial_ring.png, map_elites.png: the two algorithm ideas, drawn schematically
 - stream_timing.png: one clocked evaluation, simulated with ``bgm.models.step.simulate`` (a 2-cycle delay line)
@@ -70,7 +72,7 @@ def modes_layouts():
         for (u, v), (x, y) in pos.items():
             if name == "thompson":
                 for dx, dy in ((0, 0), (0, 0.27), (0, -0.27), (0.27, 0), (-0.27, 0)):
-                    ax.add_patch(plt.Circle((x + dx, y + dy), 0.09, color=BLUE if (dx, dy) == (0, 0) else ORANGE))
+                    ax.add_patch(plt.Circle((x + dx, y + dy), 0.09, color=BLUE if (dx, dy) == (0, 0) else GREEN))
             else:
                 lc = m.lc_of(u, v) if hasattr(m, "lc_of") else m.node_lc
                 color = BLUE if lc % 2 == 0 else ORANGE
@@ -83,11 +85,123 @@ def modes_layouts():
         ax.set_title(title, fontsize=9, color=INK)
         ax.text(min(xs) - 1.4, min(ys) - 0.7, f"tiles x {min(xs)}–{max(xs)}, y {min(ys)}–{max(ys)}", fontsize=7,
                 color=INK2)  # fmt: skip
-    fig.text(0.01, 0.02, "Grey squares = logic tiles of the chip (x to the right, y up); dots = nodes, number = the "
-             "logic cell (0–7) inside the tile that holds the node; lines = neighbour connections. Thompson cells: "
-             "blue = function unit, orange = the four output multiplexers.", fontsize=7.5, color=INK2)  # fmt: skip
-    fig.tight_layout(rect=(0, 0.06, 1, 1))
+    fig.text(0.01, 0.025, "Grey squares = logic tiles of the chip (x to the right, y up). Dots = nodes; the number is "
+             "the logic cell (0–7) inside the tile that holds the node: blue = logic cell 0, orange = logic cell 1 "
+             "(only alt4 uses two).\nLines = which neighbours a node can read. Thompson cells: blue = the function "
+             "unit, green = its four output multiplexers (5 of the tile's 8 logic cells).", fontsize=7.5,
+             color=INK2)  # fmt: skip
+    fig.tight_layout(rect=(0, 0.09, 1, 1))
     _save(fig, "modes_layouts.png")
+
+
+def zigzag_why():
+    """Why a plain square grid cannot give 4-input nodes and the zigzag can: the local-track budget per direction."""
+    # direction of the neighbour's tile -> track group it arrives on (journal 13): A = g0/g1, B = g2/g3 (2 tracks each)
+    group = {"top": "A", "bot": "A", "lft": "A", "bnr": "A", "rgt": "B", "tnl": "B", "tnr": "B", "bnl": "B"}
+    off = {"top": (0, 1), "bot": (0, -1), "lft": (-1, 0), "rgt": (1, 0), "tnl": (-1, 1), "tnr": (1, 1),
+           "bnl": (-1, -1), "bnr": (1, -1)}  # fmt: skip
+    panels = [
+        ("Square grid: N = top, S = bottom,\nW = left, E = right", {"N": "top", "S": "bot", "W": "lft", "E": "rgt"}),
+        ("Zigzag, row type 1: N = top-left,\nS = bottom", {"N": "tnl", "S": "bot", "W": "lft", "E": "rgt"}),
+        ("Zigzag, row type 2: N = top-right,\nS = bottom-right", {"N": "tnr", "S": "bnr", "W": "lft", "E": "rgt"}),
+    ]
+    fig, axes = plt.subplots(1, 3, figsize=(13, 4.6), dpi=150)
+    for ax, (title, dirs) in zip(axes, panels):
+        for gx in (-1, 0, 1):
+            for gy in (-1, 0, 1):
+                ax.add_patch(Rectangle((gx - 0.45, gy - 0.45), 0.9, 0.9, fc=SURF, ec=GRID, lw=0.8))
+        ax.add_patch(plt.Circle((0, 0), 0.2, color=INK))
+        count = {"A": 0, "B": 0}
+        for name, d in dirs.items():
+            dx, dy = off[d]
+            g = group[d]
+            count[g] += 1
+            color = BLUE if g == "A" else ORANGE
+            ax.add_patch(plt.Circle((dx, dy), 0.16, color=color))
+            ax.add_patch(FancyArrowPatch((dx * 0.82, dy * 0.82), (dx * 0.28, dy * 0.28), arrowstyle="-|>",
+                                         mutation_scale=14, color=color, lw=2))  # fmt: skip
+            ax.text(dx, dy - 0.32, name, ha="center", fontsize=9, color=INK)
+        ok = count["A"] <= 2 and count["B"] <= 2
+        ax.text(0, -1.85, f"blue tracks needed: {count['A']} of 2   ·   orange: {count['B']} of 2", ha="center",
+                fontsize=9, color=INK)  # fmt: skip
+        ax.text(0, -2.25, "fits: all 4 inputs" if ok else "does NOT fit: only 2 blue tracks", ha="center",
+                fontsize=10, color=GREEN if ok else "#B84A17", fontweight="bold")  # fmt: skip
+        ax.set_xlim(-1.7, 1.7)
+        ax.set_ylim(-2.5, 1.7)
+        ax.set_aspect("equal")
+        _clean(ax)
+        ax.set_title(title, fontsize=9.5, color=INK)
+    fig.text(0.01, 0.015, "A neighbour's output enters a tile on only 2 of its local tracks, which 2 depending on the "
+             "direction it comes from: blue = from top, bottom, left or bottom-right; orange = from right, top-left, "
+             "top-right or bottom-left.", fontsize=8, color=INK2)  # fmt: skip
+    fig.tight_layout(rect=(0, 0.05, 1, 1))
+    _save(fig, "zigzag_why.png")
+
+
+NAMES2 = {0: "0", 1: "NOR", 2: "A·¬B", 3: "¬B", 4: "¬A·B", 5: "¬A", 6: "XOR", 7: "NAND", 8: "AND", 9: "XNOR",
+          10: "A", 11: "A+¬B", 12: "B", 13: "¬A+B", 14: "OR", 15: "1"}  # fmt: skip
+NAMES1 = {0: "0", 1: "NOT", 2: "BUF", 3: "1"}
+
+
+def mode_examples():
+    """Example circuits of the 1-input and 2-input modes: a random 4×4 genome decoded by bgm, inputs as arrows."""
+    from bgm.modes import get_mode
+
+    rnd = random.Random(7)
+    one = get_mode("onein", W=4, H=4, clamp_input=False)
+    two = get_mode("twoin", cols=(10, 11, 12, 13), rows=(23, 24, 25, 26), in_node=(0, 0), out_node=(3, 3),
+                   inputs="news", clamp_input=False, edge_const=0)  # fmt: skip
+    fig, axes = plt.subplots(1, 2, figsize=(13, 6.4), dpi=150)
+    for ax, m, title, names in (
+        (axes[0], one, "onein: each node reads ONE neighbour (1 arrow)", NAMES1),
+        (axes[1], two, "twoin: each node reads TWO sources (2 arrows: A, B)", NAMES2),
+    ):
+        ph = m.decode(m.random_genome(rnd), clocked=True)
+        for (u, v), node in ph.nodes.items():
+            for k, src in enumerate(node.inputs):
+                label = "AB"[k] if len(node.inputs) == 2 else ""
+                if src[0] == "node" and src[1] == (u, v):  # own output: a small loop
+                    ax.add_patch(FancyArrowPatch((u + 0.18, v + 0.2), (u - 0.18, v + 0.2), connectionstyle="arc3,rad=-1.6",
+                                                 arrowstyle="-|>", mutation_scale=10, color=ORANGE, lw=1.5))  # fmt: skip
+                elif src[0] == "node":
+                    su, sv = src[1]
+                    ax.add_patch(FancyArrowPatch((su, sv), (u, v), shrinkA=20, shrinkB=20, arrowstyle="-|>",
+                                                 mutation_scale=14, color=BLUE, lw=1.8,
+                                                 connectionstyle=f"arc3,rad={0.18 if k else -0.18}"))  # fmt: skip
+                    mx, my = (
+                        (su + u) / 2 + (0.08 if k else -0.08) * (sv - v),
+                        (sv + v) / 2 + (0.08 if k else -0.08) * (u - su),
+                    )
+                    if label:
+                        ax.text(mx, my, label, fontsize=7, color=BLUE, ha="center", va="center",
+                                bbox={"fc": "white", "ec": "none", "pad": 0.5})  # fmt: skip
+                elif src[0] == "input":
+                    ax.add_patch(FancyArrowPatch((u, v - 0.75), (u, v), shrinkB=20, arrowstyle="-|>",
+                                                 mutation_scale=14, color=GREEN, lw=2))  # fmt: skip
+                    ax.text(u, v - 0.85, "input", ha="center", va="top", fontsize=8, color=GREEN)
+                else:  # constant (the "0" choice, or a side facing off the grid)
+                    ax.text(u - 0.3 + 0.6 * k, v - 0.33, "0", ha="center", fontsize=8, color=INK2)
+            reg = node.reg
+            ax.add_patch(FancyBboxPatch((u - 0.22, v - 0.16), 0.44, 0.32, boxstyle="round,pad=0.03", fc="white",
+                                        ec=INK, lw=2.4 if reg else 1.0))  # fmt: skip
+            ax.text(u, v, names[node.func] + ("ᴿ" if reg else ""), ha="center", va="center", fontsize=8, color=INK)
+        out = ph.outputs["out"][1]
+        ax.add_patch(FancyArrowPatch((out[0] + 0.25, out[1]), (out[0] + 0.7, out[1]), arrowstyle="-|>",
+                                     mutation_scale=14, color=GREEN, lw=2))  # fmt: skip
+        ax.text(out[0] + 0.72, out[1] + 0.12, "output", fontsize=8, color=GREEN)
+        ax.set_xlim(-0.6, 4.1)
+        ax.set_ylim(-0.75, 3.55)
+        ax.set_aspect("equal")
+        _clean(ax)
+        ax.set_title(title, fontsize=10, color=INK)
+    fig.text(0.01, 0.02, "A random genome decoded by bgm on a 4×4 grid. Box = node, text = its function (BUF = copy, "
+             "NOT = invert; ¬ = not, · = and, + = or); thick border and ᴿ = registered (output changes only at clock "
+             "edges). Blue arrow = input from a neighbour (A, B = the node's two inputs; both may pick the same "
+             "neighbour); 0 = the input faces off the grid and reads constant 0; green = the output pin. (twoin "
+             "shown with inputs N/S/E/W; its own/0 option adds two more choices.)", fontsize=7.5, color=INK2,
+             wrap=True)  # fmt: skip
+    fig.tight_layout(rect=(0, 0.07, 1, 0.96))
+    _save(fig, "mode_examples.png")
 
 
 def twoin_node():
@@ -289,6 +403,8 @@ def edge_windows():
 
 if __name__ == "__main__":
     modes_layouts()
+    zigzag_why()
+    mode_examples()
     twoin_node()
     microbial_ring()
     map_elites()
