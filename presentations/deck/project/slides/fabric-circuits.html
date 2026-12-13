@@ -1,0 +1,14 @@
+<section id="fabric-circuits" data-transition="fade">
+<p class="eyebrow">Part 3 · The graph-to-fabric mapping</p>
+<h2>What a circuit looks like: one arrow per input</h2>
+<div class="split big">
+<img src="/_blob/0fb9190daa21233d0b7d5b775543add3" alt="Two 4×4 example circuits decoded from random genomes. Left, onein: each node has one arrow from the neighbour it reads and a function such as copy, invert, 0 or 1. Right, twoin: each node has two arrows, A and B, and a 2-input function such as AND, OR, XOR; thick borders mark registered nodes; one node drives the output pin">
+<div class="points">
+<div class="point" style="--i:1"><p class="label">onein</p><p class="text">each node reads <b>one</b> neighbour: copy, invert, 0 or 1.</p></div>
+<div class="point" style="--i:2"><p class="label">twoin</p><p class="text">each node reads <b>two</b> neighbours, A and B, and computes any 2-input function.</p></div>
+<div class="point warm" style="--i:3"><p class="label">Where evolution starts</p><p class="text">random wiring: most arrows lead nowhere useful. Thick border = registered.</p></div>
+</div>
+</div>
+<div class="footer"><span class="source">Random genomes decoded by bgm (docs/learn, fabric modes)</span><span class="page"></span></div>
+<aside>Each box is a node, its label is the node's function, and each arrow is an input the genome chose. In onein every node has exactly one incoming arrow; in twoin every node has two, which can come from the same neighbour. These are random genomes, which is what evolution starts from: its job is to find the few arrangements that actually do the task. One node, chosen by the pin gene, drives the output pin.</aside>
+</section>

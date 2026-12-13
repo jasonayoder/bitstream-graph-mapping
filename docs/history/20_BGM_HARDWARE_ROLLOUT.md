@@ -72,6 +72,9 @@ generation 50 on (train 0.946 plateau) — the same value as the sim run of this
   with multi-output + temperature verified.
 - **Hardware = model** for every genome whose model settles (718/718 sampled); model-"oscillating" elites are
   repeatable on hardware and across boards.
+  *Addendum 2026-12-13:* re-simulating all 5,879 evaluations of the seq-detect 10 run (`tools/analysis/hw_vs_model.py`)
+  gives 5,358 of 5,359 settling genomes equal; the one exception was evaluated once and is not re-tested
+  (`results/2026-12-03_hw_seq10_fabric8_core/README.md`).
 - **seq-detect 10, core arm, microbial, same budget:** hardware seeds 0.837 / 0.490 / 0.942 (third with 2× budget);
   sim seeds 0.942 / 0.498 / 0.942 / 0.500 / 0.942. Same picture on both: a run either reaches a ~0.94 plateau or stays
   at chance; nobody reached 0.95 in this budget. The sim-successful seed was also successful on hardware.

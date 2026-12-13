@@ -1,20 +1,54 @@
 {
   "v": 5,
-  "createdOnFiles": {"v": 1, "at": "2026-12-13T06:30:00Z"},
+  "createdOnFiles": {
+    "v": 1,
+    "at": "2026-12-13T06:30:00Z"
+  },
   "lists": "css",
-  "format": {"v": 1, "shared": ["project/deck.css"]},
+  "format": {
+    "v": 1,
+    "shared": [
+      "project/deck.css"
+    ]
+  },
   "title": "Evolving circuits in the iCE40 bitstream",
   "cover": "cover",
-  "order": ["cover", "fabric-modes", "hw-equals-model", "ablation-boards"],
+  "order": [
+    "cover",
+    "fabric-modes",
+    "fabric-circuits",
+    "fabric-zigzag",
+    "fabric-layers",
+    "hw-equals-model",
+    "ablation-boards"
+  ],
   "sections": {
-    "s1": {"description": "Motivation and history: why evolve hardware at the bit level", "start": "cover"},
-    "s3": {"description": "The graph-to-fabric mapping: how a genome becomes a circuit", "start": "fabric-modes"},
-    "s4": {"description": "What is verified, and how", "start": "hw-equals-model"},
-    "s6": {"description": "Results so far", "start": "ablation-boards"}
+    "s1": {
+      "description": "Motivation and history: why evolve hardware at the bit level",
+      "start": "cover"
+    },
+    "s3": {
+      "description": "The graph-to-fabric mapping: how a genome becomes a circuit",
+      "start": "fabric-modes"
+    },
+    "s4": {
+      "description": "What is verified, and how",
+      "start": "hw-equals-model"
+    },
+    "s6": {
+      "description": "Results so far",
+      "start": "ablation-boards"
+    }
   },
   "faces": {
-    "space-grotesk": {"family": "Space Grotesk", "href": "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@400;600&display=swap"},
-    "inter": {"family": "Inter", "href": "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@400;600&display=swap"}
+    "space-grotesk": {
+      "family": "Space Grotesk",
+      "href": "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@400;600&display=swap"
+    },
+    "inter": {
+      "family": "Inter",
+      "href": "https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Inter:wght@400;600&display=swap"
+    }
   },
   "designSystems": []
 }

@@ -1,0 +1,14 @@
+<section id="fabric-layers" data-transition="fade">
+<p class="eyebrow">Part 3 · The graph-to-fabric mapping</p>
+<h2>Capacity: up to 8 independent layers</h2>
+<div class="split big">
+<img src="/_blob/ec3f7cdc631033955560f8759a3a4df2" alt="Left: one logic tile with its 8 logic cells side by side. Right: three 4×4 grids drawn pulled apart one above the other; layer k uses logic cell k of every tile; a dashed line through the same tile shows that the layers share tiles but never connect">
+<div class="points">
+<div class="point" style="--i:1"><p class="label">The chip is flat</p><p class="text">660 logic tiles, each with 8 logic cells side by side.</p></div>
+<div class="point" style="--i:2"><p class="label">A layer</p><p class="text">= logic cell <i>k</i> of every tile: a full 22 × 30 grid. Layers never connect.</p></div>
+<div class="point warm" style="--i:3"><p class="label">Today</p><p class="text">bgm builds one layer. More layers = parallel circuits, once they get their own pins.</p></div>
+</div>
+</div>
+<div class="footer"><span class="source">Capacity from journal 13 routing study · pin paths: docs/reference/pin-map</span><span class="page"></span></div>
+<aside>The layers are drawn stacked only to show that they share the same tiles while staying separate circuits; physically the 8 logic cells of a tile sit side by side. In twoin, eight layers of 660 nodes fit, 5,280 nodes in all. Several layers would let us evaluate several circuits at once on one chip, which needs more input and output pins; the pin-map work in Part 7 is about exactly that.</aside>
+</section>

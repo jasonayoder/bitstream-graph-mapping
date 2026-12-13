@@ -31,6 +31,14 @@ Everything here works on files only: run directories, results, the bgm models. S
 - **Use it when:** the wiring plan changes ([analog wiring](../../docs/reference/analog-wiring.md)).
 - **You get:** `docs/figures/pico2ice_analog_channels.svg` and `.png`.
 
+### `hw_vs_model.py` — hardware score vs model score for every evaluation of a run
+- **What it does:** reads a hardware run's `config.yaml` and `evaluations.jsonl`, re-simulates every genome with the
+  stimulus of its generation, scores it with the same task and compares with the score measured on the board; splits
+  the circuits into those whose model settles and those with oscillating loops. No boards needed.
+- **Run:** `python tools/analysis/hw_vs_model.py runs/<run> --out results/<run summary folder>`
+- **Use it when:** checking that hardware and model agree (digital stream tasks; not the analog tone tasks).
+- **You get:** the counts on the terminal, `hw_vs_model.json` (one record per evaluation) and `hw_vs_model.png`.
+
 ### `pin_map.py` — every RP2350 ↔ iCE40 signal path, from the board files
 - **What it does:** reads the pico2-ice Rev2 KiCad board and schematic and follows every FPGA pin's net to the RP2350
   GPIO (also through a series resistor), the J2/J3 header pads, connector J6 and other parts; also lists every RP2350

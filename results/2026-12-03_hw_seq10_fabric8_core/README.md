@@ -25,6 +25,12 @@ hardware**; 74 of the 82 with oscillating loops differed. Re-testing the 12 best
 board E gave the recorded 0.835 every time (`oscillating_retest.json`): the hardware is deterministic and
 board-independent for them.
 
+**All evaluations, not a sample (offline, 2026-12-13).** `tools/analysis/hw_vs_model.py` re-simulated all 5,879
+hardware evaluations of this run with the stimulus of their generation: **5,358 of the 5,359 genomes whose model
+settles score exactly the same on hardware**; 433 of the 520 with oscillating loops differ (`hw_vs_model.json`,
+figure `hw_vs_model.png`). The one exception (generation 238, evaluation 11: model 0.831, hardware 0.500, i.e. chance)
+was evaluated only once; a hardware re-test would tell a measurement glitch from a real difference.
+
 **Conclusion.** Hardware evolution works and agrees with the model wherever the model can predict the circuit; where
 circuits contain real oscillators, hardware and model part ways. One seed says nothing about which is better — see
 seeds 2 and 3 ([`_s2`](../2026-12-03_hw_seq10_fabric8_core_s2/README.md),
