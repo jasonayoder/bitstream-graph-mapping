@@ -82,6 +82,14 @@ WORKLOG item 8.)
 Change the README, the file header and the docstrings **in the same commit** as the code they describe. Stale
 documentation is worse than none.
 
+### 6. Every results folder explains its experiment
+A folder in `results/` is read by people who were not there — often on a phone, on GitHub. Its `README.md` follows
+[`results/TEMPLATE.md`](../../results/TEMPLATE.md): the **question** (what we wanted to know and why), the **setup**
+(boards by letter, firmware, config, how it was run, how long), the **result** with the figures **embedded**
+(`![what it shows](figure.png)`) and the key numbers, the **conclusion** (what it means, what it does not show), and
+the **files** of the folder, one line each, with a link to the journal entry for the full story. Write it in the
+same commit as the results; add a row to `results/README.md`.
+
 ## Checking the rules
 `tools/repo/readability_check.py` measures how far the repository follows rules 1–3 (folder READMEs, file headers,
 docstrings) over the files tracked by git (`legacy/` excluded):
