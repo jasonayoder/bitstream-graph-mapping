@@ -1,0 +1,14 @@
+<section id="ablation-boards" data-transition="fade">
+<p class="eyebrow">Part 6 · Results so far</p>
+<h2>Parts that “should not matter” slow the oscillator — on every board</h2>
+<div class="split">
+<img src="/_blob/350664c9e08fad7e0401e2741c16d198" alt="Table of knockout effects on the evolved oscillator's edge rate, knockouts by boards A to I: the core knockout stops the oscillator on every board; the five large dead-node knockouts slow it by 8 to 42 percent on every board, most on board C; small one-percent effects mostly replicate">
+<div class="points">
+<div class="point" style="--i:1"><p class="label">Logic says</p><p class="text">only 2 of the 8 wired nodes matter.</p></div>
+<div class="point warm" style="--i:2"><p class="label">The chip says</p><p class="text">dead nodes wired to the core slow it by 8–42&#160;%, with the same sign on all nine boards.</p></div>
+<div class="point" style="--i:3"><p class="label">The control</p><p class="text">in a clocked digital circuit, parts without a logical role change nothing.</p></div>
+</div>
+</div>
+<div class="footer"><span class="source">Journals 23–24 · results/2026-12-06_ablation_varmax_auto, results/2026-12-07_cross_board</span><span class="page"></span></div>
+<aside>We knocked out one component at a time and measured the oscillator's frequency between blocks of the original. Logically dead nodes that are wired to the core change it by up to 42 percent, and the effect appears with the same sign on every one of our nine boards, so it is a property of the design on this FPGA type, not of one chip. The slower the board, the larger the effect.</aside>
+</section>

@@ -1,0 +1,12 @@
+<section id="hw-equals-model" data-transition="fade">
+<p class="eyebrow">Part 4 · What is verified, and how</p>
+<h2>Hardware equals the model, wherever the model settles</h2>
+<div class="numbers">
+<div class="number-card" style="--i:1"><p class="big">11/11</p><p class="what">hand-built reference circuits score 1.0 on real boards, bit for bit equal to the model</p></div>
+<div class="number-card" style="--i:2"><p class="big">718/718</p><p class="what">sampled evolved circuits whose model settles score exactly the same on hardware</p></div>
+<div class="number-card" style="--i:3"><p class="big">H0–H14</p><p class="what">all hardware test stages pass: every mode, the full fabric, board pools, resume, MAP-Elites</p></div>
+</div>
+<p class="statement"><span class="flag">Where the model cannot follow:</span> of 82 circuits with oscillating loops, 74 behaved differently on the chip.</p>
+<div class="footer"><span class="source">Journal 20, bgm hardware rollout (2026-12-03) · results/hw_references.jsonl</span><span class="page"></span></div>
+<aside>Every circuit can be checked three ways: decode its bits again, simulate its graph, run it on a board. On the clocked-digital-stream firmware the board's output matches the simulation bit for bit for every circuit whose model settles. The exceptions are circuits with oscillating combinational loops, which a cycle model cannot predict; there the chip does something real and repeatable.</aside>
+</section>

@@ -1,0 +1,14 @@
+<section id="fabric-modes" data-transition="fade">
+<p class="eyebrow">Part 3 · The graph-to-fabric mapping</p>
+<h2>Fabric modes: layouts that evolution fills in</h2>
+<img class="wide-figure" src="/_blob/0b8f85791d77feb4772a4e4ab622c524" alt="A 4×4 corner of each of the five fabric modes drawn at the real chip tiles: twoin and onein place one node in logic cell 0 of every tile; zigzag shifts every third row one tile left; alt4 alternates between logic cells 0 and 1 by column; thompson places a cell of five logic cells in every tile">
+<div class="mode-cards">
+<div class="mode-card" style="--i:1"><p class="name">twoin</p><p class="bits">2 inputs · 9–11 bits/node</p></div>
+<div class="mode-card" style="--i:2"><p class="name">onein</p><p class="bits">1 input · 5–6 bits/node</p></div>
+<div class="mode-card" style="--i:3"><p class="name">zigzag</p><p class="bits">4 inputs · 17 bits/node</p></div>
+<div class="mode-card" style="--i:4"><p class="name">alt4</p><p class="bits">4 inputs · 17 bits/node</p></div>
+<div class="mode-card" style="--i:5"><p class="name">thompson</p><p class="bits">5-LC cell · 19 bits/cell</p></div>
+</div>
+<div class="footer"><span class="source">Positions drawn from bgm’s own mode code (src/bgm/modes) · journal 13, grid modes</span><span class="page"></span></div>
+<aside>A mode fixes the structure in advance and lets evolution change only what is safe: which neighbours a node listens to, its truth table, and whether its output is registered. The figure is drawn from bgm's own code, so it shows exactly where the nodes sit on the chip. twoin is our standard; thompson recreates the cell of Thompson's 1996 experiment.</aside>
+</section>
