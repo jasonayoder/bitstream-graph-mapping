@@ -136,7 +136,7 @@ User review (2026-12-12): "excellent depth, summary, and diagram" but mode name 
 done: every mode block (and any compact task/algorithm/backend block) is now in block style with a comment per key
 (name, preset, inputs, output, no_input …); all 11 configs still load identically; fast tests pass.
 **Review queue (one link at a time, user asked):** item 1 ✔ → item 3 tools ✔ → item 2 firmware ✔ → item 4 step 1 ✔ (all reviews done 2026-12-12).
-Items 5, 6 done; item 7 in review. Items 8 and 12 in review; item 9 outline in review; item 10 first pages in review. Waiting on the user for: item 9 outline edits + go-ahead, item 10 review, item 11 guidelines. User note for item 8 (2026-12-12): in interlock.py "S3"/"S4" are defined in place, but the codes are still used bare elsewhere (35 places in src/tools/tests/guides) — item 8 must replace them with names (firmware interlock / client verifier) or explain them inline everywhere.
+Items 5, 6 done; item 7 in review. Items 8 and 12 in review; item 9 outline in review; item 10 first pages in review. Waiting on the user for: item 9 format OK + go-ahead, item 10 review, item 11 guidelines, item 13 paraphrase approval. User note for item 8 (2026-12-12): in interlock.py "S3"/"S4" are defined in place, but the codes are still used bare elsewhere (35 places in src/tools/tests/guides) — item 8 must replace them with names (firmware interlock / client verifier) or explain them inline everywhere.
 Open from the test READMEs (for item 8): old names in tests/hw docstrings; tests/hw die-temperature check/recording
 must go (CLAUDE.md forbids recording or interpreting it).
 **What:** add inline comments to every example config in `configs/` (7 files) explaining each setting, and write
@@ -304,6 +304,15 @@ Outline (2026-12-13): `presentations/OUTLINE.md` — 32 slides in 5 parts (motiv
 bits up; the graph-to-fabric mapping; what is verified and how; indirect encodings) + closing, each with a
 one-sentence purpose and the old deck page / figure to harvest; 4 questions (audience, which encodings, results
 part, format). Waiting for the user's edits and go-ahead before building slides.
+**User answers (2026-12-13, verbatim):** "Audience and length right (researchers/students, ~32 slides)? Yes, can be
+slightly longer, because it needs a section on work needed for hardware modification of boards plugged into yatima to
+allow us more to do analog readouts and also to replicate tone discrimination results. That should include a parts
+list, the board pilot diagram with wiring overlaid, and the plan for angled male to female headers." — "Part 5 … It can
+stay general, but mention Eduardo's work in progress with testing indirect encodings on simulated fabric. Tiling,
+CPPNs, CAs, NCAs" — "Should results … get their own part …? Yes, they should, we also want to discuss future results
+and directions" — "Format: … I like the idea of a web deck exportable to ppt/pdf. Tell me more about that before you
+begin so I know what it will look like". → OUTLINE.md updated (45 slides: + Part 6 results, Part 7 hardware work,
+Part 8 future directions; slide 30 Eduardo's work). Building waits for the user's OK on the format description.
 **What:** read the existing decks (`presentations/slides`, `slides2`, `slides3`, `slides_combined`), harvest what is
 useful, and propose an **outline only**: each slide with a one-sentence statement of what it achieves, covering
 (1) motivation and history of the repo; (2) how the graph-to-fabric mapping was created and how it works — modes,
@@ -363,4 +372,30 @@ overwrites a README without --force; (C) `results/AGENT_PROMPT.md` (shared; draf
 follow-on experiments; no edits/runs without approval; paraphrase goal → notes: after confirmation; safety rules).
 Docs: recorder README, using-bgm "Writing up a run", configs/README `notes`, TEMPLATE, contributing rule 6,
 results/README, CLAUDE.md. Tests: tests/unit/test_results.py (3 tests). Tried on a simulated run and a QD run.
+
+### Item 13 — Map every RP2350 ↔ iCE40 signal path; limits and a wiring plan — `paraphrase pending approval`
+**Request (2026-12-13, verbatim):** "Another task we need to add to the list and then perhaps augment the slide deck
+with is to map out all the possible input/output pins (ones that are wired and those that are not) between the RP and
+the iCE40. We ought to know the theoretical limit on how many signals we can read in from the RP and readout from the
+iCE40, as well as a plan for how to actually wire things up to support it. This would allow several things: 1)
+parallel evolution of multiple circuits on a single board (with distinct inputs/outputs) which would mean additional
+software for routing the inputs/outputs to different circuits. 2) reading out muktiple outputs from a single circuit,
+3) sending multiple signals into a single circuit 4) combinations of 1-3"
+**Paraphrase (what):** a reference page (docs/reference/pin-map.md, with a board figure) listing every way a signal can
+pass between the RP2350 and the iCE40 on a pico2-ice: (a) traces already on the board (RP2350 GPIO ↔ FPGA pin), (b)
+pins that only reach the J2/J3 header pads and could be linked with a wire, (c) the ADC inputs — and which are
+unusable or reserved (clock pin 35, pin 26's role, configuration/flash pins, LEDs, USB). From that, the theoretical
+limits: how many independent inputs the RP2350 can drive into the FPGA and how many FPGA outputs it can read,
+digitally and through the ADC, with today's firmware and at most with new firmware (PIO state machines, timing). Then
+a wiring plan to reach those limits on the boards in yatima's hub: which header links, a parts list, and the plan for
+angled male-to-female headers so boards can stay plugged in. Finally what each use needs in software and firmware —
+(1) several circuits per board, each with its own inputs/outputs (bgm places several mode instances and routes each to
+its own pins), (2) several outputs of one circuit, (3) several inputs into one circuit, (4) combinations — as a list
+of follow-on items, not built in this item.
+**Why:** to know what each board can do before designing experiments, firmware or new wiring — and to open parallel
+evaluation (more circuits per board) and richer multi-input/multi-output tasks.
+**Scope proposal:** the map, the limits, the wiring plan and the follow-on list, plus slides 41–43 of the deck; no
+hardware changes (soldering, new firmware or images need the user's go-ahead), no new firmware or bgm code here.
+Sources: the pico2-ice schematic and pin tables already used in `docs/reference/analog-wiring.md`, journal 03 (the 10
+RP2350-shared FPGA pins), `lab/yatima/boards.yaml`; any new datasheet download shown for approval first.
 
