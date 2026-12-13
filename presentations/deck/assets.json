@@ -1,0 +1,10 @@
+{
+ "_what": "uploaded figure id (the /_blob/<id> URL in a slide) -> the repository file it was uploaded from",
+ "ef5799131e5d5ce48e6eddd6f930f8d2": "results/2026-12-05_hw_varmax_noinput_clockless/varmax_best_circuit.png",
+ "0b8f85791d77feb4772a4e4ab622c524": "docs/learn/figures/modes_layouts.png",
+ "350664c9e08fad7e0401e2741c16d198": "results/2026-12-07_cross_board/cross_board_knockouts.png",
+ "0fb9190daa21233d0b7d5b775543add3": "docs/learn/figures/mode_examples.png",
+ "c0f0b02a28fedd00289c8e6284caf1f2": "docs/learn/figures/zigzag_why.png",
+ "ec3f7cdc631033955560f8759a3a4df2": "docs/learn/figures/layers.png",
+ "2bc7906d82a4ea22496e7d538b56f648": "results/2026-12-03_hw_seq10_fabric8_core/hw_vs_model.png"
+}
