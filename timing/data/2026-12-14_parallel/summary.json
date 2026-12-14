@@ -1,0 +1,30 @@
+{
+ "digital 16 cycles": {
+  "circuits": 288,
+  "total_s": 9.231698133051395,
+  "per_circuit_s": 0.032054507406428456,
+  "usb_median_ms": 194.66090202331543,
+  "usb_max_ms": 257.11584091186523
+ },
+ "digital 4096 cycles": {
+  "circuits": 288,
+  "total_s": 8.13186137995217,
+  "per_circuit_s": 0.02823562979150059,
+  "usb_median_ms": 201.6695737838745,
+  "usb_max_ms": 265.8870220184326
+ },
+ "analog 2 ms": {
+  "circuits": 288,
+  "total_s": 9.823522674036212,
+  "per_circuit_s": 0.0341094537292924,
+  "usb_median_ms": 197.83055782318115,
+  "usb_max_ms": 255.37681579589844
+ },
+ "analog 1.1 s": {
+  "circuits": 72,
+  "total_s": 10.842577949981205,
+  "per_circuit_s": 0.15059136041640564,
+  "usb_median_ms": 200.16741752624512,
+  "usb_max_ms": 256.26301765441895
+ }
+}

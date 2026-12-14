@@ -1,0 +1,110 @@
+{
+ "pc_ms": {
+  "decode": 0.529948971234262,
+  "compile": 20.086072967387736,
+  "write_bin": 35.70825344650075,
+  "verify": 2920.3718900098465
+ },
+ "board": {
+  "analog 1.1 s | batch 1": {
+   "usb_write_s": 0.17869305610656738,
+   "rp_receive_s": 0.176557,
+   "rp_program_s": 0.023688,
+   "program_to_result_s": 1.1008210182189941,
+   "board_total_s": 1.3032891750335693,
+   "result_to_pc_s": 0.08129310607910156,
+   "build_per_batch_s": 0.0,
+   "send_to_last_result_s": 1.3878419530810788,
+   "per_evaluation_s": 1.3878419530810788,
+   "n": 3
+  },
+  "analog 1.1 s | batch 8": {
+   "usb_write_s": 0.177590012550354,
+   "rp_receive_s": 0.1756825,
+   "rp_program_s": 0.023689,
+   "program_to_result_s": 1.1009384393692017,
+   "board_total_s": 1.3026175498962402,
+   "result_to_pc_s": 4.660740613937378,
+   "build_per_batch_s": 0.0,
+   "send_to_last_result_s": 10.518312335014343,
+   "per_evaluation_s": 1.314789041876793,
+   "n": 8
+  },
+  "analog 2 ms | batch 1": {
+   "usb_write_s": 0.178131103515625,
+   "rp_receive_s": 0.176025,
+   "rp_program_s": 0.023703,
+   "program_to_result_s": 0.0027399063110351562,
+   "board_total_s": 0.20459794998168945,
+   "result_to_pc_s": 0.0775449275970459,
+   "build_per_batch_s": 0.0,
+   "send_to_last_result_s": 0.2861537130083889,
+   "per_evaluation_s": 0.2861537130083889,
+   "n": 5
+  },
+  "analog 2 ms | batch 32": {
+   "usb_write_s": 0.17762303352355957,
+   "rp_receive_s": 0.175641,
+   "rp_program_s": 0.02369,
+   "program_to_result_s": 0.002756953239440918,
+   "board_total_s": 0.20437002182006836,
+   "result_to_pc_s": 0.864055871963501,
+   "build_per_batch_s": 0.0,
+   "send_to_last_result_s": 6.804592102998868,
+   "per_evaluation_s": 0.2126435032187146,
+   "n": 32
+  },
+  "digital 16 cycles | batch 1": {
+   "usb_write_s": 0.17776799201965332,
+   "rp_receive_s": 0.1765,
+   "rp_program_s": 0.023591,
+   "program_to_result_s": 0.0003688335418701172,
+   "board_total_s": 0.20205998420715332,
+   "result_to_pc_s": 0.08040237426757812,
+   "build_per_batch_s": 0.0,
+   "send_to_last_result_s": 0.2868731280323118,
+   "per_evaluation_s": 0.2868731280323118,
+   "n": 5
+  },
+  "digital 16 cycles | batch 32": {
+   "usb_write_s": 0.17710745334625244,
+   "rp_receive_s": 0.175432,
+   "rp_program_s": 0.023576,
+   "program_to_result_s": 0.0002384185791015625,
+   "board_total_s": 0.20104146003723145,
+   "result_to_pc_s": 0.8943569660186768,
+   "build_per_batch_s": 0.0,
+   "send_to_last_result_s": 6.804573504952714,
+   "per_evaluation_s": 0.2126429220297723,
+   "n": 32
+  },
+  "digital 4096 cycles | batch 1": {
+   "usb_write_s": 0.18099093437194824,
+   "rp_receive_s": 0.1742,
+   "rp_program_s": 0.02358,
+   "program_to_result_s": 0.005846977233886719,
+   "board_total_s": 0.2106029987335205,
+   "result_to_pc_s": 0.07090878486633301,
+   "build_per_batch_s": 0.0,
+   "send_to_last_result_s": 0.28677667409647256,
+   "per_evaluation_s": 0.28677667409647256,
+   "n": 5
+  },
+  "digital 4096 cycles | batch 32": {
+   "usb_write_s": 0.18194198608398438,
+   "rp_receive_s": 0.1751,
+   "rp_program_s": 0.023577,
+   "program_to_result_s": 0.005876421928405762,
+   "board_total_s": 0.211495041847229,
+   "result_to_pc_s": 0.9333233833312988,
+   "build_per_batch_s": 0.0,
+   "send_to_last_result_s": 7.105455246986821,
+   "per_evaluation_s": 0.22204547646833817,
+   "n": 32
+  }
+ },
+ "reserve_s": {
+  "clocked-digital-stream": 8.385673542972654,
+  "timed-analog-measurement": 8.586205675033852
+ }
+}

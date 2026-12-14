@@ -543,6 +543,11 @@ measuring the speed for writing selected parts of the BRAM" → measured timelin
 (new slide `eval-timeline`) and on `docs/learn/hardware.md`; more data: the same test repeated on boards A–D, F–I
 (one bitstream set compiled once, reused), and once with all nine boards at the same time (USB hub and PC limits);
 BRAM writing → item 15 (later).
+**More data (2026-12-14):** boards A–I one at a time: all alike (USB transfer 175–178 ms, programming 23.6 ms,
+0.21–0.22 s per short circuit, 1.29–1.32 s per 1.1 s analog circuit); all nine at once: 0.028–0.034 s per short
+circuit (6–8× one board; USB transfers 25 ms slower when shared), 0.151 s per 1.1 s analog circuit (8.7×). With
+nine boards the PC's safety check (≈ 0.7 s per circuit on 4 cores) is ≈ 25× slower than the boards — item 16.
+All nine health checks PASS. `timing/README.md`.
 
 ### Item 15 — Measure the speed of writing selected parts of the BRAM (evaluation loops on the RP2350) — `later`
 **Origin (2026-12-14, verbatim):** "Later on we might want to consider using BRAM modifications and seeing if we can

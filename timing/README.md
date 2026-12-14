@@ -67,3 +67,36 @@ times the board's time** — and it runs before the batch is sent, not alongside
 
 The board passed the health check afterwards (`health.txt`). Raw data: `pc.json`, `board.json`,
 `evaluations.json`; tables: `RESULTS.md`.
+
+## More data: every board, and all nine at once (2026-12-14, `data/2026-12-14_board_*`, `data/2026-12-14_parallel/`)
+One set of 32 verified bitstreams was compiled once and reused, so these runs time the board side only. Every board
+passed the health check afterwards.
+
+**The nine boards behave alike** (batches of 32; analog 1.1 s: batch of 8):
+
+| Board | USB transfer (ms) | FPGA programming (ms) | digital 16 cycles (s/circuit) | digital 4,096 cycles | analog 2 ms | analog 1.1 s |
+|---|---|---|---|---|---|---|
+| A | 175.0 | 23.6 | 0.210 | 0.222 | 0.219 | 1.315 |
+| B | 177.3 | 23.6 | 0.213 | 0.222 | 0.213 | 1.315 |
+| C | 177.1 | 23.6 | 0.213 | 0.222 | 0.213 | 1.315 |
+| D | 177.5 | 23.6 | 0.213 | 0.222 | 0.216 | 1.315 |
+| E | 176.0 | 23.6 | 0.208 | 0.222 | 0.211 | 1.314 |
+| F | 176.3 | 23.6 | 0.213 | 0.222 | 0.213 | 1.315 |
+| G | 177.5 | 23.6 | 0.213 | 0.222 | 0.213 | 1.290 |
+| H | 177.5 | 23.6 | 0.213 | 0.222 | 0.200 | 1.315 |
+| I | 176.6 | 23.6 | 0.213 | 0.222 | 0.206 | 1.315 |
+
+**All nine boards at once** (32 circuits per board; analog 1.1 s: 8 per board):
+
+| Case | Circuits | Send → last result | Per circuit | Speed-up over one board | USB transfer, median / max |
+|---|---|---|---|---|---|
+| digital 16 cycles | 288 | 9.2 s | 0.032 s | 6.6× | 195 / 257 ms |
+| digital 4,096 cycles | 288 | 8.1 s | 0.028 s | 7.9× | 202 / 266 ms |
+| analog 2 ms | 288 | 9.8 s | 0.034 s | 6.3× | 198 / 255 ms |
+| analog 1.1 s | 72 | 10.8 s | 0.151 s | 8.7× | 200 / 256 ms |
+
+- Sharing the USB host slows each transfer by about 25 ms (176 → 200 ms median), so short evaluations gain 6–8×
+  from nine boards, not 9×; long analog measurements gain almost the full 9×.
+- **Lower bound with today's pipeline and nine boards: ≈ 0.03 s per circuit on the board side.** The PC's safety
+  check (2.9 s of CPU per bitstream, 4 cores) then needs ≈ 0.7 s per circuit — about 25 times slower than the nine
+  boards, so the PC side (item 16, a faster safety check) is what limits nine-board runs.
