@@ -24,4 +24,5 @@ KiCad files in `refs/`, a run checkpoint in `runs/`); their docstrings say so.
 | `boards_differ.py` | boards-differ | the same bitstreams' speed on boards A–I |
 | `qd_oscillator_map.py` | qd-oscillator-map | the validated oscillation MAP-Elites archive of board I |
 | `j3_wiring_crop.py` | hw-wiring-plan | the J3 half of the annotated pinout with the planned analog wiring |
+| `eval_timeline.py` | eval-timeline | the measured stages of one evaluation, digital and analog (from `timing/data/`) |
 | `pin_map_landscape.py` | hw-pin-map | both headers pad by pad, wide layout, coloured by connection |

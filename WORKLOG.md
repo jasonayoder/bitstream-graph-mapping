@@ -538,3 +538,57 @@ firmware; board-side stages from the worker's raw-line log and the RP2350's own 
 board costs ≈ 0.21 s per digital or short analog circuit and 1.31 s per 1.1 s analog circuit; building a batch
 costs 1.08 s per circuit (3 processes), so the PC's safety check is today's limit. On-RP2350 loops would remove the
 175 ms transfer (floor ≈ 24 ms programming + measurement). Health check PASS.
+**User (2026-12-14, verbatim):** "Yes, add measured timeline. I want you to pursue getting more data and later actually
+measuring the speed for writing selected parts of the BRAM" → measured timeline on the platform part of the deck
+(new slide `eval-timeline`) and on `docs/learn/hardware.md`; more data: the same test repeated on boards A–D, F–I
+(one bitstream set compiled once, reused), and once with all nine boards at the same time (USB hub and PC limits);
+BRAM writing → item 15 (later).
+
+### Item 15 — Measure the speed of writing selected parts of the BRAM (evaluation loops on the RP2350) — `later`
+**Origin (2026-12-14, verbatim):** "Later on we might want to consider using BRAM modifications and seeing if we can
+speed up evaluation loops by running via the RP and not needing to use the PC except intermittently" and "later
+actually measuring the speed for writing selected parts of the BRAM".
+**Baseline (item 14):** a board spends ≈ 175 ms on the USB transfer of the full bitstream and 24 ms programming the FPGA
+(22 ms of it the configuration write), then the measurement.
+**Options to measure (each needs firmware work and the user's go-ahead):**
+(a) the bitstream kept in the RP2350's RAM and only its block-RAM bytes patched there, then a full reprogram: no USB,
+floor ≈ 24 ms + measurement; measure the patch time and whether programming time depends on content;
+(b) block-RAM written while the design runs, by a small loader circuit in the fabric driven from RP2350 pins (the
+evolved circuit then reads its settings from BRAM): microseconds to milliseconds per update, no reprogramming — but
+it changes what is evolved (BRAM contents, not fabric bits); measure words per second and the loader's footprint;
+(c) to confirm first from the iCE40 documentation / IceStorm notes: whether the configuration port can rewrite BRAM
+banks without a full reset (believed not: iCE40 has no partial reconfiguration; warm boot switches whole images).
+**Plan:** a design note with the user before any firmware change; then (a), the smallest change, measured with the
+`timing/` method.
+
+### Item 16 — A faster way to guarantee safety (precompute once, check in microseconds) — `later` (research notes)
+**Request (2026-12-14, verbatim):** "I also want you to explore and see if there is another way to guarantee safety that
+is faster, even if it takes time to precompute or check things now over days or weeks that we can then use to quickly
+do checks once it is in place. Research and plan this as a later todo item."
+**Why:** the client verifier (rule S4) costs 2.9 s of CPU per bitstream (item 14), almost all in IceStorm's
+`icebox_vlog`, which writes the whole chip as Verilog so that bgm can read its IO ports — today the slowest stage of
+every evaluation (1.08 s per circuit with 3 processes).
+**Research so far (2026-12-14):**
+- Over 200 random genomes of the standard fabric, compiled bitstreams differ from the template in 1,044 of 104,090
+  bytes. In the IO tiles only two tiles ever change, (18,31) (pins 26/27) and (16,31), and all 39 changing IO-tile
+  bits are routing/buffer bits (IceStorm names: local tracks into `io_1/D_OUT_0`, pin 27's data, for the pin-gene
+  routes); no pin-configuration bit (pin type, output enable, input enable) ever changes.
+- A byte comparison of a bitstream against the template takes 0.04 ms (numpy), 70,000× faster than S4.
+**Proposed check (to build later):** a bitstream is safe if every bit that differs from a template that passed the full
+S4 check lies in an *allowed mask*: the bit positions IceStorm classifies as logic (LUT, carry, flip-flop) or routing
+(buffers, local tracks, span switches) — never an IO cell's pin configuration, IO bank, PLL, global-network or
+configuration-control bit. The argument: whether pins 26 and 35 can be driven is decided only by their IO cells'
+pin-configuration bits; if those equal the verified template's (input only), no logic or routing setting can make
+them drive. Independent of the compiler: the mask comes from IceStorm's database, the check reads only the final bytes.
+**The slow part, done once (days or weeks of compute allowed):**
+1. build the allowed mask per template from IceStorm's tile database (bit → function), and the byte map of the .bin;
+2. prove the argument against the iCE40 documentation (pin type and output-enable semantics) and record it;
+3. validation: run the old and the new check side by side on every bitstream of past runs and on millions of random
+   genomes of every mode — the new check must never accept what S4 refuses;
+4. adversarial tests: flip every single bit outside the mask (and every IO-tile bit) in turn — every one must be
+   refused (the new check is deliberately stricter than S4: it refuses any change outside the mask, even a harmless one);
+5. keep the firmware interlock (S3) unchanged, run the full S4 on every new template and on a random sample of
+   bitstreams (e.g. 1 in 1,000) as an ongoing cross-check.
+**Fallbacks:** an IO-only decoder (reads only the IO tiles of the .bin, same rule as S4, ≈ ms); a cache of verified
+bitstream hashes (repeats of the same genome are free).
+

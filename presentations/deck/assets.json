@@ -28,5 +28,6 @@
  "4b59576675a3504baf550f7ca4cb1e07": "presentations/deck/figures/varmax_aliasing.png",
  "a337ef26ea06a8ff15b17aac450cddae": "results/2026-12-04_hw_suite/suite_heldout.png",
  "d9f339e7696ad756ae0b24f222c2dbf2": "results/2026-12-10_pulsecount/pulsecount_runs.png",
- "56f72b6b70a6bd8415414b60c9dbd125": "results/2026-12-12_usb_fix_all_firmwares/hang_rate_before_after.png"
+ "56f72b6b70a6bd8415414b60c9dbd125": "results/2026-12-12_usb_fix_all_firmwares/hang_rate_before_after.png",
+ "e8147614b639a04e555c25ef56007320": "presentations/deck/figures/eval_timeline.png"
 }

@@ -384,14 +384,222 @@ def timeline(per_case, summary, path):
     fig.savefig(path)
 
 
+SMALL_PLAN = {  # the per-board repeat: fewer batches, the same four measurements
+    "clocked-digital-stream": [
+        ("digital 16 cycles", ("d", 16), 16e-6, [(1, 5), (32, 1)]),
+        ("digital 4096 cycles", ("d", 4096), 4096e-6, [(1, 5), (32, 1)]),
+    ],
+    "timed-analog-measurement": [
+        ("analog 2 ms", ("a", 1000, 1000, 1), 2e-3, [(1, 5), (32, 1)]),
+        ("analog 1.1 s", ("a", 100_000, 200_000, 5), 1.1, [(1, 3), (8, 1)]),
+    ],
+}
+
+
+def prebuild(workdir, n=32, seed=20261214):
+    """Compile and safety-check ``n`` random genomes once (both clocked and clockless variants), so the per-board
+    runs measure only the board side. Returns {clocked: [paths]}."""
+    from bgm.chip.interlock import verify_file
+    from bgm.phenotype.pack import write_bin
+
+    m = mode()
+    tpl = m.template()
+    out = {}
+    for clocked in (True, False):
+        paths = []
+        for i, g in enumerate(genomes(m, n, seed)):
+            ic, _ = m.compile(tpl, g, clocked=clocked)
+            p = write_bin(ic, os.path.join(workdir, f"{'c' if clocked else 'u'}{i:03d}"))
+            ok = verify_file(p)
+            if not ok[0]:
+                raise RuntimeError(f"safety check refused {p}: {ok[1]}")
+            paths.append(p)
+        out[clocked] = paths
+    return out
+
+
+def send_batches(be, serials, header, paths, log, base):
+    """Send ``paths`` round robin over ``serials`` as one batch; record send time and every result's arrival."""
+    for s in serials:
+        ext = be.client.extend([s])
+        if s not in (ext or []):
+            raise RuntimeError(f"extend failed for {s}: {ext!r}")
+    evs = [be.client.make_eval(serials[i % len(serials)], q, header) for i, q in enumerate(paths)]
+    t_send, p_send = time.time(), time.perf_counter()
+    arrivals = []
+    for r in be.client.evaluateEvaluations(evs, result_timeout=be.result_timeout):
+        arrivals.append(
+            {
+                "id": r.evaluation.id,
+                "serial": r.serial,
+                "t": time.time(),
+                "after_send_s": time.perf_counter() - p_send,
+                "ok": isinstance(r.value, dict) and r.value.get("status") == "ok",
+            }
+        )
+    log.append(
+        base
+        | {
+            "event": "batch",
+            "build_s": 0.0,
+            "extend_s": 0.0,
+            "t_send": t_send,
+            "total_s": time.perf_counter() - p_send,
+            "ids": [e.id for e in evs],
+            "arrivals": arrivals,
+        }
+    )
+
+
+def boards_test(root, boards, parallel_boards, tag):
+    """Per-board repeats (``boards``, one after another, SMALL_PLAN) and one run with ``parallel_boards`` all at once
+    (32 circuits per board per case), reusing one prebuilt set of verified bitstreams."""
+    import shutil
+
+    from bgm.backends.icefarm import ClockedDigitalStreamBackend, TimedAnalogMeasurementBackend
+
+    m = mode()
+    wd = tempfile.mkdtemp(prefix="timing_")
+    pre = prebuild(wd)
+    pc_src = os.path.join(root, "timing", "data", "2026-12-14_board_E", "pc.json")
+    for state, cases in SMALL_PLAN.items():
+        cls = ClockedDigitalStreamBackend if state == "clocked-digital-stream" else TimedAnalogMeasurementBackend
+        clocked = state == "clocked-digital-stream"
+        for b in boards:  # one board at a time
+            out = os.path.join(root, "timing", "data", f"{tag}_board_{b}")
+            os.makedirs(out, exist_ok=True)
+            shutil.copy(pc_src, os.path.join(out, "pc.json"))
+            path = os.path.join(out, "board.json")
+            prev = json.load(open(path)) if os.path.exists(path) else {"board": b, "log": []}
+            be = cls(m, serials=[b], clocked=clocked, workers=1, health_check=False)
+            p0, t0 = time.perf_counter(), time.time()
+            be.start()
+            prev["serial"] = be.serials[0]
+            prev["log"].append({"state": state, "event": "reserve", "t": t0, "dur_s": time.perf_counter() - p0})
+            for label, hargs, meas_s, batches in cases:
+                header = digital_header(hargs[1]) if hargs[0] == "d" else analog_header(*hargs[1:])
+                for bsize, nb in batches:
+                    for _ in range(nb):
+                        send_batches(
+                            be,
+                            be.serials,
+                            header,
+                            pre[clocked][:bsize],
+                            prev["log"],
+                            {"state": state, "case": label, "measure_s": meas_s, "batch": bsize},
+                        )
+                        print(f"board {b} {label:20s} batch {bsize:2d}: {prev['log'][-1]['total_s']:.2f} s", flush=True)
+            be.close()
+            json.dump(prev, open(path, "w"), indent=1)
+        if parallel_boards:  # all boards at once: 32 circuits per board
+            out = os.path.join(root, "timing", "data", f"{tag}_parallel")
+            os.makedirs(out, exist_ok=True)
+            path = os.path.join(out, "board.json")
+            prev = json.load(open(path)) if os.path.exists(path) else {"boards": parallel_boards, "log": []}
+            be = cls(m, serials=list(parallel_boards), clocked=clocked, workers=1, health_check=False)
+            p0, t0 = time.time(), time.perf_counter()
+            be.start()
+            prev["serials"] = be.serials
+            prev["log"].append({"state": state, "event": "reserve", "t": p0, "dur_s": time.perf_counter() - t0})
+            for label, hargs, meas_s, _ in cases:
+                if meas_s > 1:  # the long analog case: 8 per board
+                    paths = pre[clocked][:8] * len(be.serials)
+                else:
+                    paths = pre[clocked] * len(be.serials)
+                header = digital_header(hargs[1]) if hargs[0] == "d" else analog_header(*hargs[1:])
+                send_batches(
+                    be,
+                    be.serials,
+                    header,
+                    paths,
+                    prev["log"],
+                    {"state": state, "case": label, "measure_s": meas_s, "batch": len(paths)},
+                )
+                x = prev["log"][-1]
+                print(
+                    f"parallel {label:20s} {len(paths)} on {len(be.serials)} boards: {x['total_s']:.2f} s "
+                    f"({x['total_s'] / len(paths):.3f} s per circuit)",
+                    flush=True,
+                )
+            be.close()
+            json.dump(prev, open(path, "w"), indent=1)
+    shutil.rmtree(wd, ignore_errors=True)
+
+
+def parallel_report(out):
+    """Throughput with all boards at once, and the board stages per board, from ``out``/board.json + raw logs."""
+    bd = json.load(open(os.path.join(out, "board.json")))
+    lines = [
+        "# All boards at once",
+        "",
+        "| Case | Circuits | Boards | Send → last result (s) | Per circuit (s) "
+        "| USB transfer, median (ms) | USB transfer, max (ms) |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    summary = {}
+    for x in bd["log"]:
+        if x["event"] != "batch":
+            continue
+        usb = []
+        t_from, t_to = x["t_send"] - 5, max(a["t"] for a in x["arrivals"]) + 5
+        for s in bd["serials"]:
+            raw = parse_rawlog(s, t_from, t_to)
+            usb += [
+                1000 * (r["write_end"] - r["write_start"])
+                for i, r in raw.items()
+                if i in set(x["ids"]) and "write_end" in r and "write_start" in r
+            ]
+        n = len(x["ids"])
+        lines.append(
+            f"| {x['case']} | {n} | {len(bd['serials'])} | {x['total_s']:.1f} | {x['total_s'] / n:.3f} | "
+            f"{statistics.median(usb):.0f} | {max(usb):.0f} |"
+        )
+        summary[x["case"]] = {
+            "circuits": n,
+            "total_s": x["total_s"],
+            "per_circuit_s": x["total_s"] / n,
+            "usb_median_ms": statistics.median(usb),
+            "usb_max_ms": max(usb),
+        }
+    json.dump(summary, open(os.path.join(out, "summary.json"), "w"), indent=1)
+    open(os.path.join(out, "RESULTS.md"), "w").write("\n".join(lines) + "\n")
+    print("\n".join(lines))
+
+
 def main() -> int:
     """Run the PC test, the board test or the report."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=("pc", "hw", "report"))
+    ap.add_argument("what", choices=("pc", "hw", "report", "boards", "parallel-report"))
     ap.add_argument("out", nargs="?", help="data folder (default: timing/data/<date-time>)")
     ap.add_argument("--board", default="E", help="board letter for the board test")
+    ap.add_argument("--boards", default="A,B,C,D,F,G,H,I", help="'boards': the boards to repeat the test on")
+    ap.add_argument("--parallel", default="A,B,C,D,E,F,G,H,I", help="'boards': the boards to run all at once")
+    ap.add_argument("--tag", default=time.strftime("%Y-%m-%d"), help="'boards': prefix of the data folders")
     a = ap.parse_args()
     out = a.out or os.path.join(ROOT, "timing", "data", time.strftime("%Y-%m-%d_%H%M"))
+    if a.what == "parallel-report":
+        parallel_report(a.out)
+        return 0
+    if a.what == "boards":
+        bl, pl = [b for b in a.boards.split(",") if b], [b for b in a.parallel.split(",") if b]
+        try:
+            boards_test(ROOT, bl, pl, a.tag)
+        finally:
+            for b in sorted(set(bl) | set(pl)):
+                hc = subprocess.run(
+                    [os.path.join(ROOT, "tools", "hardware_checks", "health_check_serial.sh"), resolve(b)],
+                    capture_output=True,
+                    text=True,
+                    cwd=ROOT,
+                )
+                print(
+                    f"health check board {b}: {'PASS' if '1/1 evaluations passed' in hc.stdout else 'FAIL'}", flush=True
+                )
+        for b in bl:
+            report(os.path.join(ROOT, "timing", "data", f"{a.tag}_board_{b}"))
+        if pl:
+            parallel_report(os.path.join(ROOT, "timing", "data", f"{a.tag}_parallel"))
+        return 0
     os.makedirs(out, exist_ok=True)
     if a.what in ("pc", "hw"):
         pc_test(out)

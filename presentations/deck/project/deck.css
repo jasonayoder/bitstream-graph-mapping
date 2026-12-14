@@ -328,3 +328,8 @@ p { font-size: 32px; line-height: 1.35; color: var(--body); }
 .s-up5k-floorplan .split img { width: 700px; height: 640px; }
 .s-up5k-floorplan .split { margin-top: 24px; align-items: center; }
 .s-up5k-floorplan .split .points { gap: 40px; }
+
+/* slide eval-timeline */
+.s-eval-timeline .wide-figure { height: 420px; margin-top: 32px; }
+.s-eval-timeline .numbers { margin-top: auto; }
+.s-eval-timeline .number-card .big { font-size: 96px; }
