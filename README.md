@@ -3,7 +3,7 @@
 Evolvable hardware on **Lattice iCE40UP5K** FPGAs, Thompson style: circuits are evolved as graphs that are compiled
 **directly to bitstream bits** (no synthesis or place-and-route), and evaluated on real chips — pico2-ice boards
 (RP2350B + iCE40UP5K) served by [iCEFARM](https://github.com/evolvablehardware/iCEFARM) — or in a bit-exact simulator
-of the same bitstreams. Genome changes therefore become small, predictable bit changes, and evolution is free to exploit
+of the same bitstreams ([documentation site](https://jasonayoder.github.io/bitstream-graph-mapping/)). Genome changes therefore become small, predictable bit changes, and evolution is free to exploit
 the physics of the chip (combinational loops, clockless oscillators, "logically dead" components that still matter).
 
 - **Tasks:** a digital suite (delay line, sequence detectors, counters, debouncer, digital tone), Thompson's analog tone
@@ -57,10 +57,11 @@ BGM_HW_SERIAL=<serial> pytest -m hw tests/hw -x    # hardware stages (ask first)
 GitHub Actions ([`.github/workflows/`](.github/workflows)): **ci** — `fast` (ruff check + format, unit tests without
 IceStorm) on every push and pull request, `slow` (IceStorm, yosys; bit-for-bit equivalence with the legacy code's frozen
 outputs and read-back verification) nightly and on demand (`gh workflow run ci`); **docs** — `mkdocs build --strict` on doc changes, deployed to
-GitHub Pages once the repository is public. Hardware tests never run in CI.
+GitHub Pages (the docs site below). Hardware tests never run in CI.
 
 ## Documentation site
-`mkdocs serve` (extra `docs`) builds the site from `docs/` plus the repository pages (STATUS, lab, examples, tools, results,
+**Online: https://jasonayoder.github.io/bitstream-graph-mapping/** (rebuilt from `main` by the `docs` workflow on every
+push that changes the docs). Locally, `mkdocs serve` (extra `docs`) builds the site from `docs/` plus the repository pages (STATUS, lab, examples, tools, results,
 legacy, presentations; `tools/repo/mkdocs_hooks.py`). On yatima it runs permanently at http://127.0.0.1:8008
 ([`lab/yatima/bgm-docs.service`](lab/yatima/bgm-docs.service)).
 
