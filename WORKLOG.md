@@ -299,7 +299,7 @@ cited ("decision 11 (connector placement)"), and add a short glossary page for t
 what the referenced thing is, not just its number.
 **Why:** bare codes are meaningless to anyone who was not here when they were coined.
 
-### Item 9 — One coherent presentation: outline first — `revising the deck's design` (approved 2026-12-12)
+### Item 9 — One coherent presentation: outline first — `done` (approved 2026-12-12)
 Outline (2026-12-13): `presentations/OUTLINE.md` — 32 slides in 5 parts (motivation and history; the fabric from the
 bits up; the graph-to-fabric mapping; what is verified and how; indirect encodings) + closing, each with a
 one-sentence purpose and the old deck page / figure to harvest; 4 questions (audience, which encodings, results
@@ -350,6 +350,7 @@ fabric layout, compiler path to the bitstream; (3) what has been solidly verifie
 equivalence, references, regression stages); (4) how the graph layer makes many indirect encodings possible. You edit the
 outline, then give permission to generate slides; afterwards the old decks move to legacy.
 **Why:** several generated decks overlap and contradict; one deck should tell the story correctly.
+**User (2026-12-14): "The slides are good enough in their current form for now"** → done; item 4 (legacy removal) starts.
 
 ### Item 10 — Learning section `docs/learn/` (educational explanations and figures) — `done` (approved 2026-12-12)
 **Origin:** the user's review of item 1 (2026-12-12): "have a bit more educational explanation and visualization for the

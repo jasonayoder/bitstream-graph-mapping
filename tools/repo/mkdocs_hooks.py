@@ -17,6 +17,7 @@ from mkdocs.structure.files import File
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 GITHUB = "https://github.com/jasonayoder/bitstream-graph-mapping"
+RAW = "https://raw.githubusercontent.com/jasonayoder/bitstream-graph-mapping/main"
 REPO_PAGES = [
     "README.md",
     "STATUS.md",
@@ -26,13 +27,17 @@ REPO_PAGES = [
         os.path.relpath(p, ROOT) for p in glob.glob(os.path.join(ROOT, "tools", "**", "README.md"), recursive=True)
     ),
     *sorted(os.path.relpath(p, ROOT) for p in glob.glob(os.path.join(ROOT, "src", "**", "README.md"), recursive=True)),
-    *sorted(os.path.relpath(p, ROOT) for p in glob.glob(os.path.join(ROOT, "tests", "**", "README.md"), recursive=True)),
+    *sorted(
+        os.path.relpath(p, ROOT) for p in glob.glob(os.path.join(ROOT, "tests", "**", "README.md"), recursive=True)
+    ),
     *sorted(
         os.path.relpath(p, ROOT) for p in glob.glob(os.path.join(ROOT, "firmware", "**", "README.md"), recursive=True)
     ),
     "results/README.md",
     "legacy/README.md",
     "presentations/README.md",
+    "timing/README.md",
+    "timing/data/README.md",
     *sorted(os.path.relpath(p, ROOT) for p in glob.glob(os.path.join(ROOT, "lab", "**", "*.md"), recursive=True)),
 ]
 TEXT_LINK = re.compile(r"\[([^\]]*)\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
@@ -50,7 +55,9 @@ def _real_path(page) -> str:
     return uri[len("repo/") :] if uri.startswith("repo/") else "docs/" + uri
 
 
-def _rewrite(target: str, real: str, page_uri: str) -> str:
+def _rewrite(target: str, real: str, page_uri: str, image: bool = False) -> str:
+    """Where a link in a page should point on the site: docs pages stay relative, repository pages rendered on the
+    site get their site path, other repository files their GitHub address (images: the raw file, so they display)."""
     if re.match(r"^[a-z]+:", target) or target.startswith("#"):
         return target
     path, _, anchor = target.partition("#")
@@ -65,6 +72,8 @@ def _rewrite(target: str, real: str, page_uri: str) -> str:
         return posixpath.relpath(repo_path[len("docs/") :], here) + anchor
     if repo_path in REPO_PAGES:
         return posixpath.relpath("repo/" + repo_path, here) + anchor
+    if image and not repo_path.startswith("docs/"):
+        return f"{RAW}/{repo_path}"
     kind = "tree" if os.path.isdir(os.path.join(ROOT, repo_path)) or path.endswith("/") else "blob"
     return f"{GITHUB}/{kind}/main/{repo_path}{anchor}"
 
@@ -73,7 +82,8 @@ def on_page_markdown(markdown, page, config, files):
     real, uri = _real_path(page), page.file.src_uri
 
     def fix(m):
-        new = _rewrite(m.group(2), real, uri)
+        image = m.start() > 0 and m.string[m.start() - 1] == "!"  # ![alt](path): an embedded picture
+        new = _rewrite(m.group(2), real, uri, image)
         if new is None:
             return m.group(1)  # keep the link text only
         return m.group(0).replace("](" + m.group(2), "](" + new, 1)
