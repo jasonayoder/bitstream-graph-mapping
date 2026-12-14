@@ -37,6 +37,8 @@ sample slides `cover`, `fabric-modes`, `fabric-circuits`, `fabric-zigzag`, `fabr
   only the one element that needs it with a fill.
 - **Styled phrases inside a line keep only colour, bold, italic and underline**: a size, padding, background or pill
   on a `<span>` is dropped, so make it a block (`<p>` or `<div>`).
+- **At most 24 pinned (`position:absolute`) children in one `<div>`**, or the slide becomes read-only in the editor:
+  split a busy diagram into sibling layers (each a pinned `<div>` covering the same area).
 - Titles fit on one line (about 45 characters at 64 px); content fills the slide down to the footer
   (`justify-content: space-between`, or `push` on the last block).
 

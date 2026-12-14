@@ -265,6 +265,7 @@ p { font-size: 32px; line-height: 1.35; color: var(--body); }
 
 /* slide project-timeline */
 .s-project-timeline .tl { position: relative; height: 540px; margin-top: 24px; }
+.s-project-timeline .layer { position: absolute; left: 0; top: 0; width: 100%; height: 540px; }
 .s-project-timeline .line { position: absolute; left: 0; right: 0; top: 250px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--blue) 0 55.6%, var(--orange) 55.6% 100%); }
 .s-project-timeline .ev { position: absolute; width: 300px; transform: translateX(-50%); }
 .s-project-timeline .ev.up { bottom: 334px; }
