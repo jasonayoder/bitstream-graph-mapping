@@ -1,43 +1,17 @@
-<section id="hw-parts-list" data-transition="fade">
-<style>
-#hw-parts-list .cols { display: flex; gap: 48px; margin-top: 36px; align-items: flex-start; }
-#hw-parts-list .col { display: flex; flex-direction: column; gap: 20px; }
-#hw-parts-list .col.left { flex: 1.15; }
-#hw-parts-list .col.right { flex: 1; }
-#hw-parts-list h3 { font-size: 28px; margin-bottom: 6px; }
-#hw-parts-list table { border-collapse: collapse; width: 100%; font-size: 24px; color: var(--body); }
-#hw-parts-list th { text-align: left; font-weight: 600; color: var(--muted); font-size: 20px; letter-spacing: 1px; text-transform: uppercase; padding: 0 12px 6px 0; border-bottom: 2px solid var(--ink); }
-#hw-parts-list td { padding: 9px 12px 9px 0; border-bottom: 1px solid var(--paper2); vertical-align: top; line-height: 1.25; }
-#hw-parts-list td.part { color: var(--ink); font-weight: 600; }
-#hw-parts-list td.qty { text-align: right; white-space: nowrap; padding-right: 0; }
-#hw-parts-list th.qty { text-align: right; padding-right: 0; }
-#hw-parts-list .box { background: var(--paper2); border-radius: 12px; padding: 18px 22px; }
-#hw-parts-list .box p { font-size: 24px; line-height: 1.3; }
-#hw-parts-list .box.warm { border-left: 6px solid var(--orange); }
-</style>
+<section id="hw-parts-list" class="s-hw-parts-list" data-transition="fade">
 <p class="eyebrow">Part 7 · Hardware work</p>
-<h2>Parts per board: headers, wire, 10&#160;kΩ, 100&#160;nF</h2>
-<div class="cols">
-<div class="col left">
-<h3>Raw + RC readout on one board (layout A)</h3>
+<h2>Parts for one board: raw wire plus RC readout</h2>
+<div class="body">
 <table>
-<tr><th>Part</th><th>Spec</th><th class="qty">Qty</th></tr>
-<tr><td class="part">Header for J3 (J2 for ch.&#160;6)</td><td>2×20, 0.1″ (2.54&#160;mm), male, through-hole</td><td class="qty">2</td></tr>
-<tr><td class="part">Resistor</td><td>10&#160;kΩ, 1&#160;%, metal film, ¼&#160;W</td><td class="qty">10</td></tr>
-<tr><td class="part">Capacitor</td><td>100&#160;nF <b>film</b> (PET/PP), 63&#160;V, 5&#160;mm pitch</td><td class="qty">5</td></tr>
-<tr><td class="part">Spare time constants</td><td>4.7–100&#160;kΩ; film 47&#160;nF–1&#160;µF (τ 0.5–100&#160;ms)</td><td class="qty">5 each</td></tr>
-<tr><td class="part">Jumper leads</td><td>female–female 0.1″, 10–15&#160;cm</td><td class="qty">≥&#160;10</td></tr>
-<tr><td class="part">Mini breadboard</td><td>170-point, or 0.1″ perfboard</td><td class="qty">1</td></tr>
-<tr><td class="part">Hook-up wire</td><td>26–30 AWG solid, for raw links</td><td class="qty">1&#160;m</td></tr>
+<tr><th style="width:30%">Part</th><th>Specification</th><th style="width:12%">Qty</th></tr>
+<tr><td>Header</td><td>2×20, 2.54 mm, male, right-angle</td><td class="q">2</td></tr>
+<tr><td>Resistor</td><td>10 kΩ, 1 %, metal film</td><td class="q">10</td></tr>
+<tr><td>Capacitor</td><td>100 nF film, 63 V</td><td class="q">5</td></tr>
+<tr><td>Plug</td><td>2×20 female header, labelled, one per wiring</td><td class="q">2</td></tr>
+<tr><td>Jumper leads</td><td>female–female, 10–15 cm</td><td class="q">10</td></tr>
 </table>
+<p class="lede"><span class="flag">Film or C0G capacitors only:</span> an X7R capacitor’s value drifts with voltage.</p>
 </div>
-<div class="col right">
-<div class="box"><h3>For the plug plan (next slide)</h3><p>right-angle 2×20 male header for J3 (and J2) · one 2×20 female header per wiring, as the plug · a label</p></div>
-<div class="box"><h3>Tools</h3><p>fine-tip iron, solder, flux, wick, flush cutters, multimeter, ESD strap, Kapton tape</p></div>
-<div class="box"><h3>Without soldering</h3><p>pogo-pin edge clip (recommended); bent leads for quick checks; press-fit header</p></div>
-<div class="box warm"><h3>Capacitor type matters</h3><p>film or C0G ceramic; not X7R: its value drifts with voltage.</p></div>
-</div>
-</div>
-<div class="footer"><span class="source">docs/reference/analog-wiring.md, “Parts” · docs/reference/pin-map.md §E (headers and plugs) · verify part numbers before ordering</span><span class="page"></span></div>
-<aside>This is everything needed to give one board both readouts of layout A, with spares; the reference page also names example part numbers. The resistor and capacitor set the integrator's time constant, 10 kilo-ohm times 100 nanofarad is 1 millisecond, and the spare values cover half a millisecond to 100 milliseconds. Use film or C0G capacitors: X7R ceramics lose capacitance with voltage and temperature and are microphonic, which is bad when we compare tiny differences between tones. If the boards get the angled-header plugs of the next slide, the headers become right-angle ones and each wiring configuration needs one female header as its plug. Apart from board I's single wire, all of this is still a plan that needs the go-ahead.</aside>
+<div class="footer"><p class="source">docs/reference/analog-wiring.md “Parts” · docs/reference/pin-map.md §E · check part numbers before ordering</p><p class="page"></p></div>
+<aside>This is everything needed to give one board both readouts of layout A, with spares; the reference page also names example part numbers. The resistor and capacitor set the integrator's time constant, 10 kilo-ohm times 100 nanofarad is 1 millisecond, and the spare values cover half a millisecond to 100 milliseconds. Use film or C0G capacitors: X7R ceramics lose capacitance with voltage and temperature and are microphonic, which is bad when we compare tiny differences between tones. If the boards get the angled-header plugs of the next slide, the headers become right-angle ones and each wiring configuration needs one female header as its plug. Apart from board I's single wire, all of this is still a plan that needs the go-ahead. Also useful: spare resistors of 4.7 to 100 kilohms and film capacitors of 47 nanofarads to 1 microfarad for other time constants, a mini breadboard or perfboard, 26 to 30 gauge solid hook-up wire, and the usual tools: a fine-tip iron, solder, flux, wick, flush cutters, a multimeter, an ESD strap and Kapton tape. Without soldering, a pogo-pin edge clip works for quick checks.</aside>
 </section>

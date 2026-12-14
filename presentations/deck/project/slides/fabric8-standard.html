@@ -9,6 +9,6 @@
 <div class="point warm" style="--i:3"><p class="label">Output</p><p class="text">an 8-bit pin gene picks 1 of 63 nodes; all 63 routes passed on a board.</p></div>
 </div>
 </div>
-<div class="footer"><span class="source">src/bgm/modes/twoin.py (preset fabric8) · docs/learn/encoding.md · journal 20, stage H10: 63/63 routes on board</span><span class="page"></span></div>
+<div class="footer"><p class="source">src/bgm/modes/twoin.py (preset fabric8) · docs/learn/encoding.md · journal 20, stage H10: 63/63 routes on board</p><p class="page"></p></div>
 <aside>Almost every experiment uses this layout: mode twoin with its preset fabric8, 64 nodes on tiles x 10 to 17 and y 23 to 30, in the corner nearest the input and output pins. The node at grid position (0, 0) ignores its genome and passes the input through, so the signal always enters; whether it reaches the output is up to evolution. The last 8 genome bits choose the output node: two Gray-coded 4-bit fields for row and column, so a neighbouring row is always one mutation away. Each of the 63 possible output nodes has its own precomputed route to pin 27, and all 63 were tested on a real board. In total a genome is 64 × 11 + 8 = 712 bits.</aside>
 </section>

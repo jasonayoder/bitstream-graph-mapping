@@ -15,16 +15,18 @@
   "cover": "cover",
   "order": [
     "cover",
+    "part-1",
     "thompson-bit-level",
     "platform-icefarm",
     "project-timeline",
-    "deck-questions",
+    "part-2",
     "up5k-floorplan",
     "tile-anatomy",
     "lut-truth-table",
     "edge-two-muxes",
     "track-rules",
     "raw-bits-vs-genes",
+    "part-3",
     "graph-contract",
     "graph-edits",
     "graph-edit-bits",
@@ -36,27 +38,32 @@
     "templates-cached",
     "clock-colbuf",
     "full-fabric-stress",
+    "part-4",
     "three-checks",
     "safety-pins",
     "legacy-equivalence",
     "hw-equals-model",
     "evolution-on-chips",
+    "part-5",
     "encodings-direct-indirect",
     "graph-layer-reuse",
     "mode-interface",
     "indirect-wip",
     "qd-partner",
+    "part-6",
     "varmax-input-free",
     "ablation-boards",
     "boards-differ",
     "pulsecount-target",
     "qd-oscillator-map",
     "firmware-hang",
+    "part-7",
     "hw-analog-why",
     "hw-wiring-plan",
     "hw-parts-list",
     "hw-angled-headers",
     "hw-pin-map",
+    "part-8",
     "future-multi-circuit",
     "future-next-experiments",
     "closing-summary"
@@ -68,31 +75,31 @@
     },
     "s2": {
       "description": "Part 2 · The iCE40 fabric, from the bits up",
-      "start": "up5k-floorplan"
+      "start": "part-2"
     },
     "s3": {
       "description": "Part 3 · The graph-to-fabric mapping",
-      "start": "graph-contract"
+      "start": "part-3"
     },
     "s4": {
       "description": "Part 4 · What is verified, and how",
-      "start": "three-checks"
+      "start": "part-4"
     },
     "s5": {
       "description": "Part 5 · The graph layer opens up indirect encodings",
-      "start": "encodings-direct-indirect"
+      "start": "part-5"
     },
     "s6": {
       "description": "Part 6 · Results so far",
-      "start": "varmax-input-free"
+      "start": "part-6"
     },
     "s7": {
       "description": "Part 7 · Hardware work",
-      "start": "hw-analog-why"
+      "start": "part-7"
     },
     "s8": {
       "description": "Part 8 · Future directions and summary",
-      "start": "future-multi-circuit"
+      "start": "part-8"
     }
   },
   "faces": {

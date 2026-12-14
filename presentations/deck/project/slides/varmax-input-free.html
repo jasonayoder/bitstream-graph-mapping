@@ -9,6 +9,6 @@
 <div class="point warm" style="--i:3"><p class="label">The catch</p><p class="text">the VarMax fitness aliases: it rewards certain frequencies, not more swing.</p></div>
 </div>
 </div>
-<div class="footer"><span class="source">Journals 22, 24, 25 · results/2026-12-05_hw_varmax_noinput_clockless, 2026-12-08_hw_varmax_rep2, 2026-12-06_proxy_varmax (calib.json)</span><span class="page"></span></div>
+<div class="footer"><p class="source">Journals 22, 24, 25 · results/2026-12-05_hw_varmax_noinput_clockless, 2026-12-08_hw_varmax_rep2, 2026-12-06_proxy_varmax (calib.json)</p><p class="page"></p></div>
 <aside>The task, variance maximisation, rewards a circuit whose output voltage changes as much as possible, measured by the ADC of board I at 10 thousand samples per second; the fabric had no input route and no clock. Run 1 found a two-node ring oscillator scoring 0.19 on re-measurement; a second run with another seed found an eight-node oscillator with combinational loops at about 0.47, and its variance at 250 thousand samples per second agrees, so that score is not an aliasing artefact. The figure is the calibration that changed how we read these numbers: square waves of known frequency, all with the same full swing, get anything from 0 to 1 depending on how they alias against the sampling rate. So the VarMax fitness partly measures aliasing; for comparing circuits we switched to the digital edge counter, which is exact.</aside>
 </section>

@@ -1,23 +1,13 @@
-<section id="future-multi-circuit" data-transition="fade">
-<style>
-#future-multi-circuit .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 24px 32px; margin-top: 36px; }
-#future-multi-circuit .card { background: var(--paper2); border-radius: 14px; padding: 22px 28px; border-top: 8px solid var(--blue); animation: rise 500ms ease-out both; animation-delay: calc(var(--i, 0) * 120ms); }
-#future-multi-circuit .card.warm { border-top-color: var(--orange); }
-#future-multi-circuit .card .name { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 34px; font-weight: 600; color: var(--ink); }
-#future-multi-circuit .card .what { font-size: 28px; line-height: 1.3; color: var(--body); margin-top: 6px; }
-#future-multi-circuit .card .needs { font-size: 24px; line-height: 1.3; color: var(--muted); margin-top: 10px; }
-#future-multi-circuit .card .needs b { color: var(--ink); font-weight: 600; }
-#future-multi-circuit .statement { margin-top: 32px; font-size: 28px; }
-</style>
+<section id="future-multi-circuit" class="s-future-multi-circuit" data-transition="fade">
 <p class="eyebrow">Part 8 · Future directions</p>
 <h2>One board could evolve several circuits at once</h2>
 <div class="grid">
-<div class="card" style="--i:1"><p class="name">Parallel circuits</p><p class="what">each with its own pins. No wiring: 5 × (1 in, 1 out), or 9 oscillators.</p><p class="needs"><b>Needs:</b> a mode placing K fabrics; results split per genome.</p></div>
-<div class="card" style="--i:2"><p class="name">Several outputs, one circuit</p><p class="what">up to 9 outputs read at once.</p><p class="needs"><b>Needs:</b> modes with several output nodes; tasks scoring vectors. Firmware exists.</p></div>
-<div class="card" style="--i:3"><p class="name">Several inputs, one circuit</p><p class="what">multi-bit stimuli instead of one tone.</p><p class="needs"><b>Needs:</b> firmware driving several pins per cycle; each added to the interlock.</p></div>
-<div class="card warm" style="--i:4"><p class="name">Combinations</p><p class="what">any mix of the three on one chip.</p><p class="needs"><b>Needs:</b> one “pin plan” shared by mode, interlock, backend and firmware.</p></div>
+<div class="item"><h3>Parallel circuits</h3><p>5 circuits with their own pins, or 9 oscillators, with no new wiring</p></div>
+<div class="item"><h3>Several outputs</h3><p>up to 9 outputs of one circuit read at once</p></div>
+<div class="item"><h3>Several inputs</h3><p>multi-bit stimuli into one circuit</p></div>
+<div class="item"><h3>Room on the chip</h3><p>up to 8 independent layers on the same tiles</p></div>
 </div>
-<p class="statement">Room is there: up to <b>8 independent layers</b> fit on the chip. <span class="flag">Open: circuits on one die interact physically.</span></p>
-<div class="footer"><span class="source">docs/reference/pin-map.md §F, what each use needs · layers: docs/learn/fabric-modes.md (journal 13 routing study)</span><span class="page"></span></div>
+<p class="lede push"><span class="flag">Open question:</span> circuits on one chip interact physically.</p>
+<div class="footer"><p class="source">docs/reference/pin-map.md §F · layers: docs/learn/fabric-modes.md (journal 13 routing study)</p><p class="page"></p></div>
 <aside>The pin map turns into four kinds of experiment. With the ten pins already wired we could evaluate up to five circuits with one input and one output each, or nine input-free oscillators, in a single upload, which multiplies the evaluation rate. Reading several outputs of one circuit is already supported by the stream and edge-counter firmware; what is missing is modes with several output nodes and tasks that score a vector. Several inputs need firmware that drives several pins per cycle, and every pin the RP2350 drives must be forbidden to the FPGA by the safety interlock. None of this is built yet, and circuits sharing one die affect each other physically, which we would have to measure before trusting parallel scores.</aside>
 </section>

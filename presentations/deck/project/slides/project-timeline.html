@@ -1,51 +1,29 @@
-<section id="project-timeline" data-transition="fade">
-<style>
-#project-timeline .tl { position: relative; height: 540px; margin-top: 24px; }
-#project-timeline .line { position: absolute; left: 0; right: 0; top: 250px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--blue) 0 55.6%, var(--orange) 55.6% 100%); }
-#project-timeline .ev { position: absolute; width: 300px; transform: translateX(-50%); }
-#project-timeline .ev.up { bottom: 334px; }
-#project-timeline .ev.down { top: 290px; }
-#project-timeline .ev.first { transform: none; width: 260px; }
-#project-timeline .ev.last { transform: translateX(-100%); text-align: right; width: 260px; }
-#project-timeline .ev .date { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 28px; font-weight: 600; color: var(--ink); }
-#project-timeline .ev .what { font-size: 24px; line-height: 1.25; color: var(--body); }
-#project-timeline .ev .j { font-size: 20px; color: var(--muted); }
-#project-timeline .ev:not(.first):not(.last) { text-align: center; }
-#project-timeline .dot { position: absolute; top: 241px; width: 24px; height: 24px; border-radius: 50%; transform: translateX(-50%); background: var(--paper); border: 6px solid var(--blue); }
-#project-timeline .dot.bgm { border-color: var(--orange); }
-#project-timeline .tick { position: absolute; width: 2px; background: #C9C5B9; transform: translateX(-50%); }
-#project-timeline .tick.up { top: 214px; height: 26px; }
-#project-timeline .tick.down { top: 266px; height: 20px; }
-#project-timeline .phases { position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: 12px; }
-#project-timeline .phase { border-radius: 10px; padding: 8px 18px; font-size: 24px; font-weight: 600; }
-#project-timeline .phase.research { flex: 0 0 calc(55.6% - 6px); background: #DCE8F7; color: var(--ink); }
-#project-timeline .phase.bgm { flex: 1; background: #FBE1D6; color: var(--orange-text); }
-</style>
+<section id="project-timeline" class="s-project-timeline" data-transition="fade">
 <p class="eyebrow">Part 1 · Motivation and history</p>
 <h2>From raw bits to a tested package in four weeks</h2>
 <div class="tl">
 <div class="line"></div>
 <!-- 9 events, evenly spaced: centres at 2.8 % + i × 11.8 % (first and last anchored to the edges) -->
 <div class="dot" style="left:2.8%"></div><div class="tick up" style="left:2.8%"></div>
-<div class="ev up first" style="left:0"><p class="date">17 Nov</p><p class="what">Raw bits: copy and mutate whole tiles</p><p class="j">journal 01</p></div>
+<div class="ev up first" style="left:0"><p class="date">17 Nov</p><p class="what">Raw bits: copy and mutate whole tiles</p></div>
 <div class="dot" style="left:14.6%"></div><div class="tick down" style="left:14.6%"></div>
-<div class="ev down" style="left:14.6%"><p class="date">18 Nov</p><p class="what">Graph → bits compiler; 5,280-node full fabric</p><p class="j">journal 02</p></div>
+<div class="ev down" style="left:14.6%"><p class="date">18 Nov</p><p class="what">Graph → bits compiler; 5,280-node full fabric</p></div>
 <div class="dot" style="left:26.4%"></div><div class="tick up" style="left:26.4%"></div>
-<div class="ev up" style="left:26.4%"><p class="date">24 Nov</p><p class="what">First circuits on boards; wires to any pin</p><p class="j">journal 03</p></div>
+<div class="ev up" style="left:26.4%"><p class="date">24 Nov</p><p class="what">First circuits on boards; wires to any pin</p></div>
 <div class="dot" style="left:38.2%"></div><div class="tick down" style="left:38.2%"></div>
-<div class="ev down" style="left:38.2%"><p class="date">27 Nov</p><p class="what">Thompson's tone task set up; pin interlock</p><p class="j">journal 09</p></div>
+<div class="ev down" style="left:38.2%"><p class="date">27 Nov</p><p class="what">Thompson's tone task set up; pin interlock</p></div>
 <div class="dot" style="left:50%"></div><div class="tick up" style="left:50%"></div>
-<div class="ev up" style="left:50%"><p class="date">29 Nov</p><p class="what">Grid modes, Thompson cell, first evolution</p><p class="j">journals 13–14</p></div>
+<div class="ev up" style="left:50%"><p class="date">29 Nov</p><p class="what">Grid modes, Thompson cell, first evolution</p></div>
 <div class="dot bgm" style="left:61.8%"></div><div class="tick down" style="left:61.8%"></div>
-<div class="ev down" style="left:61.8%"><p class="date">2 Dec</p><p class="what">The bgm package: 24 decisions, one code base</p><p class="j">decision record 0001</p></div>
+<div class="ev down" style="left:61.8%"><p class="date">2 Dec</p><p class="what">The bgm package: 24 decisions, one code base</p></div>
 <div class="dot bgm" style="left:73.6%"></div><div class="tick up" style="left:73.6%"></div>
-<div class="ev up" style="left:73.6%"><p class="date">3–4 Dec</p><p class="what">Hardware = model; the task suite on boards</p><p class="j">journals 20–21</p></div>
+<div class="ev up" style="left:73.6%"><p class="date">3–4 Dec</p><p class="what">Hardware = model; the task suite on boards</p></div>
 <div class="dot bgm" style="left:85.4%"></div><div class="tick down" style="left:85.4%"></div>
-<div class="ev down" style="left:85.4%"><p class="date">5–10 Dec</p><p class="what">Oscillators, ablation on 9 boards, quality diversity</p><p class="j">journals 22–26</p></div>
+<div class="ev down" style="left:85.4%"><p class="date">5–10 Dec</p><p class="what">Oscillators, ablation on 9 boards, quality diversity</p></div>
 <div class="dot bgm" style="left:97.2%"></div><div class="tick up" style="left:97.2%"></div>
-<div class="ev up last" style="left:100%"><p class="date">11–12 Dec</p><p class="what">Firmware hang traced to USB and fixed</p><p class="j">journals 27–29</p></div>
+<div class="ev up last" style="left:100%"><p class="date">11–12 Dec</p><p class="what">Firmware hang traced to USB and fixed</p></div>
 <div class="phases"><div class="phase research">Research scripts · journals 01–18</div><div class="phase bgm">The bgm package · journals 19–30</div></div>
 </div>
-<div class="footer"><span class="source">Dates from journal 06 (results log), the journal headers and the decision record 0001 (bgm v1) · index: docs/reference/glossary</span><span class="page"></span></div>
+<div class="footer"><p class="source">Dates from journal 06 (results log), the journal headers and the decision record 0001 (bgm v1) · index: docs/reference/glossary</p><p class="page"></p></div>
 <aside>The project started by treating the bitstream as raw bits: copying one tile's bits into all 660 logic tiles and mutating them at random, which showed both that wiring is relative and that raw bits are dangerous. A day later the graph-to-bits compiler worked on the full fabric, and within a week the first circuits ran on boards, with long wires routed to any shared pin. Grid modes and the Thompson cell followed, and on 2 December everything was rebuilt as one tested package, bgm. The rest of the talk is mostly what that package made possible: the hardware-equals-model checks, the oscillators and ablation on all nine boards, and the firmware hang we found and fixed along the way.</aside>
 </section>

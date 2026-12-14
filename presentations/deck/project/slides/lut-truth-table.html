@@ -1,8 +1,4 @@
-<section id="lut-truth-table" data-transition="fade">
-<style>
-#lut-truth-table .wide-figure { height: 420px; margin-top: 32px; }
-#lut-truth-table .mode-card .name { font-family: 'Courier New', monospace; color: var(--blue); }
-</style>
+<section id="lut-truth-table" class="s-lut-truth-table" data-transition="fade">
 <p class="eyebrow">Part 2 · The iCE40 fabric, from the bits up</p>
 <h2>A node's function is just 16 truth-table bits</h2>
 <img class="wide-figure" src="/_blob/f56092a2489970560b8a88598b87beaa" alt="Left: the truth table of a 4-input LUT, entries k = 0 to 15 with the input bits in3 in2 in1 in0 spelling k in binary; for in0 AND in1 the output is 1 at entries 3, 7, 11 and 15, which is 0x8888. Right: the same 16 bits stored in logic cell 0's two rows B0 and B1, columns 36 to 43, in a scrambled order: entry 0 at B0 column 40, entry 1 at B1 column 40, entry 15 at B0 column 36">
@@ -13,6 +9,6 @@
 <div class="mode-card" style="--i:4"><p class="name">0x6666</p><p class="bits">in0 XOR in1</p></div>
 <div class="mode-card" style="--i:5"><p class="name">0xFFFF</p><p class="bits">constant 1</p></div>
 </div>
-<div class="footer"><span class="source">Bit positions: bgm.chip.tables (lut_pos, IceStorm order) · journal 01 (tile anatomy) and 02 (graph model)</span><span class="page"></span></div>
+<div class="footer"><p class="source">Bit positions: bgm.chip.tables (lut_pos, IceStorm order) · journal 01 (tile anatomy) and 02 (graph model)</p><p class="page"></p></div>
 <aside>Each logic cell has a 4-input look-up table: a 16-entry truth table, where entry k is the output when the four inputs spell k in binary. AND of inputs 0 and 1 is 1 only at entries 3, 7, 11 and 15, which written as a 16-bit number is 0x8888. In the tile those 16 bits sit in the cell's two rows, columns 36 to 43, in a fixed but scrambled order; for cell j it is the same columns two rows lower per cell. Inputs a function does not use must not change its output, so a 2-input function simply repeats over inputs 2 and 3. Changing a node's function rewrites only these 16 bits.</aside>
 </section>

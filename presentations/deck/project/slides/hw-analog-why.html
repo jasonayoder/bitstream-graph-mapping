@@ -1,20 +1,12 @@
-<section id="hw-analog-why" data-transition="fade">
-<style>
-#hw-analog-why .number-card.warm { border-top-color: var(--orange); }
-#hw-analog-why .why { display: flex; gap: 32px; margin-top: 48px; }
-#hw-analog-why .why .point { flex: 1; }
-</style>
+<section id="hw-analog-why" class="s-hw-analog-why" data-transition="fade">
 <p class="eyebrow">Part 7 · Hardware work</p>
-<h2>No FPGA pin reaches an ADC without a wire</h2>
+<h2>Each analog channel needs one wire</h2>
 <div class="numbers">
-<div class="number-card" style="--i:1"><p class="big">0</p><p class="what">FPGA user pins reach an ADC input on a stock pico2-ice</p></div>
-<div class="number-card warm" style="--i:2"><p class="big">1 of 9</p><p class="what">boards has an analog channel today: board I, one raw wire</p></div>
-<div class="number-card" style="--i:3"><p class="big">7</p><p class="what">analog channels possible per board, one header link each</p></div>
+<div class="number-card" style="--i:1"><p class="big">0</p><p class="what">FPGA pins wired to an ADC on a stock board</p></div>
+<div class="number-card warm" style="--i:2"><p class="big">1 of 9</p><p class="what">boards with an analog channel today (board I)</p></div>
+<div class="number-card" style="--i:3"><p class="big">7</p><p class="what">channels possible per board, one wire each</p></div>
 </div>
-<div class="why">
-<div class="point" style="--i:4"><p class="label">The digital readout sees 0 or 1</p><p class="text">blind to in-between voltages, runt pulses and glitches under ~13&#160;ns.</p></div>
-<div class="point warm" style="--i:5"><p class="label">Thompson integrated the voltage</p><p class="text">replicating tone discrimination needs an RC readout, on more boards.</p></div>
-</div>
-<div class="footer"><span class="source">docs/reference/analog-wiring.md (why, status) · lab/yatima/boards.yaml · journal 09, tone discrimination plan</span><span class="page"></span></div>
+<p class="lede push">Thompson measured the <span class="flag">integrated voltage</span>; our digital readout sees only 0 or 1. Replicating his task needs an analog readout on more boards.</p>
+<div class="footer"><p class="source">docs/reference/analog-wiring.md · lab/yatima/boards.yaml · journal 09, tone discrimination plan</p><p class="page"></p></div>
 <aside>The RP2350's ADC inputs ADC1 to ADC7 go only to pads of the two headers, J2 and J3, which are not fitted on a stock board, and ADC0 is taken by the FPGA's configuration-done signal. So every analog channel needs one link on the header from an FPGA output pad to an ADC pad. Board I has exactly one such link today, a plain wire from FPGA pin 27 to ADC1, with no integrator. Thompson's tone discriminator was scored on the integrated output voltage, and his threshold-only attempts failed, so the replication needs an RC integrator; board A is earmarked as the second analog board. All of this is a plan: soldering and new wiring need the go-ahead first.</aside>
 </section>

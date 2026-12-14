@@ -1,28 +1,23 @@
-<section id="safety-pins" data-transition="fade">
-<style>
-#safety-pins .rules { display: grid; grid-template-columns: repeat(4, 1fr); gap: 20px; margin-top: 36px; }
-#safety-pins .rule { background: var(--paper2); border-radius: 12px; padding: 18px 22px; animation: rise 500ms ease-out both; animation-delay: calc(var(--i, 0) * 80ms); }
-#safety-pins .rule.key { background: #FFFFFF; border: 4px solid var(--orange); padding: 14px 18px; }
-#safety-pins .rule .code { font-size: 22px; font-weight: 600; color: var(--muted); letter-spacing: 1px; }
-#safety-pins .rule.key .code { color: var(--orange-text); }
-#safety-pins .rule .name { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 28px; font-weight: 600; line-height: 1.15; color: var(--ink); margin-top: 2px; }
-#safety-pins .rule .what { font-size: 23px; line-height: 1.3; color: var(--body); margin-top: 8px; }
-#safety-pins .lead { font-size: 30px; color: var(--body); margin-top: 20px; }
-#safety-pins .lead b { color: var(--ink); }
-</style>
+<section id="safety-pins" class="s-safety-pins" data-transition="fade">
 <p class="eyebrow">Part 4 · What is verified, and how</p>
-<h2>No design drives pins 26 or 35: two checks</h2>
-<p class="lead">The RP2350 drives <b>pin 26</b> (input) and <b>pin 35</b> (clock); an FPGA output there could damage the board. The eight safety rules:</p>
-<div class="rules">
-<div class="rule" style="--i:1"><p class="code">S1</p><p class="name">Drive only after a verified load</p><p class="what">the input is driven only once the FPGA is configured</p></div>
-<div class="rule" style="--i:2"><p class="code">S2</p><p class="name">Weakest drive</p><p class="what">2 mA, slow slew: any conflict stays gentle</p></div>
-<div class="rule key" style="--i:3"><p class="code">S3 · on the board</p><p class="name">Firmware interlock</p><p class="what">the RP2350 refuses a bitstream that enables outputs on 26 or 35</p></div>
-<div class="rule key" style="--i:4"><p class="code">S4 · on the PC</p><p class="name">Client verifier</p><p class="what">bgm decodes every bitstream fully; one refusal stops the run</p></div>
-<div class="rule" style="--i:5"><p class="code">S5</p><p class="name">The compiler owns the IO</p><p class="what">evolution changes logic only; IO comes from a fixed template</p></div>
-<div class="rule" style="--i:6"><p class="code">S6</p><p class="name">The usual hardware rules</p><p class="what">boards only via iCEFARM, watchdog, health check after every step</p></div>
-<div class="rule" style="--i:7"><p class="code">S7</p><p class="name">Care with clockless loops</p><p class="what">loops can oscillate very fast: watch long clockless runs</p></div>
-<div class="rule" style="--i:8"><p class="code">S8</p><p class="name">Disarmed builds for failure tests</p><p class="what">bad bitstreams go only to firmware without input drive</p></div>
+<h2>No design may drive pins 26 or 35</h2>
+<div class="body">
+<div class="chain">
+<div class="node"><p class="k">Genome</p><p class="t">Bitstream</p></div>
+<p class="arr">→</p>
+<div class="node gate"><p class="k">Check 1 · PC</p><p class="t">bgm decodes it</p></div>
+<p class="arr">→</p>
+<div class="node gate"><p class="k">Check 2 · board</p><p class="t">firmware checks again</p></div>
+<p class="arr">→</p>
+<div class="node"><p class="k">Only then</p><p class="t">FPGA loads it</p></div>
 </div>
-<div class="footer"><span class="source">docs/guide/operations.md (safety rules, from journal 09’s tone-task safety design) · src/bgm/chip/interlock.py</span><span class="page"></span></div>
-<aside>Two of the FPGA's pins are also driven by the microcontroller: pin 26 carries the input signal and pin 35 the clock. If an evolved design drove either one as an output, two drivers would fight on the same wire. Evolution can't do that by construction, because it only changes logic and all IO comes from a fixed template; on top of that, two independent checks look at every bitstream: bgm's client verifier decodes it completely on the PC before sending, and the firmware interlock checks the output-enable bits again on the board before loading. The remaining rules keep any accident gentle and make sure failure tests use a firmware build that cannot drive the input at all.</aside>
+<p class="lede">Either check finds a driver on pin 26 or 35 → <span class="flag">the bitstream is refused and the run stops.</span></p>
+<div class="pins">
+<div class="pin"><p class="n">26</p><p class="c">the circuit’s input, driven by the RP2350 with no series resistor</p></div>
+<div class="pin"><p class="n">35</p><p class="c">the FPGA’s clock, driven by the RP2350</p></div>
+<div class="pin"><p class="n">2</p><p class="c">outputs on one wire can damage the board; the checks make that impossible</p></div>
+</div>
+</div>
+<div class="footer"><p class="source">docs/guide/operations.md (safety rules S1–S8) · src/bgm/chip/interlock.py · firmware interlock</p><p class="page"></p></div>
+<aside>The RP2350 drives two of the FPGA's pins: pin 26 carries the input to the evolved circuit, with no series resistor, and pin 35 is the clock. If an FPGA design also drove one of them, two outputs would fight on one wire, which can damage the board. So every bitstream passes two independent checks. On the PC, bgm's client verifier decodes the whole bitstream and refuses any design that could drive those pins; one refusal stops the run. On the board, the firmware interlock checks again before it loads anything. These are two of the eight safety rules in the operations guide; the others are: drive outputs only after a verified load; the weakest drive strength with slow edges; the compiler, not evolution, owns the IO; boards only through iCEFARM with a watchdog and a health check after every step; care with fast clockless loops; and deliberately disarmed builds only for failure tests.</aside>
 </section>

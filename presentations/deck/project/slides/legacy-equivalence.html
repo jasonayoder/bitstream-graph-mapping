@@ -1,48 +1,19 @@
-<section id="legacy-equivalence" data-transition="fade">
-<style>
-#legacy-equivalence .flow { display: flex; align-items: stretch; margin-top: 48px; }
-#legacy-equivalence .box { flex: 1; background: var(--paper2); border-radius: 16px; padding: 26px 30px; display: flex; flex-direction: column; gap: 10px; }
-#legacy-equivalence .box.ref { background: #FFFFFF; border: 4px solid var(--blue); }
-#legacy-equivalence .box .when { font-size: 22px; font-weight: 600; letter-spacing: 1.5px; text-transform: uppercase; color: var(--muted); }
-#legacy-equivalence .box .name { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 34px; font-weight: 600; color: var(--ink); line-height: 1.15; }
-#legacy-equivalence .box .body { font-size: 26px; line-height: 1.3; color: var(--body); }
-#legacy-equivalence .arrow { width: 90px; display: flex; align-items: center; justify-content: center; font-size: 56px; color: var(--muted); }
-#legacy-equivalence .what { margin-top: 36px; font-size: 28px; font-weight: 600; color: var(--ink); }
-#legacy-equivalence .chips { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 16px; }
-#legacy-equivalence .chip { background: var(--paper2); border-left: 6px solid var(--blue); border-radius: 8px; padding: 10px 18px; font-size: 25px; color: var(--body); }
-</style>
+<section id="legacy-equivalence" class="s-legacy-equivalence" data-transition="fade">
 <p class="eyebrow">Part 4 · What is verified, and how</p>
 <h2>Bit for bit equal to the board-proven code</h2>
-<div class="flow">
-<div class="box">
-<p class="when">until 11 Dec</p>
-<p class="name">Research code</p>
-<p class="body">its circuits were proven on real boards; now retired, read-only</p>
+<div class="body">
+<div class="big">
+<p class="n">8</p>
+<p class="c">kinds of output, recomputed by bgm every night</p>
+<p class="c2">One differing bit fails the build.</p>
 </div>
-<div class="arrow">→</div>
-<div class="box ref">
-<p class="when">captured once, 12 Dec</p>
-<p class="name">Frozen reference</p>
-<p class="body">its outputs, stored as fingerprints in one 8&#160;kB file</p>
-</div>
-<div class="arrow">→</div>
-<div class="box">
-<p class="when">every night (CI)</p>
-<p class="name">bgm’s slow tests</p>
-<p class="body">recompute everything with bgm and demand exact equality</p>
+<div class="list">
+<p>logic-tile bit tables</p><p>IO template</p>
+<p>routing graph</p><p>routes to the pins</p>
+<p>wire tracer</p><p>safety verdicts</p>
+<p>twoin and Thompson templates</p><p>simulated outputs</p>
 </div>
 </div>
-<p class="what">Compared, bit for bit:</p>
-<div class="chips">
-<span class="chip">logic-tile bit tables</span>
-<span class="chip">IO template</span>
-<span class="chip">routing graph</span>
-<span class="chip">routes to and from the pins</span>
-<span class="chip">wire tracer</span>
-<span class="chip">safety verdicts</span>
-<span class="chip">twoin 8×8 and Thompson templates</span>
-<span class="chip">simulated outputs of sample genomes</span>
-</div>
-<div class="footer"><span class="source">tests/slow/README.md · tests/data/legacy_reference.json.gz (captured 2026-12-12) · journal 15 (research-code twoin on board C)</span><span class="page"></span></div>
-<aside>bgm is a rewrite of research code whose circuits had already been tested on real boards, so the strongest check is that the rewrite produces exactly the same bits. Before the old code was retired, its outputs were captured once: the chip's bit tables, the IO template, the routing graph, the routes to and from the pins, the wire tracer's answers, the safety verdicts, the twoin and Thompson templates and the simulated outputs of sample genomes. They are stored as fingerprints in an 8 kilobyte file, and the slow test suite recomputes all of them with bgm every night. Any difference, even one bit, fails the build.</aside>
+<div class="footer"><p class="source">tests/slow · tests/data/legacy_reference.json.gz (frozen 12 Dec, from the research code proven on boards)</p><p class="page"></p></div>
+<aside>bgm is a rewrite of research code whose circuits had already been tested on real boards, so the strongest check is that the rewrite produces exactly the same bits. Before the old code was retired on 11 December, its outputs were captured once: the logic tile's bit tables, the IO template, the routing graph, the routes to and from the pins, the wire tracer's answers, the safety verdicts, the twoin and Thompson templates and the simulated outputs of sample genomes. They are stored as fingerprints in one 8 kilobyte file, and the slow test suite recomputes all of them with bgm every night. Any difference, even one bit, fails the build.</aside>
 </section>

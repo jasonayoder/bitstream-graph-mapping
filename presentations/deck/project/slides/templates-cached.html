@@ -6,7 +6,7 @@
 <div class="number-card" style="--i:2"><p class="big">4,096</p><p class="what">precomputed wirings: 64 nodes × 64 input pairs</p></div>
 <div class="number-card" style="--i:3"><p class="big">≈ 10 ms</p><p class="what">to compile one genome: about 750 bits written into a copy</p></div>
 </div>
-<p class="statement"><span class="flag">Fixed in the template, out of evolution’s reach:</span> the routes to pins 26 and 27, the clock to every node tile, and the wires across RAM columns (found by PathFinder: 120 on the full fabric).</p>
-<div class="footer"><span class="source">Measured with bgm, twoin fabric8 + pin gene, 50 random genomes (2026-12-13) · RAM crossings: journal 15 · src/bgm/modes</span><span class="page"></span></div>
+<p class="lede push"><span class="flag">Out of evolution’s reach:</span> the pin routes, the clock and the wires across RAM columns.</p>
+<div class="footer"><p class="source">Measured with bgm, twoin fabric8 + pin gene, 50 random genomes (2026-12-13) · RAM crossings: journal 15 · src/bgm/modes</p><p class="page"></p></div>
 <aside>Routing is the slow part of making a bitstream, so everything that does not depend on the genome is done once: the input and output routes, the clock, and for every node a table of how to wire each of its 64 possible input pairs. That template takes about half a minute to build for the 8 by 8 fabric and is cached. Compiling a genome then only looks up the node wirings and writes truth-table, register and multiplexer bits into a copy, about 750 bits in about 10 milliseconds. On the full 22 by 30 fabric the template also holds 120 fixed long-wire paths across the two RAM columns, found by the PathFinder router. Because evolution only fills in these slots, it can never break a pin route or a RAM crossing.</aside>
 </section>

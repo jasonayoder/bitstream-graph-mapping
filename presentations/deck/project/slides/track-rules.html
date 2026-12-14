@@ -1,8 +1,4 @@
-<section id="track-rules" data-transition="fade">
-<style>
-#track-rules .split { margin-top: 32px; gap: 48px; }
-#track-rules .split img { width: 1140px; height: 580px; }
-</style>
+<section id="track-rules" class="s-track-rules" data-transition="fade">
 <p class="eyebrow">Part 2 · The iCE40 fabric, from the bits up</p>
 <h2>Two wiring rules decide what can ride where</h2>
 <div class="split">
@@ -13,6 +9,6 @@
 <div class="point warm" style="--i:3"><p class="label">A puzzle per tile</p><p class="text">sources → tracks → input pins; bgm solves it by backtracking search.</p></div>
 </div>
 </div>
-<div class="footer"><span class="source">Computed from bgm.chip.tables (IceStorm logic-tile database) · journal 02 (mux encodings, track rules, compiler pipeline)</span><span class="page"></span></div>
+<div class="footer"><p class="source">Computed from bgm.chip.tables (IceStorm logic-tile database) · journal 02 (mux encodings, track rules, compiler pipeline)</p><p class="page"></p></div>
 <aside>Two rules of the hardware limit what a tile can carry. A track named g-something underscore i can only carry the output of some logic cell number i, so there are only 4 tracks for each cell index. And from any one neighbour direction only 2 of those 4 are reachable: blue directions use groups 0 and 1, orange directions groups 2 and 3, the same colours as on the zigzag slide later. On top of that, each LUT input sees only half of the tracks. Routing a tile is therefore an assignment puzzle; bgm's router solves each tile separately with a backtracking search, and re-orders the truth table to match the pins it chose.</aside>
 </section>

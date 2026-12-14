@@ -335,6 +335,14 @@ Carpenter; Loyd et al.). New figures: `presentations/deck/figures/` (one script 
 **User review of the full deck (2026-12-13, verbatim):** "The spides need work — Especially part 4 and others there are
 text heavy slides with poor formatting, please install design skills if needed and try harder" → design pass over
 every slide: fewer words, one visual per slide, diagrams instead of card grids.
+**Design pass done (2026-12-13):** the Slides type's own guidance read (craft, layout, styles, diagrams); found and
+fixed the cause of much of the bad formatting: 24 slides carried `<style>` blocks, which the Slides format does not
+allow (one `<section>` per file), and footers/legend used styled inline spans, which it drops; all moved into
+`deck.css` as class rules. Shared look: no left-bar cards, ruled items, big numbers without boxes, nothing under
+24 px; 8 dark part dividers (agenda slide removed); text-heavy slides rewritten as tables, flows or one big number
+(Part 4: three checks as a comparison table, pins 26/35 as a check chain, legacy equality as one number + list;
+also platform, graph contract, mode interface, parts list, headers, analog, future, closing), details in the notes.
+53 slides; every slide rendered and reviewed. Rules added to `presentations/deck/AUTHORING.md`.
 **What:** read the existing decks (`presentations/slides`, `slides2`, `slides3`, `slides_combined`), harvest what is
 useful, and propose an **outline only**: each slide with a one-sentence statement of what it achieves, covering
 (1) motivation and history of the repo; (2) how the graph-to-fabric mapping was created and how it works — modes,

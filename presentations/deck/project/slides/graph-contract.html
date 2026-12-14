@@ -1,49 +1,16 @@
-<section id="graph-contract" data-transition="fade">
-<style>
-#graph-contract .flow { display: flex; align-items: stretch; gap: 0; margin-top: 56px; }
-#graph-contract .box { flex: 1; background: var(--paper2); border-radius: 16px; padding: 28px 32px; display: flex; flex-direction: column; gap: 14px; }
-#graph-contract .box.graph { background: #FFFFFF; border: 4px solid var(--blue); flex: 1.25; }
-#graph-contract .box .name { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 36px; font-weight: 600; color: var(--ink); }
-#graph-contract .box .body { font-size: 28px; line-height: 1.35; color: var(--body); }
-#graph-contract .box .mono { font-family: 'Courier New', monospace; font-size: 30px; color: var(--ink); letter-spacing: 1px; }
-#graph-contract .box .small { font-size: 24px; color: var(--muted); margin-top: auto; }
-#graph-contract .arrow { width: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; }
-#graph-contract .arrow .verb { font-size: 26px; font-weight: 600; color: var(--orange-text); }
-#graph-contract .arrow .line { font-size: 56px; line-height: 1; color: var(--muted); }
-#graph-contract .readers { display: flex; align-items: center; gap: 20px; margin-top: 40px; }
-#graph-contract .readers .lead { font-size: 28px; font-weight: 600; color: var(--ink); white-space: nowrap; }
-#graph-contract .chip { background: var(--paper2); border-left: 6px solid var(--blue); border-radius: 8px; padding: 12px 20px; font-size: 26px; color: var(--body); }
-</style>
+<section id="graph-contract" class="s-graph-contract" data-transition="fade">
 <p class="eyebrow">Part 3 · The graph-to-fabric mapping</p>
 <h2>A graph sits between the genome and the bits</h2>
-<div class="flow">
-<div class="box">
-<p class="name">Genome</p>
-<p class="mono">01101011 00010110 11000101 …</p>
-<p class="body">what evolution changes</p>
-<p class="small">twoin 8×8: 64 nodes × 11 bits + 8-bit pin gene = 712 bits</p>
+<div class="body">
+<div class="row">
+<div class="node"><p class="k">Genome · 712 bits</p><p class="t">What evolution changes</p><p class="d">01101011 00010110 …</p></div>
+<div class="arr"><p class="a">→</p><p>decode</p></div>
+<div class="node graph"><p class="k">Graph</p><p class="t">The circuit itself</p><p class="d">nodes, inputs, truth tables, registers, output</p></div>
+<div class="arr"><p class="a">→</p><p>compile</p></div>
+<div class="node"><p class="k">Bitstream · 104 kB</p><p class="t">What the chip loads</p><p class="d">template + node bits</p></div>
 </div>
-<div class="arrow"><span class="verb">decode</span><span class="line">→</span></div>
-<div class="box graph">
-<p class="name">Graph (phenotype)</p>
-<p class="body">nodes, each with its <b>inputs</b>, a <b>truth table</b> and a <b>register</b> flag; which node drives the <b>output</b></p>
-<p class="small">the circuit itself, independent of the chip layout</p>
+<div class="readers"><p class="k">Also read the graph</p><p class="r">simulator</p><p class="r">read-back check</p><p class="r">behaviour measures</p><p class="r">ablation</p></div>
 </div>
-<div class="arrow"><span class="verb">compile</span><span class="line">→</span></div>
-<div class="box">
-<p class="name">Configuration bits</p>
-<p class="body">a 104,090-byte bitstream for the board</p>
-<p class="small">fixed template + the nodes’ table, register and multiplexer bits</p>
-</div>
-</div>
-<div class="readers">
-<span class="lead">Everything else reads the graph:</span>
-<span class="chip">the simulator</span>
-<span class="chip">the read-back check</span>
-<span class="chip">behaviour measures</span>
-<span class="chip">ablation and reports</span>
-</div>
-<p class="statement"><span class="flag">So:</span> a new encoding only has to produce a graph; bits, checks and boards come with it.</p>
-<div class="footer"><span class="source">docs/reference/architecture.md §3 · src/bgm/phenotype (model.py) · genome size from src/bgm/modes/twoin.py</span><span class="page"></span></div>
-<aside>Evolution never touches bits directly any more: a mode reads the genome as the settings of a fixed layout of nodes, and the result is a graph, the phenotype. That graph is the contract every part of bgm shares: the simulator runs it, the descriptors and analyses read it, and the read-back check compares the compiled bits against it. Strictly, compile writes the genome straight into a precomputed template, and the read-back check then proves that the bits implement exactly the graph that decode produced. Because everything downstream only needs a graph, any new encoding that outputs one gets routing, safety checks, the model and hardware evaluation for free.</aside>
+<div class="footer"><p class="source">docs/reference/architecture.md §3 · src/bgm/phenotype · 712 = 64 nodes × 11 bits + 8-bit pin gene (twoin 8×8)</p><p class="page"></p></div>
+<aside>The genome is what evolution changes: for the standard 8 by 8 fabric, 712 bits, 11 per node plus an 8-bit pin gene. Decoding it gives the graph, the phenotype: nodes, each with its inputs, a truth table and a register flag, and which node drives the output. Compiling writes the graph's settings into a fixed template, giving the 104 kilobyte bitstream the chip loads. Everything else in bgm reads the graph, not the bits: the simulator, the read-back check, the behaviour measures and the ablation tools. So a new encoding only has to produce a graph, which Part 5 comes back to.</aside>
 </section>

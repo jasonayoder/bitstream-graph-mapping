@@ -1,26 +1,15 @@
-<section id="hw-wiring-plan" data-transition="fade">
-<style>
-#hw-wiring-plan .split { gap: 64px; margin-top: 32px; }
-#hw-wiring-plan .split img { width: 620px; height: 620px; }
-#hw-wiring-plan .points { gap: 24px; }
-#hw-wiring-plan .n { display: inline-block; width: 40px; height: 40px; border-radius: 20px; color: #fff; font-size: 26px; line-height: 40px; text-align: center; margin-right: 8px; }
-#hw-wiring-plan .n.b { background: var(--blue); }
-#hw-wiring-plan .n.g { background: #1B9E77; }
-#hw-wiring-plan .point.green { border-left-color: #1B9E77; }
-#hw-wiring-plan .key { margin-top: 4px; }
-</style>
+<section id="hw-wiring-plan" class="s-hw-wiring-plan" data-transition="fade">
 <p class="eyebrow">Part 7 · Hardware work</p>
 <h2>Header J3: one raw wire, one RC integrator</h2>
 <div class="split">
 <img src="/_blob/5638d8a8fe02abe95ef01eb72307d095" alt="The J3 side of the pico2-ice pinout with the planned links drawn on it: link 1, a blue plain wire from ICE27 / RP20 (pad J3-9, FPGA output pin 27) to RP41 (J3-19, ADC1); link 2, a green 10 kilo-ohm resistor from J3-9 to RP43 (J3-37, ADC3); link 3, a 100 nanofarad capacitor from RP43 to GND (J3-31). Orange dashed boxes with warning signs mark ICE26 / RP24 (J3-10, the tone input) and VBUS / VIN (5 V) as keep-clear">
 <div class="points">
-<div class="point" style="--i:1"><p class="label"><span class="n b">1</span>Raw: FPGA pin 27 → ADC1</p><p class="text">plain wire J3-9 → J3-19. Already fitted on board I.</p></div>
-<div class="point green" style="--i:2"><p class="label"><span class="n g">2</span><span class="n g">3</span>RC: 10&#160;kΩ, 100&#160;nF → ADC3</p><p class="text">integrator, τ = 1&#160;ms. Planned for board A; firmware already reads ADC1 and ADC3.</p></div>
-<div class="point" style="--i:3"><p class="label">More channels: up to 7</p><p class="text">same pattern, one link per channel; needs firmware work first.</p></div>
-<div class="point warm" style="--i:4"><p class="label">Keep clear</p><p class="text">pad 10 (tone input, driven by the RP2350) and the 5&#160;V pads next to ADC3.</p></div>
-<p class="key">ICE27 / RP20 = FPGA pin 27, read by RP2350 GPIO 20 · RP41 = GPIO 41 = ADC1</p>
+<div class="point" style="--i:1"><p class="label">1 · Raw wire · board I, done</p><p class="text">FPGA pin 27 → ADC1</p></div>
+<div class="point" style="--i:2"><p class="label">2 · RC integrator · board A, planned</p><p class="text">10 kΩ + 100 nF → ADC3, τ = 1 ms</p></div>
+<div class="point" style="--i:3"><p class="label">More channels</p><p class="text">up to 7, one wire each</p></div>
+<div class="point warm" style="--i:4"><p class="label">Keep clear</p><p class="text">pad 10 and the 5 V pads</p></div>
 </div>
 </div>
-<div class="footer"><span class="source">docs/reference/analog-wiring.md (layouts A and B) · pinout: docs/figures/pico2ice_J3_wiring.png (cropped)</span><span class="page"></span></div>
+<div class="footer"><p class="source">docs/reference/analog-wiring.md (layouts A and B) · pinout: docs/figures/pico2ice_J3_wiring.png (cropped)</p><p class="page"></p></div>
 <aside>This is the right-hand header of the board, J3, with the planned links drawn on the board's own pinout. Link 1 is a plain wire from FPGA pin 27, our standard output, to the first ADC input; board I has had exactly this wire since 5 December. Links 2 and 3 form an RC low-pass with a 1-millisecond time constant on a second ADC input, the physical integrator for the tone task; the tone firmware already streams both inputs, so this layout needs no new firmware. Up to seven such channels fit on one board, but reading more than two needs firmware and template work first. The two orange marks are the pads a wire must never touch: pin 26, which the RP2350 drives directly, and the 5-volt supply pads beside ADC3.</aside>
 </section>

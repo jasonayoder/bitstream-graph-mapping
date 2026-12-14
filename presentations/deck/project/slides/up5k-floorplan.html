@@ -1,9 +1,4 @@
-<section id="up5k-floorplan" data-transition="fade">
-<style>
-#up5k-floorplan .split img { width: 700px; height: 640px; }
-#up5k-floorplan .split { margin-top: 24px; align-items: center; }
-#up5k-floorplan .split .points { gap: 40px; }
-</style>
+<section id="up5k-floorplan" class="s-up5k-floorplan" data-transition="fade">
 <p class="eyebrow">Part 2 · The iCE40 fabric, from the bits up</p>
 <h2>The UP5K is a grid of typed tiles</h2>
 <div class="split">
@@ -14,6 +9,6 @@
 <div class="point" style="--i:3"><p class="label">IO only at top and bottom</p><p class="text">pins 26, 27 and 35 sit at the top, next to the 8×8 grid.</p></div>
 </div>
 </div>
-<div class="footer"><span class="source">Tile types: IceStorm chip database via bgm.chip · journal 01 (iCE40 bitstream and tiles) · pins: journal 03 (IO template)</span><span class="page"></span></div>
+<div class="footer"><p class="source">Tile types: IceStorm chip database via bgm.chip · journal 01 (iCE40 bitstream and tiles) · pins: journal 03 (IO template)</p><p class="page"></p></div>
 <aside>The chip is a grid of 26 by 32 tiles, and each tile has a type. The 660 blue logic tiles hold 8 logic cells each, 5,280 in all; this is where every evolved circuit lives. Two RAM columns at x equals 6 and 19 cut the logic into three islands of 5, 12 and 5 columns; the short neighbour wires do not cross them, only long span wires do. The pins are only on the top and bottom edges; the three pins every experiment uses sit at the top, which is why the standard 8 by 8 grid is placed there.</aside>
 </section>

@@ -1,8 +1,4 @@
-<section id="raw-bits-vs-genes" data-transition="fade">
-<style>
-#raw-bits-vs-genes .split img { width: 900px; height: 590px; }
-#raw-bits-vs-genes .split { margin-top: 32px; }
-</style>
+<section id="raw-bits-vs-genes" class="s-raw-bits-vs-genes" data-transition="fade">
 <p class="eyebrow">Part 2 · The iCE40 fabric, from the bits up</p>
 <h2>Raw bits are dangerous; genes are safe</h2>
 <div class="split">
@@ -13,6 +9,6 @@
 <div class="point" style="--i:3"><p class="label">Result</p><p class="text">0 of 60 leave the tile or short; same behaviour in any tile.</p></div>
 </div>
 </div>
-<div class="footer"><span class="source">60 random genomes per encoding, 17 Nov (legacy/TILE_ANATOMY.md; journal 06, results log) · mux settings: IceStorm database</span><span class="page"></span></div>
+<div class="footer"><p class="source">60 random genomes per encoding, 17 Nov (legacy/TILE_ANATOMY.md; journal 06, results log) · mux settings: IceStorm database</p><p class="page"></p></div>
 <aside>The first idea was to evolve the tile's bits directly. But a multiplexer's 5 bits are a code, not independent switches: of the 16 settings with the enable bit on, only 5 pick a local source and 11 pick a long span wire that leaves the tile. With random raw bits in the logic and multiplexer bits, 65 percent of local tracks read a span wire, and 50 of 60 genomes had a short, two drivers on one wire. Treating every multiplexer as one gene that names exactly one local source fixes this: in 60 random gene-encoded genomes nothing left the tile, nothing shorted, and the same genome behaved identically in any interior tile. bgm's fabric modes go one step further and expose only a few safe choices per node.</aside>
 </section>

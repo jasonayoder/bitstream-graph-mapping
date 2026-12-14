@@ -1,25 +1,14 @@
-<section id="mode-interface" data-transition="fade">
-<style>
-#mode-interface table { margin-top: 40px; border-collapse: separate; border-spacing: 0 10px; width: 1664px; }
-#mode-interface th { font-size: 24px; font-weight: 600; letter-spacing: 2px; text-transform: uppercase; color: var(--muted); text-align: left; padding: 0 24px; }
-#mode-interface td { background: var(--paper2); padding: 14px 24px; font-size: 28px; line-height: 1.25; color: var(--body); vertical-align: middle; }
-#mode-interface td:first-child { border-radius: 12px 0 0 12px; border-left: 8px solid var(--blue); width: 430px; }
-#mode-interface td:last-child { border-radius: 0 12px 12px 0; }
-#mode-interface code { font-family: 'JetBrains Mono', 'DejaVu Sans Mono', monospace; font-size: 28px; color: var(--ink); font-weight: 600; }
-#mode-interface tr.fixed td:first-child { border-left-color: var(--orange); }
-#mode-interface td.q { width: 470px; }
-</style>
+<section id="mode-interface" class="s-mode-interface" data-transition="fade">
 <p class="eyebrow">Part 5 · The graph layer opens up indirect encodings</p>
 <h2>A new encoding fills in five methods</h2>
-<table>
-<tr><th>Method</th><th>Answers</th><th>twoin, 8×8 fabric</th></tr>
-<tr><td><code>genome_length</code></td><td class="q">How many bits does a genome have?</td><td>712 = 64 nodes × 11 bits + 8-bit pin gene</td></tr>
-<tr><td><code>options()</code></td><td class="q">Which settings fix the layout?</td><td>tiles x 17…10, y 30…23; inputs N/S/E/W/own/0</td></tr>
-<tr><td><code>decode(genome)</code></td><td class="q">Which circuit is it?</td><td>the graph: 64 nodes, their sources, truth tables, registers</td></tr>
-<tr class="fixed"><td><code>build_template()</code></td><td class="q">What is fixed? (slow, once, cached)</td><td>pin routes, each node’s wiring table, clock buffers</td></tr>
-<tr><td><code>compile(template, genome)</code></td><td class="q">Which bits?</td><td>configuration + netlist for the read-back check, in milliseconds</td></tr>
-</table>
-<p class="statement"><span class="flag">The template</span> holds what evolution cannot break: routes and clock buffers are checked never to change.</p>
-<div class="footer"><span class="source">src/bgm/modes/base.py (the Mode interface), src/bgm/modes/twoin.py, src/bgm/modes/README.md</span><span class="page"></span></div>
+<div class="rows">
+<p class="m">genome_length</p><p>How many bits does a genome have?</p>
+<p class="m">options()</p><p>Which settings fix the layout?</p>
+<p class="m">decode(genome)</p><p>Which circuit, as a graph, is it?</p>
+<p class="m">build_template()</p><p>What never changes? Built once, cached.</p>
+<p class="m">compile(template, genome)</p><p>Which bits does the chip get?</p>
+</div>
+<p class="lede push">The template holds what evolution cannot break.</p>
+<div class="footer"><p class="source">src/bgm/modes/base.py (the Mode interface) · src/bgm/modes/twoin.py · src/bgm/modes/README.md</p><p class="page"></p></div>
 <aside>Every fabric mode in bgm implements the same small interface in base.py: the genome length, the options that define the layout, decode to the abstract circuit, build_template for everything that is computed once, and compile to the bits. For twoin on the 8 by 8 fabric that is 712 bits; the template stores the routes to the output pin for every pin-gene value, each node's local wiring for every pair of input choices, and the clock column buffers, repaired once and then checked to be unchanged by a random genome. An indirect encoding can wrap an existing mode, generating its node settings, or be a new mode with its own decode; either way, what evolution touches stays inside the safe, pre-routed part of the chip.</aside>
 </section>

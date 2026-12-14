@@ -9,6 +9,6 @@
 <div class="point" style="--i:3"><p class="label">Fix</p><p class="text">no burst ends on a full packet: 0 of 61 hang, every firmware.</p></div>
 </div>
 </div>
-<div class="footer"><span class="source">Journals 28–29 · results/2026-12-11_hang_rootcause, 2026-12-12_usb_fix_all_firmwares · docs/reports (iCEFARM, TinyUSB)</span><span class="page"></span></div>
+<div class="footer"><p class="source">Journals 28–29 · results/2026-12-11_hang_rootcause, 2026-12-12_usb_fix_all_firmwares · docs/reports (iCEFARM, TinyUSB)</p><p class="page"></p></div>
 <aside>Two circuits of the oscillator map seemed to hang the board, so we first suspected the circuits. Tests with result lines of exact lengths showed the opposite: even a constant-zero design hangs after a result line of 628, 756 or 884 bytes, 8 of 8 times, and never after any other length, 0 of 561. At those lengths the board's last USB transfer ends on a full 64-byte packet, the closing zero-length packet never reaches the host, and the last 64 bytes, ending with the ready line, stay in the host's buffer. The fix sends every line as its own burst and pads lines so no burst ends on a full packet; it is in all our firmwares, and reports for the iCEFARM and TinyUSB maintainers are written but not yet sent.</aside>
 </section>

@@ -1,24 +1,14 @@
-<section id="future-next-experiments" data-transition="fade">
-<style>
-#future-next-experiments table { border-collapse: collapse; width: 100%; margin-top: 36px; font-size: 26px; color: var(--body); }
-#future-next-experiments th { text-align: left; font-size: 20px; font-weight: 600; letter-spacing: 1px; text-transform: uppercase; color: var(--muted); padding: 0 24px 8px 0; border-bottom: 2px solid var(--ink); }
-#future-next-experiments td { padding: 16px 24px 16px 0; border-bottom: 1px solid var(--paper2); vertical-align: top; line-height: 1.3; }
-#future-next-experiments td.x { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 30px; font-weight: 600; color: var(--ink); width: 470px; }
-#future-next-experiments td.x .k { display: inline-block; width: 40px; color: var(--orange-text); }
-#future-next-experiments td.s { width: 600px; }
-#future-next-experiments td.f { color: var(--ink); }
-#future-next-experiments tr { animation: rise 500ms ease-out both; animation-delay: calc(var(--i, 0) * 100ms); }
-</style>
+<section id="future-next-experiments" class="s-future-next-experiments" data-transition="fade">
 <p class="eyebrow">Part 8 · Future directions</p>
 <h2>Five next experiments, each with a first step</h2>
-<table>
-<tr><th>Experiment</th><th>Where it stands</th><th>First step</th></tr>
-<tr style="--i:1"><td class="x"><span class="k">1</span>Indirect encodings on chips</td><td class="s">tiling, CPPNs, CAs, NCAs tested in simulation (Eduardo)</td><td class="f">run the best ones on boards, unchanged</td></tr>
-<tr style="--i:2"><td class="x"><span class="k">2</span>Tone discrimination, again</td><td class="s">a clocked digital version stayed at chance on hardware (0.525)</td><td class="f">RC readout on board A, then more boards</td></tr>
-<tr style="--i:3"><td class="x"><span class="k">3</span>Stepping stones to 1&#160;MHz</td><td class="s">10&#160;MHz solved in 40 generations; 1&#160;MHz not</td><td class="f">seed with 1.9–2.5&#160;MHz elites: 5 → 2 → 1&#160;MHz</td></tr>
-<tr style="--i:4"><td class="x"><span class="k">4</span>Past the 0.94 plateau</td><td class="s">falling-edge detector stalls at 0.942; simulation broke it in 1 of 3 seeds</td><td class="f">one long hardware run (~18&#160;h, population 128)</td></tr>
-<tr style="--i:5"><td class="x"><span class="k">5</span>Board-to-board transfer</td><td class="s">effects replicate on 9 boards; board C runs ~4× slower</td><td class="f">per-board archives; move elites between boards</td></tr>
-</table>
-<div class="footer"><span class="source">STATUS.md roadmap · journals 21 (task suite), 26 (pulse count, oscillation map) · results/README.md · hardware runs need a go-ahead</span><span class="page"></span></div>
+<div class="rows">
+<p class="hd"></p><p class="hd">Experiment</p><p class="hd">First step</p>
+<p class="n">1</p><p class="e">Indirect encodings on chips</p><p>run the best simulated ones on boards</p>
+<p class="n">2</p><p class="e">Tone discrimination, again</p><p>an RC readout on board A</p>
+<p class="n">3</p><p class="e">Stepping stones to 1 MHz</p><p>seed with the 2 MHz elites of the map</p>
+<p class="n">4</p><p class="e">Past the 0.94 plateau</p><p>one long run, population 128</p>
+<p class="n">5</p><p class="e">Board-to-board transfer</p><p>move elites between boards</p>
+</div>
+<div class="footer"><p class="source">STATUS.md roadmap · journals 21, 26 · hardware runs need a go-ahead</p><p class="page"></p></div>
 <aside>These are the next steps already on the roadmap. Indirect encodings are being tested on the simulated fabric; because every encoding ends in a graph, the good ones run on the boards with no new code below the graph. In the hardware task suite, a clocked digital version of tone discrimination stayed at chance; Thompson's original ran without a clock and was scored on the integrated voltage, which is why the RC readout of Part 7 comes first. The oscillator map gave validated circuits at about 2 megahertz, which are the seeds for a stepping-stone run down to 1 megahertz; and the falling-edge detector's 0.94 plateau was broken in simulation with a population of 128 and 40,000 evaluations, about 18 hours on one board. Each hardware run starts only after the go-ahead.</aside>
 </section>

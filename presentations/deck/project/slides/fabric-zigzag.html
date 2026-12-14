@@ -3,6 +3,6 @@
 <h2>Why the zigzag: 4 inputs need 2 + 2 tracks</h2>
 <img class="wide-figure tall" src="/_blob/c0f0b02a28fedd00289c8e6284caf1f2" alt="Three panels with a node and its four neighbours. In a square grid the neighbours above, below and to the left all need the same 2 blue tracks, so it does not fit. In the zigzag the north neighbour sits top-left or top-right depending on the row, so each node needs exactly 2 blue and 2 orange tracks: it fits">
 <p class="statement">A neighbour’s signal enters a tile on only 2 of its local tracks, depending on the direction. <span class="flag">Square grid:</span> 3 neighbours compete for 2 tracks. <span class="flag">Zigzag:</span> shift every third row, and each node needs 2 + 2 — full density.</p>
-<div class="footer"><span class="source">Track search: journal 13, grid modes</span><span class="page"></span></div>
+<div class="footer"><p class="source">Track search: journal 13, grid modes</p><p class="page"></p></div>
 <aside>This is a constraint of the iCE40's wiring, not a design choice. Signals from the top, bottom, left or bottom-right arrive on one pair of tracks; from the right, top-left, top-right or bottom-left on the other pair. In a square grid, north, south and west all need the first pair, so a 4-input node cannot get all its inputs. Shifting every third row makes north and south arrive diagonally in some rows, and every node then needs exactly two of each pair. alt4 solves it differently, by alternating logic cells by column, at half the density.</aside>
 </section>
