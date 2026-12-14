@@ -1,8 +1,12 @@
-<section id="fabric-modes" data-transition="fade">
+<section id="fabric-modes" class="s-fabric-modes" data-transition="fade">
 <p class="eyebrow">Part 3 · The graph-to-fabric mapping</p>
 <h2>Fabric modes: layouts that evolution fills in</h2>
-<img class="wide-figure" src="/_blob/0b8f85791d77feb4772a4e4ab622c524" alt="A 4×4 corner of each of the five fabric modes drawn at the real chip tiles: twoin and onein place one node in logic cell 0 of every tile; zigzag shifts every third row one tile left; alt4 alternates between logic cells 0 and 1 by column; thompson places a cell of five logic cells in every tile">
-<p class="key">Dot = node, number = its logic cell inside the tile. <b class="k-blue">Blue</b> = logic cell 0, <b class="k-orange">orange</b> = logic cell 1 (only alt4 alternates). Thompson: <b class="k-blue">blue</b> = function unit, <b class="k-green">green</b> = its 4 output multiplexers.</p>
+<img class="wide-figure" src="/_blob/6f4589cfe6ea34e5e6022ec7ee5830a5" alt="A 4×4 corner of each of the five fabric modes drawn at the real chip tiles: twoin and onein place one node in logic cell 0 of every tile; zigzag shifts every third row one tile left; alt4 alternates between logic cells 0 and 1 by column; thompson places a cell of five logic cells in every tile">
+<div class="legend">
+<div class="li"><div class="sw" style="background:#2A78D6"></div><p>logic cell 0 · Thompson’s function unit</p></div>
+<div class="li"><div class="sw" style="background:#EB6834"></div><p>logic cell 1 (alt4 only)</p></div>
+<div class="li"><div class="sw" style="background:#1BAF7A"></div><p>Thompson’s 4 output multiplexers</p></div>
+</div>
 <div class="mode-cards">
 <div class="mode-card" style="--i:1"><p class="name">twoin</p><p class="bits">2 inputs · 9–11 bits</p><p class="cap">5,280 nodes max</p></div>
 <div class="mode-card" style="--i:2"><p class="name">onein</p><p class="bits">1 input · 5–6 bits</p><p class="cap">5,280 nodes max</p></div>

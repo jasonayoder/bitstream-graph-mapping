@@ -13,6 +13,7 @@ animations switched off. Fonts come from Google Fonts when the network allows, e
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import os
 import subprocess
@@ -27,12 +28,19 @@ def page(slide_id: str) -> str:
     """The slide wrapped as a standalone 1920 x 1080 page with local figure paths."""
     html = open(os.path.join(HERE, "project", "slides", f"{slide_id}.html")).read()
     css = open(os.path.join(HERE, "project", "deck.css")).read()
-    for blob, path in json.load(open(os.path.join(HERE, "assets.json"))).items():
-        if not blob.startswith("_"):
-            html = html.replace(f"/_blob/{blob}", "file://" + os.path.join(REPO, path))
+    assets = json.load(open(os.path.join(HERE, "assets.json")))
+    for blob, path in assets.items():
+        if blob.startswith("_") or f"/_blob/{blob}" not in html:
+            continue
+        html = html.replace(f"/_blob/{blob}", "file://" + os.path.join(REPO, path))
+        sha = hashlib.sha256(open(os.path.join(REPO, path), "rb").read()).hexdigest()
+        if assets.get("_sha256", {}).get(blob) != sha:  # the deck still shows the old upload
+            print(f"WARNING {slide_id}: {path} changed since it was uploaded as /_blob/{blob}; re-upload it",
+                  file=sys.stderr)
     html = html.replace('src="asset:', 'src="file://' + REPO + "/")
     html = html.replace("<aside>", "<aside style='display:none'>")
-    return (f'<html><head><meta charset="utf-8"><link href="{FONTS}" rel="stylesheet"><style>*{{margin:0;box-sizing:border-box}} '
+    return (f'<html><head><meta charset="utf-8"><link href="{FONTS}" rel="stylesheet">'
+            f"<style>*{{margin:0;box-sizing:border-box}} "
             f"body{{width:1920px;height:1080px;overflow:hidden}} section{{width:1920px;height:1080px;position:relative;"
             f"overflow:hidden;counter-reset:page}} *{{animation:none!important}} {css}</style></head>"
             f"<body>{html}</body></html>")  # fmt: skip

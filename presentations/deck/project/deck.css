@@ -333,3 +333,9 @@ p { font-size: 32px; line-height: 1.35; color: var(--body); }
 .s-eval-timeline .wide-figure { height: 420px; margin-top: 32px; }
 .s-eval-timeline .numbers { margin-top: auto; }
 .s-eval-timeline .number-card .big { font-size: 96px; }
+
+/* slide fabric-modes: colour legend (swatches use the figure's exact colours) */
+.s-fabric-modes .legend { display: flex; gap: 48px; margin-top: 16px; }
+.s-fabric-modes .legend .li { display: flex; align-items: center; gap: 12px; }
+.s-fabric-modes .legend .sw { width: 28px; height: 28px; border-radius: 50%; }
+.s-fabric-modes .legend p { font-size: 24px; color: var(--body); }
