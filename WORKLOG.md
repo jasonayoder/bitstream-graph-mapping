@@ -500,7 +500,6 @@ Open: the gap between boards in the hub vs the plug's height.
 the Rev2 board file: both 2×20 headers pad by pad, coloured by what each connects to (RP2350-driven FPGA pins, wired
 FPGA pins, free FPGA pins, shared FPGA pins, free RP2350 GPIOs/ADC, configuration, power); embedded in pin-map.md with
 a reading guide (a new link always joins an orange J2 pad to a green J3 pad). Still open: the hub gap check (user).
-\n
 ### Item 14 — Empirical timing of an evaluation, stage by stage — `plan in review`
 **Request (2026-12-14, verbatim):** "The 1.8 seconds per circuit is misleading. If anything it would be good for us to
 measure and have a timeline of showing it takes to compile a circuit, upload it, evaluate the board, get the results
