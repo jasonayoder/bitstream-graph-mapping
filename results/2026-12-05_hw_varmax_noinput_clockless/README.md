@@ -8,7 +8,7 @@ possible — an autonomous oscillator found purely by selection? This revisits i
 docs/reference/analog-wiring.md). Firmware tone2 (today `timed-analog-measurement`): no tone, one 200 ms segment, the
 first 100 ms not scored, fitness = mean |difference| of consecutive ADC samples at 10 kS/s ÷ 4095. Mode `twoin` 8×8
 with own/0 inputs, output-pin gene and **`no_input: true`** (no pin-26 route); **clockless** (`clocked: false`:
-registers disabled, no clock). Microbial GA, population 32, 3 hours (2026-12-05 21:44 → 00:44). Config: `config.yaml`.
+registers disabled, no clock). Microbial GA, population 32, 3 hours (2026-12-05 21:44 → 00:44). Config: [`config.yaml`](config.yaml).
 (iCEFARM's own VarMax path was tried first and hung the board; see the journal.)
 
 ## Result
@@ -39,9 +39,9 @@ measurements. Which nodes really matter on silicon was then tested by ablation
 ## Files
 | File | What |
 |---|---|
-| `config.yaml` | the resolved configuration (backend written with its former name `tone`) |
-| `summary.json`, `best.json` | final numbers and the best genome |
-| `fitness.png` | training fitness per generation (figure above) |
-| `remeasure.json` | the best genome measured 3 more times (segments, ADC variance, mean voltage) |
-| `varmax_best_circuit.png` | the best circuit drawn on the fabric (`tools/analysis/plot_twoin_circuit.py`) |
-| `health.jsonl` | the board health check at the end of the run (passed) |
+| [`config.yaml`](config.yaml) | the resolved configuration (backend written with its former name `tone`) |
+| [`summary.json`](summary.json), [`best.json`](best.json) | final numbers and the best genome |
+| [`fitness.png`](fitness.png) | training fitness per generation (figure above) |
+| [`remeasure.json`](remeasure.json) | the best genome measured 3 more times (segments, ADC variance, mean voltage) |
+| [`varmax_best_circuit.png`](varmax_best_circuit.png) | the best circuit drawn on the fabric ([`tools/analysis/plot_twoin_circuit.py`](../../tools/analysis/plot_twoin_circuit.py)) |
+| [`health.jsonl`](health.jsonl) | the board health check at the end of the run (passed) |

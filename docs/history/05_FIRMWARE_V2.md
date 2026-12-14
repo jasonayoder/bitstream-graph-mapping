@@ -53,6 +53,7 @@ per bitstream"; s3e (`FEAT_WINDOW_ONESHOT=1`) resets it to 1 s after each measur
 | s2d, s2dr1-9 | exact | – | 10, **layout 2** (GPIO 20, 22-30) | **PASS**: all 10 channels 20/20 on the discovery design |
 | s3d | exact | yes (sticky) | 10, layout 2 | W tests 8/8, but a header-less bitstream after W10000 got 10 ms (bug) |
 | **s3e** | exact | yes (one-shot) | 10, layout 2 | **PASS 10/10 — use this** (now bundled in the route B patch) |
+
 **Root cause (found in pico-ice-sdk source, confirmed on hardware 2026-11-26):** on pico2-ice,
 `ice_cram_open()` passes the FPGA SI pin (GPIO 4) as MOSI. GPIO 4 is not a hardware SPI TX pin, so
 `ice_hal_spi_init()` sets `is_pio = true` and **every bitstream upload runs on a PIO state machine**

@@ -9,6 +9,15 @@
 - **Use it when:** before committing documentation work, or to find what is still undocumented in an area.
 - **You get:** a table per area and a total.
 
+### `link_refs.py` — turn plain references in Markdown into links
+- **What it does:** links journal numbers ("journal 25", "journals 24 and 25") to their entries in `docs/history/`, and
+  backticked file or folder names to the file when it exists (relative to the page or the repository root); leaves
+  existing links, code blocks and headings alone; running it twice changes nothing more.
+- **Run:** `python tools/repo/link_refs.py results/*/README.md results/README.md timing/README.md` · `--check` (list only)
+- **Use it when:** after writing or editing a README that cites journals or files (the user asked that references link
+  wherever possible, WORKLOG item 7).
+- **You get:** the files rewritten in place and a count of changed lines.
+
 ### `mkdocs_hooks.py` — repository pages in the documentation site
 - **What it does:** a hook that MkDocs runs while building the site: it adds the repository-level pages (README,
   STATUS, `lab/`, `examples/`, `configs/`, `tools/`, …) to the site and turns links that leave `docs/` into site pages or

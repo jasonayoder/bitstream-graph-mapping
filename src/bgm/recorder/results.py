@@ -176,7 +176,7 @@ def write_readme(out_dir: str, cfg: dict, meta: dict, summary: dict, figures: li
         f"- **Backend:** {_component(backend)}.",
         f"- **Seed and budget:** seed {cfg.get('seed')}; {_budget(cfg.get('budget') or {})}.",
         f"- **When and which code:** started {meta.get('started', '?')}; git {meta.get('git', '?')}"
-        f" (bgm {meta.get('bgm', '?')}). Repeat it with `reproduce.sh`. The command was:",
+        f" (bgm {meta.get('bgm', '?')}). Repeat it with [`reproduce.sh`](reproduce.sh). The command was:",
         "",
         "```bash",
         cmd,
@@ -218,7 +218,7 @@ def write_readme(out_dir: str, cfg: dict, meta: dict, summary: dict, figures: li
         lines += [f"![{alt.get(fig, fig)}]({fig})", ""]
     lines += ["| | |", "|---|---|"] + [f"| {k} | {v} |" for k, v in rows] + [""]
     lines += [f"**Conclusion.** {CONCLUSION_TODO}", "", "## Files", "| File | What |", "|---|---|"]
-    lines += [f"| `{f}` | {FILE_NOTES.get(f, '')} |" for f in files]
+    lines += [f"| [`{f}`]({f}) | {FILE_NOTES.get(f, '')} |" for f in files]
     text = "\n".join(lines) + "\n"
     with open(os.path.join(out_dir, "README.md"), "w") as f:
         f.write(text)

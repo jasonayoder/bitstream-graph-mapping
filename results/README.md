@@ -1,7 +1,7 @@
 # Results (kept summaries)
 
-Full run data lives in `runs/` (not in git: every evaluation, checkpoints). What is worth keeping is copied here: the
-resolved config, summaries, small logs, figures. One folder per result, named `<date>_<what>`, each with a `README.md` (question, setup, embedded figures, key
+Full run data lives in [`runs/`](../runs/) (not in git: every evaluation, checkpoints). What is worth keeping is copied here: the
+resolved config, summaries, small logs, figures. One folder per result, named `<date>_<what>`, each with a [`README.md`](README.md) (question, setup, embedded figures, key
 numbers, conclusion, files) that follows [`TEMPLATE.md`](TEMPLATE.md) — rule 6 of
 [the development rules](../docs/guide/contributing.md). The journal entry linked in each row has the full story.
 For a `bgm run`, `bgm results runs/<run> results/<date>_<what>` writes the folder and its README from the data; the
@@ -31,7 +31,7 @@ first draft and follow-on experiments.
 | [`2026-12-11_hang_repro`](2026-12-11_hang_repro/README.md) | the firmware hang reproduced: it follows particular circuits, on the next upload | [27](../docs/history/27_FIRMWARE_HANG_PLAN.md) |
 | [`2026-12-11_hang_rootcause`](2026-12-11_hang_rootcause/README.md) | its cause: result lines of 628/756/884 bytes and a missing USB zero-length packet; the fix | [28](../docs/history/28_FIRMWARE_HANG_ROOT_CAUSE.md) |
 | [`2026-12-12_usb_fix_all_firmwares`](2026-12-12_usb_fix_all_firmwares/README.md) | the fix verified in all bgm firmwares (timed-analog-measurement, clocked-digital-stream, edge-counter-10ch) | [29](../docs/history/29_USB_FIX_ALL_FIRMWARES.md) |
-| `hw_references.jsonl` | all 11 hand-built reference circuits on hardware: every one scores 1.0, bit for bit equal to the model | [20](../docs/history/20_BGM_HARDWARE_ROLLOUT.md) |
+| [`hw_references.jsonl`](hw_references.jsonl) | all 11 hand-built reference circuits on hardware: every one scores 1.0, bit for bit equal to the model | [20](../docs/history/20_BGM_HARDWARE_ROLLOUT.md) |
 
 Notes: "temperature" values in results before 2026-12-10 come from a die sensor that is contaminated by FPGA activity —
-do not interpret them ([operations](../docs/guide/operations.md)). Board serials ↔ letters: `lab/yatima/boards.yaml`.
+do not interpret them ([operations](../docs/guide/operations.md)). Board serials ↔ letters: [`lab/yatima/boards.yaml`](../lab/yatima/boards.yaml).

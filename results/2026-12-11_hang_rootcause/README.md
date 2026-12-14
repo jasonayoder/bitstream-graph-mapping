@@ -8,7 +8,7 @@ to be logged to see what really arrives.
 **Setup.** Board I. A worker image that logs every raw line the board sends (observation only; image `…-diag1`).
 Firmware tone3 (original) and three variants: **tone4b** writes the ready line with a blocking write; **tone4r**
 holds the FPGA in reset (circuit off) before reporting; **tone4s** sends every line as its own USB burst that never
-ends on a full 64-byte packet. Protocols (`tools/debugging/hang_repro.py`): **pairs** (rank 391 then constant 0, 200
+ends on a full 64-byte packet. Protocols ([`tools/debugging/hang_repro.py`](../../tools/debugging/hang_repro.py)): **pairs** (rank 391 then constant 0, 200
 pairs), **replay** (the 6-circuit replay), and **lengths** — constant 0 only, with stimuli chosen so the result line
 has an exact length (628, 756, 884 bytes and controls).
 
@@ -25,7 +25,7 @@ has an exact length (628, 756, 884 bytes and controls).
 | `lengths_tone4s` | the fix, 10 rounds | **0** | — (26 uploads after a line of critical length) |
 | `replay_tone4s` | the fix, full 600-evaluation replay | **0** | (tone3: 4 / 600) |
 
-Every hang has the same raw-log signature (`rawlog_stalls.txt`, 10 stalls): the result line, `IDLE`, then nothing
+Every hang has the same raw-log signature ([`rawlog_stalls.txt`](rawlog_stalls.txt), 10 stalls): the result line, `IDLE`, then nothing
 after the text `USB Co` — the output stops at a multiple of 128 bytes.
 
 **Mechanism (device side inferred).** After a result line of L bytes the firmware queues 76 bytes of status lines,
@@ -47,8 +47,8 @@ reports for the upstream projects: [iCEFARM](../../docs/reports/icefarm-worker-h
 ## Files
 | File | What |
 |---|---|
-| `hang_by_length.png`, `make_figure.py` | the figure above and the script that draws it from the `lengths_*` logs (counted by the length the stimulus aimed at; the journal counts by the measured length, hence 26 rather than 30 critical uploads for tone4s) |
-| `pairs_tone3.events.jsonl` | the pairs protocol (rank 391 / constant 0) |
-| `replay_tone3.events.jsonl`, `replay_tone4s.events.jsonl` | the replay with the original firmware and with the fix |
+| [`hang_by_length.png`](hang_by_length.png), [`make_figure.py`](make_figure.py) | the figure above and the script that draws it from the `lengths_*` logs (counted by the length the stimulus aimed at; the journal counts by the measured length, hence 26 rather than 30 critical uploads for tone4s) |
+| [`pairs_tone3.events.jsonl`](pairs_tone3.events.jsonl) | the pairs protocol (rank 391 / constant 0) |
+| [`replay_tone3.events.jsonl`](replay_tone3.events.jsonl), [`replay_tone4s.events.jsonl`](replay_tone4s.events.jsonl) | the replay with the original firmware and with the fix |
 | `lengths_tone3/4b/4r/4s.events.jsonl` | the exact-length tests per firmware |
-| `rawlog_stalls.txt` | the raw-line log around each of the 10 stalls |
+| [`rawlog_stalls.txt`](rawlog_stalls.txt) | the raw-line log around each of the 10 stalls |

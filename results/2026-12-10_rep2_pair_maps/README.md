@@ -4,9 +4,9 @@
 on board I. What happens when both are knocked out at once — and does the interleaved design find the effect on
 other boards too?
 
-**Setup.** Pair knockouts built with `tools/studies/build_pair_knockouts.py` ((4,4) and (5,6) both 0 or both 1; two
+**Setup.** Pair knockouts built with [`tools/studies/build_pair_knockouts.py`](../../tools/studies/build_pair_knockouts.py) ((4,4) and (5,6) both 0 or both 1; two
 tiles changed, safety-checked). Interleaved design (150 rounds × 10 conditions, paired with the same round's
-originals) on boards I, G (B6E5) and C (0DD7); digital readout only on G and C. Board names in the figures are serial prefixes: 800C = F, C47D = A, 0DD7 = C, 776A = D, BD03 = H, B6E5 = G, 28D0 = I, 34F6 = E, EFB5 = B (`lab/yatima/boards.yaml`).
+originals) on boards I, G (B6E5) and C (0DD7); digital readout only on G and C. Board names in the figures are serial prefixes: 800C = F, C47D = A, 0DD7 = C, 776A = D, BD03 = H, B6E5 = G, 28D0 = I, 34F6 = E, EFB5 = B ([`lab/yatima/boards.yaml`](../../lab/yatima/boards.yaml)).
 
 ## Result
 ![Knockout × board table now including the pair knockouts (last two columns) and the interleaved results on boards C, G and I (marked ◆): the pair slows the oscillator by 80 % on G, speeds it up by 32 % on I, and changes it by −3 % on C](matrix.png)
@@ -30,7 +30,7 @@ originals) on boards I, G (B6E5) and C (0DD7); digital readout only on G and C. 
 
 ![Drift of the original and per-round effects (the die-temperature panel is not valid)](drift.png)
 
-The die-temperature values in these files (`temp_c`, the "die temp" panel) are **not a temperature**: the RP2350 sensor reading is contaminated by FPGA activity (correction of 2026-12-10, journal 25). Do not interpret them.
+The die-temperature values in these files (`temp_c`, the "die temp" panel) are **not a temperature**: the RP2350 sensor reading is contaminated by FPGA activity (correction of 2026-12-10, [journal 25](../../docs/history/25_REP2_VARMAX_TEMP_ABLATION.md)). Do not interpret them.
 
 **Conclusion.** Parts with no wire to the output can matter on every board tested, but how they matter differs from
 chip to chip and from session to session — a warning for any claim about a single evolved circuit on a single board.
@@ -39,6 +39,6 @@ Full story: [journal 25](../../docs/history/25_REP2_VARMAX_TEMP_ABLATION.md).
 ## Files
 | File | What |
 |---|---|
-| `matrix.png` | knockout × board table with the pair knockouts |
-| `fabric.png` | interleaved effects on the fabric |
-| `drift.png` | the original's drift and the per-round effects |
+| [`matrix.png`](matrix.png) | knockout × board table with the pair knockouts |
+| [`fabric.png`](fabric.png) | interleaved effects on the fabric |
+| [`drift.png`](drift.png) | the original's drift and the per-round effects |

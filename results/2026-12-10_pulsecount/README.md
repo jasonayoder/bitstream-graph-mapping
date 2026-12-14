@@ -34,8 +34,8 @@ contaminated by FPGA activity: do not interpret it.)
 ## Files
 | File | What |
 |---|---|
-| `pulsecount_runs.png`, `make_figure.py` | the figure above and the script that draws it |
+| [`pulsecount_runs.png`](pulsecount_runs.png), [`make_figure.py`](make_figure.py) | the figure above and the script that draws it |
 | `<run>/config.yaml` | the run's resolved configuration (backend written with its former name `tone`) |
 | `<run>/summary.json` | final numbers, best genome, health result |
 | `<run>/generations.jsonl` | statistics per generation |
-| `2026-12-09_pc-pilot/` | a 42-evaluation pilot that tested the pipeline (not a result) |
+| [`2026-12-09_pc-pilot/`](2026-12-09_pc-pilot/) | a 42-evaluation pilot that tested the pipeline (not a result) |

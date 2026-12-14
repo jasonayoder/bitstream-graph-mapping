@@ -4,7 +4,7 @@
 board I, the one board with the analog wire. Every board can measure the output *digitally*: its rising-edge rate
 (frequency) and duty cycle. Is the digital readout good enough to replicate experiments on all nine boards?
 
-**Setup.** `tools/studies/proxy_study.py` in three parts. **Calibration** on board I: 45 known square waves from
+**Setup.** [`tools/studies/proxy_study.py`](../../tools/studies/proxy_study.py) in three parts. **Calibration** on board I: 45 known square waves from
 1.5 kHz to 24 MHz (counter bits of a clocked test circuit), each read both ways. **Offline** from existing data: the
 5,370 evaluations of [VarMax run 1](../2026-12-05_hw_varmax_noinput_clockless/README.md) (both readouts recorded),
 179 knockouts of the [ablation](../2026-12-06_ablation_varmax_auto/README.md), and 2,090 repeats of one circuit.
@@ -38,7 +38,7 @@ variation" — a property of the fitness itself. The digital readout then carrie
 ## Files
 | File | What |
 |---|---|
-| `report.md` | the study's full report (all numbers of parts A1–A3 and B) |
-| `calib.png`, `calib.json` | the calibration figure and data (45 frequencies, both readouts) |
-| `a1.png` | the across-circuits figure |
-| `offline.json` | the numbers of the offline parts A1–A3 |
+| [`report.md`](report.md) | the study's full report (all numbers of parts A1–A3 and B) |
+| [`calib.png`](calib.png), [`calib.json`](calib.json) | the calibration figure and data (45 frequencies, both readouts) |
+| [`a1.png`](a1.png) | the across-circuits figure |
+| [`offline.json`](offline.json) | the numbers of the offline parts A1–A3 |

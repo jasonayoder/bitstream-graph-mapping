@@ -22,6 +22,7 @@ loops) for now. The user wants loops allowed later (Thompson phase).
 | edge, destination end | `lutff_j/in_k`: 5 bits in cols 26–35 | 1 enable + 4 select: one of 16 local tracks |
 | edge, middle | `local_gG_i`: 5 bits in cols 14–25 | 1 enable + 4 select: own LC i or a neighbour's LC i |
 | tile clock (once per tile) | B2[0–2] B3[0,2] | 01100 = glb_netwk_4 |
+
 Everything else stays 0 (span drivers, span switches, carry-in), except ColBufCtrl from the template.
 A node = 17 bits. An edge = 10 bits in the destination tile, or 5 if its source is already on a track.
 
@@ -67,6 +68,7 @@ identically. Useful as mutations that change bits without changing behaviour.
 | add a node fed by an existing node | 16–25, one tile |
 | rewire one edge | 5 |
 | remove a leaf / an edge | 8–25, one tile |
+
 Only the touched tile changes.
 
 ## Why candidate edges get rejected (dense packing)

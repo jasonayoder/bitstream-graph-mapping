@@ -382,6 +382,7 @@ board** (one RC channel each). All reach J2/J3 pads:
 | ADC6 | 46 | J3-40 | R31 (DNP) | clean |
 | ADC7 | 47 | J2-39 | R29 2.2 kΩ series + D7 Schottky clamp to +3V3 (protected input) | good; use ~7.8 kΩ external R (total 10 kΩ); slight diode leakage |
 | ADC2 | 42 | J3-21 | R33 5.1 kΩ to ~USB_BOOT (R32 10 kΩ pull-up, BOOT button SW1) | ≈15 kΩ pull-up, BOOT press pulls low; raw only, or remove R33 |
+
 Suggested pairing (FPGA pins that are also RP2350 GPIOs → digital + analog per circuit):
 27 (J3-9, GPIO 20) → ADC1; 25 (J3-5, GPIO 30) → ADC3; 23 (J3-6, GPIO 25) → ADC4; 19 (J3-7, GPIO 23) → ADC5;
 18 (J3-8, GPIO 27) → ADC6; 11 (J2-19, GPIO 29) → ADC7 (J2-39); 20 (J3-12, GPIO 22) or 21 (J3-11, GPIO 26) → ADC2.
@@ -457,6 +458,7 @@ model: rises 0.5 ms after a switch to 1 kHz, falls 50 µs after a switch to 10 k
 | detector, clock off | 0.00000 | 0 | 0 |
 | const1 / const0 | 0.00000 / 0.00000 | 1 / 0 | 1 / 0 |
 | passthrough / inverter | 0.00002 / 0.00001 | 0.5 | 0.5 |
+
 The 0.9991 segments are 1 kHz segments preceded by 10 kHz (the predicted ~0.45 ms detection lag). No ADC
 overruns; health check after: pass. Conclusion: the task is solvable with the clock, the measurement and
 Thompson's fitness work on hardware, trivial circuits score ~0, and without the clock the clocked

@@ -30,7 +30,7 @@ confirmed effects come from the [automatic pipeline](../2026-12-06_ablation_varm
 ## Files
 | File | What |
 |---|---|
-| `summary.md` | the screen's report: baseline, every knockout with change, p- and q-values, verdict |
-| `summary.csv` | the same, one row per knockout |
-| `analysis.json` | the full statistics (`bgm.analysis.ablation.analyze`) |
-| `plan.json`, `measurements.jsonl` | the measurement plan and every single evaluation |
+| [`summary.md`](summary.md) | the screen's report: baseline, every knockout with change, p- and q-values, verdict |
+| [`summary.csv`](summary.csv) | the same, one row per knockout |
+| [`analysis.json`](analysis.json) | the full statistics (`bgm.analysis.ablation.analyze`) |
+| [`plan.json`](plan.json), [`measurements.jsonl`](measurements.jsonl) | the measurement plan and every single evaluation |

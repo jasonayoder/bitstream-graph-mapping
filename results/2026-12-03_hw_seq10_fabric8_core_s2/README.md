@@ -4,7 +4,7 @@
 Is that spread a property of the task and algorithm, the same on hardware? This is the second hardware seed.
 
 **Setup.** As [seed 1](../2026-12-03_hw_seq10_fabric8_core/README.md): board C, clocked-digital-stream firmware at
-1 MHz (then called `stream`), `twoin` 8×8 core arm, microbial GA, 3 hours; seed **20261204**. Config: `config.yaml`.
+1 MHz (then called `stream`), `twoin` 8×8 core arm, microbial GA, 3 hours; seed **20261204**. Config: [`config.yaml`](config.yaml).
 
 ## Result
 ![Best and median training fitness and held-out fitness per generation (note the zoomed axis, 0.49 to 0.54): the best training score creeps up in small steps while the held-out score stays at chance](fitness.png)
@@ -27,9 +27,9 @@ seeds to compare hardware with simulation. Seed 3 follows in
 ## Files
 | File | What |
 |---|---|
-| `config.yaml` | the resolved configuration |
-| `summary.json` | final numbers, best genome, health result |
-| `best.json` | the best genome with its scores |
-| `fitness.png` | the figure above |
-| `health.jsonl` | the board health check at the end of the run (passed) |
-| `meta.json` | bgm version, git commit, library versions, start time |
+| [`config.yaml`](config.yaml) | the resolved configuration |
+| [`summary.json`](summary.json) | final numbers, best genome, health result |
+| [`best.json`](best.json) | the best genome with its scores |
+| [`fitness.png`](fitness.png) | the figure above |
+| [`health.jsonl`](health.jsonl) | the board health check at the end of the run (passed) |
+| [`meta.json`](meta.json) | bgm version, git commit, library versions, start time |

@@ -32,6 +32,7 @@ Fills a uint64 array with patterns and compares; passes 4–5 recompute a patter
 | 1 GB | 0 | 0 |
 | 2 GB | 0 | 0 |
 | 6 GB (~19 GB resident) | 0 | **153 and 1,010 corrupted words** |
+
 Errors are non-deterministic and appear only when most of the RAM is in use: consistent with a bad region of
 physical memory that is reached only at high occupancy.
 

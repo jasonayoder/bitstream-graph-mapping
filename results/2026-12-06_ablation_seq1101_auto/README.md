@@ -27,7 +27,7 @@ nothing. The physical effects seen in the oscillator appear where timing **is** 
 ## Files
 | File | What |
 |---|---|
-| `report.md` | the pipeline's complete report |
-| `figure.png` | the fabric map above |
-| `confirm_selection.json` | which knockouts went to confirmation (here only the two group controls) |
-| `screen/`, `confirm/` | the two stages: plan, every evaluation, one summary row per knockout |
+| [`report.md`](report.md) | the pipeline's complete report |
+| [`figure.png`](figure.png) | the fabric map above |
+| [`confirm_selection.json`](confirm_selection.json) | which knockouts went to confirmation (here only the two group controls) |
+| [`screen/`](screen/), [`confirm/`](confirm/) | the two stages: plan, every evaluation, one summary row per knockout |

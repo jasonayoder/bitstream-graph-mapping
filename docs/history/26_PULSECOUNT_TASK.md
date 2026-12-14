@@ -21,6 +21,7 @@ length 5 ms ... 1 s gives the same frequency (spread 2e-4 -> 1e-6); constants ->
 | 1 MHz | random | 0.167 | 4.6 MHz, stable (spread 2 %) | no |
 | 10 MHz (positive control) | run-1 circuit + 31 mutants | 0.607 (held-out 0.615) | 10.22 MHz, worst window 2.9 %, spread 1.7 % | **yes, 40 generations / 600 evaluations** |
 | 5 MHz | random | 0.268 | 5.36 MHz, worst window 10 %, spread 4 % | no (874 evaluations) |
+
 Reading: seeding from an evolved circuit helps when the target is near its natural speed (10 MHz solved in 40 generations from the
 17 MHz seed) and traps it in a stable fast optimum when far (1 MHz); the rep2 seed reached near 1 MHz only as an unstable chaotic
 oscillator. Single runs, one seed each: indications, not rankings. Note: the die-temperature column in these runs is contaminated by
@@ -40,6 +41,7 @@ go below ~3 MHz. Data: `results/2026-12-10_qd_oscillation_boardI/` (archive figu
 | 1–3 MHz | 26 | 19 | 0.08 → 0.03 | 6 → 1 |
 | 100 kHz–1 MHz | 49 | 38 | 0.12 → 0.04 | 1 → 0 |
 | 1–100 kHz | 148 | 128 | 0.07 → 0.02 | 1 → 2 |
+
 - Above ~3 MHz the archive is real: frequencies reproduce (median ratio 0.99) and almost all steady elites stay steady; the
   consistency values shrink (selection kept the luckiest of noisy measurements).
 - Below ~3 MHz the elites are erratic: most land in another cell on re-measurement (the kHz ones read 41 % faster with the

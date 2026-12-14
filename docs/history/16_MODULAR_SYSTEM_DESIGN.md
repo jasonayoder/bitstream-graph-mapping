@@ -182,6 +182,7 @@ Mapping and what each needs:
 | Step() semantics (settle, register, settle) | true for loop-free and settling circuits at a modest clock; oscillating combinational loops are not deterministic on silicon | a measured reality gap — can be logged as a metric (sim vs hardware) |
 | held-out validation | rerun the best genome on new streams/start states | easy in the framework |
 | reference circuits (src/test_tasks.cpp) | compile them as hardware controls (delay line, counter, debouncer, seq 101) | ideal positive controls per task |
+
 Throughput: a 16–64-episode evaluation is only 2–8 k clock cycles (ms at MHz rates), so evaluation time is set
 by the bitstream load (~1–2 s?) — several times faster than the 5 s tone evaluation.
 Cross-validation opportunity: the user's C++ simulator (`evolve_fabric`) and our hardware implement the same

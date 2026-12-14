@@ -43,6 +43,7 @@ passes; `.venv312/bin/python tone/twoin_hw_tests.py --stage all --dry-run` passe
 | H3 random | 6 random genomes × clock on/off | status ok for all (no output expectation); then health check | loops/oscillators are harmless |
 | H4 calibration | `calibrate_wire.py` adapted to this grid's short wire (or run raw fitness) | k1/k2 like the Thompson grid (~1e-4) | fitness baseline |
 | H5 evolution pilot | `evolve_grid.py --grid twoin --pop 6 --max-gens 2 --modes clocked` then `--resume --max-gens 3` | runs, logs, checkpoint/resume, reservation extension; health check after | loop ready for long runs |
+
 The 6 crossings not used by the serpentines (rows 1, 29, 30 edge cases) are covered by the tracer only;
 an extra hardware path for them is possible but needs a bespoke route (input/output sit on the top row).
 
@@ -54,6 +55,7 @@ an extra hardware path for them is possible but needs a bespoke route (input/out
 | H3 random | 12/12 status ok: constants, one ~16–20 MHz oscillator (≈49 M edges per 2.5 s); board healthy after |
 | H4 calibration | `calibrate_wire.py twoin` → `tone/calibration_0DD72323B12CBB01_twoin.json`: k1/k2 − 1 = −8.0e-5 (Thompson grid −6.7…−7.5e-5); same pattern: copy → ~1e-5, inverted copy and constant-high → ~8e-5 |
 | H5 pilot | `evolve_grid.py --grid twoin --pop 6`, 2 gens + resume to 3, calibrated, reservation extension, checkpoints, best bitstreams: OK (~9 s per evaluation with 1 verifier worker) |
+
 **Physical finding (H2):** a ~650-node buffer chain is not a perfect copy: H(10 kHz) = 0.4989 vs H(1 kHz) =
 0.4999 → fitness ≈ 0.001, i.e. ~100 ns of rise/fall delay asymmetry accumulated along the path, shortening
 every high pulse by a fixed time (effect ∝ frequency). Long chains therefore give a real, graded

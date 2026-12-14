@@ -8,7 +8,7 @@ block-RAM or a few configuration bits on the board) and using the PC only now an
 
 | File | What |
 |---|---|
-| `timing_test.py` | the test: `pc` (PC stages only), `hw --board E` (PC + one board), `report <data folder>` (tables + figure) |
+| [`timing_test.py`](timing_test.py) | the test: `pc` (PC stages only), `hw --board E` (PC + one board), `report <data folder>` (tables + figure) |
 | `data/<date>_board_<letter>/` | one recorded run: `pc.json`, `board.json` (PC timestamps), `evaluations.json` (per-evaluation stages), `summary.json`, `RESULTS.md`, `timeline.png`, `health.txt` |
 | `data/<date>_board_<letter>.log` | the console output of that run |
 

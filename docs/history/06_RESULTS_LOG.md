@@ -43,6 +43,7 @@
 | 11-27 | C47D0549D1C3DCA2 | batch 3: 5 multi-output designs × 2 (`batch3_run.py`) | `pulsecount_v2` | **100/100 channel reads**, worst error 2.1e-5; each mutant changed only its own pin (GPIO 26: 4.29 M -> 6.00 M; GPIO 29: 2.40 M -> 3.43 M), other 9 pins unchanged |
 | 11-27 | C47D0549D1C3DCA2 | route B: discovery ×2 (1 s) + ×1 (100 ms, client W header) | `pulsecount_v2` (s3e) | **30/30 channel reads**, all 10 channels per evaluation, window_us 1000001-1000008 / 100001 |
 | 11-26 | C47D0549D1C3DCA2 | health checks after each step | deployed | all pass (after 5b: one reservation miss while re-flashing, retry passed) |
+
 Totals (from `build/pulse/hardware_results.jsonl`, 279 records, 2026-11-27 08:45): **247 pass**.
 All 32 non-passing records are explained: v2 s3 0/8 and s2 0/8 (loader starved of a PIO); 14 layout-1
 discovery reads predicted from the wrong "schematic text" map (they are the map evidence); 2 s3d reads

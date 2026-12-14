@@ -275,7 +275,7 @@ humans: Python + venv, the package, IceStorm tools (icepack etc.), the optional 
 simulation only vs. hardware, and a quick self-test. Lab-specific setup stays in `lab/yatima/`.
 **Why:** the repo should work on someone else's machine, not just yatima.
 
-### Item 7 — results/: a README per experiment with embedded figures — `in review` (approved 2026-12-12)
+### Item 7 — results/: a README per experiment with embedded figures — `done` (approved 2026-12-12)
 Done (2026-12-12/13): rule 6 in docs/guide/contributing.md + `results/TEMPLATE.md`; a README in all 21 results folders
 and their subfolders (question, setup with boards by letter, embedded figures, key numbers, conclusion, files, journal
 link); new figures with their scripts where a folder had none (suite_heldout, cross_board_knockouts, pulsecount_runs,
@@ -290,8 +290,11 @@ config, how it was run), the results with **embedded images** and key numbers, a
 journal — readable on GitHub from a phone. Applied to every new result from now on.
 **Why:** results are currently raw files plus a pointer to a journal entry; you cannot review an experiment from the web.
 **Answer (2026-12-12):** yes, backfill READMEs for the existing results folders too.
+**User (2026-12-14, verbatim):** "Readmes look good, where possible references should link." → `tools/repo/link_refs.py`
+links journal numbers and existing backticked files in all results READMEs (138 lines in 23 files, incl. timing/), and
+`bgm results` now writes its file table and `reproduce.sh` as links.
 
-### Item 8 — Human-readable references — `in review` (approved 2026-12-12)
+### Item 8 — Human-readable references — `done` (approved 2026-12-12)
 Done (2026-12-13): the eight safety rules S1–S8 named in docs/guide/operations.md (only S3/S4 were defined there);
 `docs/reference/glossary.md` (terms; S1–S8; hardware stages H0–H14; milestones M1–M8; decisions 1–24 and journal
 entries 00–30 with short titles to cite them by) in the docs nav; every bare S/H/M code, decision number and journal
@@ -307,6 +310,9 @@ words inline, a link for depth). Give decisions and history entries descriptive 
 cited ("decision 11 (connector placement)"), and add a short glossary page for terms that recur. Code comments must say
 what the referenced thing is, not just its number.
 **Why:** bare codes are meaningless to anyone who was not here when they were coined.
+**User (2026-12-14, verbatim):** "Readable references look good, but fix the formatting below the S1-S8 definitions the
+first column is being reused unnecessarily" → a missing blank line after the table made the next bullets table rows;
+fixed, and the same fault fixed in 22 places (mostly journal entries) where text directly followed a table.
 
 ### Item 9 — One coherent presentation: outline first — `done` (approved 2026-12-12)
 Outline (2026-12-13): `presentations/OUTLINE.md` — 32 slides in 5 parts (motivation and history; the fabric from the
@@ -441,7 +447,7 @@ Thompson's published figures and our hardware data where it fits.
 **User (2026-12-13): "Lets hold off on the explorables for now"** → on hold before any install (Node 22 via nvm was
 proposed, not installed); the guide copy and plan stay in `docs/explorables/`.
 
-### Item 12 — Reproducible runs and a results script (with an agent prompt) — `in review` (approved 2026-12-13)
+### Item 12 — Reproducible runs and a results script (with an agent prompt) — `done` (approved 2026-12-13)
 **Origin:** the user's follow-up to item 7 (2026-12-13, verbatim above under item 7).
 **What:** (A) `bgm run` also copies the YAML as written (`config.original.yaml`, comments included) into the run
 directory and records the exact command line, overrides and git commit (`meta.json`, a one-line `reproduce.sh`);
@@ -466,6 +472,7 @@ overwrites a README without --force; (C) `results/AGENT_PROMPT.md` (shared; draf
 follow-on experiments; no edits/runs without approval; paraphrase goal → notes: after confirmation; safety rules).
 Docs: recorder README, using-bgm "Writing up a run", configs/README `notes`, TEMPLATE, contributing rule 6,
 results/README, CLAUDE.md. Tests: tests/unit/test_results.py (3 tests). Tried on a simulated run and a QD run.
+**User (2026-12-14): "Item 12 looks good"** → done.
 
 ### Item 13 — Map every RP2350 ↔ iCE40 signal path; limits and a wiring plan — `first version in review` (approved 2026-12-13)
 **Request (2026-12-13, verbatim):** "Another task we need to add to the list and then perhaps augment the slide deck

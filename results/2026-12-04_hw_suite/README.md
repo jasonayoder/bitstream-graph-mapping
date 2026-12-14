@@ -9,7 +9,7 @@ quality diversity break the 0.94 plateau that the falling-edge detector kept rea
 gene (the "core arm"); microbial GA with **population 128**; seed 20261204 (training and held-out stimuli as in the
 suite); 2.5 hours of evaluation time per setting, stop when solved; pulse counters scored at the output pin only
 (hardware has no internal-node traces). Every bitstream passed the safety checks; every run ended with a health check
-(all passed). Started by `tools/studies/hw_suite.py`; one subfolder per setting with its config.
+(all passed). Started by [`tools/studies/hw_suite.py`](../../tools/studies/hw_suite.py); one subfolder per setting with its config.
 
 ## Result
 ![Held-out balanced accuracy of the best genome of each of the 11 settings, best first: falling edge 0.942 down to the delay line at 0.488; none reaches the solved threshold of 0.95](suite_heldout.png)
@@ -47,7 +47,7 @@ only the simulator can provide. Next steps recorded then: one long hardware run 
 ## Files
 | File | What |
 |---|---|
-| `suite_heldout.png`, `make_figure.py` | the figure above and the script that draws it from the subfolders |
+| [`suite_heldout.png`](suite_heldout.png), [`make_figure.py`](make_figure.py) | the figure above and the script that draws it from the subfolders |
 | `<setting>/config.yaml` | the resolved configuration of that run (backend written with its former name `stream`) |
 | `<setting>/summary.json` | final numbers, best genome, health result |
 | `<setting>/best.json` | the best genome with its training and held-out scores |

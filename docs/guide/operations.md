@@ -22,6 +22,7 @@ host, board serials, worker images, start-up after a reboot, recovery of stuck b
   | S6 | **the usual hardware rules** | boards only via iCEFARM, a watchdog that reboots a hung board, a health check after every step, a go-ahead before hardware steps |
   | S7 | **care with clockless loops** | combinational loops can oscillate very fast; watch long clockless runs (the die-temperature part of this rule is void, see below) |
   | S8 | **disarmed builds for failure tests** | tests that deliberately send a bad bitstream use a firmware build with the input drive compiled out (`t0` variants) |
+
 - **Boards are used only through iCEFARM reservations.** Never open `/dev/ttyACM*` directly: the worker owns the boards.
 - **A health check after every hardware step** (`tools/hardware_checks/health_check_serial.sh <serial>` → `1/1 evaluations passed`);
   `bgm` runs one at the end of every run and after any anomaly. Stop at the first unexpected result.

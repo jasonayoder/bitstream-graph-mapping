@@ -161,6 +161,7 @@ physical placement (M/2 × N/2 tiles × 4 layers). The sizes are the largest tha
 | 4-input alternating (4 grids) | 12 × 30 | 24 × 60 (1 torus) | 22 × 30 | 44 × 60 (1 torus) |
 | 4-input zigzag (8 layers) | 11 × 30 | 22 × 60 (2 tori) | 19 × 30 | 38 × 60 (2 tori) |
 | 4-input skewed (8 layers) | 12 × 19 | 24 × 38 (2 tori) | (parallelogram; not run) | — |
+
 Plus sub-grids at offsets (7 × 5, odd 9 × 13 / 15 × 21 / 13 × 7 tori, a 10 × 8 torus across a gap).
 
 ### Dead-end edges

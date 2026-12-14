@@ -25,6 +25,7 @@ balanced accuracy cannot be measured with it.
 | P4 | Board D hardware tests, one stage at a time + health checks: H0 health; S1 passthrough design (returned bits = input, known latency); S2 constants (BA 0.5); S3 reference delay line d = 8 (**BA = 1.0**), d = 0…3 (partial-credit curve as predicted); S4 random loop-free genomes: hardware bits == simulation bit-for-bit; S5 random genomes with loops: status ok (log reality gap) | board D | **user go-ahead (new firmware on a board)** |
 | P5 | **Evolution pilot**: delay line d = 8, Markov streams (training 16 × 128 cycles from the run seed, held-out 64 × 128 fixed seed), fitness = balanced accuracy; GA per Q-b; continuous runner with health checks + diversity metrics; success = held-out BA ≥ 0.95 | board D | runs after P4 passes |
 | P6 | Report: hardware vs the user's simulator on the same genomes (if Q-e), solve time, diversity | — | — |
+
 Throughput estimate: 16 × 128 = 2,048 cycles ≈ 2 ms at 1 MHz → an evaluation is dominated by the bitstream
 load (~1–2 s?): ~2,000–3,000 evaluations/hour (vs ~550 for the tone task). The user's budget of 128,000
 evaluations would take ~2 days on one board.

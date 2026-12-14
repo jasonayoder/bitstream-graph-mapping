@@ -26,6 +26,7 @@ Null (orig_a vs orig_b): mean -0.5 % (var10k), +0.8 % (edge rate), no difference
 | (5,6) = 0 / 1 | +54 % / +52 % | +11.5 % / +11.7 % |
 | (6,6) = 0 / 1 (negative control) | +0.9 % / -1.7 % | +0.1 % / -1.4 % |
 | core (7,4) B cut | +119 % | -4.2 % |
+
 All 95 % CIs for (4,4), (5,6) exclude the null (p < 1e-4); (6,6) does not.
 So on board I the effect of two nodes with no wire to the output is real under a drift-proof design, and identical for level 0 and 1.
 But it does NOT appear on the 5 stable other boards (block design, k = 20, digital only): board-specific, or the circuit's mode on I.
@@ -46,6 +47,7 @@ digital readout only on B6E5 and 0DD7. Edge-rate effect (paired with the same ro
 | pair = 0 / 1 | +32.5 / +32.8 % | -80.1 / -81.1 % | -2.9 / -2.9 % |
 | (6,6) = 0 (negative control) | -1.7 % (n.s.) | -1.0 % (n.s.) | +0.1 % (n.s.) |
 | core (7,4) B cut | +50.5 % | -70.6 % | -31.1 % |
+
 - The effect of the two unconnected nodes is real on all three boards, identical for level 0 and 1, but its SIGN and size are board-specific.
 - Pairs: sub-multiplicative on board I (1.246 x 1.167 = 1.45 vs 1.325), additive on 0DD7, super-multiplicative on B6E5 (0.635 x 0.642 = 0.41 vs 0.19).
 - Board I's circuit was much steadier in this session (single-evaluation sd 13 % vs 53 % the evening before) and the var10k effects changed sign

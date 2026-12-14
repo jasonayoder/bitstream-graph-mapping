@@ -6,7 +6,7 @@ behave the same way? By its logic only 2 of its nodes matter. We knock out every
 chip and measure whether the oscillation changes.
 
 **Setup.** Board I, timed-analog-measurement firmware (then tone2), the run-1 circuit (clockless, no input).
-`tools/studies/ablation.py` with the module `bgm.analysis.ablation` — a rule-based pipeline, no human judgement in the
+[`tools/studies/ablation.py`](../../tools/studies/ablation.py) with the module `bgm.analysis.ablation` — a rule-based pipeline, no human judgement in the
 loop: **screen** (every knockout in the output's cone measured 10× between blocks of the original; the 56 nodes
 with no wire to the output knocked out as groups, bisected if a group shows an effect) → **confirm** (the flagged
 knockouts and negative controls measured 100× per block). Knockouts: a node forced to constant 0 or 1 with its inputs
@@ -32,13 +32,13 @@ and another group by about 1 %. All of them are **wired to the core** — they r
 core ignores — so the likely mechanisms are electrical (a toggling vs. static ignored input changes the look-up
 table's delay; an extra reader loads the core's output wire). Parts with no wire to the oscillator showed nothing
 reliable. The digital control ([seq-detect 1101 ablation](../2026-12-06_ablation_seq1101_auto/README.md)) shows
-the opposite: there, only the logical core matters. Replications on more boards followed in journals 24 and 25. Full
+the opposite: there, only the logical core matters. Replications on more boards followed in journals [24](../../docs/history/24_DIGITAL_VS_ANALOG_PROXY.md) and [25](../../docs/history/25_REP2_VARMAX_TEMP_ABLATION.md). Full
 story: [journal 23 — ablation of the evolved VarMax circuit](../../docs/history/23_ABLATION_VARMAX.md).
 
 ## Files
 | File | What |
 |---|---|
-| `report.md` | the pipeline's complete report: baseline, every knockout with p-values, group bisection, confirmation verdicts |
-| `figure.png` | the fabric map above |
-| `confirm_selection.json` | which knockouts the screen flagged for confirmation, and the negative controls |
-| `screen/`, `confirm/` | the two stages: `plan.json` (what was measured, in which order), `measurements.jsonl` (every evaluation), `summary.csv` (one row per knockout) |
+| [`report.md`](report.md) | the pipeline's complete report: baseline, every knockout with p-values, group bisection, confirmation verdicts |
+| [`figure.png`](figure.png) | the fabric map above |
+| [`confirm_selection.json`](confirm_selection.json) | which knockouts the screen flagged for confirmation, and the negative controls |
+| [`screen/`](screen/), [`confirm/`](confirm/) | the two stages: `plan.json` (what was measured, in which order), `measurements.jsonl` (every evaluation), `summary.csv` (one row per knockout) |

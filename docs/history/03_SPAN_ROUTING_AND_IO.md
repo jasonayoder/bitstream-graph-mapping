@@ -58,6 +58,7 @@ reads of that GPIO; 2-6 reads each).
 | 28 | 9 | (15,0,0) | 80 | 300,000–300,003 |
 | 29 | 11 | (17,0,0) | 88 | 272,727–272,729 |
 | 21 → | 35 (clock) | (12,31,1) | – | 48 MHz from clk_usb (SDK `pico2_fpga.pin_clock`) |
+
 Other fixed RP2350 pins (SDK `pico2_fpga`): CRESET 31, CDONE 40, SPI MISO 4 / CS 5 / SCK 6 / MOSI 7.
 GPIOs 36, 37, 38 read 0 on all 10 rings: they are not connected to any of these pins (caveat: a
 PIO counter on a GPIO ≥ 32 has not been shown to count, so this is not proof).

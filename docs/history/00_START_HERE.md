@@ -43,6 +43,7 @@ modular system (docs/16) with DEAP and quality-diversity algorithms.
 | B | EFB54F1CAC02552B | r2n (Thompson cell, clockless), continuous |
 | C | 0DD72323B12CBB01 | mode-1 hardware tests, r2c re-test; free |
 | D | 776AD2A4E188A95A | d8a (digital delay line, `stream`), continuous |
+
 Unused so far: 34F650D6EEA51406, 800CE6BD9F87C6F5, B6E59229BFBEB098, BD034A15C6F8EA5C (unused).
 
 ## Repository
@@ -112,5 +113,6 @@ Evaluating a circuit from Python: `ToneClient(...).reserveSpecific([S])`, then
 | `18_QD_LIBRARY_RESEARCH.md` | QD libraries vs DEAP: candidates, release data, recommendation (DEAP + pyribs) |
 | `17_DIGITAL_TASK_PILOT_PLAN.md` | Digital task pilot (delay line, `stream` firmware): plan, decisions, progress |
 | `README.md` | Index of downloaded references (pico2-ice, Lattice, RP2350, IceStorm, Thompson 1996, XC6200) |
+
 Also: `../TODO.md` (living checklist; in the project root), `../FIRMWARE_TEST_PLAN.md` (v2 trial log),
 `../patches/icefarm_pulsecount_v2/APPLY.md` (current worker image, rollback chain).

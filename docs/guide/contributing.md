@@ -34,6 +34,7 @@ the backends only see bitstreams; the mode is the translator between them (see d
 | `twoin.py` | two-input LUT nodes on a grid, the main mode used in hardware runs |
 | `lutgrid.py` | ... |
 | `thompson.py` | ... |
+
 ```
 
 ### 2. Every file states its purpose at the top

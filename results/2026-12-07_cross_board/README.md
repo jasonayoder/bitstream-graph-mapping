@@ -33,15 +33,15 @@ of the evolution run, each measured on every board (`tools/studies/proxy_study.p
   board I 0.73–0.95).
 
 **Conclusion.** The physical effects are real and general; the timing itself is board-specific — board C runs evolved
-oscillators about 4× slower than the others (cause unknown; noted in `lab/yatima/boards.yaml`), so timing-sensitive
+oscillators about 4× slower than the others (cause unknown; noted in [`lab/yatima/boards.yaml`](../../lab/yatima/boards.yaml)), so timing-sensitive
 results should name their board and not be expected to transfer one to one. Full story:
 [journal 24, part C — cross-board comparison](../../docs/history/24_DIGITAL_VS_ANALOG_PROXY.md).
 
 ## Files
 | File | What |
 |---|---|
-| `cross_board_knockouts.png`, `make_figure.py` | the figure above and the script that draws it from the per-board summaries |
-| `abl_<serial>/` | one board's knockout run (board letters ↔ serials: `lab/yatima/boards.yaml`): plan, every evaluation, one summary row per knockout |
-| `knockouts.json` | the knockout set measured on every board |
+| [`cross_board_knockouts.png`](cross_board_knockouts.png), [`make_figure.py`](make_figure.py) | the figure above and the script that draws it from the per-board summaries |
+| `abl_<serial>/` | one board's knockout run (board letters ↔ serials: [`lab/yatima/boards.yaml`](../../lab/yatima/boards.yaml)): plan, every evaluation, one summary row per knockout |
+| [`knockouts.json`](knockouts.json) | the knockout set measured on every board |
 | `cross_<serial>.json` | the 50 genomes measured on one board (edge rate, duty per repeat) |
-| `genomes.json`, `genomes_summary.json` | the 50 genomes, and their frequencies and duty per board |
+| [`genomes.json`](genomes.json), [`genomes_summary.json`](genomes_summary.json) | the 50 genomes, and their frequencies and duty per board |

@@ -117,6 +117,7 @@ stage 5b PWM, stage 6 GPOUT, `tone/dither_state_test.py`, final health):
 | v2-tone3 | half-period detection + `high_ns` field | 1 kHz-after-10 kHz 0.9998 (physically ≤ 0.9991) | counters were read only after the switch was *recognised* (one new half-period late) → read them at every edge, keep the switch-edge reading |
 | v2-tone4 | switch-edge reading for the segment end | detector exactly 1.00000 (too good): the new segment still started late, the half-period went nowhere | start the next segment from the same switch-edge reading (settle 0) |
 | **v2-tone5** | segment start = switch edge | **detector 0.99960: 1 kHz-after-10 kHz 0.999 (its real ~0.5 ms lag, = PWM), 10 kHz 0.0**; controls ≈ 0 | — (current) |
+
 Route A could not catch these: it only sees totals, which do not depend on where a boundary lies.
 Added: per-segment `high_ns` (8th field; µs rounding cost 2 ns per pulse at 1 kHz × 500 ms).
 Settle windows shorter than the switch-recognition delay (one new half-period) start at the first

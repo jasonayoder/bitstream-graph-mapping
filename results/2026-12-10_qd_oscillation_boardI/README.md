@@ -9,8 +9,8 @@ windows). Mode `twoin` 8×8, own/0 inputs, pin gene, no input, clockless. Task `
 **consistency** 1 / (1 + spread / 0.01), spread = max/min − 1 of the window frequencies (a steady oscillator → 1;
 dead or slower than 1 kHz → −1, never archived). MAP-Elites over two behaviour descriptors: log10 mean frequency
 (46 bins of 0.1 decade, 1 kHz – 40 MHz) × nodes wired into the output (16 bins) = 736 cells. Warm start from 153
-historical circuits, one per cell, re-measured (`qd_seed_pool.json`). Batch 32; 10,016 evaluations in 7.9 hours.
-Config: `config.yaml` (`configs/hw_oscillation_me_fabric8_noinput_clockless.yaml`).
+historical circuits, one per cell, re-measured ([`qd_seed_pool.json`](qd_seed_pool.json)). Batch 32; 10,016 evaluations in 7.9 hours.
+Config: [`config.yaml`](config.yaml) ([`configs/hw_oscillation_me_fabric8_noinput_clockless.yaml`](../../configs/hw_oscillation_me_fabric8_noinput_clockless.yaml)).
 
 ## Result
 ![The archive after training: 591 of 736 cells filled; above about 3 MHz most elites are steady (consistency 0.6–1.0), below it consistency is low; coverage and QD score rise over the 10,016 evaluations](archive_unvalidated.png)
@@ -24,7 +24,7 @@ Config: `config.yaml` (`configs/hw_oscillation_me_fabric8_noinput_clockless.yaml
 Small circuits (1–3 nodes in the output cone) never oscillate below about 3 MHz.
 
 **Validation.** The 388 elites with training consistency ≥ 0.034 (spread up to ~30 %) were measured again with longer
-windows (10 × 500 ms; `tools/studies/validate_archive.py`):
+windows (10 × 500 ms; [`tools/studies/validate_archive.py`](../../tools/studies/validate_archive.py)):
 
 ![The archive after validation: colours are the re-measured consistency, arrows mark elites that moved to another cell; above about 3 MHz the map holds, below it most elites move and their consistency collapses](archive_validated.png)
 
@@ -52,10 +52,10 @@ run toward 1 MHz. Full story: [journal 26 — pulse-count task, oscillation MAP-
 ## Files
 | File | What |
 |---|---|
-| `config.yaml`, `summary.json` | configuration and final numbers (best genome, held-out of the best elite, health) |
-| `generations.jsonl` | statistics per generation (cells, QD score, best objective) |
-| `archive_unvalidated.png` | the archive as trained, with coverage and QD score over time |
-| `archive_validated.png` | the archive after re-measuring 388 elites (arrows: elite moved to another cell) |
-| `validated.json` | the validation measurements of the 388 elites |
-| `qd_seed_pool.json` | the warm-start pool: 153 historical circuits, one per cell |
-| `hang_elite_rank253.json`, `hang_elite_rank391.json` | the two genomes measured just before the firmware hangs |
+| [`config.yaml`](config.yaml), [`summary.json`](summary.json) | configuration and final numbers (best genome, held-out of the best elite, health) |
+| [`generations.jsonl`](generations.jsonl) | statistics per generation (cells, QD score, best objective) |
+| [`archive_unvalidated.png`](archive_unvalidated.png) | the archive as trained, with coverage and QD score over time |
+| [`archive_validated.png`](archive_validated.png) | the archive after re-measuring 388 elites (arrows: elite moved to another cell) |
+| [`validated.json`](validated.json) | the validation measurements of the 388 elites |
+| [`qd_seed_pool.json`](qd_seed_pool.json) | the warm-start pool: 153 historical circuits, one per cell |
+| [`hang_elite_rank253.json`](hang_elite_rank253.json), [`hang_elite_rank391.json`](hang_elite_rank391.json) | the two genomes measured just before the firmware hangs |

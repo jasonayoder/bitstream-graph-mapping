@@ -6,7 +6,7 @@ recovered by restarting the worker. Before looking for a cause: can the hang be 
 system, and what does it depend on?
 
 **Setup.** Board I, the unchanged worker image and tone3 firmware (today `timed-analog-measurement`), the long
-held-out stimulus (100 ms lead + 10 × 500 ms windows). `tools/debugging/hang_repro.py`, three protocols:
+held-out stimulus (100 ms lead + 10 × 500 ms windows). [`tools/debugging/hang_repro.py`](../../tools/debugging/hang_repro.py), three protocols:
 **exact** — the two batches that hung, re-sent as they were; **soak** — constant 0 with very long and very short
 result lines, 200 evaluations; **replay** — 100 rounds × 6 circuits in random order, one bitstream per upload
 (600 evaluations): the two "hang genomes" (ranks 253, 391), a similar glitchy elite (rank 203), a steady 10 MHz
@@ -36,7 +36,7 @@ result line** those circuits sometimes produce. Full story:
 ## Files
 | File | What |
 |---|---|
-| `replay_hangs.png`, `make_figure.py` | the figure above and the script that draws it |
-| `exact.events.jsonl` | exact replay of the two hung batches (session, every evaluation) |
-| `soak.events.jsonl` | the constant-0 soak test |
-| `replay.events.jsonl` | the 600-evaluation replay, with the diagnosis, worker restart and health check of every hang |
+| [`replay_hangs.png`](replay_hangs.png), [`make_figure.py`](make_figure.py) | the figure above and the script that draws it |
+| [`exact.events.jsonl`](exact.events.jsonl) | exact replay of the two hung batches (session, every evaluation) |
+| [`soak.events.jsonl`](soak.events.jsonl) | the constant-0 soak test |
+| [`replay.events.jsonl`](replay.events.jsonl) | the 600-evaluation replay, with the diagnosis, worker restart and health check of every hang |

@@ -4,7 +4,7 @@
 
 **Setup.** As [seed 1](../2026-12-03_hw_seq10_fabric8_core/README.md) (board C, clocked-digital-stream firmware at
 1 MHz, then called `stream`; `twoin` 8×8 core arm; microbial GA), seed **20261205**, with a longer budget of
-5.5 hours. Config: `config.yaml`.
+5.5 hours. Config: [`config.yaml`](config.yaml).
 
 ## Result
 ![Best and median training fitness per generation: a climb to about 0.95 by generation 50, then a flat plateau to the end](fitness.png)
@@ -23,9 +23,9 @@ Full story: [journal 20 — bgm hardware rollout](../../docs/history/20_BGM_HARD
 ## Files
 | File | What |
 |---|---|
-| `config.yaml` | the resolved configuration |
-| `summary.json` | final numbers, best genome, health result |
-| `best.json` | the best genome with its scores |
-| `fitness.png` | the figure above |
-| `health.jsonl` | the board health check at the end of the run (passed) |
-| `meta.json` | bgm version, git commit, library versions, start time |
+| [`config.yaml`](config.yaml) | the resolved configuration |
+| [`summary.json`](summary.json) | final numbers, best genome, health result |
+| [`best.json`](best.json) | the best genome with its scores |
+| [`fitness.png`](fitness.png) | the figure above |
+| [`health.jsonl`](health.jsonl) | the board health check at the end of the run (passed) |
+| [`meta.json`](meta.json) | bgm version, git commit, library versions, start time |

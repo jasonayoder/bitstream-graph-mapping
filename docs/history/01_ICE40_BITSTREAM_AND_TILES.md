@@ -31,6 +31,7 @@
 | col 7, rows B8–B15 | column-buffer control (ColBufCtrl, one bit per global net) | 8 |
 | B1[49], B1[50] | carry-in mux, CarryInSet | 2 |
 | — | no function | 57 |
+
 LUT bit k = output when (in3 in2 in1 in0) = k. Truth-table entry k sits at
 `row 2j + LUT_PERM[k]//10, col 36 + LUT_PERM[k]%10` with
 `LUT_PERM = [4,14,15,5,6,16,17,7,3,13,12,2,1,11,10,0]`. For LC0, entry 0 is B0[40].
