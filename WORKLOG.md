@@ -299,7 +299,7 @@ cited ("decision 11 (connector placement)"), and add a short glossary page for t
 what the referenced thing is, not just its number.
 **Why:** bare codes are meaningless to anyone who was not here when they were coined.
 
-### Item 9 — One coherent presentation: outline first — `full deck in review` (approved 2026-12-12)
+### Item 9 — One coherent presentation: outline first — `revising the deck's design` (approved 2026-12-12)
 Outline (2026-12-13): `presentations/OUTLINE.md` — 32 slides in 5 parts (motivation and history; the fabric from the
 bits up; the graph-to-fabric mapping; what is verified and how; indirect encodings) + closing, each with a
 one-sentence purpose and the old deck page / figure to harvest; 4 questions (audience, which encodings, results
@@ -332,6 +332,9 @@ measured with bgm (≈ 10 ms, ≈ 750 bits); ablation effect 8–42 % (not 8–1
 (2–3.6× for the single oscillator); the iCEFARM/TinyUSB reports are written but not sent; IO tiles only on the top and
 bottom rows; the XC6216 named as Thompson's chip. Slide 2 credits the group's 2021–2025 work (Whitley, Yoder,
 Carpenter; Loyd et al.). New figures: `presentations/deck/figures/` (one script each, README).
+**User review of the full deck (2026-12-13, verbatim):** "The spides need work — Especially part 4 and others there are
+text heavy slides with poor formatting, please install design skills if needed and try harder" → design pass over
+every slide: fewer words, one visual per slide, diagrams instead of card grids.
 **What:** read the existing decks (`presentations/slides`, `slides2`, `slides3`, `slides_combined`), harvest what is
 useful, and propose an **outline only**: each slide with a one-sentence statement of what it achieves, covering
 (1) motivation and history of the repo; (2) how the graph-to-fabric mapping was created and how it works — modes,
@@ -340,7 +343,7 @@ equivalence, references, regression stages); (4) how the graph layer makes many 
 outline, then give permission to generate slides; afterwards the old decks move to legacy.
 **Why:** several generated decks overlap and contradict; one deck should tell the story correctly.
 
-### Item 10 — Learning section `docs/learn/` (educational explanations and figures) — `all pages in review` (approved 2026-12-12)
+### Item 10 — Learning section `docs/learn/` (educational explanations and figures) — `done` (approved 2026-12-12)
 **Origin:** the user's review of item 1 (2026-12-12): "have a bit more educational explanation and visualization for the
 various parameters that students might not know about … a special place for that to live and then link to it from
 places like this … Fabric modes … could have figures that give a visual depiction, the algorithms could have pseudo
@@ -380,8 +383,9 @@ single-bit flip moves to a neighbour.
 **User answers (2026-12-12):** "1 yes" (a new item 10); "2 yes, that is a good start, I should review a couple before
 unleashing you to do the rest" → first a few pages (fabric modes, algorithms with pseudocode, measurement path) for
 review, then the rest; "3 save the interactives it for later, call it item 11".
+**User (2026-12-13): "The learning pages look good"** (after the background page gained the group's 2021–2025 papers) → done.
 
-### Item 11 — Interactive explorables for learning — `plan in review` (guidelines given 2026-12-13)
+### Item 11 — Interactive explorables for learning — `on hold` (user, 2026-12-13)
 "save the interactives it for later, call it item 11, I will give you guidelines when we get there" / "I will give
 guidance on small interactive demos for students as well."
 **User guidelines (2026-12-13, verbatim):** "I have guidelines for you for the interactive websites for learning. I
@@ -411,6 +415,13 @@ Proposed list: `docs/explorables/index.md` (B1–B6, F1–F6).
 parts real.
 **Decisions needed before building:** where the pages live and on what stack; where they are published; which pages
 first; how faithful the in-browser models must be.
+**User answers (2026-12-13, verbatim):** "1 b 2 private preview first 3 sure we can start there 4 lets try that" →
+(1) a small explorables site in this repository (`explorables/`), reusing the BBE site's widget patterns
+(React/TypeScript); (2) private claude.ai previews first, no public deploy yet; (3) first pages F1 (the timescale
+chasm) and B3 (delays and feedback); (4) F1 uses a labelled toy model of gates with delays and thresholds, next to
+Thompson's published figures and our hardware data where it fits.
+**User (2026-12-13): "Lets hold off on the explorables for now"** → on hold before any install (Node 22 via nvm was
+proposed, not installed); the guide copy and plan stay in `docs/explorables/`.
 
 ### Item 12 — Reproducible runs and a results script (with an agent prompt) — `in review` (approved 2026-12-13)
 **Origin:** the user's follow-up to item 7 (2026-12-13, verbatim above under item 7).
