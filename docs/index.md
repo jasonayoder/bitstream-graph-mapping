@@ -11,6 +11,7 @@ physics of the chip. The package is **`bgm`** (`src/bgm/`); its design decisions
 ## Start here
 | If you want to … | Read |
 |---|---|
+| **learn the ideas first (students start here)** | **[Learn](learn/index.md)**: illustrated pages from FPGA basics and Thompson's experiments to fabric modes, tasks, fitness and quality diversity |
 | run something now | [Getting started](guide/getting-started.md), then the [examples](../examples/README.md) |
 | configure runs (modes, tasks, algorithms, backends, descriptors) | [Using bgm](guide/using-bgm.md) |
 | understand the package | [Architecture](reference/architecture.md), [decisions/0001](decisions/0001-bgm-v1.md) |

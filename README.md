@@ -6,6 +6,11 @@ Evolvable hardware on **Lattice iCE40UP5K** FPGAs, Thompson style: circuits are 
 of the same bitstreams ([documentation site](https://jasonayoder.github.io/bitstream-graph-mapping/)). Genome changes therefore become small, predictable bit changes, and evolution is free to exploit
 the physics of the chip (combinational loops, clockless oscillators, "logically dead" components that still matter).
 
+> **New here, or a student?** Start with the **learning pages**: short illustrated explanations of the ideas behind
+> this project, from what an FPGA is to Thompson's experiments, fabric modes, tasks, fitness and quality diversity.
+> Read them online at **https://jasonayoder.github.io/bitstream-graph-mapping/learn/** (or in the repository:
+> [`docs/learn/`](docs/learn/index.md)).
+
 - **Tasks:** a digital suite (delay line, sequence detectors, counters, debouncer, digital tone), Thompson's analog tone
   discrimination, input-free variance maximisation, target-frequency oscillators ("pulse count"), free-running
   oscillation for quality diversity.
