@@ -265,24 +265,17 @@ p { font-size: 32px; line-height: 1.35; color: var(--body); }
 
 /* slide project-timeline */
 .s-project-timeline .tl { position: relative; height: 540px; margin-top: 24px; }
-.s-project-timeline .layer { position: absolute; left: 0; top: 0; width: 100%; height: 540px; }
-.s-project-timeline .line { position: absolute; left: 0; right: 0; top: 250px; height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--blue) 0 55.6%, var(--orange) 55.6% 100%); }
-.s-project-timeline .ev { position: absolute; width: 300px; transform: translateX(-50%); }
+.s-project-timeline .art { position: absolute; left: 0; top: 0; width: 1664px; height: 540px; }
+.s-project-timeline .ev { position: absolute; width: 300px; transform: translateX(-50%); text-align: center; }
 .s-project-timeline .ev.up { bottom: 334px; }
 .s-project-timeline .ev.down { top: 290px; }
-.s-project-timeline .ev.first { transform: none; width: 260px; }
+.s-project-timeline .ev.first { transform: none; width: 260px; text-align: left; }
 .s-project-timeline .ev.last { transform: translateX(-100%); text-align: right; width: 260px; }
 .s-project-timeline .ev .date { font-family: 'Space Grotesk', Arial, sans-serif; font-size: 28px; font-weight: 600; color: var(--ink); }
 .s-project-timeline .ev .what { font-size: 24px; line-height: 1.25; color: var(--body); }
-.s-project-timeline .ev:not(.first):not(.last) { text-align: center; }
-.s-project-timeline .dot { position: absolute; top: 241px; width: 24px; height: 24px; border-radius: 50%; transform: translateX(-50%); background: var(--paper); border: 6px solid var(--blue); }
-.s-project-timeline .dot.bgm { border-color: var(--orange); }
-.s-project-timeline .tick { position: absolute; width: 2px; background: #C9C5B9; transform: translateX(-50%); }
-.s-project-timeline .tick.up { top: 214px; height: 26px; }
-.s-project-timeline .tick.down { top: 266px; height: 20px; }
 .s-project-timeline .phases { position: absolute; left: 0; right: 0; bottom: 0; display: flex; gap: 12px; }
 .s-project-timeline .phase { border-radius: 10px; padding: 8px 18px; font-size: 24px; font-weight: 600; }
-.s-project-timeline .phase.research { flex: 0 0 calc(55.6% - 6px); background: #DCE8F7; color: var(--ink); }
+.s-project-timeline .phase.research { width: 913px; background: #DCE8F7; color: var(--ink); }
 .s-project-timeline .phase.bgm { flex: 1; background: #FBE1D6; color: var(--orange-text); }
 
 /* slide raw-bits-vs-genes */
