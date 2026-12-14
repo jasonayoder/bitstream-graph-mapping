@@ -31,6 +31,14 @@ Everything here works on files only: run directories, results, the bgm models. S
 - **Use it when:** the wiring plan changes ([analog wiring](../../docs/reference/analog-wiring.md)).
 - **You get:** `docs/figures/pico2ice_analog_channels.svg` and `.png`.
 
+### `evolvable_bits.py` — which configuration bits can a genome change at all?
+- **What it does:** for twoin 8×8 with pin gene, compiles every input pair of every node, every truth-table bit, the
+  register and every pin-gene value (clocked and clockless) and collects every bit that differs from the base genome;
+  names each with IceStorm's tile database and flags any IO pin-configuration bit (exit 1 if there is one).
+- **Run:** `python tools/analysis/evolvable_bits.py [--json out.json]` (about 2 minutes, no hardware)
+- **Use it when:** reasoning about safety from the evolvable bits (WORKLOG item 16).
+- **You get:** the count by tile and function (2,400 bits; none a pin-configuration bit) and, with `--json`, the list.
+
 ### `hw_vs_model.py` — hardware score vs model score for every evaluation of a run
 - **What it does:** reads a hardware run's `config.yaml` and `evaluations.jsonl`, re-simulates every genome with the
   stimulus of its generation, scores it with the same task and compares with the score measured on the board; splits

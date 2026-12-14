@@ -620,4 +620,13 @@ them drive. Independent of the compiler: the mask comes from IceStorm's database
    bitstreams (e.g. 1 in 1,000) as an ongoing cross-check.
 **Fallbacks:** an IO-only decoder (reads only the IO tiles of the .bin, same rule as S4, ≈ ms); a cache of verified
 bitstream hashes (repeats of the same genome are free).
-
+**User (2026-12-14, verbatim):** "I am also curious if we can't prove safety based on the available evolvable bits to
+avoid the 2+ second safety check" → feasibility test the same day (`tools/analysis/evolvable_bits.py`, PC only):
+for twoin 8×8 with pin gene, clocked and clockless, every input pair of every node, every truth-table bit, the register
+and all 256 pin-gene values (9,344 compiles, 102 s): a genome can change exactly **2,400 configuration bits** — 2,361
+in logic tiles (logic-cell configuration, buffers, routing) and 39 in the IO tiles (16,31) and (18,31), all routing or
+buffer bits; **no IO pin-configuration bit; every bit named by IceStorm**. 2,000 random genomes (half clockless)
+changed no bit outside the 2,400. So, for this mode, safety follows from the set of evolvable bits, given that the
+template passed the full S4 check. Next (needs the user's go-ahead, safety code): the same enumeration for every mode;
+a per-bitstream check "differs from the verified template only inside the mode's evolvable set" (byte mask on the
+.bin, microseconds) replacing S4 in runs, S4 kept for every template and a random sample; validation as planned above.

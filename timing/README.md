@@ -68,6 +68,16 @@ times the board's time** — and it runs before the batch is sent, not alongside
 The board passed the health check afterwards (`health.txt`). Raw data: `pc.json`, `board.json`,
 `evaluations.json`; tables: `RESULTS.md`.
 
+## Batching (iCEFARM's batch client)
+Every board test above already sends through iCEFARM's batch client, as bgm's runs do: it streams the bitstreams of a
+batch to the board 5 at a time and keeps the next ones queued, so the trip from the PC to the board and back
+overlaps with the board's work. The effect, from the same data: one circuit sent alone costs 0.26–0.30 s (digital,
+short analog), in batches of 8 or 32 it costs 0.21 s — the board's own time. Batching cannot go lower on one board,
+because each full 104 kB bitstream still crosses USB one after another (175 ms). What batching does **not** hide today:
+bgm builds and safety-checks a whole batch before it sends the first bitstream, so the 2.9 s per circuit adds to the
+board time instead of overlapping it; streaming each bitstream to iCEFARM as soon as it is verified would overlap the
+two (still limited by the slower of the two, today the safety check — see WORKLOG item 16).
+
 ## More data: every board, and all nine at once (2026-12-14, `data/2026-12-14_board_*`, `data/2026-12-14_parallel/`)
 One set of 32 verified bitstreams was compiled once and reused, so these runs time the board side only. Every board
 passed the health check afterwards.
