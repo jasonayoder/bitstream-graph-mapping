@@ -18,7 +18,6 @@
  "df5a51e1a3fdd96efdfecbf5e1dabc55": "presentations/deck/figures/graph_bit_kinds.png",
  "9869238deb5858994d7b8fbffd557fb7": "presentations/deck/figures/graph_steps.png",
  "5638d8a8fe02abe95ef01eb72307d095": "presentations/deck/figures/j3_wiring_crop.png",
- "cc44204a9fffbf646057f66161f2dcc5": "presentations/deck/figures/pin_map_landscape.png",
  "bdeaf4a4778cfb115900a53869194a04": "presentations/deck/figures/qd_oscillator_map.png",
  "e87d29e7082dc828c5851741d9ca29fd": "presentations/deck/figures/tile_anatomy_slide.png",
  "c0da62493998ec2698c99ac4586d37c4": "presentations/deck/figures/track_mux_settings_slide.png",
@@ -49,7 +48,6 @@
   "df5a51e1a3fdd96efdfecbf5e1dabc55": "ad2e7054ef3837a911544942b2e0c572a8641aebc1035ce5de400c1f4e96d1ce",
   "9869238deb5858994d7b8fbffd557fb7": "eb89b1e804e6bd1127d6c860530b9bf2351adf99074d27ee7fd93e567b0ef49b",
   "5638d8a8fe02abe95ef01eb72307d095": "7e161cc6cb9105df668b34962fd512e84d934c10d9ab1bd0a8439a990c9004ed",
-  "cc44204a9fffbf646057f66161f2dcc5": "6e7266078c84c3668038d29d7d7572aedc3bf0c928139b27f0fff3b5b6fcf629",
   "bdeaf4a4778cfb115900a53869194a04": "2a4430c4dc4d03e02b7b188432285675d8293ed32b633fd4566da062ea8b0376",
   "e87d29e7082dc828c5851741d9ca29fd": "78fe36adf3986088556232372550d4d6563dec55a3614f212871af29aea40ab5",
   "c0da62493998ec2698c99ac4586d37c4": "30a48ca0e27777cff79b2fa8e6b05d3bba3bb9e127d8dfb2887135b26c9e9bb5",
@@ -60,6 +58,8 @@
   "d9f339e7696ad756ae0b24f222c2dbf2": "7b03a3025265f61620b4882ea57064f80366c3e2288ff7c29054a27b10a60536",
   "56f72b6b70a6bd8415414b60c9dbd125": "705ef22f56f33d020a9dcee6bb7c24e6fc4cd573ef0d3eae2b7f0bf810520dde",
   "e8147614b639a04e555c25ef56007320": "cbec4989b76d98fdbf34deabf6a559b355f2e3812dc47145ad7855d977ef58c7",
-  "6f4589cfe6ea34e5e6022ec7ee5830a5": "564e59bccc6d8418c034e466c265a3705ed34120572dc3216cb2cff8314c7700"
- }
+  "6f4589cfe6ea34e5e6022ec7ee5830a5": "564e59bccc6d8418c034e466c265a3705ed34120572dc3216cb2cff8314c7700",
+  "3e725e6dbbf1bddfb582cd9971737597": "ac717c7075d8f5c5dac8eef40c1e9843402821af4176a54c0130a01760953aba"
+ },
+ "3e725e6dbbf1bddfb582cd9971737597": "presentations/deck/figures/pin_map_landscape.png"
 }

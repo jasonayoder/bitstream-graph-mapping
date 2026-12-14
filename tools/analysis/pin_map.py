@@ -134,10 +134,10 @@ def check_names(rows: list[dict]) -> list[str]:
 
 # colour and legend text of each header-pad category (figure)
 CATEGORIES = {
-    "rp_drives": ("#D64545", "FPGA pin driven by the RP2350 (26 = input, 35 = clock): a design must never drive it"),
+    "rp_drives": ("#8B1A1A", "FPGA pin driven by the RP2350 (26 = input, 35 = clock): a design must never drive it"),
     "wired": ("#2A78D6", "FPGA pin wired to an RP2350 GPIO on the board (usable now)"),
     "fpga_only": ("#EB6834", "FPGA pin on the header only: free to wire"),
-    "fpga_shared": ("#F2B48F", "FPGA pin shared with an LED, the button or the flash"),
+    "fpga_shared": ("#F2D16B", "FPGA pin shared with an LED, the button or the flash"),
     "rp_only": ("#1B9E77", "RP2350 GPIO not wired to the FPGA (ADC = analog input)"),
     "config": ("#9B7BC8", "configuration or reset (FPGA or RP2350): not for signals"),
     "power": ("#C9C6BE", "power or ground"),
