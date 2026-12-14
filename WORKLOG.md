@@ -647,3 +647,8 @@ safe before the speed up" → done the same day:
 - **Tests:** 6 unit tests (mask logic, forbidden kinds, rules fingerprint), 5 slow tests (real mask on a 3×3 grid,
   backend sampling, stop on disagreement, full mode). Full mask for twoin 8×8 clocked: 2,400 changeable bits, built and
   validated in about 5 minutes.
+**Masks built and measured (2026-12-14):** all four hardware configs have validated masks (twoin 8×8 clocked: 2,400
+changeable bits; input-free clockless: 2,362; each with 200/200 fast-and-full agreement, pins' output-enable bits and
+500 outside bits refused). Building a batch of 32 in the backend: 34.9 s with the full check → 4.7 s with the mask
+(31 cleared by the mask, 1 sampled full check of ~3 s). Per circuit the PC now needs ≈ 56 ms (compile + write) plus
+the occasional sample, below a board's 0.21 s.

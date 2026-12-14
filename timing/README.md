@@ -78,6 +78,12 @@ bgm builds and safety-checks a whole batch before it sends the first bitstream, 
 board time instead of overlapping it; streaming each bitstream to iCEFARM as soon as it is verified would overlap the
 two (still limited by the slower of the two, today the safety check — see WORKLOG item 16).
 
+## After the fast safety check (WORKLOG item 16, 2026-12-14)
+With a validated safety mask the PC builds and checks a batch of 32 circuits in **4.7 s instead of 34.9 s** (31 cleared
+by the mask in ~0.1 ms each, 1 sampled full check of ~3 s, plus 56 ms per circuit to compile and write). The PC side is
+then ≈ 60–150 ms per circuit — below one board's 0.21 s, so single-board runs become board-bound; with nine boards
+(≈ 0.03 s per circuit) compiling and writing the bitstream are the next limit. [Safety checks](../docs/guide/safety-checks.md).
+
 ## More data: every board, and all nine at once (2026-12-14, `data/2026-12-14_board_*`, `data/2026-12-14_parallel/`)
 One set of 32 verified bitstreams was compiled once and reused, so these runs time the board side only. Every board
 passed the health check afterwards.
