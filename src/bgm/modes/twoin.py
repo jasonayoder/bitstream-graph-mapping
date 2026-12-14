@@ -192,6 +192,18 @@ class TwoIn(Mode):
         return seen
 
     # ---------------------------------------------------------------- genome
+    def safety_groups(self) -> list[list[int]]:
+        """Per node: its two input choices together (the router picks tracks for the pair), each truth-table bit and
+        the register alone; the 8-bit pin gene together (one precomputed route per value)."""
+        groups, nb, ib = [], self.node_bits, self.ibits
+        for n in range(self.W * self.H):
+            s = n * nb
+            groups.append(list(range(s, s + 2 * ib)))
+            groups += [[s + 2 * ib + k] for k in range(5)]
+        if self.output == "pin_gene":
+            groups.append(list(range(self.W * self.H * nb, self.W * self.H * nb + 8)))
+        return groups
+
     def decode_nodes(self, genome) -> tuple[dict, tuple[int, int]]:
         """Read the genome into per-node settings {A, B, f, reg} (input codes, truth table, register) and the output
         node; a clamped input node is overwritten with a buffer of the input."""

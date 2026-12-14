@@ -167,6 +167,20 @@ class _LutGrid(Mode):
         return self.W * self.H * self.node_bits + (8 if self.output == "pin_gene" else 0)
 
     # ---------------------------------------------------------------- genome
+    def safety_groups(self) -> list[list[int]]:
+        """Per node: onein — its input choice together, its 2-bit function together, the register alone; 4-input
+        nodes (wiring fixed) — each truth-table bit and the register alone. The pin gene together."""
+        groups, nb, ib = [], self.node_bits, self.ibits
+        for n in range(self.W * self.H):
+            s = n * nb
+            if self.kind == "onein":
+                groups += [list(range(s, s + ib)), [s + ib, s + ib + 1], [s + ib + 2]]
+            else:
+                groups += [[s + k] for k in range(17)]
+        if self.output == "pin_gene":
+            groups.append(list(range(self.W * self.H * nb, self.W * self.H * nb + 8)))
+        return groups
+
     def decode_nodes(self, genome):
         """Read the genome into per-node settings and the output node; a clamped input node is overwritten with a
         buffer of the input."""

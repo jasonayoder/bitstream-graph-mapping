@@ -91,6 +91,7 @@ def main() -> int:
         base = tile_maps(m.compile(tpl, base_g, clocked=clocked)[0])
 
         def add(g, base=base, clocked=clocked):
+            """Compile one genome and add the bits it changes from the base to the union."""
             nonlocal n_compiles
             union.update(diff(base, m.compile(tpl, g, clocked=clocked)[0]))
             n_compiles += 1

@@ -133,6 +133,18 @@ class Thompson(Mode):
                 }
         return cells
 
+    def safety_groups(self) -> list[list[int]]:
+        """Per cell: the function unit's 10 bits together (x1, x2, x3 choose its inputs and y2, y3 its function; all
+        five shape one truth table), each output selector's 2 bits together, the register alone. Routing is fixed in
+        the template."""
+        groups = []
+        for c in range(self.W * self.H):
+            s = c * BITS_PER_CELL
+            groups.append(list(range(s, s + 10)))
+            groups += [[s + 10 + 2 * k, s + 11 + 2 * k] for k in range(4)]
+            groups.append([s + 18])
+        return groups
+
     @staticmethod
     def encode_cell(x1=0, x2=0, x3=0, y2=2, y3=2, o=None, reg=0) -> list[int]:
         """One cell's settings as its 19 genome bits (defaults: everything constant 0)."""

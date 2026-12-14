@@ -16,7 +16,10 @@ simulation and then unchanged on hardware — and lets hardware results be check
 
 **Safety (docs/guide/operations.md).** Before anything is sent to a board, a hardware backend compiles every genome
 to a bitstream file and passes it through the client verifier (`chip/interlock.verify_file`: the design must never
-drive FPGA pins 26 or 35). One refused bitstream stops the run before anything is sent (`SafetyError`). Board
+drive FPGA pins 26 or 35). One refused bitstream stops the run before anything is sent (`SafetyError`). The firmware
+interlock check (S3) runs on every bitstream; with a validated safety mask (`chip/safety_mask.py`, `bgm safety build`)
+the slow full decode (S4) is skipped for bitstreams inside the mask, except the first and every 100th
+([safety checks](../../../docs/guide/safety-checks.md)). Board
 reservations are extended before every batch, evaluations go round robin over the reserved boards, and the boards
 are health-checked at the end of a run and after any error.
 

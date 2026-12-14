@@ -78,6 +78,15 @@ class Mode(ABC):
         """A uniformly random genome drawn from ``rng``."""
         return [rng.randint(0, 1) for _ in range(self.genome_length)]
 
+    def safety_groups(self) -> list[list[int]]:
+        """Genome bit indices whose values must be enumerated TOGETHER to find every configuration bit a genome can
+        change (bgm.chip.safety_mask, docs/guide/safety-checks.md). Bits whose effect on the configuration depends on
+        each other (e.g. two input choices that share routing) belong in one group; independent bits each form their
+        own group. The default — every bit alone — is right only for modes whose routing is fixed; modes override it.
+        Missing a dependency never makes the fast check unsafe (an unexpected bit sends the bitstream to the full
+        check), it only makes it slower."""
+        return [[i] for i in range(self.genome_length)]
+
     # ---------------------------------------------------------------- template cache
     def template_key(self) -> str:
         """A short hash of the mode name, template version and options: the template's cache file name."""

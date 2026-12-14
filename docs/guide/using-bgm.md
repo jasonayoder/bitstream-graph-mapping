@@ -8,6 +8,8 @@ bgm validate configs/delay8_fabric8_sim_thompson.yaml
 bgm run configs/delay8_fabric8_sim_thompson.yaml --set seed=7 --set budget.generations=50
 bgm resume runs/2026-12-02_delay8-fabric8-sim   # continue from the last checkpoint
 bgm report runs/2026-12-02_delay8-fabric8-sim --plot   # summary + fitness.png
+bgm safety status configs/hw_seq10_fabric8_core_microbial.yaml   # does this hardware config use the fast safety check?
+bgm safety build configs/hw_seq10_fabric8_core_microbial.yaml    # build + validate its safety mask (minutes; once)
 ```
 
 ## Configuration

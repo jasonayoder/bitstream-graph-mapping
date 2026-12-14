@@ -25,6 +25,7 @@ nav:
       - Getting started: guide/getting-started.md
       - Using bgm: guide/using-bgm.md
       - Operations & safety: guide/operations.md
+      - Safety checks (fast check, new templates and firmware): guide/safety-checks.md
       - Development rules: guide/contributing.md
   - Lab (yatima):
       - Overview: repo/lab/yatima/README.md

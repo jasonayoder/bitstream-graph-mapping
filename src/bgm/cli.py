@@ -125,6 +125,34 @@ def _results(a):
     return 0
 
 
+def _safety(a):
+    """``bgm safety build|status CONFIG``: build (minutes; once per template and variant) or report the safety mask
+    that lets hardware runs of this config skip the slow full bitstream decode for bitstreams that provably keep the
+    verified pin configuration (docs/guide/safety-checks.md). ``status`` exits 1 if the run would use the full check."""
+    import json
+
+    from bgm.chip import safety_mask
+    from bgm.chip.interlock import output_cells
+    from bgm.config import load_config
+    from bgm.modes import get_mode
+
+    cfg = load_config(a.config, a.set)
+    m = get_mode(cfg.mode.name, **cfg.mode.params)
+    outs = (cfg.backend.params or {}).get("outs")
+    verify_kw = {"outputs": output_cells([str(o) for o in outs])} if outs else {}
+    if a.action == "build":
+        safety_mask.build(m, cfg.clocked, verify_kw, workers=a.workers)
+        return 0
+    sm = safety_mask.load(m, cfg.clocked, verify_kw)
+    if sm is None:
+        print(f"no valid safety mask for {cfg.mode.name} (clocked={cfg.clocked}): hardware runs use the full check")
+        print(f"build one with: bgm safety build {a.config}")
+        return 1
+    keep = ("mode", "clocked", "changeable_bits", "changeable_by_tile_type", "mask_bits", "validation", "built")
+    print(json.dumps({k: sm.meta[k] for k in keep}, indent=1))
+    return 0
+
+
 def main(argv=None) -> int:
     """Parse the command line and call the chosen subcommand; returns the exit code (0 = success). Without a
     subcommand it prints the help and returns 1."""
@@ -147,6 +175,12 @@ def main(argv=None) -> int:
     s.add_argument("out_dir", help="e.g. results/<date>_<what>")
     s.add_argument("--force", action="store_true", help="replace an existing README.md")
     s.set_defaults(fn=_results)
+    s = sub.add_parser("safety", help="build or show the safety mask that speeds up the bitstream check of a config")
+    s.add_argument("action", choices=("build", "status"))
+    s.add_argument("config")
+    s.add_argument("--set", action="append", default=[], metavar="KEY=VALUE", help="override (dotted key)")
+    s.add_argument("--workers", type=int, default=4, help="processes for the enumeration and validation")
+    s.set_defaults(fn=_safety)
     s = sub.add_parser("resume", help="continue a checkpointed run")
     s.add_argument("run_dir")
     s.set_defaults(fn=_resume)

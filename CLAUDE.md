@@ -25,7 +25,9 @@ Measure with `python tools/repo/readability_check.py` (report-only in CI).
   the config's `notes:` (it becomes the Question of the `bgm results` README). Write up runs with `bgm results`.
 - Configs and tools name boards by letter (`lab/yatima/boards.yaml`); do not hard-code serials.
 - Never open `/dev/ttyACM*` directly; boards are used only via iCEFARM, health check after every hardware step.
-- FPGA designs must never drive FPGA pins 26 or 35 (RP2350-driven); every bitstream passes the S4 client verifier.
+- FPGA designs must never drive FPGA pins 26 or 35 (RP2350-driven); every bitstream passes S3, and S4 or a validated
+  safety mask. New templates, modes, firmware or safety-code changes follow `docs/guide/safety-checks.md` (binding)
+  before they may use the fast check; changes to the safety code need the user's approval.
 - The RP2350 die-temperature reading is contaminated by FPGA activity: never record or interpret it.
 - Hardware runs, firmware or image changes and anything that re-flashes boards need the user's go-ahead.
 - After a reboot iCEFARM does not start by itself: `lab/yatima/icefarm_up.sh` (plan) then `--go`. Never

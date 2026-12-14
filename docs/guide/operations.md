@@ -9,6 +9,9 @@ host, board serials, worker images, start-up after a reboot, recovery of stuck b
   **pin 35** (clock, GPIO 21). Evolution changes graphs only; IO comes from the fixed template. Two independent checks
   enforce it: the client verifier **S4** (`bgm.chip.interlock.verify_file`, full decode of every bitstream before it is
   sent; any refusal stops the run) and the firmware interlock **S3** on the RP2350 (size, header, output-enable bits).
+  Since 2026-12-14 a validated **safety mask** lets S4 be skipped for bitstreams that provably keep the verified pin
+  configuration (S3 still runs on every bitstream; samples and anything unexpected still get S4): the binding rules
+  for that, and for keeping new templates and firmware safe, are in [safety checks](safety-checks.md).
 - **The eight safety rules by name** (from the tone-task safety design, [journal 09](../history/09_TONE_DISCRIMINATION_PLAN.md);
   code and older notes cite them by their short codes S1–S8):
 

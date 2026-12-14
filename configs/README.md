@@ -350,6 +350,8 @@ Shared params:
 | `reserve_tries` | integer (20) | Attempts to reserve the boards before giving up. |
 | `health_check` | true/false (true) | Run the board health check at the end of the run and after any anomaly. |
 | `workdir` | path or null (null: a temporary folder) | Where bitstreams are built before sending. |
+| `safety` | `fast` / `full` (`fast`) | `fast`: with a validated safety mask for this template (`bgm safety build`), bitstreams that differ from the verified base only in bits a genome can change skip the slow full decode (S4); `full`: S4 on every bitstream. S3 always runs. [Safety checks](../docs/guide/safety-checks.md). |
+| `safety_sample` | integer (100) | With `safety: fast`, the first and every N-th bitstream still get the full check; a disagreement stops the run. |
 | `client_factory` | (tests only) | Replaces the iCEFARM client with a fake in unit tests. |
 | `serials`, `clocked` | from `boards.serials` and the top level | (set by the runner) |
 

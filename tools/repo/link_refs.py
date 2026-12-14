@@ -43,6 +43,7 @@ def link_line(line: str, md_dir: str, jfiles: dict) -> str:
     spans = [m.span() for m in LINK.finditer(line)]
 
     def free(a, b):
+        """True if the span a..b lies outside every existing link on the line."""
         return not any(s <= a < e or s < b <= e for s, e in spans)
 
     out, pos = [], 0
@@ -62,6 +63,7 @@ def link_line(line: str, md_dir: str, jfiles: dict) -> str:
         if kind == "j":
 
             def num(n):
+                """One journal number as a link to its entry (or unchanged if there is no such entry)."""
                 f = jfiles.get(n.group(0))
                 return f"[{n.group(0)}]({rel_hist}/{f})" if f else n.group(0)
 

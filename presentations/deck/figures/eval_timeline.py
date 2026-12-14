@@ -24,8 +24,14 @@ import matplotlib.pyplot as plt  # noqa: E402
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(HERE)))
-STAGES = [("compile + write", "#9CC1EE"), ("safety check (PC)", "#2A78D6"), ("USB transfer", "#F2B48F"),
-          ("FPGA programming", "#EB6834"), ("measure + reply", "#1B9E77"), ("result to PC", "#8C97AA")]  # fmt: skip
+STAGES = [
+    ("compile + write", "#9CC1EE"),
+    ("safety check (PC)", "#2A78D6"),
+    ("USB transfer", "#F2B48F"),
+    ("FPGA programming", "#EB6834"),
+    ("measure + reply", "#1B9E77"),
+    ("result to PC", "#8C97AA"),
+]
 
 
 def main() -> int:
@@ -35,23 +41,37 @@ def main() -> int:
     ev = json.load(open(os.path.join(run, "evaluations.json")))
 
     def med(xs):
+        """The median of a list (the figure shows medians)."""
         return statistics.median(xs)
 
     comp = med([g["compile_s"] + g["write_bin_s"] for g in pc]) * 1000
     safe = med([g["verify_s"] for g in pc]) * 1000
     rows = [("digital\n4,096 cycles", "digital 4096 cycles"), ("analog\n1.1 s windows", "analog 1.1 s")]
     fig, ax = plt.subplots(figsize=(12, 3.6), dpi=150)
-    for yi, (label, case) in enumerate(rows):
+    for yi, (_label, case) in enumerate(rows):
         r = [e for e in ev if e["case"] == case and e["batch"] == 1]
-        durs = [comp, safe, med([e["usb_write_s"] for e in r]) * 1000, med([e["rp_program_s"] for e in r]) * 1000,
-                med([e["program_to_result_s"] for e in r]) * 1000, med([e["result_to_pc_s"] for e in r]) * 1000]  # fmt: skip
+        durs = [
+            comp,
+            safe,
+            med([e["usb_write_s"] for e in r]) * 1000,
+            med([e["rp_program_s"] for e in r]) * 1000,
+            med([e["program_to_result_s"] for e in r]) * 1000,
+            med([e["result_to_pc_s"] for e in r]) * 1000,
+        ]
         x = 0.0
         y = len(rows) - 1 - yi
         for (name, color), d in zip(STAGES, durs):
             ax.barh(y, d, left=x, color=color, edgecolor="white", height=0.62, label=name if yi == 0 else None)
             if d > 400:
-                ax.text(x + d / 2, y, f"{d:,.0f} ms", ha="center", va="center", fontsize=11,
-                        color="white" if color in ("#2A78D6", "#1B9E77", "#EB6834") else "#14213D")  # fmt: skip
+                ax.text(
+                    x + d / 2,
+                    y,
+                    f"{d:,.0f} ms",
+                    ha="center",
+                    va="center",
+                    fontsize=11,
+                    color="white" if color in ("#2A78D6", "#1B9E77", "#EB6834") else "#14213D",
+                )
             x += d
         ax.text(x + 40, y, f"{x / 1000:.1f} s", va="center", fontsize=13, fontweight="bold", color="#14213D")
     ax.set_yticks(range(len(rows)), [r[0] for r in reversed(rows)], fontsize=12)

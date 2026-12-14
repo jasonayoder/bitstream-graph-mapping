@@ -41,7 +41,7 @@ import tempfile
 import time
 
 from bgm.backends.base import Evaluation, register_backend
-from bgm.chip.interlock import output_cells, verify_file
+from bgm.chip.interlock import firmware_check, output_cells, verify_file
 from bgm.phenotype.pack import write_bin
 from bgm.tasks.base import concat_inputs
 
@@ -143,6 +143,8 @@ class _IcefarmBackend:
         result_timeout: int = 120,
         reserve_tries: int = 20,
         health_check: bool = True,
+        safety: str = "fast",
+        safety_sample: int = 100,
         workdir=None,
         client_factory=None,
         **state_opts,
@@ -175,6 +177,13 @@ class _IcefarmBackend:
         self._rr = 0
         self.counts = {"evaluations": 0, "batches": 0}
         self.verify_kw: dict = {}
+        if safety not in ("fast", "full"):
+            raise ValueError("safety must be 'fast' (use a validated safety mask when one exists) or 'full'")
+        # the fast check (docs/guide/safety-checks.md): S3 always; S4 skipped only for bitstreams inside a validated
+        # safety mask, except the first and every ``safety_sample``-th bitstream, which also get the full check
+        self.safety, self.safety_sample = safety, max(1, int(safety_sample))
+        self._mask, self._mask_loaded, self._n_checked = None, False, 0
+        self.counts.update({"safety_fast": 0, "safety_full": 0})
         self.extend_tries = 12
         self.configure(**state_opts)
 
@@ -221,17 +230,49 @@ class _IcefarmBackend:
 
     # ---------------------------------------------------------------- evaluation
     def _build(self, genomes, td):
-        """Compile every genome to a ``.bin`` file and verify each with the firmware interlock and the client verifier
-        (S3 + S4, in parallel); raises ``SafetyError`` if any is refused, so nothing unsafe is ever sent. Returns the
-        file paths."""
+        """Compile every genome to a ``.bin`` file and verify each; raises ``SafetyError`` if any is refused, so nothing
+        unsafe is ever sent. Returns the file paths.
+
+        Every bitstream gets the firmware interlock check (S3). With ``safety="fast"`` and a validated safety mask
+        for this template (``bgm.chip.safety_mask``, built with ``bgm safety build``), a bitstream that differs from
+        the mask's verified base only inside the mask needs no full decode; every other bitstream, and the first and
+        every ``safety_sample``-th one, gets the full client verifier (S4, in parallel). Without a mask, every
+        bitstream gets S3 + S4 as before (docs/guide/safety-checks.md)."""
         paths = []
         for i, g in enumerate(genomes):
             ic, _ = self.mode.compile(self.template, list(map(int, g)), clocked=self.clocked)
             paths.append(write_bin(ic, os.path.join(td, f"c{i:04d}")))
+        if self.safety == "fast" and not self._mask_loaded:
+            from bgm.chip.safety_mask import load
+
+            self._mask, self._mask_loaded = load(self.mode, self.clocked, self.verify_kw), True
+            logging.getLogger("bgm.hw").info(
+                "safety: %s", "fast check (validated mask)" if self._mask else "full check"
+            )
+        full, fast_ok = [], set()
+        for p in paths:
+            data = open(p, "rb").read()
+            ok, why = firmware_check(data)
+            if not ok:
+                raise SafetyError(f"firmware interlock (S3) refused {p}: {why}")
+            sampled = self._n_checked % self.safety_sample == 0
+            self._n_checked += 1
+            if self._mask is not None and self._mask.check(data):
+                fast_ok.add(p)
+                if not sampled:
+                    self.counts["safety_fast"] += 1
+                    continue
+            full.append(p)
         check = functools.partial(verify_file, **self.verify_kw)
-        ver = list(self._pool.map(check, paths)) if self._pool else [check(p) for p in paths]
-        bad = [(p, v) for p, v in zip(paths, ver) if not v[0]]
+        ver = list(self._pool.map(check, full)) if self._pool else [check(p) for p in full]
+        self.counts["safety_full"] += len(full)
+        bad = [(p, v) for p, v in zip(full, ver) if not v[0]]
         if bad:
+            agree = [p for p, _ in bad if p in fast_ok]
+            if agree:  # the mask accepted a bitstream the full check refuses: the mask is wrong — stop everything
+                raise SafetyError(
+                    f"safety mask accepted {len(agree)} bitstream(s) the full check refuses, e.g. {bad[0]}"
+                )
             raise SafetyError(f"interlock refused {len(bad)} bitstream(s), e.g. {bad[0]}")
         return paths
 

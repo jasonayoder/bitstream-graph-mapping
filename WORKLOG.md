@@ -590,7 +590,7 @@ banks without a full reset (believed not: iCE40 has no partial reconfiguration; 
 **Plan:** a design note with the user before any firmware change; then (a), the smallest change, measured with the
 `timing/` method.
 
-### Item 16 — A faster way to guarantee safety (precompute once, check in microseconds) — `later` (research notes)
+### Item 16 — A faster way to guarantee safety (precompute once, check in microseconds) — `done, in review` (approved 2026-12-14)
 **Request (2026-12-14, verbatim):** "I also want you to explore and see if there is another way to guarantee safety that
 is faster, even if it takes time to precompute or check things now over days or weeks that we can then use to quickly
 do checks once it is in place. Research and plan this as a later todo item."
@@ -630,3 +630,20 @@ changed no bit outside the 2,400. So, for this mode, safety follows from the set
 template passed the full S4 check. Next (needs the user's go-ahead, safety code): the same enumeration for every mode;
 a per-bitstream check "differs from the verified template only inside the mode's evolvable set" (byte mask on the
 .bin, microseconds) replacing S4 in runs, S4 kept for every template and a random sample; validation as planned above.
+**User (2026-12-14, verbatim):** "Yes, proceed, make clear guidelines for making sure future templates and firmware are
+safe before the speed up" → done the same day:
+- **Guidelines (binding):** `docs/guide/safety-checks.md` — the layers (S3 always, S4 full check, the fast mask check,
+  sampled S4), why the fast check is safe, the checklist before a new or changed template/mode may use it, the rules
+  for new firmware and any new RP2350-driven pin, changes to the safety code (user approval), how to turn it off;
+  linked from the operations guide, CLAUDE.md, the configs reference and the code READMEs.
+- **Code:** `src/bgm/chip/safety_mask.py` (build: base must pass S3+S4; every value of every group of genome bits
+  that act together, `Mode.safety_groups()` per mode, plus random genomes; every changeable bit named by IceStorm
+  and only logic/routing allowed, else `UnsafeModeError`; each bit mapped to one `.bin` bit (+ the 2-byte checksum);
+  validation: pins' output-enable bits and 500 random outside bits refused, fast and full check agree on random
+  circuits; masks keyed by template, variant, S4 options and a fingerprint of every safety rule; a template change
+  invalidates them). Backends: S3 on every bitstream; S4 skipped only inside a validated mask, except the first and
+  every 100th (`safety_sample`); any disagreement stops the run; `backend.params.safety: full` turns it off; run
+  summaries record `safety_checks`. CLI: `bgm safety build|status <config>`.
+- **Tests:** 6 unit tests (mask logic, forbidden kinds, rules fingerprint), 5 slow tests (real mask on a 3×3 grid,
+  backend sampling, stop on disagreement, full mode). Full mask for twoin 8×8 clocked: 2,400 changeable bits, built and
+  validated in about 5 minutes.

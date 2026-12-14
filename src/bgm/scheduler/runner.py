@@ -300,6 +300,9 @@ class Runner:
             "elapsed": self.elapsed,
             "best_genome": v["genome"],
         }
+        counts = getattr(self.backend, "counts", {})
+        if "safety_fast" in counts:  # how many bitstreams the fast safety check cleared, and how many got the full one
+            summary["safety_checks"] = {"fast": counts["safety_fast"], "full": counts["safety_full"]}
         if self.rec:
             self.rec.append("validation.jsonl", v)
             self.rec.write_json("best.json", {"genome": v["genome"], "train": self.alg.best_fitness, "heldout": v})
