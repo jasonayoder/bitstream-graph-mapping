@@ -194,7 +194,7 @@ numbers). I will propose the folder split in the first commit message/README so 
 **Note:** moving tools changes paths cited in docs; current docs get updated, historical journals keep their wording
 plus a path-mapping table in the tools README.
 
-### Item 4 — Stop depending on legacy/; recommendation for removing it — `done, in review` (approved 2026-12-12)
+### Item 4 — Stop depending on legacy/; recommendation for removing it — `done` (approved 2026-12-12)
 **User (2026-12-12):** "Legacy plan using a branch is approved" → after item 9: branch `archive/legacy` + tag `legacy-final`,
 then delete `legacy/` and the retired decks from `main`; docs hook points old links at the tag.
 **Done (2026-12-14, after the user called the deck done):** branch `archive/legacy` and annotated tag `legacy-final`
@@ -235,6 +235,7 @@ current system runs with `legacy/` deleted. Then my recommendation: **keep the l
 frozen reference outputs** (golden files) recorded from legacy once — so the safety net stays without the old code.
 I will ask before deleting anything.
 **Why:** `legacy/` is retired but still load-bearing; it confuses readers about what is current.
+**User (2026-12-14): "Item 4 is fine"** → done.
 
 ### Item 5 — src/: per-folder READMEs, higher-level comments (pilot first), overview with diagrams — `done` (pilot, code map, architecture page and the comment pass approved by the user 2026-12-12)
 Done (2026-12-12): (a) `src/README.md`, `src/bgm/README.md` (code map, Mermaid diagram, reading order) and a README
@@ -293,6 +294,7 @@ journal — readable on GitHub from a phone. Applied to every new result from no
 **User (2026-12-14, verbatim):** "Readmes look good, where possible references should link." → `tools/repo/link_refs.py`
 links journal numbers and existing backticked files in all results READMEs (138 lines in 23 files, incl. timing/), and
 `bgm results` now writes its file table and `reproduce.sh` as links.
+**User (2026-12-14): "Item 7 good work"**.
 
 ### Item 8 — Human-readable references — `done` (approved 2026-12-12)
 Done (2026-12-13): the eight safety rules S1–S8 named in docs/guide/operations.md (only S3/S4 were defined there);
@@ -519,6 +521,9 @@ FPGA pins, free FPGA pins, shared FPGA pins, free RP2350 GPIOs/ADC, configuratio
 a reading guide (a new link always joins an orange J2 pad to a green J3 pad). Still open: the hub gap check (user).
 **User (2026-12-14, verbatim):** "13 is fine for now, the 5mm is enough space" → done; the hub gap check is closed (the
 boards have room for the angled headers and plugs).
+**User (2026-12-14, verbatim):** "Item 13 is fine, except we might design a pcb board to plug in rather than plug wire
+into the headers, TBD" → open idea, not scheduled: a small plug-in PCB carrying the links (and the RC parts) instead
+of hand-wired female plugs; it would plug onto the same angled headers. To be decided by the user.
 
 ### Item 14 — Empirical timing of an evaluation, stage by stage — `done, in review` (one-off, 2026-12-14)
 **Request (2026-12-14, verbatim):** "The 1.8 seconds per circuit is misleading. If anything it would be good for us to
