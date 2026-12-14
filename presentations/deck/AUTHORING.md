@@ -23,7 +23,7 @@ sample slides `cover`, `fabric-modes`, `fabric-circuits`, `fabric-zigzag`, `fabr
    (not a topic label), at most ~55 characters so it fits on one line (two lines only if unavoidable).
 2. One visual idea: a figure, a diagram, a table, or 3 short points. Text on the slide is short (≤ 12 words per
    point); the explanation goes in the speaker notes.
-3. `<div class="footer"><span class="source">…</span><span class="page"></span></div>` — the source of every number
+3. `<div class="footer"><p class="source">…</p><p class="page"></p></div>` — the source of every number
    and figure (journal number + title words, results folder, tool).
 4. `<aside>…</aside>` — speaker notes, 3–5 sentences, what the presenter says.
 5. Every `<img>` has an `alt` text that describes what the figure shows (the numbers, not "a figure").
