@@ -40,6 +40,7 @@ worked examples, including hardware runs: [`examples/`](examples/README.md).
 | [`tests/`](tests) | `unit` (fast), `slow` (offline equivalence/verification), `hw` (hardware stages, marker `hw`) |
 | [`legacy/`](legacy/README.md) | the original research code (read-only; `bgm` reproduces it bit for bit) |
 | [`presentations/`](presentations/README.md) | slide decks and figure scripts |
+| [`timing/`](timing/README.md) | how long a hardware evaluation takes, stage by stage: the timing test and its recorded data |
 | [`ctrnn/`](ctrnn/README.md) | separate work: a CTRNN compiler for the iCE40 (self-contained) |
 
 ## Contributing

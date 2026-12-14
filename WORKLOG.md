@@ -501,7 +501,7 @@ the Rev2 board file: both 2×20 headers pad by pad, coloured by what each connec
 FPGA pins, free FPGA pins, shared FPGA pins, free RP2350 GPIOs/ADC, configuration, power); embedded in pin-map.md with
 a reading guide (a new link always joins an orange J2 pad to a green J3 pad). Still open: the hub gap check (user).
 
-### Item 14 — Empirical timing of an evaluation, stage by stage — `plan in review`
+### Item 14 — Empirical timing of an evaluation, stage by stage — `done, in review` (one-off, 2026-12-14)
 **Request (2026-12-14, verbatim):** "The 1.8 seconds per circuit is misleading. If anything it would be good for us to
 measure and have a timeline of showing it takes to compile a circuit, upload it, evaluate the board, get the results
 back. That would be good to set up an empirical timing test actually and record things. This would be helpful to look
@@ -524,3 +524,17 @@ page and a deck slide. (D, optional, later) firmware timestamps for the steps it
 measurement, reply) — a firmware change and re-flash.
 **Why:** to know what an evaluation costs and where to speed it up, and to show honestly how digital and analog
 evaluations differ.
+**User correction (2026-12-14, verbatim):** "No this is too much, it is meant to be a one-off task to be done
+immediately. I want you to test this using the PC and possibly RP clock to get timing data so we have an empirical
+limit on the time things take to run. We ought to know how much overhead there is (separately) for compiling,
+uploading, and then interactions so that we can ascertain the lower boundaries on how long things will take to run.
+Later on we might want to consider using BRAM modifications and seeing if we can speed up evaluation loops by running
+via the RP and not needing to use the PC except intermittently. We should have a timing folder to help organize this
+code and recorded data" → done as a one-off test in `timing/` (script + data), no changes to bgm or the firmware:
+PC stages timed per genome; board E evaluated in batches of 1/8/32 with a minimal and a typical measurement per
+firmware; board-side stages from the worker's raw-line log and the RP2350's own times; health check after.
+**Result (2026-12-14, board E, `timing/README.md`):** per circuit: compile 20 ms, write 36 ms, safety check 2.9 s
+(IceStorm's `icebox_vlog` 2.75 s), USB transfer 175 ms, FPGA programming 24 ms, then the measurement. In batches the
+board costs ≈ 0.21 s per digital or short analog circuit and 1.31 s per 1.1 s analog circuit; building a batch
+costs 1.08 s per circuit (3 processes), so the PC's safety check is today's limit. On-RP2350 loops would remove the
+175 ms transfer (floor ≈ 24 ms programming + measurement). Health check PASS.

@@ -1,0 +1,11 @@
+# timing/data — recorded timing runs
+
+One folder per run of `../timing_test.py` (named `<date>_board_<letter>`), plus its console log. Each folder holds the
+raw PC timestamps (`pc.json`, `board.json`), the per-evaluation stages joined with the worker's raw-line log and the
+RP2350's own times (`evaluations.json`), the medians (`summary.json`, `RESULTS.md`), the timeline figure
+(`timeline.png`) and the board's health check after the run (`health.txt`). The method and the findings are in
+[`../README.md`](../README.md).
+
+| Run | What |
+|---|---|
+| `2026-12-14_board_E/` | first run: board E, digital and analog, batches of 1/8/32, minimal and typical measurements |
