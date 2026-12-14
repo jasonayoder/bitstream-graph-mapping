@@ -114,8 +114,8 @@ row of pin 27 (J3-9) to the row of ADC1 (J3-19): analog channel 1, the raw link 
 Why this fits the hub: the boards stand upright in one row, parallel like books on a shelf. Pins that leave in the
 board's plane point along the board, not towards the neighbouring board, so the boards can stay plugged in; and a
 wiring change means swapping the plug, not soldering on the board. The plug's thickness (two pin rows, about 5 mm
-above the component side, plus the wire) is the only part facing the neighbour: **check** the gap between boards
-before fitting all nine.
+above the component side, plus the wire) is the only part facing the neighbour; the gap between boards in the hub is large enough for it (checked by
+the user, 2026-12-14).
 
 **Rules for the plugs** (each plug is a small wiring diagram; label it): never connect J3-10 (FPGA pin 26: the
 RP2350 drives it with no series resistor) to anything but its own socket; never bridge the 3.3 V rows (J3-15/16) or

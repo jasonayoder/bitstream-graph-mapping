@@ -474,7 +474,7 @@ Docs: recorder README, using-bgm "Writing up a run", configs/README `notes`, TEM
 results/README, CLAUDE.md. Tests: tests/unit/test_results.py (3 tests). Tried on a simulated run and a QD run.
 **User (2026-12-14): "Item 12 looks good"** → done.
 
-### Item 13 — Map every RP2350 ↔ iCE40 signal path; limits and a wiring plan — `first version in review` (approved 2026-12-13)
+### Item 13 — Map every RP2350 ↔ iCE40 signal path; limits and a wiring plan — `done` (approved 2026-12-13)
 **Request (2026-12-13, verbatim):** "Another task we need to add to the list and then perhaps augment the slide deck
 with is to map out all the possible input/output pins (ones that are wired and those that are not) between the RP and
 the iCE40. We ought to know the theoretical limit on how many signals we can read in from the RP and readout from the
@@ -517,6 +517,8 @@ Open: the gap between boards in the hub vs the plug's height.
 the Rev2 board file: both 2×20 headers pad by pad, coloured by what each connects to (RP2350-driven FPGA pins, wired
 FPGA pins, free FPGA pins, shared FPGA pins, free RP2350 GPIOs/ADC, configuration, power); embedded in pin-map.md with
 a reading guide (a new link always joins an orange J2 pad to a green J3 pad). Still open: the hub gap check (user).
+**User (2026-12-14, verbatim):** "13 is fine for now, the 5mm is enough space" → done; the hub gap check is closed (the
+boards have room for the angled headers and plugs).
 
 ### Item 14 — Empirical timing of an evaluation, stage by stage — `done, in review` (one-off, 2026-12-14)
 **Request (2026-12-14, verbatim):** "The 1.8 seconds per circuit is misleading. If anything it would be good for us to
