@@ -1,5 +1,5 @@
 """mkdocs hook: render the repository-level pages (STATUS, lab/, examples/, configs/, tools/, src/, tests/, firmware/,
-results/, legacy/, presentations/) inside the documentation site and fix the links that leave `docs/`.
+results/, presentations/, timing/) inside the documentation site and fix the links that leave `docs/`.
 
 - The pages listed in REPO_PAGES are added as generated pages under `repo/<path>` (their source stays where it is).
 - In every page, a link to a file outside `docs/` becomes a link to its `repo/...` page when that file is included, and
@@ -18,6 +18,15 @@ from mkdocs.structure.files import File
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 GITHUB = "https://github.com/jasonayoder/bitstream-graph-mapping"
 RAW = "https://raw.githubusercontent.com/jasonayoder/bitstream-graph-mapping/main"
+# removed from main (WORKLOG item 4), kept on the branch archive/legacy (tag legacy-final): links point there
+ARCHIVED = (
+    "legacy/",
+    "presentations/slides/",
+    "presentations/slides2/",
+    "presentations/slides3/",
+    "presentations/slides_combined/",
+)
+ARCHIVE_REF = "legacy-final"
 REPO_PAGES = [
     "README.md",
     "STATUS.md",
@@ -34,7 +43,6 @@ REPO_PAGES = [
         os.path.relpath(p, ROOT) for p in glob.glob(os.path.join(ROOT, "firmware", "**", "README.md"), recursive=True)
     ),
     "results/README.md",
-    "legacy/README.md",
     "presentations/README.md",
     "timing/README.md",
     "timing/data/README.md",
@@ -72,6 +80,9 @@ def _rewrite(target: str, real: str, page_uri: str, image: bool = False) -> str:
         return posixpath.relpath(repo_path[len("docs/") :], here) + anchor
     if repo_path in REPO_PAGES:
         return posixpath.relpath("repo/" + repo_path, here) + anchor
+    if (repo_path + "/").startswith(ARCHIVED) or repo_path.startswith(ARCHIVED):
+        kind = "tree" if path.endswith("/") or "." not in posixpath.basename(repo_path) else "blob"
+        return f"{GITHUB}/{kind}/{ARCHIVE_REF}/{repo_path}{anchor}"
     if image and not repo_path.startswith("docs/"):
         return f"{RAW}/{repo_path}"
     kind = "tree" if os.path.isdir(os.path.join(ROOT, repo_path)) or path.endswith("/") else "blob"

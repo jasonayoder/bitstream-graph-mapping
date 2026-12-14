@@ -5,7 +5,7 @@
 One horizontal stacked bar per step of the graph story (journal 02, graph-to-.asc mapping; deck 2 pages 7-14): the
 flipped bits of the tile's 864-bit matrix, split by what they configure — truth table (LUT), register (flip-flop
 enable), logic-cell input multiplexer, local-track multiplexer, tile clock select. Data:
-``presentations/slides2/story.json`` (per-bit change list with its kind, written by ``slides2/graph_story.py`` with
+``presentations/deck/figures/data/story.json`` (per-bit change list with its kind, written by ``slides2/graph_story.py`` with
 the legacy compiler). Palette from ``deck/project/deck.css``.
 """
 
@@ -36,7 +36,7 @@ ROWS = ["1  add node A", "2  add self-edge A → A", "3  add node B (same tile)"
 
 def main():
     """Count the flipped bits per kind for every step and draw the stacked bars."""
-    steps = json.load(open(os.path.join(REPO, "presentations", "slides2", "story.json")))["steps"]
+    steps = json.load(open(os.path.join(REPO, "presentations", "deck", "figures", "data", "story.json")))["steps"]
     counts = [collections.Counter(c["kind"] for c in s["changes"]) for s in steps]
     fig, ax = plt.subplots(figsize=(1100 / 150, 560 / 150), dpi=150)
     ax.set_facecolor(SURF)

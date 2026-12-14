@@ -194,9 +194,18 @@ numbers). I will propose the folder split in the first commit message/README so 
 **Note:** moving tools changes paths cited in docs; current docs get updated, historical journals keep their wording
 plus a path-mapping table in the tools README.
 
-### Item 4 — Stop depending on legacy/; recommendation for removing it — `step 1 done (reviewed and approved by the user 2026-12-12); removal plan approved, runs after item 9` (approved 2026-12-12)
+### Item 4 — Stop depending on legacy/; recommendation for removing it — `done, in review` (approved 2026-12-12)
 **User (2026-12-12):** "Legacy plan using a branch is approved" → after item 9: branch `archive/legacy` + tag `legacy-final`,
 then delete `legacy/` and the retired decks from `main`; docs hook points old links at the tag.
+**Done (2026-12-14, after the user called the deck done):** branch `archive/legacy` and annotated tag `legacy-final`
+at the last commit that contains everything (2ddc65b), both pushed; then `legacy/` and the retired decks
+(`presentations/slides`, `slides2`, `slides3`, `slides_combined`; 119 files) removed from `main`. The two deck figure
+scripts that read `slides2/story.json` now read a copy in `presentations/deck/figures/data/` (identical figures).
+The docs hook points every link into the archived folders at the tag on GitHub; the nav's "Legacy code" entry links
+there; README, STATUS, CLAUDE.md, the docs home, presentations README, operations guide and test-data README updated
+(the decision record and the journal stay as history, their links now reach the tag). Full test suite with legacy
+gone: 196 passed, 4 hardware tests skipped; docs strict build passes. `presentations/figures/` (stand-alone figures)
+kept.
 Done (step 1, nothing deleted): nothing outside `legacy/` uses it any more — proven by running the FULL test suite with
 `legacy/` moved away: 192 passed, only the 4 hardware tests skipped.
 - Board health check: `tools/hardware_checks/health_check.py` with the known-good ring16 bitstream shipped in

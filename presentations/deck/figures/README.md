@@ -7,6 +7,9 @@ files). Run a script with the repository's Python environment from the repositor
 `.venv312/bin/python presentations/deck/figures/graph_steps.py`. A few read files that are not in git (the board's
 KiCad files in `refs/`, a run checkpoint in `runs/`); their docstrings say so.
 
+`data/story.json`: the six graph edits and their bit changes, written by the retired `slides2/graph_story.py`
+(archived, tag `legacy-final`), read by `graph_steps.py` and `graph_bit_kinds.py`.
+
 | Script (→ PNG) | Slide | What it draws |
 |---|---|---|
 | `chip_floorplan_slide.py` | up5k-floorplan | the iCE40UP5K's tile types, RAM columns, IO rows and the 8×8 grid |

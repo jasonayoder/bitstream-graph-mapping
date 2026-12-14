@@ -3,17 +3,16 @@
 Slide decks and the figure scripts behind them. Kept in the repo to be reworked and extended (decks are built from
 the scripts here; the PDFs/PPTX are the last builds).
 
-**Being replaced (WORKLOG item 9):** one coherent deck is planned; its outline for review is
-[`OUTLINE.md`](OUTLINE.md). The decks below stay until the new one is built, then move to `legacy/`.
+**The deck:** [`deck/`](deck/README.md) is the project's one presentation (WORKLOG item 9, 2026-12-14), built as a web
+deck; its outline and the decisions behind it are in [`OUTLINE.md`](OUTLINE.md).
 
-| Folder | Deck | Built with |
-|---|---|---|
-| `slides/` | iCE40 bit evolution (`ice40_bit_evolution.pdf/.pptx`) | `make_figures.py` (reads `build/anatomy.json`), `build_deck.js` |
-| `slides2/` | Graph to .asc (`graph_to_asc.pdf/.pptx`) | `graph_story.py` (uses `legacy/graph_asc.py`), `build_deck2.js` |
-| `slides3/` | Fabric structure (`fabric_structure.pdf/.pptx`) | `deck3_data.py` (uses `legacy/`), `build_deck3.js` |
-| `slides_combined/` | All three combined (`bitstream_mapping_combined.pdf/.pptx`) | `build_combined.js`, `add_transitions.py` |
-| `figures/` | Stand-alone figures (skewed/zigzag grids, Thompson cell, folded torus) | the `.py` next to each figure |
+| Folder | What |
+|---|---|
+| `deck/` | the presentation: slides, shared styles, figure scripts, authoring guide, preview tool |
+| `figures/` | stand-alone figures (skewed/zigzag grids, Thompson cell, folded torus), the `.py` next to each figure |
+| `OUTLINE.md` | the deck's outline and the user's answers that shaped it |
 
-`slides2/` and `slides3/` share `slides/node_modules` (symlinks; `npm install` in `slides/`). Paths: moved from the
-repo root to `presentations/` on 2026-12-11; the scripts resolve the repo root two levels up.
+The three earlier decks (`slides/`, `slides2/`, `slides3/`, `slides_combined/`) were retired when the deck replaced them
+and removed from `main` on 2026-12-14; they are archived on the branch `archive/legacy`, tag `legacy-final`
+([https://github.com/jasonayoder/bitstream-graph-mapping/tree/legacy-final/presentations](https://github.com/jasonayoder/bitstream-graph-mapping/tree/legacy-final/presentations)).
 Journal figures for the docs live in `docs/figures/`, run figures in `results/`.

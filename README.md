@@ -43,7 +43,7 @@ worked examples, including hardware runs: [`examples/`](examples/README.md).
 | [`lab/yatima/`](lab/yatima/README.md) | everything about the local lab: host, boards (letters → serials), iCEFARM images, start-up, recovery |
 | [`results/`](results/README.md) | kept summaries and figures of runs (full run data in `runs/`, not in git) |
 | [`tests/`](tests) | `unit` (fast), `slow` (offline equivalence/verification), `hw` (hardware stages, marker `hw`) |
-| [`legacy/`](legacy/README.md) | the original research code (read-only; `bgm` reproduces it bit for bit) |
+| `legacy/` (archived) | the original research code, removed from `main` on 2026-12-14 and kept on the branch `archive/legacy`, tag [`legacy-final`](https://github.com/jasonayoder/bitstream-graph-mapping/tree/legacy-final/legacy); `bgm` reproduces it bit for bit |
 | [`presentations/`](presentations/README.md) | slide decks and figure scripts |
 | [`timing/`](timing/README.md) | how long a hardware evaluation takes, stage by stage: the timing test and its recorded data |
 | [`ctrnn/`](ctrnn/README.md) | separate work: a CTRNN compiler for the iCE40 (self-contained) |
@@ -67,7 +67,7 @@ GitHub Pages (the docs site below). Hardware tests never run in CI.
 ## Documentation site
 **Online: https://jasonayoder.github.io/bitstream-graph-mapping/** (rebuilt from `main` by the `docs` workflow on every
 push that changes the docs). Locally, `mkdocs serve` (extra `docs`) builds the site from `docs/` plus the repository pages (STATUS, lab, examples, tools, results,
-legacy, presentations; `tools/repo/mkdocs_hooks.py`). On yatima it runs permanently at http://127.0.0.1:8008
+presentations, timing; `tools/repo/mkdocs_hooks.py`). On yatima it runs permanently at http://127.0.0.1:8008
 ([`lab/yatima/bgm-docs.service`](lab/yatima/bgm-docs.service)).
 
 Licence: MIT ([`LICENSE`](LICENSE)).

@@ -5,7 +5,7 @@
 Draws the six steps of the graph story of deck 2 (journal 02, graph-to-.asc mapping): one node A, a self-edge,
 node B in the same tile, node C in the next tile, a new function for C, removal of the edge B -> C. Each panel shows
 the two logic tiles (logic cells 0 and 1 only; all nodes are registered) and the number of bits that changed in the
-tile's 864-bit matrix. Data: ``presentations/slides2/story.json`` (written by ``slides2/graph_story.py`` with the
+tile's 864-bit matrix. Data: ``presentations/deck/figures/data/story.json`` (written by ``slides2/graph_story.py`` with the
 legacy compiler, every step decompiled and simulated: equal, 0 mismatches). Palette from ``deck/project/deck.css``.
 """
 
@@ -105,7 +105,7 @@ def panel(ax, i, step, prev):
 
 def main():
     """Draw the six panels (3 × 2) and save graph_steps.png."""
-    story = json.load(open(os.path.join(REPO, "presentations", "slides2", "story.json")))
+    story = json.load(open(os.path.join(REPO, "presentations", "deck", "figures", "data", "story.json")))
     steps = story["steps"]
     fig, axes = plt.subplots(2, 3, figsize=(1664 / 150, 520 / 150), dpi=150)
     fig.subplots_adjust(left=0.004, right=0.996, top=0.99, bottom=0.01, wspace=0.03, hspace=0.06)

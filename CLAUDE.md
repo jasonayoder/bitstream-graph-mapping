@@ -15,8 +15,9 @@ Measure with `python tools/repo/readability_check.py` (report-only in CI).
 - Keep `STATUS.md` current; record results as a numbered journal entry in `docs/history/` and keep summaries in
   `results/` (indexed in `results/README.md`). New lab facts go into `lab/yatima/` (board facts into `boards.yaml`).
 - New work goes into `src/bgm/` (editable install; on yatima in `.venv312`), `tools/` (index in `tools/README.md`), `configs/`,
-  `examples/`. `legacy/` is read-only (retired 2026-12-11) and nothing uses it any more (2026-12-12): the slow tests
-  compare against its outputs frozen in `tests/data/legacy_reference.json.gz`, and the board health check is
+  `examples/`. The retired research code (`legacy/`) and the old decks were removed from `main` on 2026-12-14 and
+  are archived on the branch `archive/legacy` (tag `legacy-final`); nothing uses them: the slow tests
+  compare against their outputs frozen in `tests/data/legacy_reference.json.gz`, and the board health check is
   `tools/hardware_checks/health_check.py` (via `tools/hardware_checks/health_check_serial.sh`). `ctrnn/` is separate work with its own rules (`ctrnn/README.md`).
 - WORKLOG items: when one is pushed for review or the user approves something, start the next approved item in the
   same turn without being asked (reviews run in parallel); never stop at "next I will start item N".

@@ -54,6 +54,6 @@ or an external sensor.
   "pico-ice" (normal). A board that stays `flashing_default` after its reservation: [lab recovery](../../lab/yatima/README.md#recovery).
 
 ## Legacy runs (retired)
-The legacy research code and its continuous runs (r2c, r2n, d8a) were retired on 2026-12-11: [`legacy/README.md`](../../legacy/README.md).
+The legacy research code and its continuous runs (r2c, r2n, d8a) were retired on 2026-12-11: [`legacy/README.md`](https://github.com/jasonayoder/bitstream-graph-mapping/tree/legacy-final/legacy/README.md) (archived, tag `legacy-final`).
 The host memory fault of 2026-12-02 that stopped them is documented in [journal 19 — host memory fault](../history/19_HOST_RAM_FAULT.md) and
 summarised in the [lab README](../../lab/yatima/README.md#host).

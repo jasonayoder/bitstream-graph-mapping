@@ -49,6 +49,6 @@ The planning checklist used until 2026-12-11 is archived as [TODO_ARCHIVE_2026-1
 | Firmware | `firmware/` (tone, tone2, tone3, stream, stream2, pulse count; build scripts; board health check) |
 | Lab | `lab/yatima/` (boards.yaml, iCEFARM images, start-up script and guide) |
 | Run data | `runs/` (bgm, not in git), `build/` (legacy, not in git); kept summaries in `results/` |
-| Legacy research code | `legacy/` (read-only; `bgm` reproduces it bit for bit) |
+| Legacy research code | archived: branch `archive/legacy`, tag [`legacy-final`](https://github.com/jasonayoder/bitstream-graph-mapping/tree/legacy-final/legacy) (`bgm` reproduces it bit for bit) |
 | Presentations | `presentations/` (slide decks, figure scripts) |
 | CTRNN compiler (separate work) | `ctrnn/` — start at `ctrnn/README.md`; its notes and code stay in that folder |

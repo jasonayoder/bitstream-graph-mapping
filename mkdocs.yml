@@ -6,7 +6,7 @@ theme:
   name: material
   features: [navigation.sections, navigation.top, search.highlight, content.code.copy]
 hooks: [tools/repo/mkdocs_hooks.py]   # repo-level pages (STATUS, lab/, examples/, …) + links outside docs/
-watch: [STATUS.md, README.md, lab, examples/README.md, configs/README.md, tools, src, tests, firmware, results/README.md, legacy/README.md, presentations/README.md]
+watch: [STATUS.md, README.md, lab, examples/README.md, configs/README.md, tools, src, tests, firmware, results/README.md, presentations/README.md, timing]
 markdown_extensions:
   - tables
   - admonition
@@ -61,7 +61,7 @@ nav:
       - "Bitstream and tiles (journal 01)": history/01_ICE40_BITSTREAM_AND_TILES.md
       - "Graph to .asc (journal 02)": history/02_GRAPH_TO_ASC_MAPPING.md
       - "Span routing and IO (journal 03)": history/03_SPAN_ROUTING_AND_IO.md
-  - Legacy code: repo/legacy/README.md
+  - "Legacy code (archived)": https://github.com/jasonayoder/bitstream-graph-mapping/tree/legacy-final/legacy
   - Presentations: repo/presentations/README.md
   - Decisions:
       - "0001 bgm v1": decisions/0001-bgm-v1.md
