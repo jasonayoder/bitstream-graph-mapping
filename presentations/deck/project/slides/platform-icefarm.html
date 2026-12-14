@@ -14,8 +14,8 @@
 <div class="wires"><p>pin 26 · input →</p><p>pin 35 · clock →</p><p class="out">← pin 27 · output</p></div>
 <div class="node fpga"><p class="k">iCE40UP5K FPGA</p><p class="t">the evolved circuit</p></div>
 </div>
-<div class="stat"><p class="n">1.8 s</p><p class="c">per circuit evaluated on a board</p></div>
+<div class="stats"><div class="stat"><p class="n">4 ms</p><p class="c">one digital stimulus, 4,096 cycles at 1 MHz</p></div><div class="stat"><p class="n">1 s</p><p class="c">one analog oscillator measurement, 5 × 200 ms</p></div></div>
 </div>
-<div class="footer"><p class="source">docs/learn/hardware · lab/yatima (boards A–I, iCEFARM) · journal 04 · 1.8 s: 5,879 evaluations in 3 h on board C</p><p class="page"></p></div>
-<aside>Every experiment runs on real hardware: nine pico2-ice boards, A to I, on USB hubs of one lab PC. bgm turns each genome into a bitstream and checks that it is safe; iCEFARM, the board server, hands out boards and flashes the firmware each experiment needs. On each board, our firmware on the RP2350 microcontroller loads the circuit into the iCE40UP5K FPGA, drives its input on pin 26 and its clock on pin 35, and measures its output on pin 27. One evaluation takes about 1.8 seconds, mostly building, checking and sending the 104 kilobyte bitstream; running the circuit itself takes milliseconds.</aside>
+<div class="footer"><p class="source">docs/learn/hardware · lab/yatima (boards A–I, iCEFARM) · journal 04 · measuring times from the run settings (journals 20, 26)</p><p class="page"></p></div>
+<aside>Every experiment runs on real hardware: nine pico2-ice boards, A to I, on USB hubs of one lab PC. bgm turns each genome into a bitstream and checks that it is safe; iCEFARM, the board server, hands out boards and flashes the firmware each experiment needs. On each board, our firmware on the RP2350 microcontroller loads the circuit into the iCE40UP5K FPGA, drives its input on pin 26 and its clock on pin 35, and measures its output on pin 27. How long the circuit itself is measured depends on the task: a digital stimulus of 4,096 cycles at 1 megahertz lasts about 4 milliseconds, while an analog oscillator measurement of five 200 millisecond windows takes a full second. The time for compiling, checking, uploading and configuring around it is being measured stage by stage.</aside>
 </section>

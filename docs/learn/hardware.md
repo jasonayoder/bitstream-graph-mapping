@@ -45,12 +45,17 @@ wire can damage the board. Every bitstream is checked for this twice, on the PC 
 RP2350 and used by the multi-output firmwares; the full list, and what more could be wired, is in the
 [pin map](../reference/pin-map.md).
 
-## A worked example: what one evaluation costs
-The hardware run of 3 December 2026 evaluated 5,879 genomes in 3 hours on board C: about **1.8 seconds per circuit**.
-Running the circuit itself is quick (the 4,096-cycle training stimulus of that run takes about 4 ms at its 1 MHz clock); most of the time goes
-into building and checking the 104,090-byte bitstream, sending it over USB and configuring the FPGA. So hardware
-evaluation is roughly a thousand times slower than bgm's simulator — which is why bgm can spread evaluations over
-several boards, and why the simulator is used to try ideas before boards are booked.
+## A worked example: how long the circuit itself runs
+How long a circuit is *measured* depends on the kind of task, and is fixed by the experiment's settings:
+
+- **Digital (clocked stream):** the 4,096-cycle training stimulus of a sequence-detector run lasts 4,096 cycles at
+  1 MHz, about **4 ms**.
+- **Analog (free-running oscillator):** the oscillator map measured each circuit's frequency in 5 windows of 200 ms,
+  **1 s** of measuring per circuit — 250 times longer.
+
+Around the measurement come compiling the genome, checking the bitstream, sending it over USB, configuring the FPGA
+and returning the result. How long each of those stages takes has not been timed yet; a timing study is planned
+(WORKLOG item 14), and this page will show its timeline.
 
 ## Where it appears in bgm
 - The boards, by letter: [`lab/yatima/boards.yaml`](../../lab/yatima/README.md); configs name boards by letter, never

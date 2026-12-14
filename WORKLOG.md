@@ -500,3 +500,27 @@ Open: the gap between boards in the hub vs the plug's height.
 the Rev2 board file: both 2×20 headers pad by pad, coloured by what each connects to (RP2350-driven FPGA pins, wired
 FPGA pins, free FPGA pins, shared FPGA pins, free RP2350 GPIOs/ADC, configuration, power); embedded in pin-map.md with
 a reading guide (a new link always joins an orange J2 pad to a green J3 pad). Still open: the hub gap check (user).
+\n
+### Item 14 — Empirical timing of an evaluation, stage by stage — `plan in review`
+**Request (2026-12-14, verbatim):** "The 1.8 seconds per circuit is misleading. If anything it would be good for us to
+measure and have a timeline of showing it takes to compile a circuit, upload it, evaluate the board, get the results
+back. That would be good to set up an empirical timing test actually and record things. This would be helpful to look
+at analog and digital evaluations since usually our digital are much, much quicker evaluation times. I'd like that to
+be captured, recorded, and presented"
+**Done at once:** the 1.8 s figure (a whole-run average: 3 h / 5,879 evaluations, including selection, reservations
+and start-up) and the unmeasured claim that "most of the time goes into building, checking and sending" removed from
+the platform slide (and its notes) and from `docs/learn/hardware.md`; replaced by what the run settings fix exactly:
+a digital stimulus of 4,096 cycles at 1 MHz ≈ 4 ms, an analog oscillator measurement of 5 × 200 ms = 1 s.
+**Found:** both firmwares already time the FPGA programming steps (init, start, CRAM open, write, close, in µs) and
+send them back; bgm does not record them. Nothing times the PC side.
+**Paraphrase (what):** measure where the time of one hardware evaluation goes, for digital and analog evaluations, and
+record and present it. (A) Instrument bgm: per evaluation, timestamps for decode, compile, writing the bitstream, the
+safety check, sending to iCEFARM, waiting, and receiving the result, plus the firmware's own programming times; stored
+with every evaluation of every run from now on. (B) A timing benchmark: a fixed set of circuits evaluated N times per
+firmware/task (digital stream; analog tone, pulse count / edge counter, varmax) at a few batch sizes, on named
+boards. (C) A deterministic report: a timeline (Gantt-style) figure per evaluation type and a table of median and
+spread per stage, written to `results/<date>_eval_timing/`, a journal entry, a section on the hardware learning
+page and a deck slide. (D, optional, later) firmware timestamps for the steps it does not report yet (USB receive,
+measurement, reply) — a firmware change and re-flash.
+**Why:** to know what an evaluation costs and where to speed it up, and to show honestly how digital and analog
+evaluations differ.
