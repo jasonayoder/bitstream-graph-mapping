@@ -9,6 +9,17 @@
 - **Use it when:** before committing documentation work, or to find what is still undocumented in an area.
 - **You get:** a table per area and a total.
 
+### `change_map.py` + `change_map.yaml` — what else to update when something changes
+- **What it does:** the dependency map of the repository (binding rule 7 of
+  [contributing](../../docs/guide/contributing.md#7-update-everything-that-depends-on-a-change)): for each kind of change
+  (firmware, worker image, backend options, timings, safety, modes, tasks, CLI, layout, deck, learning pages) the places
+  that depend on it, the judgement calls for the user, and how to confirm it is done. Matches changed files against it
+  and prints the checklist; generates the readable page [`docs/guide/change-map.md`](../../docs/guide/change-map.md).
+- **Run:** `python tools/repo/change_map.py` (working tree) · `--since origin/main` (everything not pushed) · `<files>` ·
+  `--write-page` (after editing the YAML) · `--check-page` (tests: is the page current?)
+- **Use it when:** before calling any change of behaviour done; when a dependency was missed, add it to the YAML.
+- **You get:** per matching area: why it matters, the files that triggered it, `[ ]` items to check, questions to ask.
+
 ### `link_refs.py` — turn plain references in Markdown into links
 - **What it does:** links journal numbers ("journal 25", "journals 24 and 25") to their entries in `docs/history/`, and
   backticked file or folder names to the file when it exists (relative to the page or the repository root); leaves

@@ -653,6 +653,17 @@ Production check: 48 circuits, patch and full both 44/48 equal to the simulator;
 every run either way). Parallel compiling 36.8 → 9.9 ms per circuit. Found and fixed: a USB receive hang for uploads
 whose length is a multiple of 64 bytes (bgm pads the header by one space). Health PASS after every step.
 
+### Item 17 — A rule and a dependency map for updating everything a change affects — `review`
+**Request (2026-12-15, verbatim):** "Lets make a rule for making sure to update all the relevant materials when a change
+likenthis happens. Maybe you can make a map of dependencies to help guide the updating process when a new feature or
+use/functionality changes.  You can prompt the user to make decisions when there are judgements to be made about how
+to handle something,  like do we need to document old and new things?"
+**Why:** after item 15 the configs, learning pages and the deck still showed the old behaviour until the user asked.
+**Done (2026-12-15):** binding rule 7 in `docs/guide/contributing.md` and in CLAUDE.md; the dependency map
+`tools/repo/change_map.yaml` (10 kinds of change: places to check, questions for the user, how to confirm), the page
+generated from it (`docs/guide/change-map.md`), and `tools/repo/change_map.py`, which prints the checklist for the
+changed files (`--since origin/main`). A unit test keeps the page in step with the map.
+
 ### Item 16 — A faster way to guarantee safety (precompute once, check in microseconds) — `done` (approved 2026-12-14)
 **Request (2026-12-14, verbatim):** "I also want you to explore and see if there is another way to guarantee safety that
 is faster, even if it takes time to precompute or check things now over days or weeks that we can then use to quickly

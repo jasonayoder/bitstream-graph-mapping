@@ -21,7 +21,7 @@ scripts are in [`firmware/`](../firmware/README.md).
 | [`analysis/`](analysis/README.md) | Offline (no hardware): figures, algorithm sweeps in simulation, warm-start pools. | `plot_twoin_circuit`, `plot_qd_archive`, `plot_ablation_maps`, `draw_analog_wiring`, `sweep_sim`, `build_qd_seed_pool` |
 | [`debugging/`](debugging/README.md) | Reproducing and diagnosing problems. | `hang_repro` |
 | [`host/`](host/README.md) | The lab computer itself. | `hw_guard.sh`, `memchk` |
-| [`repo/`](repo/README.md) | The repository: documentation site and readability rules. | `readability_check`, `mkdocs_hooks` |
+| [`repo/`](repo/README.md) | The repository: documentation site, readability rules and the change map (what to update when something changes). | `readability_check`, `mkdocs_hooks`, `change_map` |
 | [`firmware_trials/`](firmware_trials/README.md) | Historical: scripts from the firmware development trials of 2026-11 (route A/B tests, test-set builders). | `route_a`, `route_b_test`, `make_fwtests`, … |
 
 ## "I want to …"

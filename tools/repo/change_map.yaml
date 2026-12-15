@@ -1,0 +1,182 @@
+# The dependency map: when something changes, which other materials must be checked (and updated in the same piece of
+# work), and which decisions belong to the user. Binding rule: CLAUDE.md and docs/guide/contributing.md rule 7.
+# Read by tools/repo/change_map.py, which matches changed files against `when` (shell-style patterns, repository-
+# relative) and prints the checklist; it also writes the readable page docs/guide/change-map.md from this file
+# (never edit that page by hand: edit this file and run `python tools/repo/change_map.py --write-page`).
+#
+# Each area: id, name, why (one line: what depends on it), when (file patterns that mean "this kind of change"),
+# check (the places to review: "path: what to look for"), ask (judgement calls to put to the user), done (how to
+# confirm). Paths may be folders or globs.
+
+always:
+  - "WORKLOG.md: the item's entry — the user's words verbatim, what was done, the status"
+  - "STATUS.md: the current-state lines this change touches (hardware, defaults, what runs) and the journal table"
+  - "docs/history/NN_*.md: a journal entry for anything measured, decided or changed in behaviour; add it to mkdocs.yml (nav), STATUS.md and docs/index.md"
+  - "the README.md of every folder whose files changed (purpose + one line per file), and the headers and docstrings of changed files"
+  - "results/: never rewritten — a results folder records what was true then; new numbers go in a new folder or the journal"
+  - "checks: ruff check + format, unit tests (slow tests when firmware, safety or hardware code changed), mkdocs build --strict, tools/repo/readability_check.py"
+
+questions:
+  - "Old and new: replace the old description, keep it as an 'auxiliary / before' section (as in timing/README.md), or move it to the journal only?"
+  - "Default or option: should the new behaviour become the default, stay opt-in, or be a trial first?"
+  - "Production or trial: deploy to every board now, or a trial state / one board first?"
+  - "Numbers and figures: re-measure so pages and slides show current numbers, or keep the old ones labelled with their date?"
+  - "Published material (the deck artifact, the docs site, anything shared): update now, or batch the changes for later?"
+  - "Old configs and run folders: keep them working (accept old names/options), migrate them, or retire them?"
+
+areas:
+  - id: firmware
+    name: Firmware (the RP2350 programs) — protocol, behaviour, result line, version
+    why: the worker images, bgm's backends and parsers, the safety tests and several pages describe what the firmware does
+    when: ["firmware/**"]
+    check:
+      - "firmware/<family>/main.cpp: the protocol comment at the top (header lines, result line, version)"
+      - "firmware/<family>/CHANGELOG.md: a new version row (what it adds, where it is deployed)"
+      - "firmware/<family>/README.md and firmware/README.md: the family table (status, deployed binary, file in the worker image)"
+      - "firmware/common/: shared code changed -> regenerate every family's copy (gen_patch_files.py) and rebuild every family that uses it"
+      - "firmware/<family>/host_test.c, tests/slow/test_firmware_patch.py, test_stream2_probe.py: tests for the changed protocol"
+      - "lab/yatima/icefarm/<overlay>/ (state parser *State.py if the result line changed), lab/yatima/icefarm/README.md, lab/yatima/README.md (stack table), lab/yatima/icefarm_up.sh (default override)"
+      - "src/bgm/backends/icefarm.py and src/bgm/backends/README.md: what bgm sends and parses (and the fake clients in tests/slow)"
+      - "docs/learn/measurement.md: the measurement path, what each firmware measures"
+      - "docs/guide/safety-checks.md: any new pin the RP2350 drives, the interlock test S8 for the new build"
+      - "presentations/deck/project/slides/: platform-icefarm, firmware-hang, safety-pins, three-checks"
+    ask:
+      - "Deploy the new version in production, or a separate trial state first?"
+      - "Does the old version stay in the worker image (rollback) and in the docs as history?"
+    done: "firmware/repro_check.sh REPRODUCIBLE; host tests pass; S8 on the disarmed build; health check on every board after applying the image"
+
+  - id: worker-image
+    name: iCEFARM worker image, states, overlays (the lab)
+    why: which firmware a board runs is decided here; bgm's backends reserve states by name
+    when: ["lab/yatima/icefarm/**", "lab/yatima/icefarm_up.sh", "lab/yatima/boards.yaml"]
+    check:
+      - "lab/yatima/icefarm/<overlay>/APPLY.md: what changed, the checks, the apply command, the result, the rollback"
+      - "lab/yatima/icefarm/README.md: the image chain table (applied / rollback numbering)"
+      - "lab/yatima/README.md: the container table and the applied override; lab/yatima/icefarm_up.sh ICEFARM_OVERRIDE"
+      - "STATUS.md: the hardware line (image, states)"
+      - "src/bgm/backends/icefarm.py: state names (state, patch_state, old_state) and BGM_OLD_STATE_NAMES"
+      - "firmware/README.md: 'In the worker image as' row"
+      - "docs/reference/pin-map.md and boards.yaml when wiring or boards change"
+    ask:
+      - "Apply now (re-flashes boards; needs the go-ahead) or prepare only?"
+    done: "dry run, apply, 9 ReadyState / available, health check on every board"
+
+  - id: backend
+    name: bgm hardware backends — options, defaults, upload, workers, parsing
+    why: configs set these options; the config reference, the learning pages and the timing notes describe them
+    when: ["src/bgm/backends/**"]
+    check:
+      - "src/bgm/backends/README.md: the backend table and the options"
+      - "configs/README.md: the backend params tables (name, type, default, what it does)"
+      - "configs/*.yaml: configs that set the changed option (or relied on the old default)"
+      - "docs/guide/using-bgm.md and docs/learn/measurement.md: how evaluations are sent"
+      - "tests/slow/test_backends_fake.py, test_firmware_patch.py: fakes that answer like the firmware"
+      - "timing/README.md and timing/bram/README.md when it changes speed"
+    ask:
+      - "New default or opt-in? Should existing configs state the option explicitly?"
+    done: "bgm validate on every config in configs/; backend tests (slow) pass"
+
+  - id: timing
+    name: Measured timings and speeds (numbers that appear in many places)
+    why: the same numbers are quoted in the timing notes, the learning pages, figures, slides and STATUS
+    when: ["timing/**", "presentations/deck/figures/eval_timeline.py"]
+    check:
+      - "timing/README.md (stages table, lower bounds), timing/bram/README.md, timing/data/README.md (one row per run)"
+      - "docs/learn/hardware.md: the worked example (table, figure, the conclusions after it)"
+      - "presentations/deck/figures/eval_timeline.py -> eval_timeline.png (also copied to docs/learn/figures/)"
+      - "presentations/deck/project/slides/eval-timeline.html: figure blob, number cards, speaker notes; presentations/deck/assets.json"
+      - "configs/README.md where an option quotes a speed-up"
+      - "STATUS.md and the journal"
+    ask:
+      - "Show the old numbers too (before/after), or only the current ones?"
+      - "Re-upload the figure and republish the deck now?"
+    done: "grep the old numbers (e.g. the previous ms values) across docs/, presentations/, configs/, timing/ and STATUS.md; none left unexplained"
+
+  - id: safety
+    name: Safety rules and safety code (interlock, verifier, masks, BRAM layout)
+    why: binding rules; changing them invalidates masks and may require firmware rebuilds and user approval
+    when: ["src/bgm/chip/safety_mask.py", "src/bgm/chip/interlock.py", "src/bgm/chip/bram.py", "src/bgm/data/interlock.json", "src/bgm/data/bram_layout.json", "firmware/common/patch.h", "docs/guide/safety-checks.md", "docs/guide/operations.md"]
+    check:
+      - "the user's approval (safety code needs it) — before the change"
+      - "docs/guide/safety-checks.md (the argument, the checklists, the list of safety-code files) and docs/guide/operations.md (S1–S8)"
+      - "CLAUDE.md: the safety lines"
+      - "interlock.json changed -> every firmware's interlock.h regenerated, rebuilt, S8, redeployed"
+      - "masks: bgm safety rebuild (all stored masks) or bgm safety build <config>; their validation numbers"
+      - "tests/unit/test_safety_mask.py, tests/slow/test_safety_mask.py, test_firmware_patch.py"
+      - "docs/learn/measurement.md and slides safety-pins, three-checks"
+    ask:
+      - "Approve the safety-code change (and the rule it changes)?"
+    done: "full test suite including slow tests; every mask in use rebuilt and validated"
+
+  - id: modes
+    name: Fabric modes and templates (what a genome encodes)
+    why: masks, configs, the learning pages on fabric and encoding, and several slides describe the modes
+    when: ["src/bgm/modes/**", "src/bgm/route/**", "src/bgm/phenotype/**"]
+    check:
+      - "TEMPLATE_VERSION when a template's content changes; safety_groups(); the safety masks (rebuild)"
+      - "src/bgm/modes/README.md; configs/README.md (mode options)"
+      - "docs/learn/fabric-modes.md, encoding.md and their figures (docs/learn/figures/make_figures.py)"
+      - "slides: fabric-*, mode-interface, templates-cached, graph-*, track-rules, tile-anatomy"
+    ask:
+      - "Keep the old mode or option available for old configs?"
+    done: "slow equivalence tests; bgm safety build for affected configs"
+
+  - id: tasks-algorithms
+    name: Tasks, algorithms, descriptors, scoring
+    why: configs and the learning pages on tasks, algorithms and fitness describe them
+    when: ["src/bgm/tasks/**", "src/bgm/algorithms/**", "src/bgm/descriptors/**", "src/bgm/scheduler/**"]
+    check:
+      - "configs/README.md (the section of the changed component); configs/*.yaml that use it; examples/"
+      - "docs/learn/tasks.md, algorithms.md, fitness.md, behaviour.md"
+      - "src/bgm/<package>/README.md"
+    ask:
+      - "Do existing runs stay comparable (scores, defaults), or should old results be marked as made with the old version?"
+    done: "bgm validate on every config; unit tests"
+
+  - id: cli-config
+    name: The bgm command line and the config format
+    why: the guides and READMEs show commands and config keys
+    when: ["src/bgm/cli.py", "src/bgm/config/**"]
+    check:
+      - "README.md (quick start), docs/guide/getting-started.md, docs/guide/using-bgm.md"
+      - "configs/README.md (keys), configs/*.yaml"
+      - "the CLI's --help text and docstrings"
+    ask:
+      - "Accept the old key or command as an alias, or change every config?"
+    done: "bgm validate on every config; the documented commands run"
+
+  - id: layout
+    name: Repository layout, renames, new folders and pages
+    why: indexes, the docs site and links point at paths
+    when: ["mkdocs.yml", "tools/repo/mkdocs_hooks.py"]   # renames and moved folders: read this area by hand
+    check:
+      - "the parent folder's README.md table; tools/README.md for new tools"
+      - "mkdocs.yml (nav, watch) and tools/repo/mkdocs_hooks.py (repository pages rendered in the site)"
+      - "links to the moved path (grep the old path); CLAUDE.md if it names the path"
+    ask:
+      - "Keep a pointer at the old location (archive tag, note) or remove it?"
+    done: "mkdocs build --strict without warnings"
+
+  - id: deck
+    name: The presentation (published artifact)
+    why: the deck is published and shared; its slides quote numbers, figures and states of the project
+    when: ["presentations/**"]
+    check:
+      - "the published version first (Artifact read): browser edits are brought back before republishing"
+      - "presentations/deck/assets.json: a re-uploaded figure gets its new blob id and sha256"
+      - "presentations/deck/AUTHORING.md rules; preview.py render before publishing"
+    ask:
+      - "Republish now, or collect changes for the next revision?"
+    done: "preview renders cleanly; published slide matches the repository file"
+
+  - id: learning
+    name: Learning pages and reference pages
+    why: students read these first; they summarise the rest of the repository
+    when: ["docs/learn/**", "docs/reference/**", "docs/explorables/**"]
+    check:
+      - "the facts they quote come from somewhere else: check that source is current (timing, firmware, modes)"
+      - "docs/learn/index.md and docs/index.md links; docs/reference/glossary.md names"
+      - "figures regenerated from their scripts"
+    ask:
+      - "Simplify for students or show the full detail (and link it)?"
+    done: "mkdocs build --strict; figures regenerated"

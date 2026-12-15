@@ -8,6 +8,12 @@ has a docstring: what it does and why it matters. (4) Never cite only a number o
 "history/18"): add the meaning in words. (5) Update READMEs/headers/docstrings in the same commit as the code.
 Measure with `python tools/repo/readability_check.py` (report-only in CI).
 
+- **Update everything a change affects (binding, user 2026-12-15; `docs/guide/contributing.md` rule 7):** before a change of
+  behaviour (firmware, options/defaults, measurements, safety, modes, paths) is done, run `python tools/repo/change_map.py`
+  (or `--since origin/main`) and check/update every place it lists — READMEs, configs, learning pages, figures, slides,
+  lab docs, STATUS, WORKLOG, journal — in the same piece of work. Ask the user on its judgement calls (old vs new
+  documentation, default vs option, production vs trial, re-measure vs dated numbers, republish now or later, old
+  configs) with a recommendation. Missing dependencies go into `tools/repo/change_map.yaml`.
 - Start every session (and after any context compaction) with `STATUS.md` (current state, roadmap) and `WORKLOG.md`
   (the user's TODO list verbatim, approved paraphrases, per-item progress and the review process), then `lab/yatima/README.md` (the local host, boards,
   iCEFARM images, start-up and recovery — the ONLY place for lab-specific knowledge), `docs/guide/operations.md`

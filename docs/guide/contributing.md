@@ -93,6 +93,17 @@ the **files** of the folder, one line each, with a link to the journal entry for
 same commit as the results; add a row to `results/README.md`. For an ordinary `bgm run`, `bgm results` writes the
 folder and the README from the data ([using bgm](using-bgm.md#writing-up-a-run)); you write the conclusion.
 
+### 7. Update everything that depends on a change
+A change of behaviour — a firmware version, a new option or default, a new measurement, a safety rule, a renamed
+path — is quoted in many places: READMEs, configs, learning pages, figures, slides, STATUS. Before such a change is
+called done, **every place that depends on it is checked and updated in the same piece of work**, guided by the
+[change map](change-map.md) (`python tools/repo/change_map.py` prints the checklist for the files you changed;
+`--since origin/main` for everything not yet pushed). Where the map lists a judgement call — keep the old description
+or replace it, new default or option, production or trial, re-measure or keep dated numbers, republish now or later,
+keep old configs working — **ask the user** with a recommendation rather than deciding silently. Results folders are
+never rewritten; new numbers go in a new folder or the journal. When a place that depends on a change is missing from
+the map, add it to `tools/repo/change_map.yaml` (and regenerate the page with `--write-page`).
+
 ## Checking the rules
 `tools/repo/readability_check.py` measures how far the repository follows rules 1–3 (folder READMEs, file headers,
 docstrings) over the files tracked by git (`legacy/` excluded):
