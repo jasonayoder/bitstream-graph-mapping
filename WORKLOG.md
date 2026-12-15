@@ -653,7 +653,12 @@ Production check: 48 circuits, patch and full both 44/48 equal to the simulator;
 every run either way). Parallel compiling 36.8 → 9.9 ms per circuit. Found and fixed: a USB receive hang for uploads
 whose length is a multiple of 64 bytes (bgm pads the header by one space). Health PASS after every step.
 
-### Item 18 — Noise at each node of an evolved analog circuit, and what wiring the output there changes — `review`
+### Item 19 — A long VarMax/oscillation MAP-Elites run for stable low-frequency circuits — `discussing options`
+**Request (2026-12-15, verbatim):** "I'd like to run a long-term varmax qd (map elites) to see if we can find more stable
+low frequency circuits. Lets talk through options and ideas, I'm ok with shrink the behavioral space to help put
+pressure on those"
+
+ of an evolved analog circuit, and what wiring the output there changes — `review`
 **Request (2026-12-15, verbatim):** "New idea for an experimental analysis if like you to do. On one of the evolved analog
 varmax, you did knockout tests. I am curious what kind of noise we get if you wire the output to different nodes in
 the graphs cone. Specifically by trying one at a time. We might be able to try the existing digital reads as well, but
