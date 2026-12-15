@@ -54,6 +54,7 @@
     "part-6",
     "varmax-input-free",
     "ablation-boards",
+    "node-probe",
     "boards-differ",
     "pulsecount-target",
     "qd-oscillator-map",

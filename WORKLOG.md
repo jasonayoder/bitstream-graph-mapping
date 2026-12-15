@@ -674,6 +674,9 @@ same steady 17.5 MHz signal; a wire on any of them speeds the output up 0.5–1.
 oscillates only when it drives pin 27. Replicate: a fast steady loop + slow erratic nodes (the evolved noise, 14–21 %
 spread); a reading wire changes the output by −26 … +37 %; three nodes read differently through a tap than when
 driving pin 27. Fixed on the way: the edge counter reports windows of 100,001–100,008 µs (tolerance 0.1 %).
+**User (2026-12-15, verbatim):** "Node probe can be added to slide deck, no extra wires yet" → slide `node-probe` after
+`ablation-boards` (Part 6): a one-row figure of both circuits (`presentations/deck/figures/node_probe_slide.py`; labels
+≥ 24 px on the slide) and one statement; published (version 27). No extra wiring on board I for now.
 
  for updating everything a change affects — `review`
 **Request (2026-12-15, verbatim):** "Lets make a rule for making sure to update all the relevant materials when a change
