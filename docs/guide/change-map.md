@@ -238,6 +238,26 @@ Ask the user:
 
 *Done when:* the CI run of the push shows the expected reports; mkdocs build --strict
 
+### Studies and their results (new findings)
+
+*Why:* a finding is summarised in several places, and earlier summaries may need a pointer or a correction. *Matched by:* `tools/studies/**`, `results/**`, `docs/history/**`
+
+Check:
+
+- results/<date>_<what>/README.md (results/TEMPLATE.md: question, setup, result with figure, conclusion with limits, files) and its row in results/README.md
+- the journal entry, mkdocs.yml nav, docs/index.md, STATUS.md journal table
+- tools/studies/README.md (a new or changed study tool)
+- docs/learn/background.md and the learning pages that summarise findings (behaviour, hardware): a pointer, or a correction if the finding changes what they say
+- earlier results or journal entries the finding qualifies: a forward link from them (never rewrite their numbers)
+- presentations/deck slides on related findings (ablation-boards, varmax-input-free, hw-analog-why, qd-*)
+
+Ask the user:
+
+- Should the finding get a slide, or change an existing one?
+- Does it change a conclusion an earlier result or page states (then: a note there, or only the journal)?
+
+*Done when:* the results README reads on its own (rule 6); mkdocs build --strict
+
 ### Learning pages and reference pages
 
 *Why:* students read these first; they summarise the rest of the repository. *Matched by:* `docs/learn/**`, `docs/reference/**`, `docs/explorables/**`

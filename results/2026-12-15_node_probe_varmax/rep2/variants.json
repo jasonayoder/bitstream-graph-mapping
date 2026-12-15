@@ -1,0 +1,254 @@
+{
+ "source": "results/2026-12-08_hw_varmax_rep2",
+ "output_node": [
+  5,
+  4
+ ],
+ "cone": [
+  [
+   4,
+   5
+  ],
+  [
+   5,
+   3
+  ],
+  [
+   5,
+   4
+  ],
+  [
+   5,
+   5
+  ],
+  [
+   6,
+   4
+  ],
+  [
+   6,
+   5
+  ],
+  [
+   7,
+   4
+  ],
+  [
+   7,
+   5
+  ]
+ ],
+ "controls": [
+  [
+   4,
+   4
+  ],
+  [
+   1,
+   0
+  ]
+ ],
+ "classes": {
+  "5,3": "core",
+  "5,4": "core",
+  "6,4": "core",
+  "7,4": "core",
+  "4,5": "core",
+  "5,5": "core",
+  "6,5": "core",
+  "7,5": "core"
+ },
+ "tap_pin": "18",
+ "items": [
+  {
+   "id": "move_4_5",
+   "kind": "move",
+   "node": [
+    4,
+    5
+   ],
+   "cls": "core",
+   "detail": "output moved to the node"
+  },
+  {
+   "id": "tap_4_5",
+   "kind": "tap",
+   "node": [
+    4,
+    5
+   ],
+   "cls": "core",
+   "detail": "extra wire to pin 18 (7 switches)"
+  },
+  {
+   "id": "move_5_3",
+   "kind": "move",
+   "node": [
+    5,
+    3
+   ],
+   "cls": "core",
+   "detail": "output moved to the node"
+  },
+  {
+   "id": "tap_5_3",
+   "kind": "tap",
+   "node": [
+    5,
+    3
+   ],
+   "cls": "core",
+   "detail": "extra wire to pin 18 (8 switches)"
+  },
+  {
+   "id": "tap_5_4",
+   "kind": "tap",
+   "node": [
+    5,
+    4
+   ],
+   "cls": "core",
+   "detail": "extra wire to pin 18 (8 switches)"
+  },
+  {
+   "id": "move_5_5",
+   "kind": "move",
+   "node": [
+    5,
+    5
+   ],
+   "cls": "core",
+   "detail": "output moved to the node"
+  },
+  {
+   "id": "tap_5_5",
+   "kind": "tap",
+   "node": [
+    5,
+    5
+   ],
+   "cls": "core",
+   "detail": "extra wire to pin 18 (8 switches)"
+  },
+  {
+   "id": "move_6_4",
+   "kind": "move",
+   "node": [
+    6,
+    4
+   ],
+   "cls": "core",
+   "detail": "output moved to the node"
+  },
+  {
+   "id": "tap_6_4",
+   "kind": "tap",
+   "node": [
+    6,
+    4
+   ],
+   "cls": "core",
+   "detail": "extra wire to pin 18 (7 switches)"
+  },
+  {
+   "id": "move_6_5",
+   "kind": "move",
+   "node": [
+    6,
+    5
+   ],
+   "cls": "core",
+   "detail": "output moved to the node"
+  },
+  {
+   "id": "tap_6_5",
+   "kind": "tap",
+   "node": [
+    6,
+    5
+   ],
+   "cls": "core",
+   "detail": "extra wire to pin 18 (7 switches)"
+  },
+  {
+   "id": "move_7_4",
+   "kind": "move",
+   "node": [
+    7,
+    4
+   ],
+   "cls": "core",
+   "detail": "output moved to the node"
+  },
+  {
+   "id": "tap_7_4",
+   "kind": "tap",
+   "node": [
+    7,
+    4
+   ],
+   "cls": "core",
+   "detail": "extra wire to pin 18 (6 switches)"
+  },
+  {
+   "id": "move_7_5",
+   "kind": "move",
+   "node": [
+    7,
+    5
+   ],
+   "cls": "core",
+   "detail": "output moved to the node"
+  },
+  {
+   "id": "tap_7_5",
+   "kind": "tap",
+   "node": [
+    7,
+    5
+   ],
+   "cls": "core",
+   "detail": "extra wire to pin 18 (6 switches)"
+  },
+  {
+   "id": "move_4_4",
+   "kind": "move",
+   "node": [
+    4,
+    4
+   ],
+   "cls": "control",
+   "detail": "output moved to the node"
+  },
+  {
+   "id": "tap_4_4",
+   "kind": "tap",
+   "node": [
+    4,
+    4
+   ],
+   "cls": "control",
+   "detail": "extra wire to pin 18 (6 switches)"
+  },
+  {
+   "id": "move_1_0",
+   "kind": "move",
+   "node": [
+    1,
+    0
+   ],
+   "cls": "control",
+   "detail": "output moved to the node"
+  },
+  {
+   "id": "tap_1_0",
+   "kind": "tap",
+   "node": [
+    1,
+    0
+   ],
+   "cls": "control",
+   "detail": "extra wire to pin 18 (8 switches)"
+  }
+ ]
+}

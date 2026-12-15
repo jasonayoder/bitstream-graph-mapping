@@ -184,6 +184,22 @@ areas:
       - "Binding or advisory? Enforced by CI (fail the build), reported by CI, or left to the author?"
     done: "the CI run of the push shows the expected reports; mkdocs build --strict"
 
+  - id: studies-results
+    name: Studies and their results (new findings)
+    why: a finding is summarised in several places, and earlier summaries may need a pointer or a correction
+    when: ["tools/studies/**", "results/**", "docs/history/**"]
+    check:
+      - "results/<date>_<what>/README.md (results/TEMPLATE.md: question, setup, result with figure, conclusion with limits, files) and its row in results/README.md"
+      - "the journal entry, mkdocs.yml nav, docs/index.md, STATUS.md journal table"
+      - "tools/studies/README.md (a new or changed study tool)"
+      - "docs/learn/background.md and the learning pages that summarise findings (behaviour, hardware): a pointer, or a correction if the finding changes what they say"
+      - "earlier results or journal entries the finding qualifies: a forward link from them (never rewrite their numbers)"
+      - "presentations/deck slides on related findings (ablation-boards, varmax-input-free, hw-analog-why, qd-*)"
+    ask:
+      - "Should the finding get a slide, or change an existing one?"
+      - "Does it change a conclusion an earlier result or page states (then: a note there, or only the journal)?"
+    done: "the results README reads on its own (rule 6); mkdocs build --strict"
+
   - id: learning
     name: Learning pages and reference pages
     why: students read these first; they summarise the rest of the repository

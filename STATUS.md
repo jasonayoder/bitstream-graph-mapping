@@ -31,6 +31,7 @@ The old checklist is archived (read-only) in [`docs/history/TODO_ARCHIVE_2026-12
 |---|---|---|
 | 12-12 | Firmware, worker states and backends renamed after what they do (old names still accepted in configs) | [30](docs/history/30_FIRMWARE_AND_STATE_NAMES.md) |
 | 12-15 | Patch uploads (digital default, analog option), BRAM layout and run-time writes, RP2350-only loop, parallel compiling, USB receive fix | [31](docs/history/31_PATCH_UPLOADS_AND_BRAM.md) |
+| 12-15 | Node probe of the VarMax circuits: the signal at each node and what the reading wire changes (≈ 1 % vs up to a third) | [32](docs/history/32_NODE_PROBE_VARMAX.md) |
 | 12-12 | USB fix in all firmwares (tone4, stream3, s3f): 0/61 critical uploads hang (unfixed 12/12); regression stages pass; images applied | [29](docs/history/29_USB_FIX_ALL_FIRMWARES.md), `results/2026-12-12_usb_fix_all_firmwares/` |
 | 12-12 | Firmware hang fixed: tone4_s 0/26 critical uploads, 0/600 replay (tone3 4/600) | [28](docs/history/28_FIRMWARE_HANG_ROOT_CAUSE.md) |
 | 12-11 | Firmware hang explained: result-line length L ≡ 116 mod 128 → lost last 64 bytes (8/8 vs 0/561); not electrical | [28](docs/history/28_FIRMWARE_HANG_ROOT_CAUSE.md), `results/2026-12-11_hang_rootcause/` |

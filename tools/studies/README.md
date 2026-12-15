@@ -6,6 +6,17 @@ boards, whether an archive's measurements reproduce. Most use hardware (ask firs
 at the end, `tools/host/hw_guard.sh` checks during long runs); all are resumable or write results as they go.
 Background: journals 23–26 in `docs/history/`.
 
+### `node_probe.py` — the signal at each node, and what reading it changes (WORKLOG item 18)
+- **What it does:** for every node of an evolved analog circuit's output cone (plus two unconnected controls), one at a
+  time: (A) moves the output there with the pin gene, (B) adds an extra wire from the node to pin 18 and measures the
+  evolved output on pin 27, (C) reads that tap and the output with the edge counter. The knockout study's interleaved
+  design and statistics (`ablation.Study`); every bitstream checked with S3, the full S4 and a contention check.
+- **Run:** `python tools/studies/node_probe.py build results/<varmax run> runs/node_probe/x` · `analog runs/node_probe/x --board I`
+  · `digital …` · `report …` · `figure <png> <folder>,<folder>`
+- **Use it when:** you want to know what a circuit carries away from its output, or how invasive a measurement is.
+- **You get:** `RESULTS.md` (tables A, B, C), the fabric-map figure; first used in
+  [results/2026-12-15_node_probe_varmax](../../results/2026-12-15_node_probe_varmax/README.md).
+
 ### `ablation.py` — which parts of an evolved circuit matter (knockout study)
 - **What it does:** `auto` runs the whole study unattended: baseline; knock out every node and connection in the
   output's cone one at a time; knock out *groups* of nodes that are not connected to the output (and split a group that

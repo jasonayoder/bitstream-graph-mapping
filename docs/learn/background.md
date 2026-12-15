@@ -68,7 +68,8 @@ kind of effect Thompson saw: logically dead parts that still change a clockless 
 
 ## Where it appears in bgm
 - The `thompson` mode (`src/bgm/modes/thompson.py`), Thompson's GA (`algorithm: thompson_ga`), the `tone-analog` task.
-- The knock-out (ablation) studies: `tools/studies/ablation.py` and journals 23–25.
+- The knock-out (ablation) studies: `tools/studies/ablation.py` and journals 23–25; what each node carries and how much
+  the wire that reads it changes the circuit: `tools/studies/node_probe.py` and journal 32.
 
 ## Further reading
 - T. Higuchi, T. Niwa, T. Tanaka, H. Iba, H. de Garis, T. Furuya (1993), *Evolving hardware with genetic learning: a

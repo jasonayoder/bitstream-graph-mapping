@@ -34,6 +34,8 @@ on unstable boards it is large and opposite in sign — board-specific, or a pro
 test on more boards followed in [`2026-12-10_rep2_pair_maps`](../2026-12-10_rep2_pair_maps/README.md). Full story:
 [journal 25](../../docs/history/25_REP2_VARMAX_TEMP_ABLATION.md).
 
+**Later (2026-12-15):** what each node of this circuit carries, and how much the wire that reads it changes the circuit: [node probe](../2026-12-15_node_probe_varmax/README.md) (journal 32).
+
 ## Files
 | File | What |
 |---|---|

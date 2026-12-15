@@ -35,6 +35,8 @@ reliable. The digital control ([seq-detect 1101 ablation](../2026-12-06_ablation
 the opposite: there, only the logical core matters. Replications on more boards followed in journals [24](../../docs/history/24_DIGITAL_VS_ANALOG_PROXY.md) and [25](../../docs/history/25_REP2_VARMAX_TEMP_ABLATION.md). Full
 story: [journal 23 — ablation of the evolved VarMax circuit](../../docs/history/23_ABLATION_VARMAX.md).
 
+**Later (2026-12-15):** what each node of this circuit carries, and how much the wire that reads it changes the circuit: [node probe](../2026-12-15_node_probe_varmax/README.md) (journal 32).
+
 ## Files
 | File | What |
 |---|---|

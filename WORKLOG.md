@@ -653,7 +653,7 @@ Production check: 48 circuits, patch and full both 44/48 equal to the simulator;
 every run either way). Parallel compiling 36.8 → 9.9 ms per circuit. Found and fixed: a USB receive hang for uploads
 whose length is a multiple of 64 bytes (bgm pads the header by one space). Health PASS after every step.
 
-### Item 18 — Noise at each node of an evolved analog circuit, and what wiring the output there changes — `paraphrase: awaiting approval`
+### Item 18 — Noise at each node of an evolved analog circuit, and what wiring the output there changes — `review`
 **Request (2026-12-15, verbatim):** "New idea for an experimental analysis if like you to do. On one of the evolved analog
 varmax, you did knockout tests. I am curious what kind of noise we get if you wire the output to different nodes in
 the graphs cone. Specifically by trying one at a time. We might be able to try the existing digital reads as well, but
@@ -665,6 +665,15 @@ gene) and measure its signal on pin 27 — ADC variance and mean, edge rate, and
 "noise"; (B) leave the output where it is and add a second wire from that node to a spare pin, to measure how much the
 extra wire alone changes the original output; (C) read both pins digitally (edge counts) for the same tap bitstreams.
 Interleaved with blocks of the original and sham re-uploads, as in the ablation study; 2 unconnected nodes as controls.
+**User (2026-12-15):** "I like a+b+c, but to be clear you assume a singke adc readout, correct?"; circuits: "Run-1 and the
+rep2 circuit"; hardware: "Yes, run it" → approved: A + B + C on both circuits, board I. Yes, one ADC readout: board I has
+one analog channel, ADC1 wired to pin 27 (raw); in B the ADC reads the original output, the tapped node only digitally.
+**Done (2026-12-15, journal 32, `results/2026-12-15_node_probe_varmax/`):** `tools/studies/node_probe.py`; 38 variants
+(S3 + full S4 + contention), 2,240 evaluations on board I, health PASS after every stage. Run 1: four nodes carry the
+same steady 17.5 MHz signal; a wire on any of them speeds the output up 0.5–1.1 % (shams ±0.2 %); dead node (5,2)
+oscillates only when it drives pin 27. Replicate: a fast steady loop + slow erratic nodes (the evolved noise, 14–21 %
+spread); a reading wire changes the output by −26 … +37 %; three nodes read differently through a tap than when
+driving pin 27. Fixed on the way: the edge counter reports windows of 100,001–100,008 µs (tolerance 0.1 %).
 
  for updating everything a change affects — `review`
 **Request (2026-12-15, verbatim):** "Lets make a rule for making sure to update all the relevant materials when a change

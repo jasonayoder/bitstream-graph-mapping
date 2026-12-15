@@ -1,0 +1,139 @@
+{
+ "source": "results/2026-12-05_hw_varmax_noinput_clockless",
+ "serial": "28D025075881B72E",
+ "k": 20,
+ "baseline": 40,
+ "metrics": [
+  "e27_per_ms",
+  "e18_per_ms"
+ ],
+ "primary": [
+  "e27_per_ms",
+  "e18_per_ms"
+ ],
+ "stage": "digital",
+ "window_us": 100000,
+ "items": [
+  {
+   "id": "orig_again",
+   "kind": "sham",
+   "node": null,
+   "cls": "sham",
+   "detail": "original"
+  },
+  {
+   "id": "tap_4_0",
+   "kind": "tap",
+   "node": [
+    4,
+    0
+   ],
+   "cls": "control",
+   "detail": "extra wire to pin 18 (7 switches)"
+  },
+  {
+   "id": "sham_0",
+   "kind": "sham",
+   "node": null,
+   "cls": "sham",
+   "detail": "original re-uploaded"
+  },
+  {
+   "id": "tap_5_0",
+   "kind": "tap",
+   "node": [
+    5,
+    0
+   ],
+   "cls": "dead",
+   "detail": "extra wire to pin 18 (8 switches)"
+  },
+  {
+   "id": "tap_6_0",
+   "kind": "tap",
+   "node": [
+    6,
+    0
+   ],
+   "cls": "core",
+   "detail": "extra wire to pin 18 (8 switches)"
+  },
+  {
+   "id": "tap_5_3",
+   "kind": "tap",
+   "node": [
+    5,
+    3
+   ],
+   "cls": "dead",
+   "detail": "extra wire to pin 18 (8 switches)"
+  },
+  {
+   "id": "tap_6_3",
+   "kind": "tap",
+   "node": [
+    6,
+    3
+   ],
+   "cls": "dead",
+   "detail": "extra wire to pin 18 (7 switches)"
+  },
+  {
+   "id": "tap_0_7",
+   "kind": "tap",
+   "node": [
+    0,
+    7
+   ],
+   "cls": "control",
+   "detail": "extra wire to pin 18 (7 switches)"
+  },
+  {
+   "id": "sham_1",
+   "kind": "sham",
+   "node": null,
+   "cls": "sham",
+   "detail": "original re-uploaded"
+  },
+  {
+   "id": "tap_6_1",
+   "kind": "tap",
+   "node": [
+    6,
+    1
+   ],
+   "cls": "dead",
+   "detail": "extra wire to pin 18 (8 switches)"
+  },
+  {
+   "id": "tap_7_0",
+   "kind": "tap",
+   "node": [
+    7,
+    0
+   ],
+   "cls": "core",
+   "detail": "extra wire to pin 18 (6 switches)"
+  },
+  {
+   "id": "tap_5_1",
+   "kind": "tap",
+   "node": [
+    5,
+    1
+   ],
+   "cls": "dead",
+   "detail": "extra wire to pin 18 (8 switches)"
+  },
+  {
+   "id": "tap_5_2",
+   "kind": "tap",
+   "node": [
+    5,
+    2
+   ],
+   "cls": "dead",
+   "detail": "extra wire to pin 18 (7 switches)"
+  }
+ ]
+}
