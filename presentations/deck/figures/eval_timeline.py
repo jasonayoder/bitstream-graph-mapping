@@ -4,11 +4,14 @@
     .venv312/bin/python presentations/deck/figures/eval_timeline.py [timing/data/<run>]
 
 Reads a recorded run of timing/timing_test.py (default: the run with the fast safety check, board E, 2026-12-14):
-the PC stages from ``pc.json`` and the board stages of single evaluations from ``evaluations.json``. Draws two rows of
-stacked bars on one time axis in milliseconds: digital (4,096 cycles at 1 MHz) and analog (0.1 s lead + 5 x 200 ms
-windows); each bar is compile + write, the safety check as runs use it (the firmware interlock S3 and the safety mask
-on every circuit, the full S4 decode on 1 circuit in 100, shown amortised), USB transfer, FPGA programming,
-measure + reply, result to the PC. Writes ``eval_timeline.png`` here and a copy to docs/learn/figures/."""
+the PC stages from ``pc.json`` and the board stages of single evaluations from ``evaluations.json``; and the patch
+upload trial (``timing/data/2026-12-14_patch_board_E/``, firmware v4, WORKLOG item 15) for single patched evaluations,
+joined with the worker's raw-line log. Draws three rows of stacked bars on one time axis in milliseconds: digital (4,096
+cycles at 1 MHz) with a full upload (as before 2026-12-15), digital with a patch upload (the default since), and analog
+(0.1 s lead + 5 x 200 ms windows, full upload); each bar is compile + write, the safety check as runs use it (the
+firmware interlock S3 and the safety mask on every circuit, the full S4 decode on 1 circuit in 100, shown amortised),
+USB transfer, patch rebuilt on the RP2350 (patch only), FPGA programming, measure + reply, result to the PC. Writes
+``eval_timeline.png`` here and a copy to docs/learn/figures/."""
 
 from __future__ import annotations
 
@@ -30,11 +33,37 @@ STAGES = [
     ("compile + write", "#9CC1EE"),
     ("safety check", "#2A78D6"),
     ("USB transfer", "#F2B48F"),
+    ("patch rebuilt", "#B07AA1"),
     ("FPGA programming", "#EB6834"),
     ("measure + reply", "#1B9E77"),
     ("result to PC", "#8C97AA"),
 ]
-DARK = ("#2A78D6", "#1B9E77", "#EB6834")
+DARK = ("#2A78D6", "#1B9E77", "#EB6834", "#B07AA1")
+PATCH_RUN = os.path.join(ROOT, "timing", "data", "2026-12-14_patch_board_E")
+
+
+def patch_row():
+    """Board-side medians of the single patched digital evaluations ("fabric patch, alone"): worker USB write, patch
+    rebuild and FPGA programming (RP2350 timers), measure + reply, result to the PC (host clock: the worker log and
+    the PC run on the same machine)."""
+    sys.path.insert(0, os.path.join(ROOT, "timing", "bram"))
+    import patch_trial
+
+    d = json.load(open(os.path.join(PATCH_RUN, "trial.json")))
+    log = [b for b in d["log"] if b["case"] == "fabric patch, alone"]
+    raw = patch_trial.rawlog_lines(d["serial"], log[0]["t_send"] - 1, log[-1]["t_send"] + log[-1]["total_s"] + 5)
+    usb, apply_, prog, meas, back = [], [], [], [], []
+    for b in log:
+        e = b["evals"][0]
+        r = raw[e["id"]]
+        st = patch_trial.per_eval(r)
+        t_res = [t for t, x in r["lines"] if "pulses:" in x][0]
+        usb.append(st["usb_write_ms"])
+        apply_.append(st["patch_apply_ms"])
+        prog.append(st["program_ms"])
+        meas.append(st["measure_reply_ms"])
+        back.append((b["t_send"] + e["after_send_s"] - t_res) * 1000)
+    return [med(usb), med(apply_), med(prog), med(meas), med(back)]
 
 
 def med(xs):
@@ -53,19 +82,28 @@ def main() -> int:
         safe = (s3 + mask + s4 / SAMPLE) * 1000
     else:
         safe = med([g["verify_s"] for g in pc]) * 1000
-    rows = [("digital\n4,096 cycles", "digital 4096 cycles"), ("analog\n1.1 s windows", "analog 1.1 s")]
-    fig, ax = plt.subplots(figsize=(12, 3.6), dpi=150)
+    rows = [
+        ("digital, full\nupload (before)", "digital 4096 cycles"),
+        ("digital, patch\nupload (now)", "patch"),
+        ("analog 1.1 s,\nfull upload", "analog 1.1 s"),
+    ]
+    fig, ax = plt.subplots(figsize=(12, 4.4), dpi=150)
     totals = []
     for yi, (_label, case) in enumerate(rows):
-        r = [e for e in ev if e["case"] == case and e["batch"] == 1]
-        durs = [
-            comp,
-            safe,
-            med([e["usb_write_s"] for e in r]) * 1000,
-            med([e["rp_program_s"] for e in r]) * 1000,
-            med([e["program_to_result_s"] for e in r]) * 1000,
-            med([e["result_to_pc_s"] for e in r]) * 1000,
-        ]
+        if case == "patch":
+            usb, apply_, prog, meas, back = patch_row()
+            durs = [comp, safe, usb, apply_, prog, meas, back]
+        else:
+            r = [e for e in ev if e["case"] == case and e["batch"] == 1]
+            durs = [
+                comp,
+                safe,
+                med([e["usb_write_s"] for e in r]) * 1000,
+                0.0,
+                med([e["rp_program_s"] for e in r]) * 1000,
+                med([e["program_to_result_s"] for e in r]) * 1000,
+                med([e["result_to_pc_s"] for e in r]) * 1000,
+            ]
         x, y = 0.0, len(rows) - 1 - yi
         for (name, color), d in zip(STAGES, durs):
             ax.barh(y, d, left=x, color=color, edgecolor="white", height=0.62, label=name if yi == 0 else None)
@@ -82,7 +120,7 @@ def main() -> int:
         "amortised)",
         fontsize=10,
     )
-    ax.legend(ncol=6, fontsize=10, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.3))
+    ax.legend(ncol=7, fontsize=10, frameon=False, loc="upper center", bbox_to_anchor=(0.5, -0.22))
     for sp in ("top", "right"):
         ax.spines[sp].set_visible(False)
     ax.tick_params(axis="x", labelsize=10)

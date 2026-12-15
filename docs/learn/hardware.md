@@ -49,22 +49,28 @@ RP2350 and used by the multi-output firmwares; the full list, and what more coul
 We timed every stage of an evaluation with three clocks: the PC, the board server's log, and the RP2350's own
 microsecond timer ([timing/README.md](../../timing/README.md), board E, about 350 evaluations).
 
-![Two stacked bars, one circuit. Digital, 4,096 cycles: compile and write 56 ms, safety check about 30 ms (averaged), USB transfer 182 ms, FPGA programming 24 ms, measurement 6 ms, result to the PC about 20 ms, 0.32 s in all. Analog with 1.1 s of measuring windows: the same stages plus 1,101 ms of measuring, 1.42 s in all](figures/eval_timeline.png)
+![Three stacked bars, one circuit. Digital, 4,096 cycles, full upload (as before 2026-12-15): compile and write 56 ms, safety check about 30 ms (averaged), USB transfer 182 ms, FPGA programming 24 ms, measurement 6 ms, result to the PC about 20 ms, 0.32 s in all. Digital with a patch upload (the default now): the same compile and safety check, USB transfer 8 ms, patch rebuilt on the board 7 ms, programming 24 ms, measurement 6 ms, result to the PC 37 ms, 0.17 s in all. Analog with 1.1 s of measuring windows, full upload: the full-upload stages plus 1,101 ms of measuring, 1.42 s in all](figures/eval_timeline.png)
 
 | Stage | Time per circuit |
 |---|---|
-| compile the genome and write the 104,090-byte bitstream | 56 ms |
+| compile the genome and write the 104,090-byte bitstream | 56 ms (≈ 10 ms per circuit when a batch compiles in 4 processes) |
 | safety check on the PC (no design may drive pins 26 or 35): firmware rules + safety mask | under 1 ms (+ a 2.9 s full decode on 1 circuit in 100) |
-| USB transfer to the board | 175 ms |
+| USB transfer to the board: the whole bitstream / a *patch* (only the ≈ 1 kB that differ from a base the board keeps) | 175 ms / 8 ms |
+| a patch rebuilt into the full bitstream on the RP2350 | 7 ms |
 | FPGA programming (timed by the RP2350) | 24 ms |
 | the measurement itself | as set: a few ms for a digital stimulus, 1.1 s for a typical analog one |
 
-Three things follow. **The board is the limit**: digital evaluations cost about 0.2 s on a board whatever the stimulus
-length (in batches, where sending and returning results overlap), almost all of it the USB transfer, while analog
-evaluations cost what their measuring windows last. **The safety check is no longer slow**: a full decode of the
+Four things follow. **Sending the whole bitstream was the biggest cost**: 175 of the ≈ 200 ms a digital evaluation
+spent on a board. Since 2026-12-15 digital runs send *patches* instead: the board keeps the template's verified
+bitstream, the PC sends only the bytes in which a circuit differs from it, and the board rebuilds exactly the
+bitstream the PC checked (it compares a checksum) before loading it. In batches a digital circuit now costs **0.061 s**
+on a board instead of 0.231 s; analog runs can do the same (`upload: patch`; 0.049 instead of 0.219 s with 2 ms
+windows, while 1.1 s of measuring windows still dominate). **Programming the FPGA is the floor**: 24 ms whatever
+changed — the iCE40 can only be configured as a whole. **The safety check is no longer slow**: a full decode of the
 bitstream takes 2.9 s, but a precomputed *safety mask* proves most bitstreams safe in a fraction of a millisecond
-([safety checks](../guide/safety-checks.md)). And **a loop that kept the bitstream on the board** and changed only
-parts of it would leave about 24 ms of programming plus the measurement.
+([safety checks](../guide/safety-checks.md)). And **the RP2350 can run the loop alone**: changing block-RAM contents
+and reprogramming on the board takes 24.9 ms — about 40 evaluations per second per board
+([BRAM writes and RP2350 loops](../../timing/bram/README.md)).
 
 ## Where it appears in bgm
 - The boards, by letter: [`lab/yatima/boards.yaml`](../../lab/yatima/README.md); configs name boards by letter, never

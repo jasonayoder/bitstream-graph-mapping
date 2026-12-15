@@ -26,7 +26,7 @@ backend:
   name: stream                   # digital tasks on hardware: one input bit per clock cycle, output sampled each cycle
   params:
     hz: 1000000                  # stepped FPGA clock: 1 MHz
-    workers: 2                   # parallel senders
+    upload: patch                # the default since 2026-12-15: only the bytes that differ from the board's base (firmware v4)
 
 boards:
   serials: [C]                   # board letter from lab/yatima/boards.yaml; the run reserves exactly this board in iCEFARM

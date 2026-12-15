@@ -36,7 +36,7 @@ algorithm:
 backend:
   name: timed-analog-measurement # boards via iCEFARM: timed measurement of the output pin
   params:
-    workers: 2                   # parallel processes
+    upload: full                 # whole bitstreams; `patch` (firmware v5) sends only what differs: ~12% faster here
 descriptors: [log_freq, cone_size]   # archive axes: log10 frequency; nodes wired into the output
 seed_genomes: [runs/qd_seed_pool.json]   # warm start (a pool file of earlier circuits)
 budget:

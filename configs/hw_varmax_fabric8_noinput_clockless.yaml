@@ -30,7 +30,7 @@ algorithm:
     radius: 2                    # opponents are chosen within this ring distance
     infection: 0.5               # the loser copies each gene of the winner with this probability
     flips: 2.0                   # expected flipped bits per mutated genome
-backend: {name: timed-analog-measurement, params: {workers: 2}}   # that firmware also streams the ADC
+backend: {name: timed-analog-measurement, params: {upload: full}}   # that firmware also streams the ADC; `upload: patch` = firmware v5
 boards:                          # board I: the only analog-wired board
   serials: [I]                   # board letter from lab/yatima/boards.yaml; the run reserves exactly this board in iCEFARM
   strategy: pool                 # one population; evaluations shared over the listed boards

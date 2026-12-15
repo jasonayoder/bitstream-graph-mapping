@@ -8,7 +8,7 @@ output, and sends back one line of numbers that the task turns into a fitness.
 ```mermaid
 flowchart LR
     G[genome] --> C["compile:<br/>chip configuration"]
-    C --> B["bitstream file<br/>(104,090 bytes)"]
+    C --> B["bitstream file<br/>(104,090 bytes;<br/>sent as a patch)"]
     B --> S{"safety checks:<br/>pins 26 and 35<br/>never driven?"}
     S -- refused --> X[run stops,<br/>nothing sent]
     S -- ok --> I["iCEFARM worker<br/>(the board server)"]
@@ -24,6 +24,10 @@ flowchart LR
    checks again before loading (the *firmware interlock*). [Safety rules](../guide/operations.md).
 3. **Send.** Boards are never opened directly: bgm reserves them in iCEFARM, in a *state* named like the firmware it
    needs, and the worker flashes that firmware onto each board. Evaluations go round robin over the reserved boards.
+   Digital runs (and analog runs with `upload: patch`) send each board the template's verified bitstream once and
+   then only a *patch*: the ≈ 1 kB in which a circuit differs from it. The firmware rebuilds the full bitstream,
+   refuses it unless its checksum matches the one bgm checked, and runs its own safety check on it — so the board
+   loads exactly what was verified, in a fraction of the time ([BRAM writes and RP2350 loops](../../timing/bram/README.md)).
 4. **Load and measure.** The firmware loads the bitstream into the FPGA, confirms it is configured, runs the stimulus
    and measures — how depends on the firmware (below).
 5. **Score.** The result line goes back to bgm, and the task computes the fitness (and, for quality diversity, the

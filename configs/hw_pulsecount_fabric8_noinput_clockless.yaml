@@ -29,7 +29,7 @@ algorithm:
     radius: 2                    # opponents are chosen within this ring distance
     infection: 0.5               # the loser copies each gene of the winner with this probability
     flips: 2.0                   # expected flipped bits per mutated genome
-backend: {name: timed-analog-measurement, params: {workers: 2}}   # hardware-timed edge counter in the timed-analog-measurement firmware
+backend: {name: timed-analog-measurement, params: {upload: full}}   # hardware-timed edge counter; `upload: patch` = only the changed bytes (firmware v5)
 
 budget:
   generations: null              # no generation limit

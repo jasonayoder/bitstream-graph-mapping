@@ -345,7 +345,7 @@ Shared params:
 | Param | Type (default) | What it does |
 |---|---|---|
 | `url` | URL (`http://localhost:8080`) | The iCEFARM control server. |
-| `workers` | integer (3) | Parallel evaluation processes (each sends its share of a batch). |
+| `workers` | integer or null (null: one per CPU, up to 4) | Worker processes that compile the batch's bitstreams and run the full safety decode (S4) in parallel (36.8 → 9.9 ms per circuit with 4 on yatima). |
 | `result_timeout` | seconds (120) | How long to wait for a batch's results before failing the evaluation. |
 | `reserve_tries` | integer (20) | Attempts to reserve the boards before giving up. |
 | `health_check` | true/false (true) | Run the board health check at the end of the run and after any anomaly. |
@@ -361,6 +361,7 @@ Shared params:
 |---|---|---|
 | `hz` | 125000 / 250000 / 500000 / 1000000 (1000000) | Rate of the stepped FPGA clock (input bits per second). |
 | `outs` | list of FPGA pins or null (null: pin 27 only) | Sample several output pins (27, 18, 19, 20, 21, 23, 25, 9, 11); the bitstream check then allows exactly these outputs. |
+| `upload` | `patch` / `full` (`patch`) | `patch` (the default since 2026-12-15, firmware v4): each board gets the verified base once, then only the bytes in which a circuit differs from it — 0.061 instead of 0.231 s per circuit; falls back to `full` by itself if a board's firmware cannot take patches. `full`: the whole 104,090-byte bitstream every time. [Timing](../timing/bram/README.md). |
 
 `timed-analog-measurement` only:
 
@@ -368,6 +369,7 @@ Shared params:
 |---|---|---|
 | `tonesrc` | `gpout` / `pwm` (`gpout`) | How the tone is generated for `tone-analog`: `gpout` = a clock generator with an odd divider, dithered against the sampler (no phase locking — the default since 2026-11-28); `pwm` = the PWM unit, locked to the sampler. The input-free tasks always send `tonesrc=none`. |
 | `report` | `high` / `edges` / `tone_edges` / `adc` (`high`) | Which per-segment value the firmware puts first on its result line (`tone-analog` uses the high time; `pulsecount`/`oscillation` always request edges). |
+| `upload` | `full` / `patch` (`full`) | `patch`: the boards are reserved in the state `timed-analog-measurement-patch` (firmware v5) and get the verified base once, then only the bytes that differ — 0.049 instead of 0.219 s per circuit with 2 ms windows, 1.151 instead of 1.314 s with 1.1 s windows. [Timing](../timing/bram/README.md). |
 
 `varmax` has no extra params.
 
