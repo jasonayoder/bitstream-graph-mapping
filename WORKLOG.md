@@ -582,7 +582,7 @@ is an auxiliary section at the end with why it is kept (the full decode still ru
 templates without a mask).
 **User (2026-12-14): "Item 14 is good!"** → done.
 
-### Item 15 — Measure the speed of writing selected parts of the BRAM (evaluation loops on the RP2350) — `later`
+### Item 15 — Measure the speed of writing selected parts of the BRAM (evaluation loops on the RP2350) — `in progress`
 **Origin (2026-12-14, verbatim):** "Later on we might want to consider using BRAM modifications and seeing if we can
 speed up evaluation loops by running via the RP and not needing to use the PC except intermittently" and "later
 actually measuring the speed for writing selected parts of the BRAM".
@@ -598,6 +598,19 @@ it changes what is evolved (BRAM contents, not fabric bits); measure words per s
 banks without a full reset (believed not: iCE40 has no partial reconfiguration; warm boot switches whole images).
 **Plan:** a design note with the user before any firmware change; then (a), the smallest change, measured with the
 `timing/` method.
+**User (2026-12-14, verbatim):** "Lets start item 15, this git repo will give you some answers and code you can use to
+help answer the questions https://github.com/evolvablehardware/ice40_memory_controller" → status `in progress`.
+**Design note (2026-12-14, `timing/bram/README.md`, no hardware used):**
+- All 30 BRAMs are the bytes 88,646–104,081 of the `.bin` (`timing/bram/bram_layout.py`), so patching them is a byte
+  edit plus the checksum.
+- The iCE40 has no partial reconfiguration (c confirmed), so (a) costs the 24 ms reprogram for any change.
+- The memory controller (b) runs over UART at 115,200 baud: ≈ 11.5 kB/s, 0.43 ms per word, 45 ms per block,
+  1.34 s for all BRAM. Its published "write" times (≈ 1.3 ms) stop when the bytes reach the RP2350, not the BRAM.
+- A side result: delta uploads. The board keeps the template and the PC sends only the ≈ 1 kB that differs, which
+  would cut today's 175 ms transfer to a few ms (digital ≈ 0.03 s per board).
+- BRAM bytes are outside today's safety masks. Allowing them is a safety-code change that needs approval.
+- Proposed measurements, each waiting for a go-ahead: M1 patch-and-reprogram firmware on one board, M2 the RP2350
+  alone, M3 the run-time loader only if a use needs it.
 
 ### Item 16 — A faster way to guarantee safety (precompute once, check in microseconds) — `done` (approved 2026-12-14)
 **Request (2026-12-14, verbatim):** "I also want you to explore and see if there is another way to guarantee safety that

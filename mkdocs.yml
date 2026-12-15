@@ -50,7 +50,9 @@ nav:
   - Tests: repo/tests/README.md
   - Configs: repo/configs/README.md
   - Results: repo/results/README.md
-  - Timing: repo/timing/README.md
+  - Timing:
+      - Evaluation timing: repo/timing/README.md
+      - BRAM writes and RP2350 loops: repo/timing/bram/README.md
   - Reference:
       - Architecture: reference/architecture.md
       - Glossary (terms, codes, decisions, journal titles): reference/glossary.md

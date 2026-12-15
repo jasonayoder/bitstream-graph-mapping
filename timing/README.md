@@ -11,6 +11,7 @@ the RP2350 (e.g. changing only block-RAM or a few configuration bits on the boar
 |---|---|
 | [`timing_test.py`](timing_test.py) | the test: `pc` (PC stages only), `hw --board E` (PC + one board), `boards` (every board, then all at once), `report <data folder>` (tables + figure) |
 | [`data/`](data/README.md) | the recorded runs, one folder each, with its console log; the newest is `2026-12-14_board_E_fast/` |
+| [`bram/`](bram/README.md) | WORKLOG item 15: changing block-RAM contents between evaluations and loops on the RP2350 — design note, BRAM layout in the bitstream, proposed measurements |
 
 ## Method
 Three clocks are combined:
@@ -63,9 +64,9 @@ iCEFARM's batching. So a single-board run is now **board-bound**: ≈ 0.25 s per
    sampled full decode). Below one board's time, but with nine boards (≈ 0.03 s per circuit, below) it becomes the
    limit again — unless compiling overlaps with sending, or runs in several processes.
 3. **An evaluation loop on the RP2350** (the bitstream kept on the board, only changed bits or block-RAM contents sent
-   or generated there) would remove the 175 ms transfer: the floor would be the 24 ms programming (less if only part
-   of the configuration memory is rewritten — not measured; WORKLOG item 15) + the measurement. Digital evaluations
-   could then run at ≈ 30 ms instead of ≈ 200 ms per board.
+   or generated there) would remove the 175 ms transfer: the floor would be the 24 ms programming + the measurement.
+   Digital evaluations could then run at ≈ 30 ms instead of ≈ 200 ms per board. The iCE40 cannot rewrite only part of its configuration
+   memory, so 24 ms is the floor for any change; options and plan: [`bram/README.md`](bram/README.md) (WORKLOG item 15).
 
 The board passed the health check afterwards (`health.txt`). Raw data: `pc.json`, `board.json`,
 `evaluations.json`; tables: `RESULTS.md`.

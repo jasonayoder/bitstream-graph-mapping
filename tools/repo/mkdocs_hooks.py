@@ -46,6 +46,7 @@ REPO_PAGES = [
     "presentations/README.md",
     "timing/README.md",
     "timing/data/README.md",
+    "timing/bram/README.md",
     *sorted(os.path.relpath(p, ROOT) for p in glob.glob(os.path.join(ROOT, "lab", "**", "*.md"), recursive=True)),
 ]
 TEXT_LINK = re.compile(r"\[([^\]]*)\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")

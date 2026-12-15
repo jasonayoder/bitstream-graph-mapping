@@ -1,0 +1,113 @@
+# timing/bram/ — writing selected parts of the block RAM, and evaluation loops on the RP2350 (WORKLOG item 15)
+
+**What this folder is.** The design note and first measurements for WORKLOG item 15: how fast can selected parts of
+the FPGA's block RAM (BRAM) be changed between evaluations, and can the evaluation loop run on the board's RP2350 with
+the PC used only now and then? The baseline is item 14 ([`../README.md`](../README.md)). Today every evaluation sends the
+whole 104,090-byte bitstream over USB (175 ms), then the RP2350 programs the FPGA (24 ms) and measures. Nothing here
+has touched a board yet. The plan at the end needs the user's go-ahead.
+
+| File | What |
+|---|---|
+| [`bram_layout.py`](bram_layout.py) | finds which bytes of a `.bin` hold the BRAM contents (IceStorm only, no hardware) |
+
+## Background: what the UP5K's block RAM is
+The iCE40UP5K has 30 block RAMs of 256 words × 16 bits (15,360 bytes together) and 4 larger single-port RAMs
+(SPRAM, 4 × 16K × 16 bit). Today's bgm templates use none of them. Evolution could use BRAM in three ways: as
+settings that a fixed circuit reads (for example the weights of a CTRNN, see `ctrnn/`), as stimulus or lookup tables,
+or as evolved contents in their own right.
+
+## Finding 1: BRAM contents are a fixed, contiguous block at the end of the bitstream (measured, no hardware)
+`bram_layout.py` unpacks a bitstream, sets every BRAM bit and packs it again. All 30 block RAMs are the bytes
+**88,646–104,081** of the 104,090-byte `.bin`: 8 runs of 1,280 or 2,560 bytes, separated by a few command bytes. Bytes
+104,085–104,086 are the checksum. Everything before byte 88,646 is logic, routing and IO configuration.
+
+So changing BRAM contents in a bitstream is a plain byte edit at known offsets. The RP2350 can do it without IceStorm,
+as long as it also updates the checksum. The firmware already keeps the whole bitstream in its RAM (`bitstream[]` in
+`firmware/clocked-digital-stream/main.cpp`; the RP2350 has 520 kB).
+
+## Finding 2: the iCE40 cannot rewrite BRAM through its configuration port without a full reconfiguration
+The iCE40 has no partial reconfiguration. A configuration always starts with a reset (CRESET), which clears the whole
+configuration memory, and after "configuration done" the port ignores further data. *Warm boot* only switches between
+up to four complete images stored in flash. (The memory-controller repo below shows warm boot on the HX1K only.) So
+there are just two ways to change BRAM:
+
+- **(a) Patch and reprogram:** edit the bytes, then reprogram the whole FPGA (≈ 24 ms, measured). The circuit starts
+  from a clean reset, as it does today.
+- **(b) Write at run time:** a small *loader* circuit in the fabric writes BRAM while the design runs. There is no
+  reprogramming, but the evolved circuit keeps its state between updates.
+
+## Finding 3: run-time writes, as measured by our lab's `ice40_memory_controller`
+[evolvablehardware/ice40_memory_controller](https://github.com/evolvablehardware/ice40_memory_controller) is a Verilog
+UART memory controller for exactly (b). The data path is PC → USB → RP2350 → UART at 115,200 baud → the controller
+in the FPGA → BRAM or SPRAM. The controller runs on the 48 MHz clock that the RP2350 drives into pin 35. A command is
+1 byte (BRAM or SPRAM, read or write, block number), then the address (1 byte for BRAM, 2 for SPRAM), the size − 1,
+and the 16-bit words. The repo's notebooks record these means for the pico2-ice (UP5K), with random transfers of
+1–25 words:
+
+| Operation | Mean time per operation (µs), pico2-ice | What it measures |
+|---|---|---|
+| BRAM write | 1,239 (implicit BRAM) / 1,292 (explicit) | until the PC's `serial.flush()` returns, i.e. the bytes reached the RP2350, **not** until they are in BRAM |
+| BRAM read | 2,847 / 2,869 | the full round trip: command out, words back over UART |
+| SPRAM write / read | 1,280 / 2,977 (implicit) | as above |
+
+The read times match what the UART allows. At 115,200 baud a byte takes 86.8 µs (10 bits), and a 13-word read moves
+3 + 26 bytes, which is 2.5 ms, plus the USB trip. So the true write rate is also set by the UART: **≈ 11.5 kB/s, or
+≈ 5,700 words per second.**
+
+| Run-time write (UART at 115,200 baud) | Bytes on the wire | Time |
+|---|---|---|
+| 1 word | 5 | 0.43 ms |
+| one block RAM (256 words) | 515 | 45 ms |
+| all 30 block RAMs | 15,450 | 1.34 s |
+
+At this baud rate a run-time write beats reprogramming (24 ms) only for updates under ≈ 275 bytes (≈ 135 words).
+With the same 48 MHz clock the UART could run about 26× faster (3 Mbaud, 16 clock cycles per bit). A PIO-driven
+parallel or SPI link would be faster still, reaching microseconds per word. Either needs new firmware and a new
+fabric design.
+
+## What this means for our evaluation loop
+
+| Path | Board time for a BRAM change (before measuring) | Circuit state | New firmware | Safety work |
+|---|---|---|---|---|
+| today: full bitstream over USB | 175 + 24 ≈ 200 ms | reset | — | — |
+| **(a) patch on the RP2350, PC sends only the changed bytes** | USB for the patch (1 kB ≈ 2 ms) + 24 ms | reset | a "patch" command | small (below) |
+| **(a′) RP2350 changes BRAM itself, no PC** | ≈ 24 ms | reset | patch + a generator on the RP2350 | small (below) |
+| (b) run-time loader, UART 115,200 | 0.4 ms per word, 45 ms per block | kept | loader firmware and template | larger (below) |
+| (b) run-time loader, fast link | µs per word | kept | new firmware and template | larger |
+
+**A side result for the current work: delta uploads.** Route (a) is not limited to BRAM. A compiled genome of the
+standard fabric differs from its template in about 1,044 bytes (item 16). If the board keeps the template and the PC
+sends only the differing bytes, the 175 ms transfer shrinks to a few milliseconds. Digital evaluations would then drop
+from ≈ 0.20 s to ≈ 0.03 s per board (24 ms programming + the measurement), with no change to what is evolved.
+
+## Safety (binding: [safety checks](../../docs/guide/safety-checks.md))
+- **(a) with the PC in the loop.** The PC still builds the complete bitstream and checks it (S3 + safety mask, or the
+  full S4 check), then sends only the difference. The firmware applies it to its copy and runs its interlock (S3) on
+  the whole patched buffer before programming, as now. One catch: **BRAM bytes lie outside today's safety masks**
+  (block-RAM tiles are not an allowed bit kind), so every BRAM change would fall back to the 2.9 s full check. Allowing
+  BRAM *data* bytes in the mask is a change to the safety code, which needs the user's approval. The argument for it:
+  BRAM contents are data the fabric reads. They are not configuration of any IO cell, so they cannot make pin 26 or 35
+  drive.
+- **(a′) without the PC.** The firmware would accept only changes inside the BRAM byte ranges above (plus the
+  checksum), and still run S3 on every result. Then the pin configuration is the PC-verified bitstream's, byte for
+  byte.
+- **(b)** The loader needs RP2350-driven FPGA pins. In the memory-controller design these are pin 9 (UART into the
+  FPGA) and pin 23 (reset), besides the clock on pin 35. Every such pin must be added to `interlock.json`, to S4's
+  allowed inputs and as input-only to every template. All masks must then be rebuilt, and the new firmware must
+  refuse a deliberately bad bitstream before use (S8). Pins 9 and 23 must also not collide with pins that our
+  multi-output firmware reads.
+
+## Proposed measurements (each needs the user's go-ahead before any firmware build or board use)
+1. **M1 — patch and reprogram (route a), one board, via iCEFARM.** A variant of the `clocked-digital-stream` firmware
+   with a *patch* command: it keeps the last bitstream, applies a list of (offset, bytes) changes, checks the checksum
+   and S3, reprograms and evaluates. The method would be item 14's. It would measure the patch transfer against its
+   size (2 bytes, 1 kB fabric delta, one block RAM, all 15 kB of BRAM) and whether programming time depends on
+   content, giving the per-evaluation floor.
+2. **M2 — the RP2350 alone (route a′).** The same firmware writes new BRAM contents itself and reprograms
+   1,000 times, giving the loop's floor with no PC at all.
+3. **M3 — run-time writes (route b), only if a use needs updates without a reset** (for example CTRNN weights while
+   the network runs). First the memory controller as published, on one board, to reproduce the numbers above. Then a
+   faster link. This needs a new iCEFARM firmware state, a template with the loader, and the safety steps above.
+
+M1 needs a small firmware change and an iCEFARM image update for one board. M2 builds on it. The BRAM-in-mask change
+is needed before BRAM evolution can use the fast safety check.
