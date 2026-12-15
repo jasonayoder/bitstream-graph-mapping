@@ -582,7 +582,7 @@ is an auxiliary section at the end with why it is kept (the full decode still ru
 templates without a mask).
 **User (2026-12-14): "Item 14 is good!"** → done.
 
-### Item 15 — Measure the speed of writing selected parts of the BRAM (evaluation loops on the RP2350) — `in progress`
+### Item 15 — Measure the speed of writing selected parts of the BRAM (evaluation loops on the RP2350) — `review`
 **Origin (2026-12-14, verbatim):** "Later on we might want to consider using BRAM modifications and seeing if we can
 speed up evaluation loops by running via the RP and not needing to use the PC except intermittently" and "later
 actually measuring the speed for writing selected parts of the BRAM".
@@ -632,6 +632,9 @@ both checks, pin-enable bits 4/4 and 500/500 outside bits refused). `docs/guide/
 the stream pins only (clock 35, data 26 in, 27 out: no new RP-driven pins, no interlock change, runs on the existing
 stream firmware); 31 cycles per written word; simulation twin 42/42 words; bitstream (30 EBR, 477 LUTs) passes S3 and
 S4.
+**M3 on hardware (2026-12-14, board E, `timing/data/2026-12-14_loader_board_E/`):** 3,000/3,000 random words written at
+run time and read back correctly at 125 kHz … 1 MHz; 33 µs per word on the board at 1 MHz (30,000 words/s; 44 µs end to
+end), 5× the UART memory controller, cheaper than a reprogram up to ≈ 700 words. Health PASS. Item 15 → `review`.
 
 ### Item 16 — A faster way to guarantee safety (precompute once, check in microseconds) — `done` (approved 2026-12-14)
 **Request (2026-12-14, verbatim):** "I also want you to explore and see if there is another way to guarantee safety that

@@ -55,6 +55,23 @@ What this shows:
 Version 4 runs only in the trial states (`clocked-digital-stream-patch`, `-t0`); production digital runs keep version 3
 until the user decides to switch (bgm: `backend.params.upload: patch`).
 
+## Measured: block RAM written while the design runs (M3) — board E, 2026-12-14
+The BRAM loader ([`loader/`](loader/README.md)) writes and reads all 30 block RAMs at run time over the stream pins only
+(clock 35 and data 26 in, 27 out) — no new pins for the RP2350 to drive, no interlock change, the existing stream
+firmware. Its bitstream (30 block RAMs, 477 LUTs) passes S3 and S4. Data:
+[`../data/2026-12-14_loader_board_E/`](../data/2026-12-14_loader_board_E/RESULTS.md).
+
+- **Correct at every stream clock rate:** 3,000 of 3,000 random words, written to random places in the 30 block RAMs
+  and read back in the same stream, at 125, 250, 500 kHz and 1 MHz.
+- **Speed at 1 MHz:** 31 clock cycles per written word = **33 µs on the board (30,000 words/s, 60 kB/s)**; 44 µs end
+  to end including the longer result line. That is **5× the lab's UART memory controller** (115,200 baud: 0.17 ms per
+  word, 5,700 words/s) on the pins we already have.
+- **When it pays:** a run-time write of up to ≈ 700 words (≈ 1.4 kB, under 3 of the 30 block RAMs) costs less than
+  one reprogram (23.6 ms); and it keeps the circuit running — its state is not reset. More than that, or a change of
+  the fabric itself, is faster as a patch + reprogram (M1/M2).
+- **Faster still** needs only a faster stream clock: the firmware offers at most 1 MHz, the loader is timed by nextpnr
+  for 43 MHz, and the RP2350's PIO could clock it at several MHz (a firmware change; not done).
+
 ## Background: what the UP5K's block RAM is
 The iCE40UP5K has 30 block RAMs of 256 words × 16 bits (15,360 bytes together) and 4 larger single-port RAMs
 (SPRAM, 4 × 16K × 16 bit). Today's bgm templates use none of them. Evolution could use BRAM in three ways: as

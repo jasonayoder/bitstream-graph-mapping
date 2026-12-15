@@ -12,5 +12,6 @@ RP2350's own times (`evaluations.json`), the medians (`summary.json`, `RESULTS.m
 | [`2026-12-14_board_A/`](2026-12-14_board_A/) … `_board_I/` (except E) | the same test on each other board, board side only (one prebuilt bitstream set) |
 | [`2026-12-14_parallel/`](2026-12-14_parallel/) | all nine boards at once: 32 circuits per board per case (8 for analog 1.1 s) |
 | [`2026-12-14_boards.log`](2026-12-14_boards.log) | the console output of the per-board and all-boards runs |
+| [`2026-12-14_loader_board_E/`](2026-12-14_loader_board_E/RESULTS.md) | WORKLOG item 15, M3 (`../bram/loader/loader_trial.py`): run-time block-RAM writes with the BRAM loader — read-back at 125 kHz … 1 MHz, time per word (`loader.json`, `RESULTS.md`) |
 | [`2026-12-14_patch_board_E/`](2026-12-14_patch_board_E/RESULTS.md) | WORKLOG item 15, firmware v4 (`../bram/patch_trial.py`): the interlock test S8 on the disarmed build (`s8.json`), then full vs patch uploads, BRAM patches and the RP2350-only bench (`trial.json`, `RESULTS.md`) |
 | [`2026-12-14_board_E_fast/`](2026-12-14_board_E_fast/) | the same test with the fast safety check (WORKLOG item 16): the timing that runs now have |

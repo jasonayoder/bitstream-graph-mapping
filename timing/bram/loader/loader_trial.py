@@ -174,8 +174,11 @@ def report(out):
         lines.append(f"| {k} | {frames.WRITE_CYCLES * k + 4:,} | {statistics.median(by_k[k]):.2f} |")
     lines += [
         "",
-        f"Straight line: {slope * 1000:.3f} µs per stream cycle + {icpt:.2f} ms (reply) → **{per_word_us:.1f} µs per"
-        f" written word**, {1e6 / per_word_us:,.0f} words/s ({2e6 / per_word_us / 1000:,.0f} kB/s).",
+        f"Straight line: {slope * 1000:.3f} µs per stream cycle + {icpt:.2f} ms → **{per_word_us:.1f} µs per written"
+        f" word end to end**, {1e6 / per_word_us:,.0f} words/s ({2e6 / per_word_us / 1000:,.0f} kB/s). The slope also"
+        " contains the result line, which grows with the stream (one hex digit per 4 cycles); the stream alone runs at"
+        f" 1.074 µs per cycle (the bench: 4,096 cycles in 4.40 ms), i.e. {frames.WRITE_CYCLES * 1.074:.1f} µs per word"
+        f" on the board, {1e6 / (frames.WRITE_CYCLES * 1.074):,.0f} words/s.",
         "",
     ]
     with open(os.path.join(out, "RESULTS.md"), "w") as f:
