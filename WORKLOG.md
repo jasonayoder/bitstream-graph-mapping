@@ -525,7 +525,7 @@ boards have room for the angled headers and plugs).
 into the headers, TBD" → open idea, not scheduled: a small plug-in PCB carrying the links (and the RC parts) instead
 of hand-wired female plugs; it would plug onto the same angled headers. To be decided by the user.
 
-### Item 14 — Empirical timing of an evaluation, stage by stage — `done, in review` (one-off, 2026-12-14)
+### Item 14 — Empirical timing of an evaluation, stage by stage — `done` (one-off, 2026-12-14)
 **Request (2026-12-14, verbatim):** "The 1.8 seconds per circuit is misleading. If anything it would be good for us to
 measure and have a timeline of showing it takes to compile a circuit, upload it, evaluate the board, get the results
 back. That would be good to set up an empirical timing test actually and record things. This would be helpful to look
@@ -580,6 +580,7 @@ analog (was 3.3 / 4.35 s); a batch of 32 builds in 1.3 s (was 34.7 s), so a sing
 README, the hardware learning page and the deck's timing slide use these numbers and charts; the first, full-check run
 is an auxiliary section at the end with why it is kept (the full decode still runs on samples, outside masks and for
 templates without a mask).
+**User (2026-12-14): "Item 14 is good!"** → done.
 
 ### Item 15 — Measure the speed of writing selected parts of the BRAM (evaluation loops on the RP2350) — `later`
 **Origin (2026-12-14, verbatim):** "Later on we might want to consider using BRAM modifications and seeing if we can
