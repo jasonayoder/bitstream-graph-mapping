@@ -653,7 +653,20 @@ Production check: 48 circuits, patch and full both 44/48 equal to the simulator;
 every run either way). Parallel compiling 36.8 → 9.9 ms per circuit. Found and fixed: a USB receive hang for uploads
 whose length is a multiple of 64 bytes (bgm pads the header by one space). Health PASS after every step.
 
-### Item 17 — A rule and a dependency map for updating everything a change affects — `review`
+### Item 18 — Noise at each node of an evolved analog circuit, and what wiring the output there changes — `paraphrase: awaiting approval`
+**Request (2026-12-15, verbatim):** "New idea for an experimental analysis if like you to do. On one of the evolved analog
+varmax, you did knockout tests. I am curious what kind of noise we get if you wire the output to different nodes in
+the graphs cone. Specifically by trying one at a time. We might be able to try the existing digital reads as well, but
+I'd like to try each and see what it tells us, both in terms of noise but also how much that wire changes the circuit
+itself"
+**Paraphrase (proposed):** take the run-1 VarMax circuit (board I; its output cone of 8 nodes: the 2-node ring
+oscillator and 6 logically dead nodes, journal 23) and, one node at a time, (A) move the output to that node (the pin
+gene) and measure its signal on pin 27 — ADC variance and mean, edge rate, and their spread over repeats = the node's
+"noise"; (B) leave the output where it is and add a second wire from that node to a spare pin, to measure how much the
+extra wire alone changes the original output; (C) read both pins digitally (edge counts) for the same tap bitstreams.
+Interleaved with blocks of the original and sham re-uploads, as in the ablation study; 2 unconnected nodes as controls.
+
+ for updating everything a change affects — `review`
 **Request (2026-12-15, verbatim):** "Lets make a rule for making sure to update all the relevant materials when a change
 likenthis happens. Maybe you can make a map of dependencies to help guide the updating process when a new feature or
 use/functionality changes.  You can prompt the user to make decisions when there are judgements to be made about how
