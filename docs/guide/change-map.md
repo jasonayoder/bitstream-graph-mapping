@@ -219,6 +219,25 @@ Ask the user:
 
 *Done when:* preview renders cleanly; published slide matches the repository file
 
+### The development rules, the agent instructions, CI and the repository tools that enforce them
+
+*Why:* the rules exist in several versions (full, short, index entries) and are enforced or reported by CI and tools. *Matched by:* `docs/guide/contributing.md`, `CLAUDE.md`, `.github/workflows/**`, `tools/repo/**`, `docs/guide/change-map.md`
+
+Check:
+
+- docs/guide/contributing.md: the full rule, and 'Checking the rules' (what CI and the tools check)
+- CLAUDE.md: the short version of the rules (numbered list and binding bullets) matches the full one
+- docs/index.md: the 'contribute' row that says what the rules cover
+- tools/repo/README.md, tools/README.md; tests/README.md and tests/unit/README.md for the tools' tests
+- STATUS.md: the CI line (jobs, reports); .github/workflows/*.yml comments
+- tools/repo/change_map.yaml itself: a new rule or tool that other material depends on gets its own area
+
+Ask the user:
+
+- Binding or advisory? Enforced by CI (fail the build), reported by CI, or left to the author?
+
+*Done when:* the CI run of the push shows the expected reports; mkdocs build --strict
+
 ### Learning pages and reference pages
 
 *Why:* students read these first; they summarise the rest of the repository. *Matched by:* `docs/learn/**`, `docs/reference/**`, `docs/explorables/**`

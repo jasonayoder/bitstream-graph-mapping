@@ -666,6 +666,9 @@ changed files (`--since origin/main`). A unit test keeps the page in step with t
 **User (2026-12-15, verbatim):** "Yes, imitate readability" → CI's `fast` job prints the change-map report for every
 push and pull request (`--since` the previous commit or the PR base), in the log and on the run's summary page; report
 only, never fails.
+**User (2026-12-15):** "Did this new rule get its own treatment?" → not fully: the map had no area for the rules, CI
+and their tools. Added the `process` area (contributing.md, CLAUDE.md, workflows, tools/repo); CLAUDE.md's short list
+now includes rules 6 and 7; docs/index.md names the change map; tests/unit/README.md lists `test_change_map.py`.
 
 ### Item 16 — A faster way to guarantee safety (precompute once, check in microseconds) — `done` (approved 2026-12-14)
 **Request (2026-12-14, verbatim):** "I also want you to explore and see if there is another way to guarantee safety that

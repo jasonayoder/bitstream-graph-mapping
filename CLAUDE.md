@@ -6,6 +6,8 @@ matters and how it connects to the rest. (1) Every folder has a `README.md`: the
 of each file. (2) Every file states its purpose in a comment/docstring at the top. (3) Every function, method and class
 has a docstring: what it does and why it matters. (4) Never cite only a number or code (S4, H7, "decision 11",
 "history/18"): add the meaning in words. (5) Update READMEs/headers/docstrings in the same commit as the code.
+(6) Every results folder explains its experiment (`results/TEMPLATE.md`). (7) Update everything a change affects
+(change map, below).
 Measure with `python tools/repo/readability_check.py` (report-only in CI).
 
 - **Update everything a change affects (binding, user 2026-12-15; `docs/guide/contributing.md` rule 7):** before a change of
