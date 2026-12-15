@@ -1,0 +1,14 @@
+# Worker bgm-patch-1: bgm-names-1 + the trial state clocked-digital-stream-patch (clocked-digital-stream v4, WORKLOG
+# item 15). Rollback: ../icefarm_names/compose.override.names.yml
+services:
+  worker:
+    image: bmc/icefarm:bgm-patch-1
+    volumes:
+      - /home/yoder1/Desktop/bitstream-mapping-claude/runs/icefarm_rawlog:/rawlog
+    environment:
+      ICEFARM_TIMED_ANALOG_MEASUREMENT: src/icefarm/worker/firmware/timed-analog-measurement/timed-analog-measurement.uf2
+      ICEFARM_CLOCKED_DIGITAL_STREAM: src/icefarm/worker/firmware/clocked-digital-stream/clocked-digital-stream.uf2
+      ICEFARM_EDGE_COUNTER_10CH: src/icefarm/worker/firmware/edge-counter-10ch/edge-counter-10ch.uf2
+      ICEFARM_CLOCKED_DIGITAL_STREAM_PATCH: src/icefarm/worker/firmware/clocked-digital-stream-patch/clocked-digital-stream-patch.uf2
+      ICEFARM_CLOCKED_DIGITAL_STREAM_PATCH_T0: src/icefarm/worker/firmware/clocked-digital-stream-patch/clocked-digital-stream-patch-t0.uf2
+      ICEFARM_RAWLOG_DIR: /rawlog

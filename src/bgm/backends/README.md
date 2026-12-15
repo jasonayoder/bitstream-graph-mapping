@@ -7,7 +7,7 @@ as whether a simulated circuit settled.
 | Backend | Runs on | Used for |
 |---|---|---|
 | `sim` | the software model (`models/`): fast, no boards | development, algorithm comparisons, checking hardware results |
-| `clocked-digital-stream` | boards via iCEFARM, firmware of the same name: one input bit per clock cycle, output sampled every cycle | digital tasks; must match the model bit for bit |
+| `clocked-digital-stream` | boards via iCEFARM, firmware of the same name: one input bit per clock cycle, output sampled every cycle; option `upload: patch` (firmware version 4, trial state `clocked-digital-stream-patch`) sends each board the verified base once and then only the bytes in which a circuit differs from it (≈ 1 kB instead of 104 kB; `chip/bram.py`, WORKLOG item 15) | digital tasks; must match the model bit for bit |
 | `timed-analog-measurement` | boards via iCEFARM, firmware of the same name: timed segments, optional tone into pin 26, high time / edges / ADC voltage of pin 27 | `tone-analog`, `pulsecount`, `oscillation`, `varmax` |
 | `varmax` | boards via iCEFARM's own `variance` state | the original variance-maximisation setup |
 

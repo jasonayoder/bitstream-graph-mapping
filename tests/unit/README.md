@@ -14,5 +14,6 @@ They run on every push (CI job `fast`) and must pass before every commit. Each f
 | `test_phenotype_models.py` | the layer between genome and circuit: how each mode decodes a genome (`twoin`, the output-pin gene, the grid modes, `zigzag`, `thompson`), and the cycle-by-cycle circuit model used by the `sim` backend (register timing, finding combinational loops, fast model = reference model) |
 | `test_references.py` | the hand-built reference circuits (controls that show a task is solvable in a mode) solve their tasks in the model |
 | `test_ablation.py` | ablation analysis: knocking out single nodes of an evolved circuit, classifying their role, and the statistics |
+| `test_bram.py` | patches and the bitstream checksum (`chip/bram.py`): the CRC-16 icepack writes, patches that rebuild exactly the target, malformed patches refused, a consistent stored BRAM layout |
 
 Run: `pytest -m "not slow and not hw" -q` from the repository root (see [`../README.md`](../README.md)).

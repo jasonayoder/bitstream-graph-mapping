@@ -1,0 +1,12 @@
+# Overlay on bmc/icefarm:bgm-names-1 (bgm, 2026-12-14, WORKLOG item 15): adds the trial state
+# `clocked-digital-stream-patch` (and its disarmed twin `-t0` for the interlock test S8), which flash
+# clocked-digital-stream VERSION 4 (patch uploads and the on-board BRAM
+# bench). Every other state, and its firmware, is unchanged (production digital runs keep clocked-digital-stream v3).
+# Rollback = ../icefarm_names/compose.override.names.yml.
+FROM bmc/icefarm:bgm-names-1
+ARG W=/usr/local/app/src/icefarm/worker
+COPY ClockedDigitalStreamPatchState.py ${W}/device/state/reservable/
+COPY reservable__init__.py ${W}/device/state/reservable/__init__.py
+COPY Config.py ${W}/Config.py
+COPY clocked-digital-stream-patch.uf2 ${W}/firmware/clocked-digital-stream-patch/clocked-digital-stream-patch.uf2
+COPY clocked-digital-stream-patch-t0.uf2 ${W}/firmware/clocked-digital-stream-patch/clocked-digital-stream-patch-t0.uf2

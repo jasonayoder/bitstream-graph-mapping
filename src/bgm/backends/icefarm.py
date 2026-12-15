@@ -49,6 +49,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.a
 HEALTH = os.path.join(ROOT, "tools", "hardware_checks", "health_check_serial.sh")
 STREAM_HZ = (125000, 250000, 500000, 1000000)
 STREAM_MAX_N = 16384
+PATCH_MAX = 49152  # the firmware's patch buffer (firmware/clocked-digital-stream/patch.h, version 4)
 
 
 class SafetyError(RuntimeError):
@@ -276,10 +277,11 @@ class _IcefarmBackend:
             raise SafetyError(f"interlock refused {len(bad)} bitstream(s), e.g. {bad[0]}")
         return paths
 
-    def _send(self, paths, header):
+    def _send(self, paths, header, targets=None, headers=None):
         """Send verified files with ``header``: extend the reservation board by board, distribute the files round
-        robin over the boards, wait for every result; returns [(serial, result)] in the order of ``paths``. A
-        missing result raises (it must never be scored)."""
+        robin over the boards (or to ``targets``, one serial per file), wait for every result; returns
+        [(serial, result)] in the order of ``paths``. ``headers`` (one per file) replaces ``header`` where a file needs
+        its own (patch uploads). A missing result raises (it must never be scored)."""
         self.start()
         ext = None
         for _ in range(self.extend_tries):  # a board that is still flashing its state's firmware is not listed yet
@@ -293,10 +295,13 @@ class _IcefarmBackend:
         else:
             raise RuntimeError(f"reservation extension failed: {ext!r}")
         evs = []
-        for p in paths:  # the same file may appear several times (repeated measurements): results keyed by id
-            s = self.serials[self._rr % len(self.serials)]
-            self._rr += 1
-            evs.append(self.client.make_eval(s, p, header))
+        for i, p in enumerate(paths):  # the same file may appear several times (repeated measurements): keyed by id
+            if targets is not None:
+                s = targets[i]
+            else:
+                s = self.serials[self._rr % len(self.serials)]
+                self._rr += 1
+            evs.append(self.client.make_eval(s, p, headers[i] if headers is not None else header))
         res = {}
         for r in self.client.evaluateEvaluations(evs, result_timeout=self.result_timeout):
             res[r.evaluation.id] = (r.serial, r.value)
@@ -315,16 +320,87 @@ class ClockedDigitalStreamBackend(_IcefarmBackend):
 
     state = "clocked-digital-stream"
     old_state = "stream"
+    patch_state = "clocked-digital-stream-patch"  # the trial state with firmware version 4 (WORKLOG item 15)
 
-    def configure(self, hz: int = 1_000_000, outs=None):
+    def configure(self, hz: int = 1_000_000, outs=None, upload: str = "full"):
         """outs: FPGA pins to sample (multi-output mode of the firmware, formerly stream2); the client verifier (S4)
-        then allows exactly these outputs."""
+        then allows exactly these outputs. upload: ``full`` sends every 104,090-byte bitstream (175 ms of USB);
+        ``patch`` (firmware version 4, iCEFARM state ``clocked-digital-stream-patch``) sends each board the template's
+        verified base once and then only the bytes in which a circuit differs from it (``upload_patches``)."""
         if hz not in STREAM_HZ:
             raise ValueError(f"hz in {STREAM_HZ}")
-        self.hz = hz
+        if upload not in ("full", "patch"):
+            raise ValueError("upload must be 'full' or 'patch'")
+        self.hz, self.upload = hz, upload
         self.outs = [str(p) for p in outs] if outs else None
         if self.outs:
             self.verify_kw = {"outputs": output_cells(self.outs)}
+        if upload == "patch":
+            self.state, self.old_state = self.patch_state, None
+        self._base, self._base_on = None, set()  # the verified base bitstream; the boards known to hold it
+        self.counts.update({"uploads_full": 0, "uploads_patch": 0, "patch_bytes": 0, "patch_refused": 0})
+
+    def base_bitstream(self) -> bytes:
+        """The base every board keeps for patch uploads: the template with the all-zero genome (the same base the
+        safety mask is built on), checked once with the firmware interlock (S3) and the full client verifier (S4)."""
+        if self._base is None:
+            from bgm.chip.safety_mask import base_bitstream
+
+            with tempfile.TemporaryDirectory(dir=self.workdir) as td:
+                data = base_bitstream(self.mode, self.template, self.clocked, td)
+                ok, why = firmware_check(data)
+                p = os.path.join(td, "base.bin")
+                open(p, "wb").write(data)
+                ok2, why2 = verify_file(p, **self.verify_kw) if ok else (False, why)
+            if not (ok and ok2):
+                raise SafetyError(f"patch base refused: {why if not ok else why2}")
+            self._base = data
+        return self._base
+
+    def upload_patches(self, paths, header, td) -> list:
+        """Send VERIFIED bitstream files as patches (firmware version 4): boards that do not hold the base get it first
+        (a full upload with the same header; its result is discarded), then each file goes as ``P n=.. base=..
+        crc=..`` + the records that turn the base into it. The board rebuilds the file, refuses it unless its CRC-32
+        matches (so it loads exactly the bytes verified here) and runs its interlock again. A refused patch (e.g. a
+        board re-flashed by the worker lost its base) is re-sent as a full upload and every board gets the base
+        again before the next batch. Returns [(serial, result)] in the order of ``paths``."""
+        from bgm.chip import bram
+
+        base = self.base_bitstream()
+        need = [s for s in self.serials if s not in self._base_on]
+        if need:
+            bp = os.path.join(td, "base.bin")
+            open(bp, "wb").write(base)
+            self._send([bp] * len(need), header, targets=need)
+            self.counts["uploads_full"] += len(need)
+            self._base_on.update(need)
+        files, heads = [], []
+        for p in paths:
+            data = open(p, "rb").read()
+            patch = bram.make_patch(base, data)
+            if len(patch) > PATCH_MAX:  # larger than the firmware's patch buffer: a full upload is cheaper anyway
+                files.append(p)
+                heads.append(header)
+                continue
+            pp = p + ".patch"
+            open(pp, "wb").write(patch)
+            files.append(pp)
+            heads.append(header + bram.patch_line(base, data, patch))
+            self.counts["patch_bytes"] += len(patch)
+        res = self._send(files, header, headers=heads)
+        redo = [i for i, (_, v) in enumerate(res) if isinstance(v, dict) and v.get("status") == "rejected"
+                and str(v.get("reason", "")).startswith("patch")]  # fmt: skip
+        full_now = [i for i, f in enumerate(files) if not f.endswith(".patch")]
+        self.counts["uploads_patch"] += len(files) - len(full_now)
+        if redo or full_now:  # a full upload replaces that board's base: all boards get the base again next batch
+            self._base_on.clear()
+        if redo:
+            self.counts["patch_refused"] += len(redo)
+            again = self._send([paths[i] for i in redo], header)
+            for i, r in zip(redo, again):
+                res[i] = r
+        self.counts["uploads_full"] += len(redo) + len(full_now)
+        return res
 
     def measure_files(self, paths, episodes) -> list[tuple[str, list]]:
         """Send already built AND VERIFIED bitstream files (repeats allowed); -> [(serial, sampled output bits)]."""
@@ -349,7 +425,9 @@ class ClockedDigitalStreamBackend(_IcefarmBackend):
         header = stream_header(bits, self.hz, self.outs)
         with tempfile.TemporaryDirectory(dir=self.workdir) as td:
             out = []
-            for serial, v in self._send(self._build(genomes, td), header):
+            paths = self._build(genomes, td)
+            sent = self.upload_patches(paths, header, td) if self.upload == "patch" else self._send(paths, header)
+            for serial, v in sent:
                 if not isinstance(v, dict) or v.get("status") != "ok" or v.get("n") != len(bits):
                     raise RuntimeError(f"bad stream result from {serial}: {str(v)[:200]}")
                 info = {"serial": serial}

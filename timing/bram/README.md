@@ -8,7 +8,8 @@ has touched a board yet. The plan at the end needs the user's go-ahead.
 
 | File | What |
 |---|---|
-| [`bram_layout.py`](bram_layout.py) | finds which bytes of a `.bin` hold the BRAM contents (IceStorm only, no hardware) |
+| [`bram_layout.py`](bram_layout.py) | finds which bytes of a `.bin` hold the BRAM contents (IceStorm only, no hardware); `--write` stores them as `src/bgm/data/bram_layout.json` |
+| [`patch_trial.py`](patch_trial.py) | the hardware trial of firmware version 4: `s8` (interlock test on the disarmed build), `measure` (patch uploads and the RP2350-only loop, M1 + M2), `report` |
 
 ## Background: what the UP5K's block RAM is
 The iCE40UP5K has 30 block RAMs of 256 words × 16 bits (15,360 bytes together) and 4 larger single-port RAMs

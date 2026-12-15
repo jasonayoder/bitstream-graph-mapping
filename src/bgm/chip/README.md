@@ -19,6 +19,7 @@ firmware checks it again on the board.
 | `env.py` | access to IceStorm (its Python modules and command-line tools), empty/new chip configurations, the pin map, helpers to set and read bits in a tile |
 | `tables.py` | logic-tile tables: positions of the LUT and flip-flop bits, the local track and input multiplexer patterns |
 | `template.py` | the IO template shared by all modes; switching extra pins to outputs (multi-output designs) |
+| `bram.py` | block RAM inside a bitstream, the bitstream's checksum (CRC-16) and *patches* (only the bytes that differ from a base): the PC side of firmware version 4 and the reference its C code is tested against (WORKLOG item 15) |
 | `safety_mask.py` | the fast safety check: builds, validates and stores a per-template mask of the bits a genome can change (none of them an IO pin-configuration bit) and checks bitstreams against it in ~0.1 ms ([safety checks](../../../docs/guide/safety-checks.md)) |
 | `interlock.py` | the safety checks: `firmware_check` (the same rules as the firmware: size, header, output-enable bits of pins 26/35), `client_check` (full decode of the bitstream), `verify_file` (both; what the backends call) |
 | `__init__.py` | package description |

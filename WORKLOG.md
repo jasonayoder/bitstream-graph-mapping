@@ -611,6 +611,12 @@ help answer the questions https://github.com/evolvablehardware/ice40_memory_cont
 - BRAM bytes are outside today's safety masks. Allowing them is a safety-code change that needs approval.
 - Proposed measurements, each waiting for a go-ahead: M1 patch-and-reprogram firmware on one board, M2 the RP2350
   alone, M3 the run-time loader only if a use needs it.
+**User (2026-12-14, verbatim):** "Yes to 1, 2, and 3" → go-ahead for M1 (firmware version 4 with patch uploads, a trial
+worker image, one board), the BRAM-in-mask safety-code change, and M3 (the run-time loader).
+**M1/M2 code (2026-12-14):** `bgm.chip.bram` (layout, the bitstream's CRC-16, patches); firmware clocked-digital-stream
+v4 (`patch.h`: P line + patch, R bench; reproducible build; host tests against bgm); backend option `upload: patch`;
+trial image `bmc/icefarm:bgm-patch-1` with the states `clocked-digital-stream-patch` (armed) and `-t0` (disarmed, for
+the interlock test S8); `timing/bram/patch_trial.py`. Production `clocked-digital-stream` keeps version 3.
 
 ### Item 16 — A faster way to guarantee safety (precompute once, check in microseconds) — `done` (approved 2026-12-14)
 **Request (2026-12-14, verbatim):** "I also want you to explore and see if there is another way to guarantee safety that

@@ -6,6 +6,7 @@ run, the apply command and the rollback. Images are local only (`docker images b
 
 | Image | Folder | What it adds | State |
 |---|---|---|---|
+| `bmc/icefarm:bgm-patch-1` | [`icefarm_patch/`](icefarm_patch/APPLY.md) | the trial state `clocked-digital-stream-patch` (clocked-digital-stream v4: patch uploads, on-board BRAM bench; WORKLOG item 15); all other states unchanged | built 2026-12-14 (see APPLY.md) |
 | `bmc/icefarm:bgm-names-1` | [`icefarm_names/`](icefarm_names/APPLY.md) | worker states renamed after their firmware: `timed-analog-measurement`, `clocked-digital-stream`, `edge-counter-10ch` | **applied 2026-12-12** |
 | `bmc/icefarm:v2-tone5-stream2-tone2-tone3-diag1-tone4-txsafe` | [`icefarm_txsafe/`](icefarm_txsafe/APPLY.md) | the USB hang fix in the other bgm firmwares too: stream3 (`stream`), pulse_count_v2 s3f (`pulsecount_v2`) | rollback 1 (old state names: `BGM_OLD_STATE_NAMES=1`) |
 | `bmc/icefarm:v2-tone5-stream2-tone2-tone3-diag1-tone4` | [`icefarm_tone4/`](icefarm_tone4/APPLY.md) | tone4 (tone3 + USB hang fix) as the `tone` firmware | rollback 2 |
