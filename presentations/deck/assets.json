@@ -27,7 +27,6 @@
  "a337ef26ea06a8ff15b17aac450cddae": "results/2026-12-04_hw_suite/suite_heldout.png",
  "d9f339e7696ad756ae0b24f222c2dbf2": "results/2026-12-10_pulsecount/pulsecount_runs.png",
  "56f72b6b70a6bd8415414b60c9dbd125": "results/2026-12-12_usb_fix_all_firmwares/hang_rate_before_after.png",
- "e8147614b639a04e555c25ef56007320": "presentations/deck/figures/eval_timeline.png",
  "6f4589cfe6ea34e5e6022ec7ee5830a5": "docs/learn/figures/modes_layouts.png",
  "_sha256": {
   "ef5799131e5d5ce48e6eddd6f930f8d2": "52bd7981c6f0ff10638e761a0ee4322b7505192f291122758f6b6297dd89eacd",
@@ -57,9 +56,10 @@
   "a337ef26ea06a8ff15b17aac450cddae": "7b2828a9c511b8100348545d3d0ec0f18529d25944addcc83b082c126a06cab0",
   "d9f339e7696ad756ae0b24f222c2dbf2": "7b03a3025265f61620b4882ea57064f80366c3e2288ff7c29054a27b10a60536",
   "56f72b6b70a6bd8415414b60c9dbd125": "705ef22f56f33d020a9dcee6bb7c24e6fc4cd573ef0d3eae2b7f0bf810520dde",
-  "e8147614b639a04e555c25ef56007320": "cbec4989b76d98fdbf34deabf6a559b355f2e3812dc47145ad7855d977ef58c7",
   "6f4589cfe6ea34e5e6022ec7ee5830a5": "564e59bccc6d8418c034e466c265a3705ed34120572dc3216cb2cff8314c7700",
-  "3e725e6dbbf1bddfb582cd9971737597": "ac717c7075d8f5c5dac8eef40c1e9843402821af4176a54c0130a01760953aba"
+  "3e725e6dbbf1bddfb582cd9971737597": "ac717c7075d8f5c5dac8eef40c1e9843402821af4176a54c0130a01760953aba",
+  "21ce9d92709f92a7aa9658f740e6da2a": "ae459305ae81fb6cfa32a151ab0f5e8dfb599b7dffae61fc7e6a92a2d1ede139"
  },
- "3e725e6dbbf1bddfb582cd9971737597": "presentations/deck/figures/pin_map_landscape.png"
+ "3e725e6dbbf1bddfb582cd9971737597": "presentations/deck/figures/pin_map_landscape.png",
+ "21ce9d92709f92a7aa9658f740e6da2a": "presentations/deck/figures/eval_timeline.png"
 }

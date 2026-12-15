@@ -49,21 +49,22 @@ RP2350 and used by the multi-output firmwares; the full list, and what more coul
 We timed every stage of an evaluation with three clocks: the PC, the board server's log, and the RP2350's own
 microsecond timer ([timing/README.md](../../timing/README.md), board E, about 350 evaluations).
 
-![Two stacked bars, one circuit sent alone. Digital, 4,096 cycles: compile and write 56 ms, safety check on the PC 2,920 ms, USB transfer 183 ms, FPGA programming 24 ms, measurement 6 ms, result to the PC about 90 ms, 3.3 s in all. Analog with 1.1 s of measuring windows: the same stages plus 1,101 ms of measuring, 4.3 s in all](figures/eval_timeline.png)
+![Two stacked bars, one circuit. Digital, 4,096 cycles: compile and write 56 ms, safety check about 30 ms (averaged), USB transfer 182 ms, FPGA programming 24 ms, measurement 6 ms, result to the PC about 20 ms, 0.32 s in all. Analog with 1.1 s of measuring windows: the same stages plus 1,101 ms of measuring, 1.42 s in all](figures/eval_timeline.png)
 
 | Stage | Time per circuit |
 |---|---|
 | compile the genome and write the 104,090-byte bitstream | 56 ms |
-| safety check on the PC (no design may drive pins 26 or 35) | 2.9 s |
+| safety check on the PC (no design may drive pins 26 or 35): firmware rules + safety mask | under 1 ms (+ a 2.9 s full decode on 1 circuit in 100) |
 | USB transfer to the board | 175 ms |
 | FPGA programming (timed by the RP2350) | 24 ms |
 | the measurement itself | as set: a few ms for a digital stimulus, 1.1 s for a typical analog one |
 
-Three things follow. **The PC's safety check is today's limit**: almost all of its 2.9 s is one IceStorm program that
-writes out the whole chip as Verilog. **On the board, digital evaluations cost about 0.2 s whatever the stimulus
-length** (in batches, where sending and returning results overlap), almost all of it the USB transfer, while analog
-evaluations cost what their measuring windows last. And **a loop that kept the bitstream on the board** and changed
-only parts of it would leave about 24 ms of programming plus the measurement.
+Three things follow. **The board is the limit**: digital evaluations cost about 0.2 s on a board whatever the stimulus
+length (in batches, where sending and returning results overlap), almost all of it the USB transfer, while analog
+evaluations cost what their measuring windows last. **The safety check is no longer slow**: a full decode of the
+bitstream takes 2.9 s, but a precomputed *safety mask* proves most bitstreams safe in a fraction of a millisecond
+([safety checks](../guide/safety-checks.md)). And **a loop that kept the bitstream on the board** and changed only
+parts of it would leave about 24 ms of programming plus the measurement.
 
 ## Where it appears in bgm
 - The boards, by letter: [`lab/yatima/boards.yaml`](../../lab/yatima/README.md); configs name boards by letter, never

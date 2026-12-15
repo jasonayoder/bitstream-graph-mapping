@@ -8,7 +8,8 @@ RP2350's own times (`evaluations.json`), the medians (`summary.json`, `RESULTS.m
 
 | Run | What |
 |---|---|
-| `2026-12-14_board_E/` | first run: board E, digital and analog, batches of 1/8/32, minimal and typical measurements |
-| `2026-12-14_board_A/` … `_board_I/` (except E) | the same test on each other board, board side only (one prebuilt bitstream set) |
-| `2026-12-14_parallel/` | all nine boards at once: 32 circuits per board per case (8 for analog 1.1 s) |
-| `2026-12-14_boards.log` | the console output of the per-board and all-boards runs |
+| [`2026-12-14_board_E/`](2026-12-14_board_E/) | first run, full safety decode on every bitstream (kept as reference): board E, digital and analog, batches of 1/8/32, minimal and typical measurements |
+| [`2026-12-14_board_A/`](2026-12-14_board_A/) … `_board_I/` (except E) | the same test on each other board, board side only (one prebuilt bitstream set) |
+| [`2026-12-14_parallel/`](2026-12-14_parallel/) | all nine boards at once: 32 circuits per board per case (8 for analog 1.1 s) |
+| [`2026-12-14_boards.log`](2026-12-14_boards.log) | the console output of the per-board and all-boards runs |
+| [`2026-12-14_board_E_fast/`](2026-12-14_board_E_fast/) | the same test with the fast safety check (WORKLOG item 16): the timing that runs now have |

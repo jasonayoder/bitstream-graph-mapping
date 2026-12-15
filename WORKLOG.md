@@ -572,6 +572,14 @@ BRAM writing → item 15 (later).
 circuit (6–8× one board; USB transfers 25 ms slower when shared), 0.151 s per 1.1 s analog circuit (8.7×). With
 nine boards the PC's safety check (≈ 0.7 s per circuit on 4 cores) is ≈ 25× slower than the boards — item 16.
 All nine health checks PASS. `timing/README.md`.
+**User (2026-12-14, verbatim):** "You should update item 14 in light of the speedup, the fast checks and use those for the
+time charts. The older slow can be reported but as auxiliary at the end and explain why" → the board-E test re-run with
+the fast check (`timing/data/2026-12-14_board_E_fast/`, health check PASS; the clockless standard-fabric mask built
+first): per circuit S3 0.65 ms, mask 0.18 ms, full decode 2.9 s only on samples; one circuit 0.32 s digital / 1.42 s
+analog (was 3.3 / 4.35 s); a batch of 32 builds in 1.3 s (was 34.7 s), so a single board is now board-bound. The timing
+README, the hardware learning page and the deck's timing slide use these numbers and charts; the first, full-check run
+is an auxiliary section at the end with why it is kept (the full decode still runs on samples, outside masks and for
+templates without a mask).
 
 ### Item 15 — Measure the speed of writing selected parts of the BRAM (evaluation loops on the RP2350) — `later`
 **Origin (2026-12-14, verbatim):** "Later on we might want to consider using BRAM modifications and seeing if we can
