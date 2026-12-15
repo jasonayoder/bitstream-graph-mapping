@@ -147,8 +147,8 @@ class FirmwareV4Client:
     """A fake iCEFARM client whose boards behave like firmware version 4: a full upload becomes the base, a patch is
     rebuilt and checked against both CRC-32s. Records every bitstream a board would have loaded."""
 
-    def __init__(self, state, *a, lose_base_on=None):
-        self.state, self.bases, self.loaded, self.lose = state, {}, [], lose_base_on
+    def __init__(self, state, *a, lose_base_on=None, fw=4):
+        self.state, self.bases, self.loaded, self.lose, self.fw = state, {}, [], lose_base_on, fw
         self.n_patch = self.n_full = 0
 
     def reserve_serials(self, serials):
@@ -184,7 +184,10 @@ class FirmwareV4Client:
                 data = body
                 self.bases[e.serial] = data
             self.loaded.append(data)
-            yield _Res(e.serial, e, {"status": "ok", "n": n, "hz": 1000000, "out": "0" * ((n + 3) // 4)})
+            ok = {"status": "ok", "n": n, "hz": 1000000, "out": "0" * ((n + 3) // 4)}
+            if self.fw:
+                ok["fw"] = self.fw
+            yield _Res(e.serial, e, ok)
 
     def stop(self):
         pass
@@ -204,8 +207,8 @@ def test_backend_patch_upload_delivers_verified_bitstreams(tmp_path):
         return clients[-1]
 
     be = ClockedDigitalStreamBackend(m, serials=["S1", "S2"], workers=1, health_check=False, client_factory=factory,
-                                     upload="patch", workdir=str(tmp_path))  # fmt: skip
-    assert be.icefarm_state() == "clocked-digital-stream-patch"
+                                     workdir=str(tmp_path))  # fmt: skip
+    assert be.upload == "patch" and be.icefarm_state() == "clocked-digital-stream"  # the default since 2026-12-15
     eps = get_task("delay-line", d=1, train_episodes=1, cycles=16).stimulus("train", 1)
     rnd = random.Random(4)
     built = []
@@ -226,3 +229,45 @@ def test_backend_patch_upload_delivers_verified_bitstreams(tmp_path):
     evs = be.evaluate([m.random_genome(rnd) for _ in range(4)], eps)  # next batch: bases re-sent, all patches accepted
     assert be.counts["patch_refused"] == 2 and be.counts["uploads_patch"] == 8
     be.close()
+
+
+def test_backend_falls_back_to_full_uploads_on_old_firmware(tmp_path):
+    """A board whose firmware does not report ``fw=`` >= 4 (e.g. after a rollback to version 3) never gets a patch:
+    after the base upload the run switches to full uploads."""
+    from bgm.backends.icefarm import ClockedDigitalStreamBackend
+    from bgm.tasks import get_task
+
+    m = _small_mode()
+    clients = []
+
+    def factory(state, *a):
+        clients.append(FirmwareV4Client(state, fw=0))
+        return clients[-1]
+
+    be = ClockedDigitalStreamBackend(m, serials=["S1"], workers=1, health_check=False, client_factory=factory,
+                                     workdir=str(tmp_path))  # fmt: skip
+    eps = get_task("delay-line", d=1, train_episodes=1, cycles=16).stimulus("train", 1)
+    evs = be.evaluate([m.random_genome(random.Random(2)) for _ in range(3)], eps)
+    assert len(evs) == 3 and be.upload == "full" and clients[-1].n_patch == 0
+    be.close()
+
+
+def test_analog_patch_option_uses_the_v5_state():
+    """Analog backends upload in full by default; ``upload: patch`` reserves the state with firmware v5."""
+    from bgm.backends.icefarm import TimedAnalogMeasurementBackend
+
+    m = _small_mode()
+    full = TimedAnalogMeasurementBackend(m, serials=["S1"], workers=1, health_check=False, client_factory=None)
+    patch = TimedAnalogMeasurementBackend(m, serials=["S1"], workers=1, health_check=False, client_factory=None,
+                                          upload="patch")  # fmt: skip
+    assert full.icefarm_state() == "timed-analog-measurement" and full.upload == "full"
+    assert patch.icefarm_state() == "timed-analog-measurement-patch" and patch.patch_fw == 5
+    with pytest.raises(ValueError):
+        TimedAnalogMeasurementBackend(m, serials=["S1"], workers=1, health_check=False, upload="zip")
+
+
+def test_firmware_copies_of_patch_code_are_current():
+    """Each firmware family's patch.h equals firmware/common/patch.h (copied by gen_patch_files.py, never edited)."""
+    src = open(os.path.join(ROOT, "firmware", "common", "patch.h")).read()
+    for fam in ("clocked-digital-stream", "timed-analog-measurement"):
+        assert open(os.path.join(ROOT, "firmware", fam, "patch.h")).read() == src, fam

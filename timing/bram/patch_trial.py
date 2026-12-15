@@ -1,9 +1,13 @@
 #!/usr/bin/env python3
 """Hardware trial of clocked-digital-stream version 4 — patch uploads and the RP2350-only BRAM loop (WORKLOG item 15).
 
-    .venv312/bin/python timing/bram/patch_trial.py s8      --board E   # 1. interlock test on the DISARMED build
-    .venv312/bin/python timing/bram/patch_trial.py measure --board E   # 2. timing on the armed build (M1 + M2)
+    .venv312/bin/python timing/bram/patch_trial.py s8      --board E [--firmware analog]  # 1. interlock test, DISARMED
+    .venv312/bin/python timing/bram/patch_trial.py measure --board E [--firmware analog]  # 2. timing, armed build
     .venv312/bin/python timing/bram/patch_trial.py report  <data folder>
+
+``--firmware digital`` (default): clocked-digital-stream v4, states ``clocked-digital-stream`` (production since
+2026-12-15) and ``clocked-digital-stream-t0``; ``--firmware analog``: timed-analog-measurement v5, states
+``timed-analog-measurement-patch`` and ``-patch-t0`` (no bench; measuring windows of 2 ms and 1.1 s).
 
 Why: today every evaluation sends the whole 104,090-byte bitstream (175 ms of USB). Firmware version 4 keeps a base
 and accepts patches, and can change block-RAM contents and reprogram the FPGA on its own. This script answers how
@@ -36,8 +40,19 @@ import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 RAWLOG = os.path.join(ROOT, "runs", "icefarm_rawlog")
-ARMED, DISARMED = "clocked-digital-stream-patch", "clocked-digital-stream-patch-t0"
+STATES = {  # firmware -> (armed state, disarmed state)
+    "digital": ("clocked-digital-stream", "clocked-digital-stream-t0"),
+    "analog": ("timed-analog-measurement-patch", "timed-analog-measurement-patch-t0"),
+}
+ARMED, DISARMED = STATES["digital"]
 SHORT = "S hz=1000000 n=16 bits=5555\n"  # 16 cycles: enough to complete an evaluation
+
+
+def analog_header(lead_us, window_us, windows):
+    """A timed-analog-measurement header (edge counting, no tone, clock off), as in timing_test.py."""
+    from bgm.tasks.pulsecount import PulseCountStimulus
+
+    return PulseCountStimulus(lead_us=lead_us, window_us=window_us, windows=windows).header(clocked=False)
 
 
 def mode():
@@ -54,11 +69,15 @@ def digital_header(n_bits):
     return stream_header([i % 2 for i in range(n_bits)], 1_000_000)
 
 
-def backend(board, state):
-    """bgm's digital backend in patch mode, reserving ``board`` in ``state`` (the armed or the disarmed trial state)."""
-    from bgm.backends.icefarm import ClockedDigitalStreamBackend
+def backend(board, state, firmware="digital"):
+    """bgm's backend for ``firmware`` in patch mode, reserving ``board`` in ``state`` (armed or disarmed)."""
+    from bgm.backends.icefarm import ClockedDigitalStreamBackend, TimedAnalogMeasurementBackend
 
-    be = ClockedDigitalStreamBackend(mode(), serials=[board], workers=3, health_check=False, upload="patch")
+    if firmware == "analog":
+        be = TimedAnalogMeasurementBackend(mode(), serials=[board], clocked=False, workers=3, health_check=False,
+                                           upload="patch")  # fmt: skip
+    else:
+        be = ClockedDigitalStreamBackend(mode(), serials=[board], workers=3, health_check=False, upload="patch")
     be.state = state
     return be
 
@@ -123,12 +142,14 @@ def patch_item(td, name, base, new, header):
 
 
 # ---------------------------------------------------------------- 1. the interlock test (disarmed build)
-def s8_test(board, out):
+def s8_test(board, out, firmware="digital"):
     """Rule S8 on the disarmed build: every deliberately bad bitstream or patch must be refused; good ones accepted."""
     from bgm.chip import bram
     from bgm.chip.interlock import interlock_config
 
-    be = backend(board, DISARMED)
+    disarmed = STATES[firmware][1]
+    short = analog_header(1000, 1000, 1) if firmware == "analog" else SHORT
+    be = backend(board, disarmed, firmware)
     assert be.state.endswith("-t0"), "bad bitstreams only ever go to the disarmed build"
     base = be.base_bitstream()  # checked by S3 + S4
     rnd = random.Random(15)
@@ -145,27 +166,30 @@ def s8_test(board, out):
             bads[name] = bytes(b)
         empty = write(td, "empty", b"")
         cases = [  # (label, (file, header), expected status, expected reason prefix)
-            ("full: base (good)", (write(td, "base.bin", base), SHORT), "ok", None),
+            ("full: base (good)", (write(td, "base.bin", base), short), "ok", None),
         ]
         for name, data in bads.items():
-            item = (write(td, f"{name}.bin", data), SHORT)
+            item = (write(td, f"{name}.bin", data), short)
             cases.append((f"full: {name} set", item, "rejected", f"interlock {name}"))
-        cases.append(("full: base again (good)", (write(td, "base2.bin", base), SHORT), "ok", None))
+        cases.append(("full: base again (good)", (write(td, "base2.bin", base), short), "ok", None))
         for name, data in bads.items():
-            cases.append((f"patch: {name} set", patch_item(td, f"p_{name}", base, data, SHORT), "rejected",
+            cases.append((f"patch: {name} set", patch_item(td, f"p_{name}", base, data, short), "rejected",
                           f"interlock {name}"))  # fmt: skip
-        pf, ph = patch_item(td, "p_good", base, good, SHORT)
+        pf, ph = patch_item(td, "p_good", base, good, short)
         cases += [
             ("patch: wrong base CRC", (pf, ph.replace(f"base={bram.crc32(base):08x}", "base=00000000")), "rejected",
              "patch base"),
             ("patch: wrong result CRC", (pf, ph.replace(f"crc={bram.crc32(good):08x}", "crc=00000000")), "rejected",
              "patch crc"),
-            ("patch: bad parameters", (pf, SHORT + "P n=3 base=00000000 crc=00000000\n"), "rejected",
+            ("patch: bad parameters", (pf, short + "P n=3 base=00000000 crc=00000000\n"), "rejected",
              "patch params"),
             ("patch: good circuit", (pf, ph), "ok", None),
-            ("bench: k=3, 512 BRAM bytes", (empty, SHORT + "R k=3 seed=1 bytes=512\n"), "ok", None),
-            ("bench: bad parameters", (empty, "R k=0 seed=1 bytes=512\n"), "rejected", "bench params"),
         ]  # fmt: skip
+        if firmware == "digital":
+            cases += [
+                ("bench: k=3, 512 BRAM bytes", (empty, short + "R k=3 seed=1 bytes=512\n"), "ok", None),
+                ("bench: bad parameters", (empty, "R k=0 seed=1 bytes=512\n"), "rejected", "bench params"),
+            ]
         be.start()
         try:
             for label, item, want, why in cases:
@@ -175,12 +199,13 @@ def s8_test(board, out):
                 ok = st == want and (why is None or reason.startswith(why))
                 if want == "ok":
                     ok = ok and v.get("armed") == 0 if "bench" not in label else ok and v.get("bench") == 1
+                    ok = ok and ("bench" in label or v.get("fw") == (5 if firmware == "analog" else 4))
                 checks.append({"case": label, "expected": f"{want} {why or ''}".strip(), "got": v, "pass": ok})
                 print(f"{'PASS' if ok else 'FAIL'}  {label:34s} -> {str(v)[:110]}", flush=True)
         finally:
             be.close()
     with open(os.path.join(out, "s8.json"), "w") as f:
-        json.dump({"board": board, "serial": be.serials[0], "state": DISARMED, "checks": checks, "log": log}, f,
+        json.dump({"board": board, "serial": be.serials[0], "state": disarmed, "checks": checks, "log": log}, f,
                   indent=1)  # fmt: skip
     return all(c["pass"] for c in checks)
 
@@ -190,7 +215,7 @@ def measure(board, out, n=16):
     """M1 (patch uploads) and M2 (the RP2350 alone) on the armed build; every bitstream verified on the PC first."""
     from bgm.chip.interlock import firmware_check, verify_file
 
-    be = backend(board, ARMED)
+    be = backend(board, ARMED)  # the production digital state (v4 since 2026-12-15)
     m = mode()
     rnd = random.Random(20261214)
     hdr = digital_header(4096)
@@ -235,6 +260,42 @@ def measure(board, out, n=16):
             be.close()
     with open(os.path.join(out, "trial.json"), "w") as f:
         json.dump({"board": board, "serial": be.serials[0], "state": ARMED, "build_s": build_s, "n": n,
+                   "patch_bytes": be.counts.get("patch_bytes"), "log": log}, f, indent=1)  # fmt: skip
+
+
+def measure_analog(board, out, n=16):
+    """Analog patch uploads (timed-analog-measurement v5): full vs patch, measuring windows of 2 ms and 1.1 s; every
+    bitstream verified on the PC first (S3 and the clockless safety mask or S4)."""
+    be = backend(board, STATES["analog"][0], "analog")
+    m = mode()
+    rnd = random.Random(20261215)
+    short, long_ = analog_header(1000, 1000, 1), analog_header(100_000, 200_000, 5)
+    log = []
+    with tempfile.TemporaryDirectory() as td:
+        base = be.base_bitstream()
+        bp = write(td, "base.bin", base)
+        t = time.perf_counter()
+        paths = be._build([m.random_genome(rnd) for _ in range(n)], td)
+        build_s = time.perf_counter() - t
+        circuits = [open(p, "rb").read() for p in paths]
+        be.start()
+        try:
+            send(be, [(paths[0], short)], log, "warm-up (full)")
+            for p in paths[:5]:
+                send(be, [(p, short)], log, "full 2 ms, alone")
+            send(be, [(p, short) for p in paths], log, f"full 2 ms, batch of {n}")
+            send(be, [(p, long_) for p in paths[:8]], log, "full 1.1 s, batch of 8")
+            send(be, [(bp, short)], log, "base (full)")
+            for i in range(5):
+                send(be, [patch_item(td, f"s{i}", base, circuits[i], short)], log, "patch 2 ms, alone")
+            send(be, [patch_item(td, f"b{i}", base, c, short) for i, c in enumerate(circuits)], log,
+                 f"patch 2 ms, batch of {n}")  # fmt: skip
+            send(be, [patch_item(td, f"l{i}", base, c, long_) for i, c in enumerate(circuits[:8])], log,
+                 "patch 1.1 s, batch of 8")  # fmt: skip
+        finally:
+            be.close()
+    with open(os.path.join(out, "trial.json"), "w") as f:
+        json.dump({"board": board, "serial": be.serials[0], "state": STATES["analog"][0], "build_s": build_s, "n": n,
                    "patch_bytes": be.counts.get("patch_bytes"), "log": log}, f, indent=1)  # fmt: skip
 
 
@@ -322,11 +383,11 @@ def report(out):
         return "—" if x is None else f"{x:,.{nd}f}"
 
     lines = [
-        f"# Patch uploads and the RP2350-only loop — board {d['board']} (clocked-digital-stream v4)",
+        f"# Patch uploads — board {d['board']} (state {d['state']})",
         "",
-        "Medians. Digital stimulus: 4,096 cycles at 1 MHz (measure + reply ≈ 6 ms). *USB write* = the worker writing"
-        " the file (host clock); *receive*, *apply*, *program* = the firmware's own timers; *per circuit* = send → last"
-        " result divided by the batch size.",
+        "Medians. Digital: 4,096 cycles at 1 MHz (measure + reply ≈ 6 ms); analog: windows as named. *USB write* ="
+        " the worker writing the file (host clock); *receive*, *apply*, *program* = the firmware's own timers;"
+        " *per circuit* = send → last result divided by the batch size.",
         "",
         "| Case | Batch | Per circuit (s) | USB write (ms) | RP receive (ms) | Patch apply (ms) | FPGA program (ms)"
         " | Measure + reply (ms) | Write → result (ms) |",
@@ -383,18 +444,20 @@ def main() -> int:
     ap.add_argument("what", choices=("s8", "measure", "report"))
     ap.add_argument("out", nargs="?")
     ap.add_argument("--board", default="E")
+    ap.add_argument("--firmware", choices=("digital", "analog"), default="digital")
     a = ap.parse_args()
     if a.what == "report":
         report(a.out)
         return 0
-    out = a.out or os.path.join(ROOT, "timing", "data", f"{time.strftime('%Y-%m-%d')}_patch_board_{a.board}")
+    tag = "patch" if a.firmware == "digital" else "patch_analog"
+    out = a.out or os.path.join(ROOT, "timing", "data", f"{time.strftime('%Y-%m-%d')}_{tag}_board_{a.board}")
     os.makedirs(out, exist_ok=True)
     try:
         if a.what == "s8":
-            ok = s8_test(a.board, out)
+            ok = s8_test(a.board, out, a.firmware)
             print("S8 interlock test:", "PASS" if ok else "FAIL", flush=True)
         else:
-            measure(a.board, out)
+            (measure_analog if a.firmware == "analog" else measure)(a.board, out)
             ok = True
     finally:
         hok = health(a.board, out)

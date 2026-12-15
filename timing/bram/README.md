@@ -69,8 +69,22 @@ firmware. Its bitstream (30 block RAMs, 477 LUTs) passes S3 and S4. Data:
 - **When it pays:** a run-time write of up to ≈ 700 words (≈ 1.4 kB, under 3 of the 30 block RAMs) costs less than
   one reprogram (23.6 ms); and it keeps the circuit running — its state is not reset. More than that, or a change of
   the fabric itself, is faster as a patch + reprogram (M1/M2).
-- **Faster still** needs only a faster stream clock: the firmware offers at most 1 MHz, the loader is timed by nextpnr
-  for 43 MHz, and the RP2350's PIO could clock it at several MHz (a firmware change; not done).
+- **Faster still** would need a faster stream clock (see *Not pursued* below).
+
+## Not pursued (the user's decision, 2026-12-15)
+The user decided not to pursue these two for the increased complexity at a marginal performance increase:
+
+- **A faster stream clock** (above 1 MHz). The stream firmware offers 125 kHz … 1 MHz; its PIO could clock the FPGA at
+  several MHz, and the loader is timed by nextpnr for 43 MHz. It would shorten only (a) the stimulus of a digital
+  evaluation (4,096 cycles: 4.4 ms at 1 MHz, of ≈ 45 ms per patched evaluation — at most ≈ 10%) and (b) run-time
+  block-RAM writes with the loader (33 µs per word at 1 MHz, ≈ 3 µs at 10 MHz; it matters only for thousands of words
+  per evaluation). Costs: a firmware change, and evolved circuits would run at a rate where long paths through the
+  evolved logic may not settle within a cycle, so hardware could stop matching the simulator bit for bit (at 1 MHz it
+  does).
+- **Hardware CRCs on the RP2350** (its DMA sniffer). Rebuilding a patch spends 7.4 ms on a software CRC-32 over the
+  whole 104 kB and the bench 1.3 ms on the bitstream's CRC-16; the sniffer would cut both to well under a millisecond,
+  saving ≈ 8 ms of ≈ 45 ms per patched evaluation (≈ 15%). Costs: DMA set-up in two firmwares and a second
+  implementation of the checks that must agree with bgm byte for byte.
 
 ## Background: what the UP5K's block RAM is
 The iCE40UP5K has 30 block RAMs of 256 words × 16 bits (15,360 bytes together) and 4 larger single-port RAMs

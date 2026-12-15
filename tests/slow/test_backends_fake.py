@@ -74,6 +74,8 @@ def _backend(name, mode, serials=("S1", "S2"), extend_ok=True, **kw):
     def factory(state, url, nm, lg):
         return FakeClient(state, url, nm, lg, mode=mode, extend_ok=extend_ok)
 
+    if name in ("stream", "clocked-digital-stream"):
+        kw.setdefault("upload", "full")  # this fake board answers full uploads only (patches: test_firmware_patch.py)
     return get_backend(
         name, mode=mode, serials=list(serials), client_factory=factory, workers=1, health_check=False, **kw
     )

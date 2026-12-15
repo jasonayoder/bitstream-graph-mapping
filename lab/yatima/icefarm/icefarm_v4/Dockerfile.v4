@@ -1,0 +1,13 @@
+# Overlay on bmc/icefarm:bgm-names-1 (bgm, 2026-12-15, WORKLOG item 15): patch uploads in production.
+#   clocked-digital-stream             now flashes clocked-digital-stream v4 (setting ICEFARM_CLOCKED_DIGITAL_STREAM ->
+#                                      clocked-digital-stream-v4.uf2; the v3 file stays in the image for rollback)
+#   clocked-digital-stream-t0          v4 disarmed (interlock test S8)
+#   timed-analog-measurement-patch(-t0) timed-analog-measurement v5 (patch uploads), armed / disarmed
+# `timed-analog-measurement` keeps v4. Rollback: ../icefarm_names/compose.override.names.yml.
+FROM bmc/icefarm:bgm-names-1
+ARG W=/usr/local/app/src/icefarm/worker
+COPY PatchStates.py ${W}/device/state/reservable/
+COPY reservable__init__.py ${W}/device/state/reservable/__init__.py
+COPY Config.py ${W}/Config.py
+COPY clocked-digital-stream-v4.uf2 clocked-digital-stream-v4-t0.uf2 ${W}/firmware/clocked-digital-stream/
+COPY timed-analog-measurement-v5.uf2 timed-analog-measurement-v5-t0.uf2 ${W}/firmware/timed-analog-measurement/

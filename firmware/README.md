@@ -12,8 +12,8 @@ built `.uf2` files; bgm's backends reserve boards in the matching state.
 
 | Folder | What it does | Used for | Status |
 |---|---|---|---|
-| [`timed-analog-measurement/`](timed-analog-measurement/README.md) | runs timed segments, optionally with a tone into FPGA pin 26, and measures pin 27: high time, rising edges, ADC voltage | analog tone task, pulse-count / oscillation (frequency), variance maximisation | **deployed** (v4; formerly tone4) |
-| [`clocked-digital-stream/`](clocked-digital-stream/README.md) | steps the FPGA clock one cycle at a time, one input bit per cycle, samples the output(s) after each cycle | all digital tasks; bit-for-bit comparison with the simulator | **deployed** (v3; formerly stream3) |
+| [`timed-analog-measurement/`](timed-analog-measurement/README.md) | runs timed segments, optionally with a tone into FPGA pin 26, and measures pin 27: high time, rising edges, ADC voltage | analog tone task, pulse-count / oscillation (frequency), variance maximisation | **deployed** (v4; formerly tone4); v5 (patch uploads) in the state `timed-analog-measurement-patch` |
+| [`clocked-digital-stream/`](clocked-digital-stream/README.md) | steps the FPGA clock one cycle at a time, one input bit per cycle, samples the output(s) after each cycle | all digital tasks; bit-for-bit comparison with the simulator | **deployed** (v4 since 2026-12-15: patch uploads; formerly stream3) |
 | [`edge-counter-10ch/`](edge-counter-10ch/README.md) | counts rising edges on 10 FPGA pins at once in one timed window | legacy research runs; reference for multi-output designs | deployed, not used by bgm (formerly pulse_count_v2) |
 | [`upstream-pulse-count/`](upstream-pulse-count/README.md) | iCEFARM's own firmware, unmodified: 1 s edge count on pin 27 | the board health check (iCEFARM's `pulsecount` state); toolchain reference | reference copy |
 
@@ -69,8 +69,8 @@ The families differ in their extra inputs, their variants and in which binary is
 | **Generated before the build** | `interlock.h`, written by `gen_interlock_h.py` from `src/bgm/data/interlock.json` (the protected pins' bits; `build.sh` runs it) | same as left | — (no on-board interlock; relies on bgm's client verifier) | — |
 | **PIO programs** | `tone.pio` (edge counter; the tone itself comes from a PWM timer) | `stream.pio` (one loop = one FPGA clock cycle: set the input bit, clock high, sample the outputs) | `pulse_count.pio` (one counter per channel) and `pulse_count_gpio20.pio` (iCEFARM's original) | `pulse_count.pio` |
 | **Variants** (`CMakeLists.txt`) | `t0`, `t1` (tone output disarmed / armed), `t0d`, `t1d` (+ diagnostic codes) | `t0`, `t1` (disarmed / armed), `t0d`, `t1d` (+ diagnostic codes) | one, with fixed switches `STAGE=3 FEAT_LAYOUT=2 FEAT_CHANNELS=10 FEAT_WINDOW_ONESHOT=1 TX_SAFE=1` | one (`bitstream_over_usb`), upstream source unchanged |
-| **Deployed binary** | `timed_analog_measurement_t1d.uf2` | `clocked_digital_stream_t1.uf2` | `edge_counter_10ch.uf2` | iCEFARM's own build in the base image `evolvablehardware/icefarm:all` (ours is a reference copy) |
-| **In the worker image as** | `firmware/timed-analog-measurement/timed-analog-measurement.uf2` | `firmware/clocked-digital-stream/clocked-digital-stream.uf2` | `firmware/edge-counter-10ch/edge-counter-10ch.uf2` | iCEFARM's `pulsecount` firmware (unchanged) |
+| **Deployed binary** | `timed_analog_measurement_t1d.uf2` (v4; v5 `t1d`/`t0d` for the patch states) | `clocked_digital_stream_t1.uf2` (v4; disarmed `t0` for the state `clocked-digital-stream-t0`) | `edge_counter_10ch.uf2` | iCEFARM's own build in the base image `evolvablehardware/icefarm:all` (ours is a reference copy) |
+| **In the worker image as** | `firmware/timed-analog-measurement/timed-analog-measurement.uf2` (v5: `…-v5.uf2`, `…-v5-t0.uf2`) | `firmware/clocked-digital-stream/clocked-digital-stream-v4.uf2` (v3 kept as `clocked-digital-stream.uf2`) | `firmware/edge-counter-10ch/edge-counter-10ch.uf2` | iCEFARM's `pulsecount` firmware (unchanged) |
 | **Checks before deploying** | `repro_check.sh` + `host_test.c` (tone header parser, interlock) | `repro_check.sh` + `host_test.c` (stream line parser, interlock) | `repro_check.sh` | none needed (not deployed by us); also built inside the builder image as the toolchain proof |
 | **Used by** | bgm backend `timed-analog-measurement` (tasks `tone-analog`, `pulsecount`, `oscillation`, `varmax`) | bgm backend `clocked-digital-stream` (all digital tasks) | `tools/firmware_trials/route_b_test.py` (no bgm backend) | the board health check (`tools/hardware_checks/health_check.py`) |
 
@@ -82,6 +82,7 @@ of a plain "0"; the deployed timed-analog-measurement firmware is `t1d` so that 
 ## Files
 | File | What it does |
 |---|---|
+| `common/` | code shared by several families (patch uploads: `patch.h`, `gen_patch_files.py`) — [README](common/README.md) |
 | `Dockerfile`, `build.sh` | the builder image `bmc-pico-fw-builder`: the compiler and pico-ice-sdk commit iCEFARM uses; `build.sh` builds the image (rarely needed) |
 | `repro_check.sh` | reproducibility check: builds a family twice from scratch and compares byte for byte (required before a board sees a new build) |
 | `<family>/build.sh` | builds that firmware's variants in a throwaway container → `out/<family>/` (`out/` is not in git; see [How each family is built](#how-each-family-is-built)) |

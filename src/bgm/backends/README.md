@@ -7,9 +7,12 @@ as whether a simulated circuit settled.
 | Backend | Runs on | Used for |
 |---|---|---|
 | `sim` | the software model (`models/`): fast, no boards | development, algorithm comparisons, checking hardware results |
-| `clocked-digital-stream` | boards via iCEFARM, firmware of the same name: one input bit per clock cycle, output sampled every cycle; option `upload: patch` (firmware version 4, trial state `clocked-digital-stream-patch`) sends each board the verified base once and then only the bytes in which a circuit differs from it (≈ 1 kB instead of 104 kB; `chip/bram.py`, WORKLOG item 15) | digital tasks; must match the model bit for bit |
-| `timed-analog-measurement` | boards via iCEFARM, firmware of the same name: timed segments, optional tone into pin 26, high time / edges / ADC voltage of pin 27 | `tone-analog`, `pulsecount`, `oscillation`, `varmax` |
+| `clocked-digital-stream` | boards via iCEFARM, firmware of the same name: one input bit per clock cycle, output sampled every cycle; since 2026-12-15 by default as *patches* (`upload: patch`, firmware v4): each board gets the verified base once and then only the bytes in which a circuit differs from it (≈ 1 kB instead of 104 kB, 0.061 instead of 0.231 s per circuit; `chip/bram.py`, WORKLOG item 15); `upload: full` sends whole bitstreams | digital tasks; must match the model bit for bit |
+| `timed-analog-measurement` | boards via iCEFARM, firmware of the same name: timed segments, optional tone into pin 26, high time / edges / ADC voltage of pin 27; option `upload: patch` (state `timed-analog-measurement-patch`, firmware v5) | `tone-analog`, `pulsecount`, `oscillation`, `varmax` |
 | `varmax` | boards via iCEFARM's own `variance` state | the original variance-maximisation setup |
+
+**Compiling** runs in the backend's worker processes (`backend.params.workers`, default one per CPU up to 4: 36.8 → 9.9 ms per circuit on yatima), the same processes that run the
+full S4 checks.
 
 **Why it matters.** Separating *where* a circuit runs from *what* it must do lets every experiment run first in
 simulation and then unchanged on hardware — and lets hardware results be checked against the model.

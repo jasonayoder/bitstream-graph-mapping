@@ -1,7 +1,7 @@
 /*
  * timed-analog-measurement — RP2350 firmware that runs ONE evaluation of an evolved FPGA circuit and measures its
  * output pin over precisely timed segments (high time, rising edges, ADC voltage), optionally while playing a tone
- * into its input pin. Version 4 (history: CHANGELOG.md; formerly "tone4").
+ * into its input pin. Version 5 (history: CHANGELOG.md; formerly "tone4"): v4 + patch uploads (firmware/common/patch.h).
  *
  * How it connects: the iCEFARM worker flashes this firmware when a client reserves a board in the
  * `timed-analog-measurement` state (formerly `tone`); bgm's backend of the same name sends, per evaluation, a header
@@ -27,12 +27,16 @@
  *  TONE_ARMED=0 builds never drive GPIO 24 at all (used for interlock tests on hardware, rule S8, disarmed builds for failure tests).
  *
  * Result line (first field stays "pulses: N" so a pulsecount-style parser also works):
- *   pulses: N tone: ok n=<segs> fa=<Hz> fb=<Hz> clk=<0|1> div=<n> settle_us=<us> armed=<0|1> adc_overrun=<0|1>
+ *   pulses: N tone: ok fw=5 n=<segs> fa=<Hz> fb=<Hz> clk=<0|1> div=<n> settle_us=<us> armed=<0|1> adc_overrun=<0|1>
  *     temp0=<C> temp1=<C> seg: <A|B>,<scored_us>,<high_us>,<edges>,<tone_edges>,<adc1_0.1mV>,<adc3_0.1mV>,<high_ns>,
  *     <var1_dec_x100>,<var1_raw_x100>;...
  *   N = sum over segments of the field chosen by report= (edges on GPIO 20, high_us, GPIO 24 edges, or the
  *   per-segment mean of ADC3 in 0.1 mV). temp0/temp1 (die temperature) are printed but contaminated by FPGA activity:
  *   never recorded (docs/guide/operations.md).
+ * VERSION 5 (WORKLOG item 15, patch.h): every full bitstream that passes the interlock becomes the board's BASE. Instead
+ *   of a bitstream the PC may then send  P n=<bytes> base=<crc32> crc=<crc32>  + a patch (records: 3-byte offset,
+ *   2-byte length, data), after the T line: applied to a copy of the base, refused unless both CRC-32s match
+ *   ("tone: rejected patch <why>"), then interlock + load + segments as usual. Full uploads behave exactly as in v4.
  * USB OUTPUT (journal 28): every line the firmware sends goes through cdc_write_all() / cdc_status(), which pads a
  *   line whose length is a multiple of 64 with one space before CRLF and waits (<= 200 ms) until the TX FIFO is empty
  *   and the CDC IN endpoint idle — each line is its own USB burst ending with a SHORT packet. Without this, a burst
@@ -80,9 +84,16 @@
 #include "ice_led.h"
 #include "tone.pio.h"
 #include "tone_parse.h"
+#include "patch.h"
 
 static const unsigned long bitstreamSizeLengthBytes = 104090;
 uint8_t bitstream[bitstreamSizeLengthBytes] = {};
+static uint8_t base[bitstreamSizeLengthBytes];          // v5: the last full bitstream that passed the interlock
+static bool have_base = false;
+static uint32_t base_crc32 = 0;
+static uint8_t patchbuf[PATCH_MAX];
+static PatchCfg pcfg;                                   // v5: one-shot, set by a valid P line
+static bool patch_pending = false;
 
 long long watchdogTimout_us = 2'000'000; // bitstream receive timeout (not the HW watchdog)
 uint32_t numReceivedBitstreamBytes = 0;
@@ -166,11 +177,25 @@ static inline void cdc_status(const char *s)
 // ---------------------------------------------------------------- header lines ("H", "T ...")
 static char hline[3000];
 
-static bool try_read_header(void)
+enum HDR { HDR_NONE, HDR_DONE, HDR_PATCH, HDR_REJECTED };
+
+// v5: after a refused P line its patch bytes may still be arriving: drop input until it has been quiet for quiet_ms.
+static void discard_input(uint32_t quiet_ms)
+{
+    absolute_time_t last = get_absolute_time();
+    while (absolute_time_diff_us(last, get_absolute_time()) < (int64_t)quiet_ms * 1000) {
+        feed();
+        tud_task();
+        uint8_t junk[64];
+        if (tud_cdc_n_available(0) > 0) { tud_cdc_n_read(0, junk, sizeof(junk)); last = get_absolute_time(); }
+    }
+}
+
+static int try_read_header(void)
 {
     uint8_t first;
-    if (!tud_cdc_n_peek(0, &first) || (first != 'T' && first != 'H'))
-        return false;
+    if (!tud_cdc_n_peek(0, &first) || (first != 'T' && first != 'H' && first != 'P'))
+        return HDR_NONE;
     uint n = 0;
     absolute_time_t deadline = make_timeout_time_ms(1000);
     bool eol = false;
@@ -193,6 +218,20 @@ static bool try_read_header(void)
         while (true)
             tight_loop_contents();      // watchdog fires -> reboot -> USB bootloader
     }
+    if (hline[0] == 'P') {                              // v5: patch line
+        char buf[96];
+        if (!eol || !patch_parse(hline, &pcfg)) {
+            discard_input(300);
+            snprintf(buf, sizeof(buf), "pulses: 0 tone: rejected patch params %s\r\n",
+                     eol ? pcfg.err : "line too long or timed out");
+            cdc_write_all(buf);
+            memset(&cfg, 0, sizeof(cfg));
+            return HDR_REJECTED;
+        }
+        cdc_write_all("Patch header accepted\r\n");
+        patch_pending = true;
+        return HDR_PATCH;
+    }
     if (!eol) {
         memset(&cfg, 0, sizeof(cfg));
         cfg.present = 1;
@@ -204,7 +243,7 @@ static bool try_read_header(void)
     char buf[96];
     snprintf(buf, sizeof(buf), "Tone header %s%s\r\n", cfg.valid ? "accepted" : "rejected: ", cfg.valid ? "" : cfg.err);
     cdc_write_all(buf);
-    return true;
+    return HDR_DONE;
 }
 
 // ---------------------------------------------------------------- analog readout (ADC1, GPIO 41)
@@ -568,7 +607,7 @@ static void evaluate_and_report(void)
     float temp0 = temp_c();                            // before the timed window
     adc_stream_start();
     counters_start();
-    int n = snprintf(res, sizeof(res), "pulses: %%PULSES%% tone: ok n=%u fa=%.3f fb=%.3f clk=%d div=%lu settle_us=%lu armed=%d tonesrc=%d adc_overrun=%%OVR%% temp0=%.1f temp1=%%TMP%% seg:",
+    int n = snprintf(res, sizeof(res), "pulses: %%PULSES%% tone: ok fw=5 n=%u fa=%.3f fb=%.3f clk=%d div=%lu settle_us=%lu armed=%d tonesrc=%d adc_overrun=%%OVR%% temp0=%.1f temp1=%%TMP%% seg:",
                      cfg.nseg, fa_act, fb_act, cfg.clk, (unsigned long)cfg.div, (unsigned long)cfg.settle_us, TONE_ARMED, cfg.tonesrc, temp0);
     uint64_t total = 0;
     uint64_t seg_start = tone_start(cfg.tone[0]);      // gpout: the first real rising edge
@@ -788,8 +827,12 @@ int main(void)
                 }
                 if (tud_cdc_available())
                 {
-                    if (try_read_header())
+                    int h = patch_pending ? (int)HDR_NONE : try_read_header();   // patch bytes are not a header
+                    if (h == HDR_DONE)
                         break;
+                    if (h == HDR_REJECTED) { currentState = IDLE; break; }
+                    if (h == HDR_PATCH && !tud_cdc_available())
+                        break;                          // the patch bytes follow: TRANSFER starts when they arrive
                     cdc_status("Bitstream transfer started\r\n");
                     currentState = TRANSFER_BITSTREAM;
                 }
@@ -805,7 +848,7 @@ int main(void)
                     ice_led_green(green_status);
                     blue_status = true;
                     ice_led_blue(blue_status);
-                    cdc_status("Receiving bitstream\r\n");
+                    cdc_status(patch_pending ? "Receiving patch\r\n" : "Receiving bitstream\r\n");
                     previousState = currentState;
                 }
                 if (!tud_cdc_connected())
@@ -815,6 +858,7 @@ int main(void)
                     blue_status = false;
                     ice_led_blue(blue_status);
                     numReceivedBitstreamBytes = 0;
+                    patch_pending = false;
                     break;
                 }
                 if (absolute_time_diff_us(startTime, get_absolute_time()) > blinkPeriod_us / 2)
@@ -827,7 +871,9 @@ int main(void)
                 {
                     char buf[64];
                     snprintf(buf, 64, "Watchdog timeout, %lu bytes received of %lu\r\n",
-                             (unsigned long)numReceivedBitstreamBytes, (unsigned long)bitstreamSizeLengthBytes);
+                             (unsigned long)numReceivedBitstreamBytes,
+                             (unsigned long)(patch_pending ? pcfg.n : bitstreamSizeLengthBytes));
+                    patch_pending = false;
                     cdc_status(buf);
                     previousState = currentState;
                     currentState = WAIT_FOR_BITSTREAM_TRANSFER;
@@ -836,19 +882,29 @@ int main(void)
                     bitstreamStartTime = get_absolute_time();
                 }
                 numBytesAvailable = tud_cdc_n_available(0);
-                if (numBytesAvailable > 0)
                 {
-                    int numToRead = numBytesAvailable;
-                    if (numReceivedBitstreamBytes + numBytesAvailable > bitstreamSizeLengthBytes)
-                        numToRead = bitstreamSizeLengthBytes - numReceivedBitstreamBytes;
-                    uint32_t count = tud_cdc_n_read(0, &bitstream[numReceivedBitstreamBytes], numToRead);
-                    numReceivedBitstreamBytes += count;
+                    uint8_t *rx = patch_pending ? patchbuf : bitstream;       // v5: a patch goes to its own buffer
+                    uint32_t want = patch_pending ? pcfg.n : bitstreamSizeLengthBytes;
+                    if (numBytesAvailable > 0)
+                    {
+                        int numToRead = numBytesAvailable;
+                        if (numReceivedBitstreamBytes + numBytesAvailable > want)
+                            numToRead = want - numReceivedBitstreamBytes;
+                        uint32_t count = tud_cdc_n_read(0, &rx[numReceivedBitstreamBytes], numToRead);
+                        numReceivedBitstreamBytes += count;
+                    }
+                    if (numReceivedBitstreamBytes < want)
+                        break;
                 }
-                if (numReceivedBitstreamBytes >= bitstreamSizeLengthBytes)
                 {
                     char buf[64];
-                    snprintf(buf, 64, "Received bitstream in %lu us :)\r\n",
-                             (unsigned long)absolute_time_diff_us(bitstreamStartTime, get_absolute_time()));
+                    if (patch_pending)
+                        snprintf(buf, 64, "Received patch in %lu us (%lu bytes)\r\n",
+                                 (unsigned long)absolute_time_diff_us(bitstreamStartTime, get_absolute_time()),
+                                 (unsigned long)pcfg.n);
+                    else
+                        snprintf(buf, 64, "Received bitstream in %lu us :)\r\n",
+                                 (unsigned long)absolute_time_diff_us(bitstreamStartTime, get_absolute_time()));
                     cdc_status(buf);
                     previousState = currentState;
                     currentState = FLASH_FPGA;
@@ -902,9 +958,36 @@ int main(void)
 
 
 // ---------------------------------------------------------------- load + evaluate (safety rules S1 drive only after a verified load, S3 firmware interlock)
+// v5: build the bitstream from the base and the received patch. Returns 0 if OK, else the reason (nothing loaded).
+static const char *apply_received_patch(void)
+{
+    crc_tabs_init();
+    if (!have_base) return "no base";
+    if (pcfg.base_crc != base_crc32) return "base";     // the board holds another base: the PC sends a full upload
+    auto t0 = get_absolute_time();
+    const char *why = patch_apply(base, patchbuf, pcfg.n, bitstream);
+    if (why) return why;
+    if (crc32_of(bitstream, bitstreamSizeLengthBytes) != pcfg.crc) return "crc";
+    char buf[64];
+    snprintf(buf, sizeof(buf), "Patch applied in %lu us\r\n", (unsigned long)absolute_time_diff_us(t0, get_absolute_time()));
+    cdc_write_all(buf);
+    return 0;
+}
+
 static void flash_and_evaluate(void)
 {
     char buf[160];
+    bool patched = patch_pending;
+    patch_pending = false;
+    if (patched) {
+        const char *why = apply_received_patch();
+        if (why) {                                      // never load a bitstream the PC did not verify
+            snprintf(buf, sizeof(buf), "pulses: 0 tone: rejected patch %s\r\n", why);
+            cdc_write_all(buf);
+            memset(&cfg, 0, sizeof(cfg));
+            return;
+        }
+    }
     const char *bad = interlock_check(bitstream, bitstreamSizeLengthBytes);
     if (bad) {                                          // S3 (firmware interlock): never load, never drive
         unsigned long code = 0;
@@ -922,6 +1005,16 @@ static void flash_and_evaluate(void)
         cdc_write_all(buf);
         memset(&cfg, 0, sizeof(cfg));
         return;
+    }
+    if (!patched) {                                     // v5: a full bitstream that passed the interlock = the new base
+        crc_tabs_init();
+        auto t0 = get_absolute_time();
+        memcpy(base, bitstream, bitstreamSizeLengthBytes);
+        base_crc32 = crc32_of(base, bitstreamSizeLengthBytes);
+        have_base = true;
+        snprintf(buf, sizeof(buf), "Base stored crc=%08lx in %lu us\r\n", (unsigned long)base_crc32,
+                 (unsigned long)absolute_time_diff_us(t0, get_absolute_time()));
+        cdc_write_all(buf);
     }
     tone_release();                                     // S1 (drive only after a verified load): GPIO 24 released before (re)loading
     FlashTimePacket ft = benchmarkFlashTime(bitstream, bitstreamSizeLengthBytes);

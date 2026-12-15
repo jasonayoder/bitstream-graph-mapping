@@ -1,4 +1,6 @@
-// patch.h - pure C (no Pico SDK): patches and on-board block-RAM changes of a bitstream (version 4, WORKLOG item 15).
+// patch.h - pure C (no Pico SDK): patches and on-board block-RAM changes of a bitstream (WORKLOG item 15).
+// THE SOURCE is firmware/common/patch.h; each firmware family holds a copy made by common/gen_patch_files.py (never
+// edit a copy). Used by clocked-digital-stream v4 (patches + bench) and timed-analog-measurement v5 (patches).
 // Compiled into the firmware AND into host_test.c, whose output the bgm tests compare with bgm.chip.bram (Python).
 //
 // Why: sending the whole 104,090-byte bitstream costs 175 ms of USB per evaluation. The board keeps a BASE (the last

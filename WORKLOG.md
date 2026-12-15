@@ -635,6 +635,17 @@ S4.
 **M3 on hardware (2026-12-14, board E, `timing/data/2026-12-14_loader_board_E/`):** 3,000/3,000 random words written at
 run time and read back correctly at 125 kHz … 1 MHz; 33 µs per word on the board at 1 MHz (30,000 words/s; 44 µs end to
 end), 5× the UART memory controller, cheaper than a reprogram up to ≈ 700 words. Health PASS. Item 15 → `review`.
+**User (2026-12-15, verbatim):** "Why are you only considering adding the patching speed up to the digital firmware?
+Wouldnt that also apply with a similar technique to the analog? What exactly would the faster clock speed up for us?"
+→ answered (analog: same method, ≈ 3.5× for short windows, ≈ 12% for 1.1 s windows; a faster stream clock only
+shortens the 4–6 ms stimulus and the loader's 33 µs per word, and risks hardware/model mismatches).
+**User (2026-12-15, verbatim):** "Lets switch production to v4 for the digital and add a patch option for the analog
+too. / Parallel compiling is a good plan, go for it. / No clock speed up or or hardware crc, but make notes on them.
+You can say that I decided not to pursue them for the increased complexity at a marginal performance increase."
+→ (1) the `clocked-digital-stream` state flashes v4, patch uploads the default for digital runs; (2) timed-analog-
+measurement gets the same patch support as an option (`upload: patch`), tested like v4 (disarmed build + S8, timing on
+one board); (3) the hardware backends compile and check bitstreams in parallel processes; (4) notes on the declined
+faster stream clock and hardware CRC in `timing/bram/README.md`.
 
 ### Item 16 — A faster way to guarantee safety (precompute once, check in microseconds) — `done` (approved 2026-12-14)
 **Request (2026-12-14, verbatim):** "I also want you to explore and see if there is another way to guarantee safety that

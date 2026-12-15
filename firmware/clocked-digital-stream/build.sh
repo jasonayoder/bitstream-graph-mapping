@@ -9,7 +9,7 @@ PATTERN='clocked_digital_stream_*'        # the CMake targets to collect (see CM
 OUTD=${1:-$HERE/../out/$NAME}
 IMG=${IMG:-bmc-pico-fw-builder}
 if [ -f "$HERE/gen_interlock_h.py" ]; then python3 "$HERE/gen_interlock_h.py" >/dev/null; fi   # interlock.h from src/bgm/data
-if [ -f "$HERE/gen_bram_layout_h.py" ]; then python3 "$HERE/gen_bram_layout_h.py" >/dev/null; fi   # bram_layout.h from src/bgm/data
+python3 "$HERE/../common/gen_patch_files.py" "$HERE" >/dev/null   # patch.h + bram_layout.h (shared patch code)
 TMP=$(mktemp -d)
 docker run --rm -e NAME="$NAME" -e PATTERN="$PATTERN" -v "$HERE":/src:ro -v "$TMP":/o "$IMG" bash -c '
   set -e; rm -rf /usr/local/firmware/$NAME; cp -r /src /usr/local/firmware/$NAME; cd /usr/local/firmware/$NAME

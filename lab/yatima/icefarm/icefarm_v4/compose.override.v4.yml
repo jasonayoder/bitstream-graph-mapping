@@ -1,0 +1,15 @@
+# Worker bgm-v4-1: clocked-digital-stream v4 in production (patch uploads), timed-analog-measurement v5 as the patch
+# option, disarmed twins for the interlock test (bgm 2026-12-15, WORKLOG item 15). Rollback: ../icefarm_names/compose.override.names.yml
+services:
+  worker:
+    image: bmc/icefarm:bgm-v4-1
+    volumes:
+      - /home/yoder1/Desktop/bitstream-mapping-claude/runs/icefarm_rawlog:/rawlog
+    environment:
+      ICEFARM_TIMED_ANALOG_MEASUREMENT: src/icefarm/worker/firmware/timed-analog-measurement/timed-analog-measurement.uf2
+      ICEFARM_CLOCKED_DIGITAL_STREAM: src/icefarm/worker/firmware/clocked-digital-stream/clocked-digital-stream-v4.uf2
+      ICEFARM_CLOCKED_DIGITAL_STREAM_T0: src/icefarm/worker/firmware/clocked-digital-stream/clocked-digital-stream-v4-t0.uf2
+      ICEFARM_TIMED_ANALOG_MEASUREMENT_PATCH: src/icefarm/worker/firmware/timed-analog-measurement/timed-analog-measurement-v5.uf2
+      ICEFARM_TIMED_ANALOG_MEASUREMENT_PATCH_T0: src/icefarm/worker/firmware/timed-analog-measurement/timed-analog-measurement-v5-t0.uf2
+      ICEFARM_EDGE_COUNTER_10CH: src/icefarm/worker/firmware/edge-counter-10ch/edge-counter-10ch.uf2
+      ICEFARM_RAWLOG_DIR: /rawlog

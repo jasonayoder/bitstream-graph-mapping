@@ -11,6 +11,7 @@ the RP2350 (e.g. changing only block-RAM or a few configuration bits on the boar
 |---|---|
 | [`timing_test.py`](timing_test.py) | the test: `pc` (PC stages only), `hw --board E` (PC + one board), `boards` (every board, then all at once), `report <data folder>` (tables + figure) |
 | [`data/`](data/README.md) | the recorded runs, one folder each, with its console log; the newest is `2026-12-14_board_E_fast/` |
+| [`compile_parallel.py`](compile_parallel.py) | building bitstreams with 1–4 worker processes (`data/2026-12-15_parallel_compile/`) |
 | [`bram/`](bram/README.md) | WORKLOG item 15: changing block-RAM contents between evaluations and loops on the RP2350 — design note, BRAM layout in the bitstream, proposed measurements |
 
 ## Method
@@ -62,7 +63,9 @@ iCEFARM's batching. So a single-board run is now **board-bound**: ≈ 0.25 s per
    length (16 or 4,096 cycles), while analog ones cost what their measuring windows last (1.1 s → 1.3 s).
 2. **The PC: ≈ 42–56 ms per circuit** to compile and write the bitstream (the safety check is now ≈ 1 ms plus the
    sampled full decode). Below one board's time, but with nine boards (≈ 0.03 s per circuit, below) it becomes the
-   limit again — unless compiling overlaps with sending, or runs in several processes.
+   limit again — unless compiling overlaps with sending, or runs in several processes. **Since 2026-12-15 the backends
+   compile in their worker processes** (one per CPU, up to 4): 36.8 ms per circuit in one process, 18.0 / 13.8 /
+   **9.9 ms** with 2 / 3 / 4 (`compile_parallel.py`, `data/2026-12-15_parallel_compile/`).
 3. **An evaluation loop on the RP2350** (the bitstream kept on the board, only changed bits or block-RAM contents sent
    or generated there) would remove the 175 ms transfer: the floor would be the 24 ms programming + the measurement.
    Measured since (WORKLOG item 15, firmware v4, [`bram/README.md`](bram/README.md)): **patch uploads** (only the

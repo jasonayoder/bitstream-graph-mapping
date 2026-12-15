@@ -15,7 +15,8 @@
  * gives the input bit for every FPGA clock cycle. After the load, a PIO state machine (pio0) steps the
  * FPGA clock (GPIO 21 -> FPGA pin 35): bit t on GPIO 24 (-> pin 26) before rising edge t, pin 27 (GPIO 20)
  * sampled after edge t (with outs=: up to 9 output pins sampled the same way).
- * Result:  pulses: <ones> stream: ok n=<n> hz=<hz> armed=<0|1> temp_c=<C> out=<hex> [o<pin>=<hex> ...]
+ * Result:  pulses: <ones> stream: ok fw=4 n=<n> hz=<hz> armed=<0|1> temp_c=<C> out=<hex> [o<pin>=<hex> ...]
+ *   (fw= since v4: the firmware version, so bgm knows the board accepts patches)
  *   (temp_c is printed but contaminated by FPGA activity: never recorded.)
  * ZERO START: the 48 MHz clock that ice_fpga_init() starts on GPIO 21 is stopped (pin held low) BEFORE the
  * bitstream is written, so the configured fabric sees no clock edge before stream cycle 0.
@@ -340,7 +341,7 @@ static void evaluate_and_report(void)
     }
     uint32_t ones = 0;
     for (uint32_t i = 0; i < cfg.n; i++) ones += (first[i / 32] >> (i % 32)) & 1u;
-    int k = snprintf(res, sizeof(res), "pulses: %lu stream: ok n=%lu hz=%lu armed=1 temp_c=%.1f out=",
+    int k = snprintf(res, sizeof(res), "pulses: %lu stream: ok fw=4 n=%lu hz=%lu armed=1 temp_c=%.1f out=",
                      (unsigned long)ones, (unsigned long)cfg.n, (unsigned long)cfg.hz, (double)tc);
     stream_hex(first, cfg.n, res + k);
     for (uint32_t j = 0; j < cfg.nouts; j++) {
@@ -352,7 +353,7 @@ static void evaluate_and_report(void)
     cdc_write_all(res);
 #else
     char buf[96];
-    snprintf(buf, sizeof(buf), "pulses: 0 stream: ok n=%lu hz=%lu armed=0 out=\r\n", (unsigned long)cfg.n, (unsigned long)cfg.hz);
+    snprintf(buf, sizeof(buf), "pulses: 0 stream: ok fw=4 n=%lu hz=%lu armed=0 out=\r\n", (unsigned long)cfg.n, (unsigned long)cfg.hz);
     cdc_write_all(buf);
 #endif
 }
