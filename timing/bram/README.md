@@ -9,6 +9,7 @@ results (M1, M2) are in the next section;** the design note that led to them fol
 | File | What |
 |---|---|
 | [`bram_layout.py`](bram_layout.py) | finds which bytes of a `.bin` hold the BRAM contents (IceStorm only, no hardware); `--write` stores them as `src/bgm/data/bram_layout.json` |
+| [`loader/`](loader/README.md) | M3: the BRAM loader — a design that writes block RAM while it runs, over the stream pins; simulation, build, hardware trial |
 | [`patch_trial.py`](patch_trial.py) | the hardware trial of firmware version 4: `s8` (interlock test on the disarmed build), `measure` (patch uploads and the RP2350-only loop, M1 + M2), `report` |
 
 ## Measured: patch uploads (M1) and the RP2350 alone (M2) — board E, 2026-12-14

@@ -1,0 +1,5 @@
+# bram_loader pins: only the standard stream pins. The RP2350 drives 35 (clock) and 26 (data in); both are inputs here
+# (safety rules: no design may drive pins 26 or 35). The design drives only pin 27.
+set_io clk  35
+set_io din  26
+set_io dout 27

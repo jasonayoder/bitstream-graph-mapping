@@ -125,10 +125,49 @@ def _results(a):
     return 0
 
 
+def _safety_rebuild(workers: int) -> int:
+    """Rebuild every stored safety mask that no longer loads (built under older safety rules or an older mask
+    version), from the mode options recorded in it — the step docs/guide/safety-checks.md requires after any change to
+    a safety rule. Masks that still load are left alone."""
+    import glob
+    import json
+    import os
+
+    from bgm.chip import safety_mask
+    from bgm.modes import get_mode
+
+    done, n = set(), 0
+    for f in sorted(glob.glob(os.path.join(safety_mask.SAFETY_DIR, "*.json"))):
+        meta = json.load(open(f))
+        opts = dict(meta["options"])
+        if "codes" in opts:  # options() names some constructor arguments differently
+            opts["input_codes"] = tuple(opts.pop("codes"))
+        opts = {k: tuple(v) if isinstance(v, list) and k in ("in_node", "out_node") else v for k, v in opts.items()}
+        try:
+            m = get_mode(meta["mode"], **opts)
+        except TypeError as e:
+            print(f"skipping {os.path.basename(f)}: cannot recreate the mode ({e}); use bgm safety build <config>")
+            continue
+        if m.template_key() != meta["template_key"]:
+            print(f"skipping {os.path.basename(f)}: the template changed; use bgm safety build <config>")
+            continue
+        vk = {k: set(v) for k, v in meta.get("verify_kw", {}).items()}
+        key = safety_mask.mask_key(m, meta["clocked"], vk)
+        if key in done or safety_mask.load(m, meta["clocked"], vk) is not None:
+            continue
+        print(f"rebuilding {os.path.basename(f)} -> {key}", flush=True)
+        safety_mask.build(m, meta["clocked"], vk, workers=workers)
+        done.add(key)
+        n += 1
+    print(f"{n} mask(s) rebuilt")
+    return 0
+
+
 def _safety(a):
     """``bgm safety build|status CONFIG``: build (minutes; once per template and variant) or report the safety mask
     that lets hardware runs of this config skip the slow full bitstream decode for bitstreams that provably keep the
-    verified pin configuration (docs/guide/safety-checks.md). ``status`` exits 1 if the run would use the full check."""
+    verified pin configuration (docs/guide/safety-checks.md). ``status`` exits 1 if the run would use the full check.
+    ``bgm safety rebuild`` rebuilds every stored mask that the current safety rules invalidated."""
     import json
 
     from bgm.chip import safety_mask
@@ -136,6 +175,11 @@ def _safety(a):
     from bgm.config import load_config
     from bgm.modes import get_mode
 
+    if a.action == "rebuild":
+        return _safety_rebuild(a.workers)
+    if not a.config:
+        print("bgm safety build|status needs a config")
+        return 2
     cfg = load_config(a.config, a.set)
     m = get_mode(cfg.mode.name, **cfg.mode.params)
     outs = (cfg.backend.params or {}).get("outs")
@@ -148,7 +192,16 @@ def _safety(a):
         print(f"no valid safety mask for {cfg.mode.name} (clocked={cfg.clocked}): hardware runs use the full check")
         print(f"build one with: bgm safety build {a.config}")
         return 1
-    keep = ("mode", "clocked", "changeable_bits", "changeable_by_tile_type", "mask_bits", "validation", "built")
+    keep = (
+        "mode",
+        "clocked",
+        "changeable_bits",
+        "changeable_by_tile_type",
+        "bram_data_bytes",
+        "mask_bits",
+        "validation",
+        "built",
+    )
     print(json.dumps({k: sm.meta[k] for k in keep}, indent=1))
     return 0
 
@@ -176,8 +229,8 @@ def main(argv=None) -> int:
     s.add_argument("--force", action="store_true", help="replace an existing README.md")
     s.set_defaults(fn=_results)
     s = sub.add_parser("safety", help="build or show the safety mask that speeds up the bitstream check of a config")
-    s.add_argument("action", choices=("build", "status"))
-    s.add_argument("config")
+    s.add_argument("action", choices=("build", "status", "rebuild"))
+    s.add_argument("config", nargs="?", help="the run config (build, status); rebuild uses the stored masks")
     s.add_argument("--set", action="append", default=[], metavar="KEY=VALUE", help="override (dotted key)")
     s.add_argument("--workers", type=int, default=4, help="processes for the enumeration and validation")
     s.set_defaults(fn=_safety)

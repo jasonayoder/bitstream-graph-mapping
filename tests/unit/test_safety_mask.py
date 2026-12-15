@@ -78,3 +78,19 @@ def test_variant_and_outputs_rename_the_mask():
     b = S.mask_key(_Mode(), False, {})
     c = S.mask_key(_Mode(), True, {"outputs": frozenset({"io_18_31_1", "io_16_31_0"})})
     assert len({a, b, c}) == 3
+
+
+def test_bram_rule_renames_every_mask(monkeypatch):
+    """Allowing block-RAM data (mask version 2) is a safety rule: switching it off, or a different stored BRAM layout,
+    changes every mask's name (WORKLOG item 15)."""
+    from bgm.chip import bram
+
+    k1 = S.mask_key(_Mode(), True, {})
+    monkeypatch.setattr(S, "ALLOW_BRAM_DATA", False)
+    k2 = S.mask_key(_Mode(), True, {})
+    monkeypatch.setattr(S, "ALLOW_BRAM_DATA", True)
+    lo = dict(bram.layout())
+    lo["bram_runs"] = [[1, 2]]
+    monkeypatch.setattr(bram, "layout", lambda: lo)
+    k3 = S.mask_key(_Mode(), True, {})
+    assert len({k1, k2, k3}) == 3

@@ -33,7 +33,7 @@ def built(tmp_path_factory):
     old = S.SAFETY_DIR
     S.SAFETY_DIR = str(tmp_path_factory.mktemp("safety"))
     m = _small_mode()
-    sm = S.build(m, True, n_random=100, n_validate=10, workers=2, log=lambda *a: None)
+    sm = S.build(m, True, n_random=100, n_validate=10, n_bram=3, workers=2, log=lambda *a: None)
     yield m, sm
     S.SAFETY_DIR = old
 
@@ -45,6 +45,7 @@ def test_build_is_validated(built):
     assert sm.meta["validated"] and v["pin_enable_bits_refused"] == 4 and v["outside_bits_refused"] == 500
     assert v["random_genomes_fast_and_full_agree"] == "10/10"
     assert set(sm.meta["changeable_by_tile_type"]) <= {"logic", "io"}
+    assert sm.meta["bram_data_bytes"] == 15360 and v["random_bram_contents_accepted_by_both"] == "3/3"
 
 
 def test_compiled_genomes_pass_and_unsafe_bits_do_not(built):
@@ -62,6 +63,27 @@ def test_compiled_genomes_pass_and_unsafe_bits_do_not(built):
         bad = bytearray(sm.base.tobytes())
         bad[byte] |= 1 << bit
         assert not sm.check(bytes(bad))
+
+
+def test_bram_contents_pass_but_bram_tile_bits_do_not(built):
+    """Circuits with new block-RAM contents pass the fast check (mask version 2); a bit of a RAM tile's
+    configuration, outside the BRAM data bytes, does not."""
+    from bgm.chip import bram
+    from bgm.phenotype.pack import write_bin
+
+    m, sm = built
+    tpl, rnd = m.template(), random.Random(8)
+    with tempfile.TemporaryDirectory() as td:
+        for i in range(5):
+            data = open(write_bin(m.compile(tpl, m.random_genome(rnd), clocked=True)[0], os.path.join(td, f"g{i}")),
+                        "rb").read()  # fmt: skip
+            assert sm.check(bram.random_bram(data, rnd, fraction=(1.0, 0.01)[i % 2]))
+    ic = m.compile(tpl, [0] * m.genome_length, clocked=True)[0]
+    (x, y), rows = next(iter(ic.ramb_tiles.items()))
+    rows[0] = ("1" if rows[0][0] == "0" else "0") + rows[0][1:]  # one RAM tile configuration bit
+    with tempfile.TemporaryDirectory() as td:
+        data = open(write_bin(ic, os.path.join(td, "ramcfg")), "rb").read()
+    assert data != sm.base.tobytes() and not sm.check(data)
 
 
 def test_load_and_changed_template(built, monkeypatch):

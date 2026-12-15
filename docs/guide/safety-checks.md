@@ -31,18 +31,31 @@ a bitstream the mask accepted, the run stops (`SafetyError`) — the mask is wro
    tiles a logic-cell setting, a buffer or a routing switch; in IO tiles only a buffer or a routing switch (the routes
    that carry the output node's signal to pin 27). None is a pin-configuration bit, IO bank, PLL, RAM, DSP, global
    network, column buffer or configuration-control bit — `bgm safety build` refuses to build a mask otherwise.
-3. So a bitstream that differs from the base only in those bits has **the base's pin configuration**: pins 26 and 35
+3. **Block-RAM contents** (mask version 2, since 2026-12-14, WORKLOG item 15; the user's approval of this rule change,
+   2026-12-14) may also differ: the 15,360 bytes that hold the data of the 30 block RAMs. They are data the fabric
+   reads — not configuration of any IO cell, and not the RAM tiles' own configuration bits, which stay forbidden.
+   `bgm safety build` allows them only after IceStorm confirms, in this template's own base bitstream, that exactly
+   those bytes are block-RAM data (the layout stored in `src/bgm/data/bram_layout.json`, `bgm.chip.bram`), and it
+   validates the mask with circuits whose block-RAM contents are random (fast and full check must both accept them).
+4. So a bitstream that differs from the base only in those bits has **the base's pin configuration**: pins 26 and 35
    stay input-only. The only other bytes allowed to differ are the bitstream's 2-byte checksum; a wrong checksum makes
    the FPGA reject the whole configuration (nothing is driven).
-4. The mask is used only while the template still compiles to the exact base it was built from (a fingerprint), and
-   only with the safety rules it was built under (a second fingerprint of S3's data, S4's allowed ports and the list
-   of allowed bit kinds). Any change to the template or to a rule makes the mask invalid; the full check runs until it
+5. The mask is used only while the template still compiles to the exact base it was built from (a fingerprint), and
+   only with the safety rules it was built under (a second fingerprint of S3's data, S4's allowed ports, the list
+   of allowed bit kinds and the block-RAM layout). Any change to the template or to a rule makes the mask invalid; the full check runs until it
    is rebuilt.
 
 For the standard fabric (twoin 8×8 with pin gene), 2,400 configuration bits can change — 2,361 in logic tiles, 39
 routing/buffer bits in the IO tiles next to pins 26/27 — and the mask was validated with 200 random circuits on which
 the fast and the full check agree, the four output-enable bits of pins 26/35 refused, and 500 random bits outside the
 mask refused.
+
+**Patches and the board's own changes (firmware version 4).** With `backend.params.upload: patch` the PC still builds
+and checks every complete bitstream as above; it then sends only the bytes that differ from a base the board holds,
+and the firmware rebuilds the bitstream, refuses it unless its CRC-32 equals that of the bytes the PC checked, and runs
+its interlock (S3) on it before loading. When the firmware changes block-RAM contents on its own (the bench, `R`), it
+touches only the block-RAM data bytes and the checksum, after checking that its base has the expected block-RAM
+section, and runs S3 on every result.
 
 ## Before a new or changed template or mode may use the fast check
 1. **Build the template as usual** (`finish_template` checks that no genome changes the column buffers).
@@ -70,15 +83,16 @@ mask refused.
    file by the firmware's `gen_interlock_h.py` (never edited by hand); (b) an allowed *input* of the client verifier
    (S4); (c) an input-only pin in every template.
 2. Changing any of these changes the safety rules' fingerprint: **every mask becomes invalid** and the full check runs
-   until the masks are rebuilt (`bgm safety build` for each config in use) — which re-verifies every base under the
-   new rules.
+   until the masks are rebuilt (`bgm safety build` for each config in use, or `bgm safety rebuild` for every stored
+   mask) — which re-verifies every base under the new rules.
 3. A new firmware must show, with a deliberately bad bitstream sent through a disarmed build (rule S8), that its
    interlock refuses it, before any evolved bitstream is sent.
 4. Firmware changes, new images and anything that re-flashes boards need the user's go-ahead (as always).
 
 ## Changes to the safety code itself
-`src/bgm/chip/safety_mask.py`, `src/bgm/chip/interlock.py`, the `ALLOWED` list of bit kinds, `safety_groups()` and
-`src/bgm/data/interlock.json` are safety code: change them only with the user's approval, run the full test suite
+`src/bgm/chip/safety_mask.py`, `src/bgm/chip/interlock.py`, the `ALLOWED` list of bit kinds, `ALLOW_BRAM_DATA`,
+`safety_groups()`, `src/bgm/data/interlock.json`, `src/bgm/data/bram_layout.json`, `src/bgm/chip/bram.py` and the
+firmware's `patch.h` are safety code: change them only with the user's approval, run the full test suite
 (including the slow tests) and rebuild and validate the masks afterwards.
 
 ## Turning it off

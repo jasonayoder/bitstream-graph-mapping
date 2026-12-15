@@ -622,6 +622,16 @@ reservations, dry run; 9/9 ready, health 9/9). Interlock test S8 on the disarmed
 digital 4,096 cycles per circuit 0.231 s full → **0.061 s patch** (write → result 220 → 45 ms; patch rebuild 7.4 ms);
 BRAM patches 2 B / 512 B / 15 kB: 0.063 / 0.063 / 0.083 s; RP2350 alone **24.9 ms** per reprogram (29.4 ms with the
 4,096-cycle stream); programming 23.6 ms independent of content. Health PASS.
+**BRAM in the safety mask (2026-12-14, the user's approval "Yes to … 2"):** mask version 2 also allows the 15,360
+block-RAM data bytes (`ALLOW_BRAM_DATA`), only after IceStorm confirms them in the template's own base; RAM tile
+configuration bits stay forbidden; validation adds circuits with random BRAM contents (both checks must accept them).
+The BRAM layout is part of the rules fingerprint, so all masks were invalidated and rebuilt (`bgm safety rebuild`,
+new; all 3 stored masks rebuilt and validated: 200/200 random circuits agree, 24/24 random-BRAM circuits accepted by
+both checks, pin-enable bits 4/4 and 500/500 outside bits refused). `docs/guide/safety-checks.md` updated (BRAM contents, patches, the board's own changes; new safety-code files).
+**M3 code (2026-12-14):** `timing/bram/loader/` — a BRAM loader that writes and reads all 30 block RAMs at run time over
+the stream pins only (clock 35, data 26 in, 27 out: no new RP-driven pins, no interlock change, runs on the existing
+stream firmware); 31 cycles per written word; simulation twin 42/42 words; bitstream (30 EBR, 477 LUTs) passes S3 and
+S4.
 
 ### Item 16 — A faster way to guarantee safety (precompute once, check in microseconds) — `done` (approved 2026-12-14)
 **Request (2026-12-14, verbatim):** "I also want you to explore and see if there is another way to guarantee safety that

@@ -9,8 +9,13 @@ a mode is the mode's template with a genome's settings written into fixed places
    an IO bank, PLL, RAM, DSP or configuration-control bit,
 
 then every bitstream that differs from the base only inside that set of bits has the base's pin configuration, so pins
-26 and 35 stay inputs whatever the genome does. That set is computed once per template (``build``: minutes to an hour,
-allowed to be slow) and stored as a *safety mask*; checking a bitstream against it is a byte comparison (~0.1 ms).
+26 and 35 stay inputs whatever the genome does. Since mask version 2 (WORKLOG item 15) the mask also allows the
+**block-RAM data bytes** (the 15,360 bytes that hold the contents of the 30 block RAMs, ``bgm.chip.bram``): they are
+data the fabric reads, not configuration of any IO cell, so BRAM contents can be changed (by the PC, or by the board's
+firmware) without the full check. BRAM *tile configuration* bits stay forbidden; ``build`` confirms with IceStorm that
+those bytes are BRAM data in this template's own bitstream before allowing them. That set is computed once per
+template (``build``: minutes to an hour, allowed to be slow) and stored as a *safety mask*; checking a bitstream
+against it is a byte comparison (~0.1 ms).
 
 The argument, the procedure for new templates, modes and firmware, and what must never change are the binding
 guidelines in ``docs/guide/safety-checks.md``. In short:
@@ -47,12 +52,14 @@ import numpy as np
 from bgm.chip.interlock import client_check, firmware_check, interlock_config
 from bgm.route.nets import CACHE_DIR
 
-MASK_VERSION = 1
+MASK_VERSION = 2  # 2: + block-RAM data bytes (WORKLOG item 15)
 SAFETY_DIR = os.path.join(CACHE_DIR, "safety")
 # IceStorm function names a genome may change, per tile type (the first word of the tile database entry). Everything
 # else — IO cell pin configuration (PINTYPE, IE/REN), IO bank, PLL, RAM, DSP, IP, global networks, column buffers,
 # configuration control — is forbidden: a mode whose genome reaches one gets no mask (docs/guide/safety-checks.md).
 ALLOWED = {"logic": ("LC_", "buffer", "routing"), "io": ("buffer", "routing")}
+# Block-RAM CONTENTS (not RAM tile configuration) may differ from the base: the data bytes of bgm.chip.bram's layout.
+ALLOW_BRAM_DATA = True
 
 
 class UnsafeModeError(RuntimeError):
@@ -116,12 +123,16 @@ def forbidden(named: dict) -> dict:
 # ---------------------------------------------------------------------------------------------------- the mask
 def rules_fingerprint() -> str:
     """A hash of every rule the mask depends on: the firmware interlock data (S3), the client verifier's allowed
-    inputs and outputs (S4), the allowed bit functions and the mask version. Part of every mask's name, so a change
-    to any safety rule makes every existing mask invalid (the full check is used until masks are rebuilt)."""
-    from bgm.chip import interlock
+    inputs and outputs (S4), the allowed bit functions, whether and where block-RAM data may change (the stored BRAM
+    layout) and the mask version. Part of every mask's name, so a change to any safety rule makes every existing mask
+    invalid (the full check is used until masks are rebuilt)."""
+    from bgm.chip import bram, interlock
 
+    lo = bram.layout()
+    bram_rule = {"runs": lo["bram_runs"], "crc": lo["crc_bytes"], "commands": lo["bram_commands"]}
     rules = {"s3": interlock_config(), "s4_in": sorted(interlock.TONE_STREAM_INPUTS),
-             "s4_out": sorted(interlock.TONE_STREAM_OUTPUTS), "allowed": ALLOWED, "v": MASK_VERSION}  # fmt: skip
+             "s4_out": sorted(interlock.TONE_STREAM_OUTPUTS), "allowed": ALLOWED,
+             "bram_data": bram_rule if ALLOW_BRAM_DATA else None, "v": MASK_VERSION}  # fmt: skip
     return hashlib.sha256(json.dumps(rules, sort_keys=True).encode()).hexdigest()[:8]
 
 
@@ -224,10 +235,12 @@ def _group_genomes(mode):
 
 
 def build(mode, clocked: bool, verify_kw: dict | None = None, n_random: int = 2000, n_validate: int = 200,
-          workers: int = 4, seed: int = 20261214, log=print) -> SafetyMask:  # fmt: skip
+          n_bram: int = 24, workers: int = 4, seed: int = 20261214, log=print) -> SafetyMask:  # fmt: skip
     """Build, validate and store the safety mask of ``mode`` (its template, ``clocked``, S4 options ``verify_kw``).
     Raises ``UnsafeModeError`` if a genome can change a forbidden bit, or ``RuntimeError`` if validation fails —
-    in both cases nothing is stored and the full check stays in force."""
+    in both cases nothing is stored and the full check stays in force. ``n_bram`` random circuits with random
+    block-RAM contents also go through both checks (they must agree)."""
+    from bgm.chip import bram
     from bgm.phenotype.pack import write_bin
 
     verify_kw = verify_kw or {}
@@ -282,6 +295,20 @@ def build(mode, clocked: bool, verify_kw: dict | None = None, n_random: int = 20
             crc.update(tail)
         for i in crc:  # the configuration checksum: a wrong one makes the FPGA reject the whole bitstream
             mask[i] = 0xFF
+        # 4b. block-RAM contents: only where IceStorm confirms, in THIS bitstream, that the bytes are BRAM data
+        n_bram_bytes = 0
+        if ALLOW_BRAM_DATA:
+            lo = bram.derive_layout(bp)
+            stored = bram.layout()
+            if not bram.structure_ok(base) or any(lo[k] != stored[k] for k in ("size", "bram_runs", "crc_bytes")):
+                raise RuntimeError("the base's block-RAM section is not the stored layout: no BRAM data allowed")
+            bm = bram.bram_data_mask()
+            if np.any(np.bitwise_and(mask, bm)):
+                raise RuntimeError("genome-changeable bits overlap the block-RAM data bytes")
+            mask |= bm
+            for i in stored["crc_bytes"]:
+                mask[i] = 0xFF
+            n_bram_bytes = int(np.count_nonzero(bm))
         sm = SafetyMask(base, mask, {})
         # 5. validation: fast check and full S4 agree on random genomes; unsafe changes are refused
         cfg = interlock_config()
@@ -305,16 +332,28 @@ def build(mode, clocked: bool, verify_kw: dict | None = None, n_random: int = 20
         for k in range(n_validate):
             ic, _ = mode.compile(tpl, mode.random_genome(rnd), clocked=clocked)
             paths.append(write_bin(ic, os.path.join(td, f"v{k}")))
+        n_val = len(paths)
+        for k in range(n_bram if ALLOW_BRAM_DATA else 0):  # random circuits with random BRAM contents (some or all)
+            ic, _ = mode.compile(tpl, mode.random_genome(rnd), clocked=clocked)
+            data = open(write_bin(ic, os.path.join(td, f"m{k}")), "rb").read()
+            data = bram.random_bram(data, rnd, fraction=(1.0, 0.1, 0.001)[k % 3])
+            paths.append(os.path.join(td, f"m{k}.bin"))
+            open(paths[-1], "wb").write(data)
         with cf.ProcessPoolExecutor(workers, mp_context=ctx) as ex:  # the full S4 check is the slow part
             full4 = list(ex.map(_s4, paths, itertools.repeat(verify_kw)))
-        agree = 0
+        agree = agree_bram = 0
         for k, p in enumerate(paths):
             data = open(p, "rb").read()
             fast = firmware_check(data)[0] and sm.check(data)
             full = firmware_check(data)[0] and full4[k]
             if fast and not full:
-                raise RuntimeError(f"validation genome {k}: the mask accepts a bitstream the full check refuses")
-            agree += fast == full
+                raise RuntimeError(f"validation bitstream {k}: the mask accepts a bitstream the full check refuses")
+            if k < n_val:
+                agree += fast == full
+            else:
+                agree_bram += fast and full
+        if agree_bram != len(paths) - n_val:
+            raise RuntimeError("a circuit with random block-RAM contents was not accepted by both checks")
     import bgm
 
     sm.meta = {
@@ -331,10 +370,12 @@ def build(mode, clocked: bool, verify_kw: dict | None = None, n_random: int = 20
         "io_tiles_touched": sorted({b[1:3] for b in bits if b[0] == "io"}),
         "mask_bits": int(np.unpackbits(mask).sum()),
         "checksum_bytes": sorted(int(i) for i in crc),
+        "bram_data_bytes": n_bram_bytes,
         "group_values_compiled": n_enum,
         "random_genomes_compiled": n_random,
         "validation": {"pin_enable_bits_refused": refused_pins, "outside_bits_refused": refused_random,
-                       "random_genomes_fast_and_full_agree": f"{agree}/{n_validate}"},
+                       "random_genomes_fast_and_full_agree": f"{agree}/{n_validate}",
+                       "random_bram_contents_accepted_by_both": f"{agree_bram}/{len(paths) - n_val}"},
         "validated": True,
         "bgm_version": bgm.__version__,
         "built": t_start.isoformat(timespec="seconds"),
