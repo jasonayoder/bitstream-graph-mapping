@@ -30,4 +30,9 @@ Apply (the user's go-ahead for M1, 2026-12-14): no reservations active, dry run,
 9 ReadyState, 9 available, health check on every board. Then, before any evolved bitstream reaches the armed build,
 the interlock test on the disarmed build: `timing/bram/patch_trial.py s8 --board E`.
 
+**Applied 2026-12-14:** dry run, apply; 9 ReadyState, 9 available; health check A–I 9/9 PASS. Interlock test S8 on board E
+(disarmed build): 16/16 — full bitstreams and patches that set an output-enable bit of pin 26 or 35 refused (4 + 4),
+wrong base CRC, wrong result CRC, bad patch and bench parameters refused, good base, patch and bench accepted
+(`timing/data/2026-12-14_patch_board_E/s8.json`); health PASS. Then the timing on the armed build (same folder).
+
 Rollback: `../icefarm_names/compose.override.names.yml` (same command), and `ICEFARM_OVERRIDE` in `../../icefarm_up.sh`.

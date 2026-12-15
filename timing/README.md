@@ -65,8 +65,10 @@ iCEFARM's batching. So a single-board run is now **board-bound**: ≈ 0.25 s per
    limit again — unless compiling overlaps with sending, or runs in several processes.
 3. **An evaluation loop on the RP2350** (the bitstream kept on the board, only changed bits or block-RAM contents sent
    or generated there) would remove the 175 ms transfer: the floor would be the 24 ms programming + the measurement.
-   Digital evaluations could then run at ≈ 30 ms instead of ≈ 200 ms per board. The iCE40 cannot rewrite only part of its configuration
-   memory, so 24 ms is the floor for any change; options and plan: [`bram/README.md`](bram/README.md) (WORKLOG item 15).
+   Measured since (WORKLOG item 15, firmware v4, [`bram/README.md`](bram/README.md)): **patch uploads** (only the
+   ≈ 1 kB that differs from a base the board keeps) cut a digital evaluation from 0.231 to **0.061 s** per circuit;
+   the **RP2350 alone** reprograms in 24.9 ms (29.4 ms with a 4,096-cycle evaluation). Programming is 23.6 ms whatever
+   the content — the iCE40 cannot rewrite only part of its configuration, so that is the floor for any change.
 
 The board passed the health check afterwards (`health.txt`). Raw data: `pc.json`, `board.json`,
 `evaluations.json`; tables: `RESULTS.md`.

@@ -3,13 +3,56 @@
 **What this folder is.** The design note and first measurements for WORKLOG item 15: how fast can selected parts of
 the FPGA's block RAM (BRAM) be changed between evaluations, and can the evaluation loop run on the board's RP2350 with
 the PC used only now and then? The baseline is item 14 ([`../README.md`](../README.md)). Today every evaluation sends the
-whole 104,090-byte bitstream over USB (175 ms), then the RP2350 programs the FPGA (24 ms) and measures. Nothing here
-has touched a board yet. The plan at the end needs the user's go-ahead.
+whole 104,090-byte bitstream over USB (175 ms), then the RP2350 programs the FPGA (24 ms) and measures. **Measured
+results (M1, M2) are in the next section;** the design note that led to them follows.
 
 | File | What |
 |---|---|
 | [`bram_layout.py`](bram_layout.py) | finds which bytes of a `.bin` hold the BRAM contents (IceStorm only, no hardware); `--write` stores them as `src/bgm/data/bram_layout.json` |
 | [`patch_trial.py`](patch_trial.py) | the hardware trial of firmware version 4: `s8` (interlock test on the disarmed build), `measure` (patch uploads and the RP2350-only loop, M1 + M2), `report` |
+
+## Measured: patch uploads (M1) and the RP2350 alone (M2) — board E, 2026-12-14
+Firmware clocked-digital-stream **version 4** (`firmware/clocked-digital-stream/patch.h`) keeps a *base* bitstream —
+the last full upload that passed its interlock — and accepts a *patch* instead of a bitstream: only the bytes that
+differ, rebuilt on the board and refused unless their CRC-32 matches what the PC verified. Its bench command makes
+the RP2350 change block-RAM contents itself, fix the bitstream's checksum, check and reprogram the FPGA, again and
+again. Before any evolved bitstream reached it, the disarmed build passed the interlock test (rule S8): 16/16
+deliberately bad full bitstreams and patches refused, good ones accepted. Data: [`../data/2026-12-14_patch_board_E/`](../data/2026-12-14_patch_board_E/RESULTS.md).
+
+**Per circuit, digital stimulus 4,096 cycles at 1 MHz (medians):**
+
+| Upload | Per circuit, batch of 16 | One circuit alone | USB write | Patch rebuilt on the RP2350 | FPGA programming | Write → result |
+|---|---|---|---|---|---|---|
+| full bitstream (104 kB, as today) | **0.231 s** | 0.285 s | 183 ms | — | 23.6 ms | 220 ms |
+| **patch, random circuit** of the standard fabric (≈ 1 kB) | **0.061 s** | 0.085 s | 8 ms | 7.4 ms | 23.6 ms | 45 ms |
+| patch, 2 BRAM bytes | 0.063 s (batch of 6) | — | 5 ms | 7.4 ms | 23.6 ms | 44 ms |
+| patch, one block RAM (512 bytes) | 0.063 s | — | 7 ms | 7.4 ms | 23.6 ms | 45 ms |
+| patch, all BRAM (15,360 bytes) | 0.083 s | — | 33 ms | 7.4 ms | 23.6 ms | 70 ms |
+
+**The RP2350 alone** (bench, 100 iterations each, firmware timers, medians):
+
+| Per iteration | Change BRAM | Checksum | Interlock | Program FPGA (+ check CDONE) | Stream 4,096 cycles | Total |
+|---|---|---|---|---|---|---|
+| 0 bytes changed | 0 µs | 1.34 ms | 4 µs | 23.58 ms | — | **24.9 ms** |
+| 512 bytes (one block RAM) | 42 µs | 1.34 ms | 4 µs | 23.58 ms | — | 25.0 ms |
+| all 15,360 bytes | 1.23 ms | 1.34 ms | 4 µs | 23.58 ms | — | 26.2 ms |
+| 512 bytes + the digital evaluation | 44 µs | 1.34 ms | 7 µs | 23.60 ms | 4.40 ms | **29.4 ms** |
+
+What this shows:
+1. **Patch uploads make a digital evaluation 3.8× faster** (0.231 → 0.061 s per circuit on one board), with no change
+   to what is evolved or to the safety checks: the PC still verifies every complete bitstream, the board rebuilds
+   exactly those bytes and runs its interlock on them. Nine boards would reach ≈ 7 ms per circuit — then the PC's
+   compile and safety check (≈ 42–56 ms per circuit in one process) is the limit by far.
+2. **FPGA programming costs 23.6 ms whatever the content** (min–max 23.58–23.67 ms over 600 loads): the floor of any
+   evaluation that changes the configuration, BRAM included — the iCE40 cannot be partly reconfigured.
+3. **The RP2350 alone runs ≈ 40 evaluations per second per board** (24.9 ms per reprogram; 29.4 ms with a 4,096-cycle
+   digital evaluation) — 8× the full-upload loop. Changing BRAM there costs microseconds to 1.2 ms.
+4. Remaining overheads, both removable later: rebuilding a patch takes 7.4 ms (a software CRC-32 over the whole
+   104 kB; the RP2350's DMA sniffer computes CRCs in hardware), and the checksum 1.3 ms (likewise). The worker's
+   per-evaluation turn-around adds ≈ 15 ms in batches (0.061 s per circuit vs 45 ms write → result).
+
+Version 4 runs only in the trial states (`clocked-digital-stream-patch`, `-t0`); production digital runs keep version 3
+until the user decides to switch (bgm: `backend.params.upload: patch`).
 
 ## Background: what the UP5K's block RAM is
 The iCE40UP5K has 30 block RAMs of 256 words × 16 bits (15,360 bytes together) and 4 larger single-port RAMs

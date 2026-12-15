@@ -617,6 +617,11 @@ worker image, one board), the BRAM-in-mask safety-code change, and M3 (the run-t
 v4 (`patch.h`: P line + patch, R bench; reproducible build; host tests against bgm); backend option `upload: patch`;
 trial image `bmc/icefarm:bgm-patch-1` with the states `clocked-digital-stream-patch` (armed) and `-t0` (disarmed, for
 the interlock test S8); `timing/bram/patch_trial.py`. Production `clocked-digital-stream` keeps version 3.
+**M1/M2 on hardware (2026-12-14, board E, `timing/data/2026-12-14_patch_board_E/`):** image `bgm-patch-1` applied (no
+reservations, dry run; 9/9 ready, health 9/9). Interlock test S8 on the disarmed build 16/16, health PASS. Armed:
+digital 4,096 cycles per circuit 0.231 s full → **0.061 s patch** (write → result 220 → 45 ms; patch rebuild 7.4 ms);
+BRAM patches 2 B / 512 B / 15 kB: 0.063 / 0.063 / 0.083 s; RP2350 alone **24.9 ms** per reprogram (29.4 ms with the
+4,096-cycle stream); programming 23.6 ms independent of content. Health PASS.
 
 ### Item 16 — A faster way to guarantee safety (precompute once, check in microseconds) — `done` (approved 2026-12-14)
 **Request (2026-12-14, verbatim):** "I also want you to explore and see if there is another way to guarantee safety that

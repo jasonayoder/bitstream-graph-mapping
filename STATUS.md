@@ -5,8 +5,8 @@ The ONE current-status page. Update it whenever something changes; the dated det
 The old checklist is archived (read-only) in [`docs/history/TODO_ARCHIVE_2026-12-11.md`](docs/history/TODO_ARCHIVE_2026-12-11.md).
 
 ## Now (2026-12-12)
-- **Hardware:** 9 pico2-ice boards (A–I) in iCEFARM on yatima, worker image `bmc/icefarm:bgm-names-1` (since
-  2026-12-12): states and firmware **timed-analog-measurement** (analog tone, frequency, variance tasks; formerly
+- **Hardware:** 9 pico2-ice boards (A–I) in iCEFARM on yatima, worker image `bmc/icefarm:bgm-patch-1` (since
+  2026-12-14: bgm-names-1 + trial states for clocked-digital-stream v4, patch uploads; WORKLOG item 15): states and firmware **timed-analog-measurement** (analog tone, frequency, variance tasks; formerly
   tone), **clocked-digital-stream** (digital tasks; formerly stream), **edge-counter-10ch** (formerly pulsecount_v2) —
   all with the USB hang fix — plus the observation-only raw-line log. Default override of `lab/yatima/icefarm_up.sh`.
 - **Nothing running.** All 9 boards `available` and healthy.
