@@ -16,5 +16,6 @@ They run on every push (CI job `fast`) and must pass before every commit. Each f
 | `test_ablation.py` | ablation analysis: knocking out single nodes of an evolved circuit, classifying their role, and the statistics |
 | `test_bram.py` | patches and the bitstream checksum (`chip/bram.py`): the CRC-16 icepack writes, patches that rebuild exactly the target, malformed patches refused, a consistent stored BRAM layout |
 | `test_change_map.py` | the dependency map of rule 7 (`tools/repo/change_map.yaml`): well formed, its page `docs/guide/change-map.md` generated and current, a firmware change brings up the firmware area and the questions for the user |
+| `test_deck_slides.py` | every deck slide is well formed (one `<section>` named like its file, all tags balanced) and listed in `deck.json` — the deck's viewer does not forgive a stray closing tag |
 
 Run: `pytest -m "not slow and not hw" -q` from the repository root (see [`../README.md`](../README.md)).

@@ -212,6 +212,7 @@ Check:
 - the published version first (Artifact read): browser edits are brought back before republishing
 - presentations/deck/assets.json: a re-uploaded figure gets its new blob id and sha256
 - presentations/deck/AUTHORING.md rules; preview.py render before publishing
+- tests/unit/test_deck_slides.py: every slide well formed (the viewer does not forgive a stray closing tag) and in deck.json
 
 Ask the user:
 
