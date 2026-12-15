@@ -12,6 +12,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the change-map report compares with the previous commit
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -22,6 +24,13 @@ jobs:
       - run: pytest -m "not slow and not hw" -q
       - name: readability report (development rules, docs/guide/contributing.md; report only, never fails)
         run: python tools/repo/readability_check.py || true
+      - name: change-map report (what else to update, docs/guide/contributing.md rule 7; report only, never fails)
+        env:
+          BEFORE: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          case "$BEFORE" in ""|0000000000000000000000000000000000000000) BEFORE=HEAD~1 ;; esac
+          python tools/repo/change_map.py --since "$BEFORE" | tee change_map.txt || true
+          { echo "### Change map: what else to check for this push"; echo '```'; cat change_map.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY" || true
   slow:
     # read-back verification of every mode and bit-for-bit equivalence with the retired legacy code (its outputs are
     # frozen in tests/data/legacy_reference.json.gz; legacy/ itself is not used); ~9 min on yatima; needs IceStorm.

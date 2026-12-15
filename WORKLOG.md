@@ -663,6 +663,9 @@ to handle something,  like do we need to document old and new things?"
 `tools/repo/change_map.yaml` (10 kinds of change: places to check, questions for the user, how to confirm), the page
 generated from it (`docs/guide/change-map.md`), and `tools/repo/change_map.py`, which prints the checklist for the
 changed files (`--since origin/main`). A unit test keeps the page in step with the map.
+**User (2026-12-15, verbatim):** "Yes, imitate readability" → CI's `fast` job prints the change-map report for every
+push and pull request (`--since` the previous commit or the PR base), in the log and on the run's summary page; report
+only, never fails.
 
 ### Item 16 — A faster way to guarantee safety (precompute once, check in microseconds) — `done` (approved 2026-12-14)
 **Request (2026-12-14, verbatim):** "I also want you to explore and see if there is another way to guarantee safety that

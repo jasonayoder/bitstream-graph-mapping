@@ -17,7 +17,8 @@ The old checklist is archived (read-only) in [`docs/history/TODO_ARCHIVE_2026-12
   `docs/reports/` (not sent; the user decides).
 - **Work queue:** `WORKLOG.md` (the user's TODO list 0–9, approved 2026-12-12; item P = the fix, done → review).
 - **CI active** (GitHub Actions): `fast` (ruff + unit tests) on every push/PR, `slow` (IceStorm + yosys; equivalence with the
-  legacy code's frozen outputs, read-back verification) nightly and on demand, `docs` (strict build; deployed to GitHub Pages, https://jasonayoder.github.io/bitstream-graph-mapping/). All green.
+  legacy code's frozen outputs, read-back verification) nightly and on demand, `docs` (strict build; deployed to GitHub Pages, https://jasonayoder.github.io/bitstream-graph-mapping/). All green. The `fast` job also prints two reports that never fail
+  the build: readability (development rules) and the change map (what else to update for the pushed files, rule 7).
 - **Fast safety check (2026-12-14):** validated safety masks let hardware runs skip the 2.9 s full bitstream decode
   for bitstreams that provably keep the verified pin configuration (S3 always; samples get S4);
   [`docs/guide/safety-checks.md`](docs/guide/safety-checks.md), `bgm safety build|status <config>`.

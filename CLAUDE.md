@@ -13,7 +13,8 @@ Measure with `python tools/repo/readability_check.py` (report-only in CI).
   (or `--since origin/main`) and check/update every place it lists — READMEs, configs, learning pages, figures, slides,
   lab docs, STATUS, WORKLOG, journal — in the same piece of work. Ask the user on its judgement calls (old vs new
   documentation, default vs option, production vs trial, re-measure vs dated numbers, republish now or later, old
-  configs) with a recommendation. Missing dependencies go into `tools/repo/change_map.yaml`.
+  configs) with a recommendation. Missing dependencies go into `tools/repo/change_map.yaml`. CI prints the same report for
+  every push (report only, like the readability check).
 - Start every session (and after any context compaction) with `STATUS.md` (current state, roadmap) and `WORKLOG.md`
   (the user's TODO list verbatim, approved paraphrases, per-item progress and the review process), then `lab/yatima/README.md` (the local host, boards,
   iCEFARM images, start-up and recovery — the ONLY place for lab-specific knowledge), `docs/guide/operations.md`

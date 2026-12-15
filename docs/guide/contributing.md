@@ -102,7 +102,8 @@ called done, **every place that depends on it is checked and updated in the same
 or replace it, new default or option, production or trial, re-measure or keep dated numbers, republish now or later,
 keep old configs working — **ask the user** with a recommendation rather than deciding silently. Results folders are
 never rewritten; new numbers go in a new folder or the journal. When a place that depends on a change is missing from
-the map, add it to `tools/repo/change_map.yaml` (and regenerate the page with `--write-page`).
+the map, add it to `tools/repo/change_map.yaml` (and regenerate the page with `--write-page`). CI prints the same checklist
+for every push and pull request, in the log and on the run's summary page (report only, like the readability check).
 
 ## Checking the rules
 `tools/repo/readability_check.py` measures how far the repository follows rules 1–3 (folder READMEs, file headers,
@@ -112,6 +113,7 @@ python tools/repo/readability_check.py          # summary per area
 python tools/repo/readability_check.py --list   # every missing README, header and docstring
 python tools/repo/readability_check.py src/bgm/modes --strict   # exit code 1 if anything is missing there
 ```
-CI runs it on every push in **report-only** mode (it never fails the build). Baseline on 2026-12-12: 114 folders
+CI runs it on every push in **report-only** mode (it never fails the build), followed by the change-map report of rule 7
+(`tools/repo/change_map.py --since <previous commit>`, also on the run's summary page). Baseline on 2026-12-12: 114 folders
 without a README, 53 files without a header, 708 functions without a docstring — WORKLOG items 1–8 work these down;
 once an area is clean, it can be switched to `--strict` in CI so it stays clean.

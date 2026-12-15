@@ -17,7 +17,8 @@
   and prints the checklist; generates the readable page [`docs/guide/change-map.md`](../../docs/guide/change-map.md).
 - **Run:** `python tools/repo/change_map.py` (working tree) · `--since origin/main` (everything not pushed) · `<files>` ·
   `--write-page` (after editing the YAML) · `--check-page` (tests: is the page current?)
-- **Use it when:** before calling any change of behaviour done; when a dependency was missed, add it to the YAML.
+- **Use it when:** before calling any change of behaviour done; when a dependency was missed, add it to the YAML. CI runs
+  it for every push and pull request (report only, never fails; also on the run's summary page).
 - **You get:** per matching area: why it matters, the files that triggered it, `[ ]` items to check, questions to ask.
 
 ### `link_refs.py` — turn plain references in Markdown into links
