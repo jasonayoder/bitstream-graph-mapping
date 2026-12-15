@@ -30,5 +30,12 @@ Apply: no reservations active, dry run, then
 9 ReadyState, 9 available, health check on every board; then the interlock test S8 on both disarmed builds and the
 timing (`timing/bram/patch_trial.py s8|measure --board E [--firmware analog]`).
 
+**Applied 2026-12-15:** no reservations, dry run, apply; 9 ReadyState, 9 available; health A–I 9/9 PASS. S8 on board E:
+digital v4 disarmed 16/16, analog v5 disarmed 14/14 (`timing/data/2026-12-15_s8_*_board_E/`), health PASS. Timing:
+analog patches 0.049 s per circuit with 2 ms windows (full 0.219 s), 1.151 s with 1.1 s windows (full 1.314 s)
+(`timing/data/2026-12-15_patch_analog_board_E/`). Production check: 48 random circuits through bgm's backend, patch vs
+full uploads: 44/48 equal to the simulator both ways; the other 4 differ on every run with either upload
+(`timing/data/2026-12-15_model_check_board_E/`). Found and fixed on the way: the USB receive hang (journal 31).
+
 Rollback: `../icefarm_names/compose.override.names.yml` (v3 digital, no patch states) and `ICEFARM_OVERRIDE` in
 `../../icefarm_up.sh`.

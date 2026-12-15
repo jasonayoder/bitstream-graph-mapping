@@ -299,6 +299,47 @@ def measure_analog(board, out, n=16):
                    "patch_bytes": be.counts.get("patch_bytes"), "log": log}, f, indent=1)  # fmt: skip
 
 
+def model_check(board, out, n=48):
+    """Production check of the digital switch: bgm's own backend evaluates ``n`` random circuits on a delay-line
+    stimulus twice — with its default (patch uploads, firmware v4) and with ``upload: full`` — and compares each
+    circuit's sampled output between the two and with the simulator. Patches must reproduce full uploads exactly;
+    random circuits whose full-upload output already differs from the model (e.g. combinational loops) are counted
+    separately."""
+    from bgm.backends.icefarm import ClockedDigitalStreamBackend
+    from bgm.models.step import simulate
+    from bgm.tasks import get_task
+    from bgm.tasks.base import concat_inputs
+
+    m = mode()
+    eps = get_task("delay-line", d=2, train_episodes=4, cycles=256).stimulus("train", 1)
+    bits = concat_inputs(eps)
+    rnd = random.Random(20261215)
+    gs = [m.random_genome(rnd) for _ in range(n)]
+    model = [simulate(m.decode(g), bits).outputs["out"] for g in gs]
+    res, outs = {"board": board, "circuits": n, "cycles": len(bits)}, {}
+    for upload in ("patch", "full"):
+        be = ClockedDigitalStreamBackend(m, serials=[board], health_check=False, upload=upload)
+        try:
+            t = time.perf_counter()
+            outs[upload] = [e.outs for e in be.evaluate(gs, eps)]
+            dt = time.perf_counter() - t
+        finally:
+            be.close()
+        same = sum(o == mo for o, mo in zip(outs[upload], model))
+        res[upload] = {"equal_to_model": same, "seconds": dt, "counts": dict(be.counts)}
+        print(f"{upload:5s}: {same}/{n} equal to the simulator, {dt:.1f} s", flush=True)
+    res["patch_equal_full"] = sum(a == b for a, b in zip(outs["patch"], outs["full"]))
+    res["differ_from_model"] = [i for i in range(n) if outs["full"][i] != model[i]]
+    with open(os.path.join(out, "model_check.json"), "w") as f:
+        json.dump(res, f, indent=1)
+    print(
+        f"patch == full: {res['patch_equal_full']}/{n}; circuits that differ from the model with full uploads: "
+        f"{res['differ_from_model']}",
+        flush=True,
+    )
+    return res["patch_equal_full"] == n
+
+
 # ---------------------------------------------------------------- report
 def rawlog_lines(serial, t_from, t_to):
     """Per evaluation id: the worker's events and every firmware line, with host times."""
@@ -441,7 +482,7 @@ def health(board, out):
 def main() -> int:
     """Run the interlock test, the measurement or the report."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=("s8", "measure", "report"))
+    ap.add_argument("what", choices=("s8", "measure", "model", "report"))
     ap.add_argument("out", nargs="?")
     ap.add_argument("--board", default="E")
     ap.add_argument("--firmware", choices=("digital", "analog"), default="digital")
@@ -456,13 +497,15 @@ def main() -> int:
         if a.what == "s8":
             ok = s8_test(a.board, out, a.firmware)
             print("S8 interlock test:", "PASS" if ok else "FAIL", flush=True)
+        elif a.what == "model":
+            ok = model_check(a.board, out)
         else:
             (measure_analog if a.firmware == "analog" else measure)(a.board, out)
             ok = True
     finally:
         hok = health(a.board, out)
     if a.what == "measure":
-        report(out)
+        report(out)  # (model writes model_check.json only)
     return 0 if ok and hok else 1
 
 

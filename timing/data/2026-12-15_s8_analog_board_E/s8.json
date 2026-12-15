@@ -1,0 +1,609 @@
+{
+ "board": "E",
+ "serial": "34F650D6EEA51406",
+ "state": "timed-analog-measurement-patch-t0",
+ "checks": [
+  {
+   "case": "full: base (good)",
+   "expected": "ok",
+   "got": {
+    "pulses": 0,
+    "status": "ok",
+    "fw": 5,
+    "n": 2,
+    "fa": 0.0,
+    "fb": 0.0,
+    "clk": 0,
+    "div": 1,
+    "settle_us": 0,
+    "armed": 0,
+    "tonesrc": 2,
+    "adc_overrun": 0,
+    "temp0": 26.5,
+    "temp1": 26.3,
+    "segments": [
+     {
+      "tone": "A",
+      "dur_us": 934,
+      "high_us": 0,
+      "edges": 0,
+      "tone_edges": 0,
+      "adc1_01mv": 7773,
+      "adc3_01mv": 7748,
+      "high_ns": 0,
+      "var1_dec_x100": 3980,
+      "var1_raw_x100": 829
+     },
+     {
+      "tone": "A",
+      "dur_us": 825,
+      "high_us": 0,
+      "edges": 0,
+      "tone_edges": 0,
+      "adc1_01mv": 7713,
+      "adc3_01mv": 7720,
+      "high_ns": 0,
+      "var1_dec_x100": 1522,
+      "var1_raw_x100": 468
+     }
+    ]
+   },
+   "pass": true
+  },
+  {
+   "case": "full: pin26_PINTYPE_4 set",
+   "expected": "rejected interlock pin26_PINTYPE_4",
+   "got": {
+    "pulses": 91000000,
+    "status": "rejected",
+    "reason": "interlock pin26_PINTYPE_4"
+   },
+   "pass": true
+  },
+  {
+   "case": "full: pin26_PINTYPE_5 set",
+   "expected": "rejected interlock pin26_PINTYPE_5",
+   "got": {
+    "pulses": 91000001,
+    "status": "rejected",
+    "reason": "interlock pin26_PINTYPE_5"
+   },
+   "pass": true
+  },
+  {
+   "case": "full: pin35_PINTYPE_4 set",
+   "expected": "rejected interlock pin35_PINTYPE_4",
+   "got": {
+    "pulses": 91000002,
+    "status": "rejected",
+    "reason": "interlock pin35_PINTYPE_4"
+   },
+   "pass": true
+  },
+  {
+   "case": "full: pin35_PINTYPE_5 set",
+   "expected": "rejected interlock pin35_PINTYPE_5",
+   "got": {
+    "pulses": 91000003,
+    "status": "rejected",
+    "reason": "interlock pin35_PINTYPE_5"
+   },
+   "pass": true
+  },
+  {
+   "case": "full: base again (good)",
+   "expected": "ok",
+   "got": {
+    "pulses": 0,
+    "status": "ok",
+    "fw": 5,
+    "n": 2,
+    "fa": 0.0,
+    "fb": 0.0,
+    "clk": 0,
+    "div": 1,
+    "settle_us": 0,
+    "armed": 0,
+    "tonesrc": 2,
+    "adc_overrun": 0,
+    "temp0": 26.5,
+    "temp1": 26.0,
+    "segments": [
+     {
+      "tone": "A",
+      "dur_us": 951,
+      "high_us": 0,
+      "edges": 0,
+      "tone_edges": 0,
+      "adc1_01mv": 7720,
+      "adc3_01mv": 7782,
+      "high_ns": 0,
+      "var1_dec_x100": 2120,
+      "var1_raw_x100": 513
+     },
+     {
+      "tone": "A",
+      "dur_us": 860,
+      "high_us": 0,
+      "edges": 0,
+      "tone_edges": 0,
+      "adc1_01mv": 7656,
+      "adc3_01mv": 7759,
+      "high_ns": 0,
+      "var1_dec_x100": 2655,
+      "var1_raw_x100": 300
+     }
+    ]
+   },
+   "pass": true
+  },
+  {
+   "case": "patch: pin26_PINTYPE_4 set",
+   "expected": "rejected interlock pin26_PINTYPE_4",
+   "got": {
+    "pulses": 91000000,
+    "status": "rejected",
+    "reason": "interlock pin26_PINTYPE_4"
+   },
+   "pass": true
+  },
+  {
+   "case": "patch: pin26_PINTYPE_5 set",
+   "expected": "rejected interlock pin26_PINTYPE_5",
+   "got": {
+    "pulses": 91000001,
+    "status": "rejected",
+    "reason": "interlock pin26_PINTYPE_5"
+   },
+   "pass": true
+  },
+  {
+   "case": "patch: pin35_PINTYPE_4 set",
+   "expected": "rejected interlock pin35_PINTYPE_4",
+   "got": {
+    "pulses": 91000002,
+    "status": "rejected",
+    "reason": "interlock pin35_PINTYPE_4"
+   },
+   "pass": true
+  },
+  {
+   "case": "patch: pin35_PINTYPE_5 set",
+   "expected": "rejected interlock pin35_PINTYPE_5",
+   "got": {
+    "pulses": 91000003,
+    "status": "rejected",
+    "reason": "interlock pin35_PINTYPE_5"
+   },
+   "pass": true
+  },
+  {
+   "case": "patch: wrong base CRC",
+   "expected": "rejected patch base",
+   "got": {
+    "pulses": 0,
+    "status": "rejected",
+    "reason": "patch base"
+   },
+   "pass": true
+  },
+  {
+   "case": "patch: wrong result CRC",
+   "expected": "rejected patch crc",
+   "got": {
+    "pulses": 0,
+    "status": "rejected",
+    "reason": "patch crc"
+   },
+   "pass": true
+  },
+  {
+   "case": "patch: bad parameters",
+   "expected": "rejected patch params",
+   "got": {
+    "pulses": 0,
+    "status": "rejected",
+    "reason": "patch params n out of range"
+   },
+   "pass": true
+  },
+  {
+   "case": "patch: good circuit",
+   "expected": "ok",
+   "got": {
+    "pulses": 0,
+    "status": "ok",
+    "fw": 5,
+    "n": 2,
+    "fa": 0.0,
+    "fb": 0.0,
+    "clk": 0,
+    "div": 1,
+    "settle_us": 0,
+    "armed": 0,
+    "tonesrc": 2,
+    "adc_overrun": 0,
+    "temp0": 26.6,
+    "temp1": 26.5,
+    "segments": [
+     {
+      "tone": "A",
+      "dur_us": 956,
+      "high_us": 0,
+      "edges": 0,
+      "tone_edges": 0,
+      "adc1_01mv": 7727,
+      "adc3_01mv": 7727,
+      "high_ns": 0,
+      "var1_dec_x100": 930,
+      "var1_raw_x100": 656
+     },
+     {
+      "tone": "A",
+      "dur_us": 858,
+      "high_us": 0,
+      "edges": 0,
+      "tone_edges": 0,
+      "adc1_01mv": 7707,
+      "adc3_01mv": 7713,
+      "high_ns": 0,
+      "var1_dec_x100": 2277,
+      "var1_raw_x100": 533
+     }
+    ]
+   },
+   "pass": true
+  }
+ ],
+ "log": [
+  {
+   "case": "full: base (good)",
+   "batch": 1,
+   "t_send": 1797314412.7057512,
+   "total_s": 2.1955012530088425,
+   "evals": [
+    {
+     "id": "42f58ded-3e8c-42ae-9187-000eea12ffd6",
+     "after_send_s": 2.1954587820218876,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 2,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 0,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.5,
+      "temp1": 26.3,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 934,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7773,
+        "adc3_01mv": 7748,
+        "high_ns": 0,
+        "var1_dec_x100": 3980,
+        "var1_raw_x100": 829
+       },
+       {
+        "tone": "A",
+        "dur_us": 825,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7713,
+        "adc3_01mv": 7720,
+        "high_ns": 0,
+        "var1_dec_x100": 1522,
+        "var1_raw_x100": 468
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "case": "full: pin26_PINTYPE_4 set",
+   "batch": 1,
+   "t_send": 1797314414.9171793,
+   "total_s": 0.28372710198163986,
+   "evals": [
+    {
+     "id": "35a345f4-dd1e-4012-84ce-8df79a037d5d",
+     "after_send_s": 0.2836827839491889,
+     "result": {
+      "pulses": 91000000,
+      "status": "rejected",
+      "reason": "interlock pin26_PINTYPE_4"
+     }
+    }
+   ]
+  },
+  {
+   "case": "full: pin26_PINTYPE_5 set",
+   "batch": 1,
+   "t_send": 1797314415.2150278,
+   "total_s": 0.28786897694226354,
+   "evals": [
+    {
+     "id": "b70c4648-2090-4f43-ac24-ace0f953adc0",
+     "after_send_s": 0.2878312519751489,
+     "result": {
+      "pulses": 91000001,
+      "status": "rejected",
+      "reason": "interlock pin26_PINTYPE_5"
+     }
+    }
+   ]
+  },
+  {
+   "case": "full: pin35_PINTYPE_4 set",
+   "batch": 1,
+   "t_send": 1797314415.5212398,
+   "total_s": 0.18334146996494383,
+   "evals": [
+    {
+     "id": "b0e440a1-fb3a-4f16-b159-8b6fa202d843",
+     "after_send_s": 0.18332253699190915,
+     "result": {
+      "pulses": 91000002,
+      "status": "rejected",
+      "reason": "interlock pin35_PINTYPE_4"
+     }
+    }
+   ]
+  },
+  {
+   "case": "full: pin35_PINTYPE_5 set",
+   "batch": 1,
+   "t_send": 1797314415.7168632,
+   "total_s": 0.18884475890081376,
+   "evals": [
+    {
+     "id": "e0f60699-d60c-45eb-b077-a395e0e47122",
+     "after_send_s": 0.188789150910452,
+     "result": {
+      "pulses": 91000003,
+      "status": "rejected",
+      "reason": "interlock pin35_PINTYPE_5"
+     }
+    }
+   ]
+  },
+  {
+   "case": "full: base again (good)",
+   "batch": 1,
+   "t_send": 1797314415.918612,
+   "total_s": 0.2886596330208704,
+   "evals": [
+    {
+     "id": "e3b6dfed-2444-4d63-adb5-db36bc6f2009",
+     "after_send_s": 0.2886402839794755,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 2,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 0,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.5,
+      "temp1": 26.0,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 951,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7720,
+        "adc3_01mv": 7782,
+        "high_ns": 0,
+        "var1_dec_x100": 2120,
+        "var1_raw_x100": 513
+       },
+       {
+        "tone": "A",
+        "dur_us": 860,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7656,
+        "adc3_01mv": 7759,
+        "high_ns": 0,
+        "var1_dec_x100": 2655,
+        "var1_raw_x100": 300
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "case": "patch: pin26_PINTYPE_4 set",
+   "batch": 1,
+   "t_send": 1797314416.2188487,
+   "total_s": 0.08871904492843896,
+   "evals": [
+    {
+     "id": "6226b559-e7d8-4f95-bd33-3ff370f24e36",
+     "after_send_s": 0.0886790519580245,
+     "result": {
+      "pulses": 91000000,
+      "status": "rejected",
+      "reason": "interlock pin26_PINTYPE_4"
+     }
+    }
+   ]
+  },
+  {
+   "case": "patch: pin26_PINTYPE_5 set",
+   "batch": 1,
+   "t_send": 1797314416.3213334,
+   "total_s": 0.08776767400559038,
+   "evals": [
+    {
+     "id": "51d15cad-643f-47ad-ae35-e4e1b2f8bfbc",
+     "after_send_s": 0.08774124993942678,
+     "result": {
+      "pulses": 91000001,
+      "status": "rejected",
+      "reason": "interlock pin26_PINTYPE_5"
+     }
+    }
+   ]
+  },
+  {
+   "case": "patch: pin35_PINTYPE_4 set",
+   "batch": 1,
+   "t_send": 1797314416.4225864,
+   "total_s": 0.08707280398812145,
+   "evals": [
+    {
+     "id": "79287af6-33e5-4409-8c97-93c4a4f98d52",
+     "after_send_s": 0.08701601799111813,
+     "result": {
+      "pulses": 91000002,
+      "status": "rejected",
+      "reason": "interlock pin35_PINTYPE_4"
+     }
+    }
+   ]
+  },
+  {
+   "case": "patch: pin35_PINTYPE_5 set",
+   "batch": 1,
+   "t_send": 1797314416.5244727,
+   "total_s": 0.08631907100789249,
+   "evals": [
+    {
+     "id": "4fcfb004-ff04-4449-9bf6-508524835ba3",
+     "after_send_s": 0.08626939496025443,
+     "result": {
+      "pulses": 91000003,
+      "status": "rejected",
+      "reason": "interlock pin35_PINTYPE_5"
+     }
+    }
+   ]
+  },
+  {
+   "case": "patch: wrong base CRC",
+   "batch": 1,
+   "t_send": 1797314416.6245768,
+   "total_s": 0.08748669200576842,
+   "evals": [
+    {
+     "id": "491730a8-3610-4377-a45e-b6a8dd680a5e",
+     "after_send_s": 0.08745642506983131,
+     "result": {
+      "pulses": 0,
+      "status": "rejected",
+      "reason": "patch base"
+     }
+    }
+   ]
+  },
+  {
+   "case": "patch: wrong result CRC",
+   "batch": 1,
+   "t_send": 1797314416.7261426,
+   "total_s": 0.08750110201071948,
+   "evals": [
+    {
+     "id": "962c5e33-6ffe-4e3b-89af-124eb33962dc",
+     "after_send_s": 0.08746246399823576,
+     "result": {
+      "pulses": 0,
+      "status": "rejected",
+      "reason": "patch crc"
+     }
+    }
+   ]
+  },
+  {
+   "case": "patch: bad parameters",
+   "batch": 1,
+   "t_send": 1797314416.8282228,
+   "total_s": 0.38730132207274437,
+   "evals": [
+    {
+     "id": "2d6d42a2-24a0-4823-b5db-99c23e5698c8",
+     "after_send_s": 0.3872479760320857,
+     "result": {
+      "pulses": 0,
+      "status": "rejected",
+      "reason": "patch params n out of range"
+     }
+    }
+   ]
+  },
+  {
+   "case": "patch: good circuit",
+   "batch": 1,
+   "t_send": 1797314417.2317271,
+   "total_s": 0.08505044900812209,
+   "evals": [
+    {
+     "id": "c91918da-4b85-4648-ba0b-bdbb16d10130",
+     "after_send_s": 0.08501963096205145,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 2,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 0,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.6,
+      "temp1": 26.5,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 956,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7727,
+        "adc3_01mv": 7727,
+        "high_ns": 0,
+        "var1_dec_x100": 930,
+        "var1_raw_x100": 656
+       },
+       {
+        "tone": "A",
+        "dur_us": 858,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7707,
+        "adc3_01mv": 7713,
+        "high_ns": 0,
+        "var1_dec_x100": 2277,
+        "var1_raw_x100": 533
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

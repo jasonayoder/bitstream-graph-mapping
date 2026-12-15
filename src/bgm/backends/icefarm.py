@@ -100,6 +100,23 @@ def stream_header(bits, hz, outs=None) -> str:
     return f"S hz={hz} n={len(bits)} bits={stream_encode(bits)}{extra}\n"
 
 
+USB_PACKET = 64
+
+
+def usb_payload(header: str, body: bytes) -> bytes:
+    """What one evaluation sends: the header line(s) and the file. If that would be a multiple of 64 bytes (the USB
+    packet size) without being a multiple of the firmware's 512-byte receive transfers, one space is added before the
+    header's final newline. Why: the boards receive in 512-byte USB transfers (TinyUSB ``CFG_TUD_CDC_EP_BUFSIZE``); a
+    transfer ends early only on a short packet, and the host sends none after a full one — the last bytes then sit in
+    the board's buffer, the firmware times out waiting for them and the worker re-flashes the board (found on
+    2026-12-15 with an analog patch of 1,280 bytes; the receive-side twin of the USB hang of journal 28). All header
+    parsers skip spaces."""
+    data = header.encode() + body
+    if header.endswith("\n") and len(data) % USB_PACKET == 0:
+        data = header[:-1].encode() + b" \n" + body
+    return data
+
+
 def _make_client(state: str, url: str, name: str, logger):
     """An iCEFARM batch client for ``state``, extended so that each evaluation carries its own header line in front
     of the bitstream (iCEFARM's client sends files only). Imported lazily: simulation runs need no iCEFARM client
@@ -116,9 +133,10 @@ def _make_client(state: str, url: str, name: str, logger):
             self.filepath, self.header = filepath, header
 
         def _toJson(self):
-            """The request body: header line + bitstream bytes, under the evaluation's id."""
+            """The request body: header line + bitstream bytes, under the evaluation's id (``usb_payload``: never a
+            length that would leave its last bytes stuck in the board's USB buffer)."""
             with open(self.filepath, "rb") as f:
-                return {"files": {self.id: self.header.encode() + f.read()}}
+                return {"files": {self.id: usb_payload(self.header, f.read())}}
 
     class _Client(BatchClient):
         """iCEFARM's batch client with bgm's reservation settings."""

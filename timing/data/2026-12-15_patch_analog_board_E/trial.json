@@ -1,0 +1,3666 @@
+{
+ "board": "E",
+ "serial": "34F650D6EEA51406",
+ "state": "timed-analog-measurement-patch",
+ "build_s": 3.529346348019317,
+ "n": 16,
+ "patch_bytes": 0,
+ "log": [
+  {
+   "case": "warm-up (full)",
+   "batch": 1,
+   "t_send": 1797315185.374432,
+   "total_s": 2.2952331360429525,
+   "evals": [
+    {
+     "id": "f2ac85e7-0c93-46fb-a749-4c2be941f494",
+     "after_send_s": 2.2951930159470066,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 2,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.3,
+      "temp1": 26.2,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 924,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7782,
+        "adc3_01mv": 7739,
+        "high_ns": 0,
+        "var1_dec_x100": 3930,
+        "var1_raw_x100": 671
+       },
+       {
+        "tone": "A",
+        "dur_us": 844,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7690,
+        "adc3_01mv": 7704,
+        "high_ns": 0,
+        "var1_dec_x100": 3477,
+        "var1_raw_x100": 327
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "case": "full 2 ms, alone",
+   "batch": 1,
+   "t_send": 1797315187.683898,
+   "total_s": 0.2869806740200147,
+   "evals": [
+    {
+     "id": "9269a71a-cc27-403d-9f28-c501b517c024",
+     "after_send_s": 0.2869536830112338,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 2,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.0,
+      "temp1": 25.9,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 941,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7734,
+        "adc3_01mv": 7733,
+        "high_ns": 0,
+        "var1_dec_x100": 1610,
+        "var1_raw_x100": 532
+       },
+       {
+        "tone": "A",
+        "dur_us": 875,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7661,
+        "adc3_01mv": 7696,
+        "high_ns": 0,
+        "var1_dec_x100": 1666,
+        "var1_raw_x100": 341
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "case": "full 2 ms, alone",
+   "batch": 1,
+   "t_send": 1797315187.9844017,
+   "total_s": 0.2879887029994279,
+   "evals": [
+    {
+     "id": "8c5f3305-e2cd-4fe5-8e83-5b8ef4b17df7",
+     "after_send_s": 0.2879424550337717,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 2,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.1,
+      "temp1": 26.2,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 945,
+        "high_us": 945,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7757,
+        "adc3_01mv": 7727,
+        "high_ns": 945666,
+        "var1_dec_x100": 2020,
+        "var1_raw_x100": 501
+       },
+       {
+        "tone": "A",
+        "dur_us": 873,
+        "high_us": 872,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7662,
+        "adc3_01mv": 7721,
+        "high_ns": 872493,
+        "var1_dec_x100": 1711,
+        "var1_raw_x100": 307
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "case": "full 2 ms, alone",
+   "batch": 1,
+   "t_send": 1797315188.2893972,
+   "total_s": 0.2840757640078664,
+   "evals": [
+    {
+     "id": "7a98702d-ac4c-4fcf-83ad-f211ecde8f2a",
+     "after_send_s": 0.2840326699661091,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 2,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.1,
+      "temp1": 26.1,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 940,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7717,
+        "adc3_01mv": 7719,
+        "high_ns": 0,
+        "var1_dec_x100": 970,
+        "var1_raw_x100": 430
+       },
+       {
+        "tone": "A",
+        "dur_us": 879,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7661,
+        "adc3_01mv": 7750,
+        "high_ns": 0,
+        "var1_dec_x100": 1455,
+        "var1_raw_x100": 300
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "case": "full 2 ms, alone",
+   "batch": 1,
+   "t_send": 1797315188.5876894,
+   "total_s": 0.2878662149887532,
+   "evals": [
+    {
+     "id": "2878ef48-1177-49ef-a5ca-00ed9a7f4bea",
+     "after_send_s": 0.2877861560555175,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 2,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.2,
+      "temp1": 26.2,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 945,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7765,
+        "adc3_01mv": 7731,
+        "high_ns": 0,
+        "var1_dec_x100": 2510,
+        "var1_raw_x100": 540
+       },
+       {
+        "tone": "A",
+        "dur_us": 887,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7701,
+        "adc3_01mv": 7677,
+        "high_ns": 0,
+        "var1_dec_x100": 2466,
+        "var1_raw_x100": 514
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "case": "full 2 ms, alone",
+   "batch": 1,
+   "t_send": 1797315188.8908827,
+   "total_s": 0.2857834920287132,
+   "evals": [
+    {
+     "id": "4bc8bab6-c345-4d26-865a-30254a1b8b40",
+     "after_send_s": 0.2857542419806123,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 2,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.1,
+      "temp1": 26.3,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 944,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7794,
+        "adc3_01mv": 7703,
+        "high_ns": 0,
+        "var1_dec_x100": 3080,
+        "var1_raw_x100": 614
+       },
+       {
+        "tone": "A",
+        "dur_us": 880,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7661,
+        "adc3_01mv": 7725,
+        "high_ns": 0,
+        "var1_dec_x100": 2266,
+        "var1_raw_x100": 367
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "case": "full 2 ms, batch of 16",
+   "batch": 16,
+   "t_send": 1797315189.1895454,
+   "total_s": 3.4991555840242654,
+   "evals": [
+    {
+     "id": "8f83f0f9-1362-45dc-a99c-868ff0db747c",
+     "after_send_s": 2.195803937036544,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 2,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.1,
+      "temp1": 26.2,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 942,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7713,
+        "adc3_01mv": 7803,
+        "high_ns": 0,
+        "var1_dec_x100": 1800,
+        "var1_raw_x100": 385
+       },
+       {
+        "tone": "A",
+        "dur_us": 876,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7676,
+        "adc3_01mv": 7701,
+        "high_ns": 0,
+        "var1_dec_x100": 1544,
+        "var1_raw_x100": 405
+       }
+      ]
+     }
+    },
+    {
+     "id": "64acab5b-be12-443c-a332-741ecd2ba060",
+     "after_send_s": 2.1958142060320824,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 2,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.1,
+      "temp1": 26.2,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 947,
+        "high_us": 947,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7742,
+        "adc3_01mv": 7751,
+        "high_ns": 947133,
+        "var1_dec_x100": 2830,
+        "var1_raw_x100": 508
+       },
+       {
+        "tone": "A",
+        "dur_us": 875,
+        "high_us": 873,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7651,
+        "adc3_01mv": 7709,
+        "high_ns": 873760,
+        "var1_dec_x100": 1433,
+        "var1_raw_x100": 356
+       }
+      ]
+     }
+    },
+    {
+     "id": "f2e61c03-4997-4a42-95c3-8c0d4c592b38",
+     "after_send_s": 2.195818406995386,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 2,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.0,
+      "temp1": 26.2,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 950,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7755,
+        "adc3_01mv": 7794,
+        "high_ns": 0,
+        "var1_dec_x100": 2310,
+        "var1_raw_x100": 497
+       },
+       {
+        "tone": "A",
+        "dur_us": 891,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7691,
+        "adc3_01mv": 7694,
+        "high_ns": 0,
+        "var1_dec_x100": 3622,
+        "var1_raw_x100": 468
+       }
+      ]
+     }
+    },
+    {
+     "id": "111ec7de-fe4a-4b76-8952-09a42715f29d",
+     "after_send_s": 2.1958209780277684,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 2,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.2,
+      "temp1": 26.2,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 945,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7777,
+        "adc3_01mv": 7702,
+        "high_ns": 0,
+        "var1_dec_x100": 1880,
+        "var1_raw_x100": 616
+       },
+       {
+        "tone": "A",
+        "dur_us": 885,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7714,
+        "adc3_01mv": 7671,
+        "high_ns": 0,
+        "var1_dec_x100": 2333,
+        "var1_raw_x100": 493
+       }
+      ]
+     }
+    },
+    {
+     "id": "79d36b45-20bc-4e92-8192-bd2ef3b419a9",
+     "after_send_s": 2.1958237499929965,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 2,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.2,
+      "temp1": 26.2,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 947,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7782,
+        "adc3_01mv": 7734,
+        "high_ns": 0,
+        "var1_dec_x100": 2500,
+        "var1_raw_x100": 626
+       },
+       {
+        "tone": "A",
+        "dur_us": 878,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7659,
+        "adc3_01mv": 7716,
+        "high_ns": 0,
+        "var1_dec_x100": 1733,
+        "var1_raw_x100": 216
+       }
+      ]
+     }
+    },
+    {
+     "id": "90f4c959-5d8d-41f0-bb90-9c1a9af09afb",
+     "after_send_s": 2.1958263870328665,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 2,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.3,
+      "temp1": 26.2,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 946,
+        "high_us": 947,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7799,
+        "adc3_01mv": 7705,
+        "high_ns": 947040,
+        "var1_dec_x100": 3880,
+        "var1_raw_x100": 657
+       },
+       {
+        "tone": "A",
+        "dur_us": 876,
+        "high_us": 875,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7668,
+        "adc3_01mv": 7687,
+        "high_ns": 875706,
+        "var1_dec_x100": 2177,
+        "var1_raw_x100": 340
+       }
+      ]
+     }
+    },
+    {
+     "id": "7b497a9e-ab68-48f7-aab2-7efa64835bf6",
+     "after_send_s": 2.19582993502263,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 2,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.6,
+      "temp1": 26.4,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 948,
+        "high_us": 949,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7727,
+        "adc3_01mv": 7754,
+        "high_ns": 949026,
+        "var1_dec_x100": 1140,
+        "var1_raw_x100": 423
+       },
+       {
+        "tone": "A",
+        "dur_us": 873,
+        "high_us": 873,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7706,
+        "adc3_01mv": 7691,
+        "high_ns": 873200,
+        "var1_dec_x100": 2222,
+        "var1_raw_x100": 491
+       }
+      ]
+     }
+    },
+    {
+     "id": "1d3609ac-8181-420c-9553-8f1574b5e6f4",
+     "after_send_s": 2.1958322600694373,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 2,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.2,
+      "temp1": 26.5,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 947,
+        "high_us": 947,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7714,
+        "adc3_01mv": 7760,
+        "high_ns": 947906,
+        "var1_dec_x100": 2830,
+        "var1_raw_x100": 412
+       },
+       {
+        "tone": "A",
+        "dur_us": 874,
+        "high_us": 874,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7682,
+        "adc3_01mv": 7681,
+        "high_ns": 874066,
+        "var1_dec_x100": 1377,
+        "var1_raw_x100": 412
+       }
+      ]
+     }
+    },
+    {
+     "id": "df485117-63e3-4c4e-9fd7-4ad6d598de90",
+     "after_send_s": 2.1958349120104685,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 2,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.2,
+      "temp1": 26.4,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 944,
+        "high_us": 944,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7773,
+        "adc3_01mv": 7711,
+        "high_ns": 944013,
+        "var1_dec_x100": 3650,
+        "var1_raw_x100": 666
+       },
+       {
+        "tone": "A",
+        "dur_us": 878,
+        "high_us": 877,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7724,
+        "adc3_01mv": 7640,
+        "high_ns": 877480,
+        "var1_dec_x100": 2800,
+        "var1_raw_x100": 564
+       }
+      ]
+     }
+    },
+    {
+     "id": "1f47b4a4-8de6-4747-8c1c-18e3ef055194",
+     "after_send_s": 2.1958374159876257,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 2,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.6,
+      "temp1": 26.3,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 945,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7731,
+        "adc3_01mv": 7742,
+        "high_ns": 0,
+        "var1_dec_x100": 2210,
+        "var1_raw_x100": 414
+       },
+       {
+        "tone": "A",
+        "dur_us": 880,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7689,
+        "adc3_01mv": 7689,
+        "high_ns": 0,
+        "var1_dec_x100": 2466,
+        "var1_raw_x100": 368
+       }
+      ]
+     }
+    },
+    {
+     "id": "db6cbef8-1df9-4dd1-8c18-8ead0dc3893e",
+     "after_send_s": 3.4990970409708098,
+     "result": {
+      "pulses": 54676,
+      "status": "ok",
+      "fw": 5,
+      "n": 2,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 25.9,
+      "temp1": 26.4,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 942,
+        "high_us": 612,
+        "edges": 28357,
+        "tone_edges": 0,
+        "adc1_01mv": 7749,
+        "adc3_01mv": 7742,
+        "high_ns": 612480,
+        "var1_dec_x100": 1380,
+        "var1_raw_x100": 593
+       },
+       {
+        "tone": "A",
+        "dur_us": 874,
+        "high_us": 564,
+        "edges": 26319,
+        "tone_edges": 0,
+        "adc1_01mv": 7664,
+        "adc3_01mv": 7686,
+        "high_ns": 564880,
+        "var1_dec_x100": 977,
+        "var1_raw_x100": 541
+       }
+      ]
+     }
+    },
+    {
+     "id": "fc8e58f0-5207-4040-a517-260b3cc0f617",
+     "after_send_s": 3.4991122899809852,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 2,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.2,
+      "temp1": 26.4,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 943,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7696,
+        "adc3_01mv": 7732,
+        "high_ns": 0,
+        "var1_dec_x100": 1650,
+        "var1_raw_x100": 395
+       },
+       {
+        "tone": "A",
+        "dur_us": 880,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7698,
+        "adc3_01mv": 7694,
+        "high_ns": 0,
+        "var1_dec_x100": 1866,
+        "var1_raw_x100": 407
+       }
+      ]
+     }
+    },
+    {
+     "id": "6454accf-56a3-4f77-a753-6af3acbd0c90",
+     "after_send_s": 3.4991178980562836,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 2,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.2,
+      "temp1": 26.5,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 944,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7766,
+        "adc3_01mv": 7709,
+        "high_ns": 0,
+        "var1_dec_x100": 1270,
+        "var1_raw_x100": 556
+       },
+       {
+        "tone": "A",
+        "dur_us": 883,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7693,
+        "adc3_01mv": 7732,
+        "high_ns": 0,
+        "var1_dec_x100": 1833,
+        "var1_raw_x100": 408
+       }
+      ]
+     }
+    },
+    {
+     "id": "1fc4fa59-1bf9-406c-aaa9-2eba97cb6450",
+     "after_send_s": 3.4991217789938673,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 2,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.2,
+      "temp1": 26.3,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 946,
+        "high_us": 944,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7727,
+        "adc3_01mv": 7779,
+        "high_ns": 944333,
+        "var1_dec_x100": 3200,
+        "var1_raw_x100": 448
+       },
+       {
+        "tone": "A",
+        "dur_us": 881,
+        "high_us": 881,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7671,
+        "adc3_01mv": 7683,
+        "high_ns": 881240,
+        "var1_dec_x100": 2588,
+        "var1_raw_x100": 397
+       }
+      ]
+     }
+    },
+    {
+     "id": "fa956c22-265a-439a-80f2-209e789b4ff6",
+     "after_send_s": 3.4991257659858093,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 2,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.6,
+      "temp1": 26.3,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 949,
+        "high_us": 948,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7750,
+        "adc3_01mv": 7725,
+        "high_ns": 948786,
+        "var1_dec_x100": 3900,
+        "var1_raw_x100": 497
+       },
+       {
+        "tone": "A",
+        "dur_us": 886,
+        "high_us": 885,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7665,
+        "adc3_01mv": 7667,
+        "high_ns": 885480,
+        "var1_dec_x100": 1288,
+        "var1_raw_x100": 359
+       }
+      ]
+     }
+    },
+    {
+     "id": "5fc0f90c-e354-4a7a-94f9-0707322503a5",
+     "after_send_s": 3.4991294590290636,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 2,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.6,
+      "temp1": 26.3,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 943,
+        "high_us": 943,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7701,
+        "adc3_01mv": 7789,
+        "high_ns": 943560,
+        "var1_dec_x100": 1090,
+        "var1_raw_x100": 394
+       },
+       {
+        "tone": "A",
+        "dur_us": 874,
+        "high_us": 874,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7685,
+        "adc3_01mv": 7655,
+        "high_ns": 874000,
+        "var1_dec_x100": 1422,
+        "var1_raw_x100": 385
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "case": "full 1.1 s, batch of 8",
+   "batch": 8,
+   "t_send": 1797315192.7049718,
+   "total_s": 10.515446570934728,
+   "evals": [
+    {
+     "id": "6d700ae4-e373-485a-8d53-fb83aee145f3",
+     "after_send_s": 10.515397888957523,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 6,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.2,
+      "temp1": 26.4,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 99944,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7572,
+        "adc3_01mv": 7571,
+        "high_ns": 0,
+        "var1_dec_x100": 97,
+        "var1_raw_x100": 82
+       },
+       {
+        "tone": "A",
+        "dur_us": 199880,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7572,
+        "adc3_01mv": 7570,
+        "high_ns": 0,
+        "var1_dec_x100": 67,
+        "var1_raw_x100": 84
+       },
+       {
+        "tone": "A",
+        "dur_us": 199941,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7572,
+        "adc3_01mv": 7569,
+        "high_ns": 0,
+        "var1_dec_x100": 88,
+        "var1_raw_x100": 86
+       },
+       {
+        "tone": "A",
+        "dur_us": 199954,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7572,
+        "adc3_01mv": 7569,
+        "high_ns": 0,
+        "var1_dec_x100": 84,
+        "var1_raw_x100": 87
+       },
+       {
+        "tone": "A",
+        "dur_us": 199952,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7572,
+        "adc3_01mv": 7569,
+        "high_ns": 0,
+        "var1_dec_x100": 86,
+        "var1_raw_x100": 86
+       },
+       {
+        "tone": "A",
+        "dur_us": 199956,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7572,
+        "adc3_01mv": 7569,
+        "high_ns": 0,
+        "var1_dec_x100": 90,
+        "var1_raw_x100": 85
+       }
+      ]
+     }
+    },
+    {
+     "id": "b9f4401c-732b-44fe-b490-848086e5e199",
+     "after_send_s": 10.515408542007208,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 6,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.2,
+      "temp1": 26.5,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 99942,
+        "high_us": 99943,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7572,
+        "adc3_01mv": 7571,
+        "high_ns": 99943000,
+        "var1_dec_x100": 76,
+        "var1_raw_x100": 79
+       },
+       {
+        "tone": "A",
+        "dur_us": 199883,
+        "high_us": 199883,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7571,
+        "adc3_01mv": 7570,
+        "high_ns": 199883106,
+        "var1_dec_x100": 81,
+        "var1_raw_x100": 76
+       },
+       {
+        "tone": "A",
+        "dur_us": 199938,
+        "high_us": 199937,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7571,
+        "adc3_01mv": 7568,
+        "high_ns": 199937880,
+        "var1_dec_x100": 72,
+        "var1_raw_x100": 81
+       },
+       {
+        "tone": "A",
+        "dur_us": 199945,
+        "high_us": 199944,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7570,
+        "adc3_01mv": 7568,
+        "high_ns": 199944600,
+        "var1_dec_x100": 76,
+        "var1_raw_x100": 80
+       },
+       {
+        "tone": "A",
+        "dur_us": 199942,
+        "high_us": 199942,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7571,
+        "adc3_01mv": 7568,
+        "high_ns": 199942333,
+        "var1_dec_x100": 79,
+        "var1_raw_x100": 80
+       },
+       {
+        "tone": "A",
+        "dur_us": 199942,
+        "high_us": 199942,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7571,
+        "adc3_01mv": 7569,
+        "high_ns": 199942213,
+        "var1_dec_x100": 76,
+        "var1_raw_x100": 80
+       }
+      ]
+     }
+    },
+    {
+     "id": "1cc58712-ec30-42db-b0ef-3b94b8c99829",
+     "after_send_s": 10.515412780921906,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 6,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.2,
+      "temp1": 26.6,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 99943,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7571,
+        "adc3_01mv": 7571,
+        "high_ns": 0,
+        "var1_dec_x100": 103,
+        "var1_raw_x100": 76
+       },
+       {
+        "tone": "A",
+        "dur_us": 199883,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7571,
+        "adc3_01mv": 7570,
+        "high_ns": 0,
+        "var1_dec_x100": 76,
+        "var1_raw_x100": 77
+       },
+       {
+        "tone": "A",
+        "dur_us": 199946,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7571,
+        "adc3_01mv": 7569,
+        "high_ns": 0,
+        "var1_dec_x100": 95,
+        "var1_raw_x100": 83
+       },
+       {
+        "tone": "A",
+        "dur_us": 199947,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7571,
+        "adc3_01mv": 7569,
+        "high_ns": 0,
+        "var1_dec_x100": 84,
+        "var1_raw_x100": 83
+       },
+       {
+        "tone": "A",
+        "dur_us": 199951,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7571,
+        "adc3_01mv": 7569,
+        "high_ns": 0,
+        "var1_dec_x100": 75,
+        "var1_raw_x100": 81
+       },
+       {
+        "tone": "A",
+        "dur_us": 199955,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7571,
+        "adc3_01mv": 7568,
+        "high_ns": 0,
+        "var1_dec_x100": 95,
+        "var1_raw_x100": 82
+       }
+      ]
+     }
+    },
+    {
+     "id": "a7928439-26ad-416a-9946-84a1e995282c",
+     "after_send_s": 10.515416387934238,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 6,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.3,
+      "temp1": 26.3,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 99944,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7573,
+        "adc3_01mv": 7571,
+        "high_ns": 0,
+        "var1_dec_x100": 99,
+        "var1_raw_x100": 77
+       },
+       {
+        "tone": "A",
+        "dur_us": 199872,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7572,
+        "adc3_01mv": 7570,
+        "high_ns": 0,
+        "var1_dec_x100": 77,
+        "var1_raw_x100": 80
+       },
+       {
+        "tone": "A",
+        "dur_us": 199936,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7572,
+        "adc3_01mv": 7569,
+        "high_ns": 0,
+        "var1_dec_x100": 81,
+        "var1_raw_x100": 83
+       },
+       {
+        "tone": "A",
+        "dur_us": 199944,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7572,
+        "adc3_01mv": 7569,
+        "high_ns": 0,
+        "var1_dec_x100": 74,
+        "var1_raw_x100": 83
+       },
+       {
+        "tone": "A",
+        "dur_us": 199948,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7572,
+        "adc3_01mv": 7569,
+        "high_ns": 0,
+        "var1_dec_x100": 79,
+        "var1_raw_x100": 78
+       },
+       {
+        "tone": "A",
+        "dur_us": 199953,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7572,
+        "adc3_01mv": 7569,
+        "high_ns": 0,
+        "var1_dec_x100": 89,
+        "var1_raw_x100": 84
+       }
+      ]
+     }
+    },
+    {
+     "id": "5522696c-d926-4f3a-8aa3-a1c9193a6311",
+     "after_send_s": 10.515419105999172,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 6,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.3,
+      "temp1": 26.5,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 99945,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7572,
+        "adc3_01mv": 7571,
+        "high_ns": 0,
+        "var1_dec_x100": 90,
+        "var1_raw_x100": 80
+       },
+       {
+        "tone": "A",
+        "dur_us": 199886,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7571,
+        "adc3_01mv": 7570,
+        "high_ns": 0,
+        "var1_dec_x100": 98,
+        "var1_raw_x100": 77
+       },
+       {
+        "tone": "A",
+        "dur_us": 199938,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7572,
+        "adc3_01mv": 7569,
+        "high_ns": 0,
+        "var1_dec_x100": 77,
+        "var1_raw_x100": 84
+       },
+       {
+        "tone": "A",
+        "dur_us": 199955,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7572,
+        "adc3_01mv": 7568,
+        "high_ns": 0,
+        "var1_dec_x100": 88,
+        "var1_raw_x100": 83
+       },
+       {
+        "tone": "A",
+        "dur_us": 199953,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7571,
+        "adc3_01mv": 7569,
+        "high_ns": 0,
+        "var1_dec_x100": 70,
+        "var1_raw_x100": 71
+       },
+       {
+        "tone": "A",
+        "dur_us": 199956,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7571,
+        "adc3_01mv": 7568,
+        "high_ns": 0,
+        "var1_dec_x100": 82,
+        "var1_raw_x100": 83
+       }
+      ]
+     }
+    },
+    {
+     "id": "091efa3a-3125-4530-8962-575d8fb9c1cd",
+     "after_send_s": 10.515421724994667,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 6,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.3,
+      "temp1": 26.4,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 99946,
+        "high_us": 99946,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7574,
+        "adc3_01mv": 7573,
+        "high_ns": 99946160,
+        "var1_dec_x100": 115,
+        "var1_raw_x100": 82
+       },
+       {
+        "tone": "A",
+        "dur_us": 199865,
+        "high_us": 199864,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7574,
+        "adc3_01mv": 7571,
+        "high_ns": 199864186,
+        "var1_dec_x100": 93,
+        "var1_raw_x100": 83
+       },
+       {
+        "tone": "A",
+        "dur_us": 199930,
+        "high_us": 199929,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7574,
+        "adc3_01mv": 7570,
+        "high_ns": 199929720,
+        "var1_dec_x100": 90,
+        "var1_raw_x100": 86
+       },
+       {
+        "tone": "A",
+        "dur_us": 199940,
+        "high_us": 199938,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7574,
+        "adc3_01mv": 7570,
+        "high_ns": 199938933,
+        "var1_dec_x100": 82,
+        "var1_raw_x100": 92
+       },
+       {
+        "tone": "A",
+        "dur_us": 199938,
+        "high_us": 199938,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7574,
+        "adc3_01mv": 7571,
+        "high_ns": 199938840,
+        "var1_dec_x100": 82,
+        "var1_raw_x100": 86
+       },
+       {
+        "tone": "A",
+        "dur_us": 199942,
+        "high_us": 199941,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7574,
+        "adc3_01mv": 7570,
+        "high_ns": 199941840,
+        "var1_dec_x100": 76,
+        "var1_raw_x100": 91
+       }
+      ]
+     }
+    },
+    {
+     "id": "443e2501-e9b8-4bf6-b371-b34858210ee9",
+     "after_send_s": 10.515424835961312,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 6,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.2,
+      "temp1": 26.5,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 99946,
+        "high_us": 99945,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7573,
+        "adc3_01mv": 7572,
+        "high_ns": 99945920,
+        "var1_dec_x100": 103,
+        "var1_raw_x100": 77
+       },
+       {
+        "tone": "A",
+        "dur_us": 199877,
+        "high_us": 199875,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7572,
+        "adc3_01mv": 7571,
+        "high_ns": 199875986,
+        "var1_dec_x100": 85,
+        "var1_raw_x100": 77
+       },
+       {
+        "tone": "A",
+        "dur_us": 199936,
+        "high_us": 199936,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7572,
+        "adc3_01mv": 7570,
+        "high_ns": 199936040,
+        "var1_dec_x100": 78,
+        "var1_raw_x100": 78
+       },
+       {
+        "tone": "A",
+        "dur_us": 199943,
+        "high_us": 199942,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7571,
+        "adc3_01mv": 7569,
+        "high_ns": 199942826,
+        "var1_dec_x100": 78,
+        "var1_raw_x100": 77
+       },
+       {
+        "tone": "A",
+        "dur_us": 199946,
+        "high_us": 199946,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7571,
+        "adc3_01mv": 7570,
+        "high_ns": 199946093,
+        "var1_dec_x100": 74,
+        "var1_raw_x100": 77
+       },
+       {
+        "tone": "A",
+        "dur_us": 199943,
+        "high_us": 199942,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7572,
+        "adc3_01mv": 7570,
+        "high_ns": 199942026,
+        "var1_dec_x100": 74,
+        "var1_raw_x100": 76
+       }
+      ]
+     }
+    },
+    {
+     "id": "ce55b598-3473-465e-afe0-0e167f41e9f7",
+     "after_send_s": 10.515427196980454,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 6,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.6,
+      "temp1": 26.4,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 99945,
+        "high_us": 99945,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7574,
+        "adc3_01mv": 7573,
+        "high_ns": 99945426,
+        "var1_dec_x100": 98,
+        "var1_raw_x100": 83
+       },
+       {
+        "tone": "A",
+        "dur_us": 199880,
+        "high_us": 199880,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7573,
+        "adc3_01mv": 7572,
+        "high_ns": 199880360,
+        "var1_dec_x100": 68,
+        "var1_raw_x100": 82
+       },
+       {
+        "tone": "A",
+        "dur_us": 199929,
+        "high_us": 199929,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7573,
+        "adc3_01mv": 7570,
+        "high_ns": 199929040,
+        "var1_dec_x100": 88,
+        "var1_raw_x100": 83
+       },
+       {
+        "tone": "A",
+        "dur_us": 199941,
+        "high_us": 199940,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7573,
+        "adc3_01mv": 7570,
+        "high_ns": 199940453,
+        "var1_dec_x100": 79,
+        "var1_raw_x100": 82
+       },
+       {
+        "tone": "A",
+        "dur_us": 199944,
+        "high_us": 199943,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7573,
+        "adc3_01mv": 7570,
+        "high_ns": 199943506,
+        "var1_dec_x100": 74,
+        "var1_raw_x100": 84
+       },
+       {
+        "tone": "A",
+        "dur_us": 199943,
+        "high_us": 199943,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7573,
+        "adc3_01mv": 7571,
+        "high_ns": 199943600,
+        "var1_dec_x100": 79,
+        "var1_raw_x100": 85
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "case": "base (full)",
+   "batch": 1,
+   "t_send": 1797315203.2354405,
+   "total_s": 0.280582268955186,
+   "evals": [
+    {
+     "id": "517989a4-9aeb-4b82-bc6d-21000b7b5c68",
+     "after_send_s": 0.28054364502895623,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 2,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.4,
+      "temp1": 26.5,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 944,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7750,
+        "adc3_01mv": 7725,
+        "high_ns": 0,
+        "var1_dec_x100": 1130,
+        "var1_raw_x100": 523
+       },
+       {
+        "tone": "A",
+        "dur_us": 893,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7670,
+        "adc3_01mv": 7721,
+        "high_ns": 0,
+        "var1_dec_x100": 2822,
+        "var1_raw_x100": 396
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "case": "patch 2 ms, alone",
+   "batch": 1,
+   "t_send": 1797315203.5323398,
+   "total_s": 0.08446888905018568,
+   "evals": [
+    {
+     "id": "ff12e6f5-e1a0-4c4f-9a20-a5737a0af4e7",
+     "after_send_s": 0.0844394899904728,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 2,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.3,
+      "temp1": 26.6,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 944,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7739,
+        "adc3_01mv": 7738,
+        "high_ns": 0,
+        "var1_dec_x100": 1760,
+        "var1_raw_x100": 523
+       },
+       {
+        "tone": "A",
+        "dur_us": 886,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7716,
+        "adc3_01mv": 7704,
+        "high_ns": 0,
+        "var1_dec_x100": 1455,
+        "var1_raw_x100": 436
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "case": "patch 2 ms, alone",
+   "batch": 1,
+   "t_send": 1797315203.6312175,
+   "total_s": 0.08684182306751609,
+   "evals": [
+    {
+     "id": "e19a5322-94dd-444b-a26a-2c5ac82964fb",
+     "after_send_s": 0.08680294698569924,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 2,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.7,
+      "temp1": 26.5,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 946,
+        "high_us": 945,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7754,
+        "adc3_01mv": 7720,
+        "high_ns": 945293,
+        "var1_dec_x100": 1150,
+        "var1_raw_x100": 487
+       },
+       {
+        "tone": "A",
+        "dur_us": 886,
+        "high_us": 886,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7700,
+        "adc3_01mv": 7662,
+        "high_ns": 886373,
+        "var1_dec_x100": 1255,
+        "var1_raw_x100": 485
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "case": "patch 2 ms, alone",
+   "batch": 1,
+   "t_send": 1797315203.7324955,
+   "total_s": 0.08626418397761881,
+   "evals": [
+    {
+     "id": "6cf7f13c-eabf-4442-a65c-9e2724867edd",
+     "after_send_s": 0.0862340439343825,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 2,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.3,
+      "temp1": 26.6,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 946,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7766,
+        "adc3_01mv": 7715,
+        "high_ns": 0,
+        "var1_dec_x100": 3800,
+        "var1_raw_x100": 500
+       },
+       {
+        "tone": "A",
+        "dur_us": 878,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7719,
+        "adc3_01mv": 7671,
+        "high_ns": 0,
+        "var1_dec_x100": 2188,
+        "var1_raw_x100": 498
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "case": "patch 2 ms, alone",
+   "batch": 1,
+   "t_send": 1797315203.8341665,
+   "total_s": 0.08536028303205967,
+   "evals": [
+    {
+     "id": "9bc3197e-d9b6-4965-b915-e41204c43bae",
+     "after_send_s": 0.08531620202120394,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 2,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.3,
+      "temp1": 26.6,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 945,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7723,
+        "adc3_01mv": 7754,
+        "high_ns": 0,
+        "var1_dec_x100": 920,
+        "var1_raw_x100": 475
+       },
+       {
+        "tone": "A",
+        "dur_us": 882,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7742,
+        "adc3_01mv": 7657,
+        "high_ns": 0,
+        "var1_dec_x100": 3444,
+        "var1_raw_x100": 510
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "case": "patch 2 ms, alone",
+   "batch": 1,
+   "t_send": 1797315203.9341276,
+   "total_s": 0.08643945504445583,
+   "evals": [
+    {
+     "id": "bcaf8688-b046-4c96-aaea-76350e5b8f35",
+     "after_send_s": 0.08641057298518717,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 2,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.4,
+      "temp1": 26.5,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 949,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7759,
+        "adc3_01mv": 7779,
+        "high_ns": 0,
+        "var1_dec_x100": 1870,
+        "var1_raw_x100": 486
+       },
+       {
+        "tone": "A",
+        "dur_us": 884,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7718,
+        "adc3_01mv": 7670,
+        "high_ns": 0,
+        "var1_dec_x100": 2766,
+        "var1_raw_x100": 446
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "case": "patch 2 ms, batch of 16",
+   "batch": 16,
+   "t_send": 1797315204.0492063,
+   "total_s": 0.7762962220003828,
+   "evals": [
+    {
+     "id": "c326550f-b1e6-4f64-9dd3-44f9c673271d",
+     "after_send_s": 0.4761133869178593,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 2,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.4,
+      "temp1": 26.6,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 945,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7772,
+        "adc3_01mv": 7724,
+        "high_ns": 0,
+        "var1_dec_x100": 1480,
+        "var1_raw_x100": 632
+       },
+       {
+        "tone": "A",
+        "dur_us": 889,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7684,
+        "adc3_01mv": 7669,
+        "high_ns": 0,
+        "var1_dec_x100": 1433,
+        "var1_raw_x100": 353
+       }
+      ]
+     }
+    },
+    {
+     "id": "fe92301f-72b6-400e-bc8d-6561f7235914",
+     "after_send_s": 0.4761234789621085,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 2,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.3,
+      "temp1": 26.6,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 946,
+        "high_us": 945,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7754,
+        "adc3_01mv": 7736,
+        "high_ns": 945706,
+        "var1_dec_x100": 2510,
+        "var1_raw_x100": 486
+       },
+       {
+        "tone": "A",
+        "dur_us": 876,
+        "high_us": 874,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7687,
+        "adc3_01mv": 7697,
+        "high_ns": 874960,
+        "var1_dec_x100": 2122,
+        "var1_raw_x100": 449
+       }
+      ]
+     }
+    },
+    {
+     "id": "45f3fa42-a21f-46b6-aa26-3f603506e9c4",
+     "after_send_s": 0.4761285319691524,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 2,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.5,
+      "temp1": 26.6,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 947,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7722,
+        "adc3_01mv": 7777,
+        "high_ns": 0,
+        "var1_dec_x100": 1660,
+        "var1_raw_x100": 400
+       },
+       {
+        "tone": "A",
+        "dur_us": 878,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7740,
+        "adc3_01mv": 7694,
+        "high_ns": 0,
+        "var1_dec_x100": 2855,
+        "var1_raw_x100": 463
+       }
+      ]
+     }
+    },
+    {
+     "id": "34c16442-803c-4b30-960b-0ed0966cea88",
+     "after_send_s": 0.47613199590705335,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 2,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.4,
+      "temp1": 26.6,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 945,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7748,
+        "adc3_01mv": 7724,
+        "high_ns": 0,
+        "var1_dec_x100": 1320,
+        "var1_raw_x100": 546
+       },
+       {
+        "tone": "A",
+        "dur_us": 885,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7696,
+        "adc3_01mv": 7686,
+        "high_ns": 0,
+        "var1_dec_x100": 1455,
+        "var1_raw_x100": 435
+       }
+      ]
+     }
+    },
+    {
+     "id": "0742ed37-6bf4-4324-92fd-1dc376131c60",
+     "after_send_s": 0.4761350619373843,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 2,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.5,
+      "temp1": 26.6,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 947,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7753,
+        "adc3_01mv": 7720,
+        "high_ns": 0,
+        "var1_dec_x100": 1800,
+        "var1_raw_x100": 499
+       },
+       {
+        "tone": "A",
+        "dur_us": 884,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7716,
+        "adc3_01mv": 7657,
+        "high_ns": 0,
+        "var1_dec_x100": 1177,
+        "var1_raw_x100": 461
+       }
+      ]
+     }
+    },
+    {
+     "id": "204d126f-090a-415f-b237-881581f58320",
+     "after_send_s": 0.4761376609094441,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 2,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.3,
+      "temp1": 26.6,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 945,
+        "high_us": 945,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7762,
+        "adc3_01mv": 7756,
+        "high_ns": 945013,
+        "var1_dec_x100": 1020,
+        "var1_raw_x100": 538
+       },
+       {
+        "tone": "A",
+        "dur_us": 872,
+        "high_us": 870,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7673,
+        "adc3_01mv": 7690,
+        "high_ns": 870280,
+        "var1_dec_x100": 1555,
+        "var1_raw_x100": 347
+       }
+      ]
+     }
+    },
+    {
+     "id": "3ba78e57-7864-4866-8fdd-779bdeec1327",
+     "after_send_s": 0.47614120796788484,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 2,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.8,
+      "temp1": 26.6,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 941,
+        "high_us": 941,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7743,
+        "adc3_01mv": 7734,
+        "high_ns": 941880,
+        "var1_dec_x100": 2310,
+        "var1_raw_x100": 495
+       },
+       {
+        "tone": "A",
+        "dur_us": 888,
+        "high_us": 888,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7670,
+        "adc3_01mv": 7665,
+        "high_ns": 888106,
+        "var1_dec_x100": 2633,
+        "var1_raw_x100": 423
+       }
+      ]
+     }
+    },
+    {
+     "id": "41fa4b1e-18a5-48ed-b7d9-0e1ac7351be6",
+     "after_send_s": 0.47614381392486393,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 2,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.5,
+      "temp1": 26.6,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 944,
+        "high_us": 942,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7777,
+        "adc3_01mv": 7722,
+        "high_ns": 942053,
+        "var1_dec_x100": 1880,
+        "var1_raw_x100": 533
+       },
+       {
+        "tone": "A",
+        "dur_us": 887,
+        "high_us": 886,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7685,
+        "adc3_01mv": 7689,
+        "high_ns": 886800,
+        "var1_dec_x100": 1500,
+        "var1_raw_x100": 385
+       }
+      ]
+     }
+    },
+    {
+     "id": "d86be7bb-990c-400b-8cb8-e021f5a54e5c",
+     "after_send_s": 0.476146237924695,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 2,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.4,
+      "temp1": 26.6,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 944,
+        "high_us": 944,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7699,
+        "adc3_01mv": 7744,
+        "high_ns": 944826,
+        "var1_dec_x100": 2090,
+        "var1_raw_x100": 384
+       },
+       {
+        "tone": "A",
+        "dur_us": 885,
+        "high_us": 884,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7705,
+        "adc3_01mv": 7672,
+        "high_ns": 884120,
+        "var1_dec_x100": 2666,
+        "var1_raw_x100": 412
+       }
+      ]
+     }
+    },
+    {
+     "id": "63e64f0d-93fa-40a9-b279-5f3c8f02cc7e",
+     "after_send_s": 0.47614872292615473,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 2,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.4,
+      "temp1": 26.7,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 947,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7690,
+        "adc3_01mv": 7766,
+        "high_ns": 0,
+        "var1_dec_x100": 3700,
+        "var1_raw_x100": 383
+       },
+       {
+        "tone": "A",
+        "dur_us": 888,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7661,
+        "adc3_01mv": 7743,
+        "high_ns": 0,
+        "var1_dec_x100": 1555,
+        "var1_raw_x100": 345
+       }
+      ]
+     }
+    },
+    {
+     "id": "9f576375-c1aa-49b2-928d-659c1416cc3a",
+     "after_send_s": 0.7762366730021313,
+     "result": {
+      "pulses": 55770,
+      "status": "ok",
+      "fw": 5,
+      "n": 2,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.4,
+      "temp1": 26.5,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 950,
+        "high_us": 614,
+        "edges": 28924,
+        "tone_edges": 0,
+        "adc1_01mv": 7744,
+        "adc3_01mv": 7755,
+        "high_ns": 614253,
+        "var1_dec_x100": 2130,
+        "var1_raw_x100": 591
+       },
+       {
+        "tone": "A",
+        "dur_us": 881,
+        "high_us": 568,
+        "edges": 26846,
+        "tone_edges": 0,
+        "adc1_01mv": 7646,
+        "adc3_01mv": 7688,
+        "high_ns": 568240,
+        "var1_dec_x100": 1000,
+        "var1_raw_x100": 421
+       }
+      ]
+     }
+    },
+    {
+     "id": "69551efe-e9d3-4def-b343-a6137e08d1e4",
+     "after_send_s": 0.7762523379642516,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 2,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.5,
+      "temp1": 26.6,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 943,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7795,
+        "adc3_01mv": 7738,
+        "high_ns": 0,
+        "var1_dec_x100": 3060,
+        "var1_raw_x100": 532
+       },
+       {
+        "tone": "A",
+        "dur_us": 879,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7649,
+        "adc3_01mv": 7724,
+        "high_ns": 0,
+        "var1_dec_x100": 1122,
+        "var1_raw_x100": 248
+       }
+      ]
+     }
+    },
+    {
+     "id": "8dfdfd19-c3ba-4e4a-ad71-149286920ed0",
+     "after_send_s": 0.7762583179865032,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 2,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.4,
+      "temp1": 26.6,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 945,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7804,
+        "adc3_01mv": 7724,
+        "high_ns": 0,
+        "var1_dec_x100": 1990,
+        "var1_raw_x100": 661
+       },
+       {
+        "tone": "A",
+        "dur_us": 883,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7713,
+        "adc3_01mv": 7702,
+        "high_ns": 0,
+        "var1_dec_x100": 1255,
+        "var1_raw_x100": 458
+       }
+      ]
+     }
+    },
+    {
+     "id": "7340819d-87b1-459c-acc7-a0d7a7b23b12",
+     "after_send_s": 0.7762625459581614,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 2,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.8,
+      "temp1": 26.6,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 951,
+        "high_us": 950,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7756,
+        "adc3_01mv": 7777,
+        "high_ns": 950413,
+        "var1_dec_x100": 630,
+        "var1_raw_x100": 564
+       },
+       {
+        "tone": "A",
+        "dur_us": 879,
+        "high_us": 877,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7653,
+        "adc3_01mv": 7720,
+        "high_ns": 877613,
+        "var1_dec_x100": 633,
+        "var1_raw_x100": 327
+       }
+      ]
+     }
+    },
+    {
+     "id": "23107c29-c0e3-4724-b7ea-4e0cbe6d08da",
+     "after_send_s": 0.7762658389983699,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 2,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.5,
+      "temp1": 26.7,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 944,
+        "high_us": 944,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7798,
+        "adc3_01mv": 7693,
+        "high_ns": 944720,
+        "var1_dec_x100": 3330,
+        "var1_raw_x100": 635
+       },
+       {
+        "tone": "A",
+        "dur_us": 881,
+        "high_us": 880,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7692,
+        "adc3_01mv": 7658,
+        "high_ns": 880626,
+        "var1_dec_x100": 1733,
+        "var1_raw_x100": 443
+       }
+      ]
+     }
+    },
+    {
+     "id": "10dd3c88-1cf4-4e5d-875a-c54a94fb130d",
+     "after_send_s": 0.7762695190031081,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 2,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.8,
+      "temp1": 26.6,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 945,
+        "high_us": 944,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7736,
+        "adc3_01mv": 7779,
+        "high_ns": 944520,
+        "var1_dec_x100": 1600,
+        "var1_raw_x100": 429
+       },
+       {
+        "tone": "A",
+        "dur_us": 879,
+        "high_us": 878,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7680,
+        "adc3_01mv": 7697,
+        "high_ns": 878000,
+        "var1_dec_x100": 2244,
+        "var1_raw_x100": 427
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "case": "patch 1.1 s, batch of 8",
+   "batch": 8,
+   "t_send": 1797315204.8494053,
+   "total_s": 9.20478821801953,
+   "evals": [
+    {
+     "id": "a96da345-e670-4a3d-bb61-4dc837342e50",
+     "after_send_s": 9.20472003298346,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 6,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.5,
+      "temp1": 26.5,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 99943,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7572,
+        "adc3_01mv": 7571,
+        "high_ns": 0,
+        "var1_dec_x100": 97,
+        "var1_raw_x100": 81
+       },
+       {
+        "tone": "A",
+        "dur_us": 199875,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7571,
+        "adc3_01mv": 7570,
+        "high_ns": 0,
+        "var1_dec_x100": 85,
+        "var1_raw_x100": 78
+       },
+       {
+        "tone": "A",
+        "dur_us": 199945,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7572,
+        "adc3_01mv": 7569,
+        "high_ns": 0,
+        "var1_dec_x100": 73,
+        "var1_raw_x100": 72
+       },
+       {
+        "tone": "A",
+        "dur_us": 199953,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7572,
+        "adc3_01mv": 7569,
+        "high_ns": 0,
+        "var1_dec_x100": 79,
+        "var1_raw_x100": 81
+       },
+       {
+        "tone": "A",
+        "dur_us": 199956,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7571,
+        "adc3_01mv": 7569,
+        "high_ns": 0,
+        "var1_dec_x100": 75,
+        "var1_raw_x100": 72
+       },
+       {
+        "tone": "A",
+        "dur_us": 199957,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7571,
+        "adc3_01mv": 7569,
+        "high_ns": 0,
+        "var1_dec_x100": 70,
+        "var1_raw_x100": 70
+       }
+      ]
+     }
+    },
+    {
+     "id": "0f1ff5a7-7e2f-4ad6-818b-1ce8a14548c1",
+     "after_send_s": 9.204735419945791,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 6,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.4,
+      "temp1": 26.7,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 99948,
+        "high_us": 99949,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7573,
+        "adc3_01mv": 7572,
+        "high_ns": 99949293,
+        "var1_dec_x100": 82,
+        "var1_raw_x100": 82
+       },
+       {
+        "tone": "A",
+        "dur_us": 199876,
+        "high_us": 199875,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7572,
+        "adc3_01mv": 7571,
+        "high_ns": 199875306,
+        "var1_dec_x100": 77,
+        "var1_raw_x100": 81
+       },
+       {
+        "tone": "A",
+        "dur_us": 199927,
+        "high_us": 199926,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7572,
+        "adc3_01mv": 7570,
+        "high_ns": 199926706,
+        "var1_dec_x100": 79,
+        "var1_raw_x100": 80
+       },
+       {
+        "tone": "A",
+        "dur_us": 199939,
+        "high_us": 199939,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7572,
+        "adc3_01mv": 7570,
+        "high_ns": 199939000,
+        "var1_dec_x100": 80,
+        "var1_raw_x100": 80
+       },
+       {
+        "tone": "A",
+        "dur_us": 199943,
+        "high_us": 199943,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7572,
+        "adc3_01mv": 7569,
+        "high_ns": 199943520,
+        "var1_dec_x100": 80,
+        "var1_raw_x100": 81
+       },
+       {
+        "tone": "A",
+        "dur_us": 199944,
+        "high_us": 199944,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7572,
+        "adc3_01mv": 7569,
+        "high_ns": 199944013,
+        "var1_dec_x100": 75,
+        "var1_raw_x100": 80
+       }
+      ]
+     }
+    },
+    {
+     "id": "46496963-8fda-478d-85b3-6bc51baaeb11",
+     "after_send_s": 9.20474173198454,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 6,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.8,
+      "temp1": 26.5,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 99946,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7572,
+        "adc3_01mv": 7571,
+        "high_ns": 0,
+        "var1_dec_x100": 104,
+        "var1_raw_x100": 78
+       },
+       {
+        "tone": "A",
+        "dur_us": 199881,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7571,
+        "adc3_01mv": 7570,
+        "high_ns": 0,
+        "var1_dec_x100": 88,
+        "var1_raw_x100": 78
+       },
+       {
+        "tone": "A",
+        "dur_us": 199942,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7572,
+        "adc3_01mv": 7570,
+        "high_ns": 0,
+        "var1_dec_x100": 84,
+        "var1_raw_x100": 76
+       },
+       {
+        "tone": "A",
+        "dur_us": 199950,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7572,
+        "adc3_01mv": 7569,
+        "high_ns": 0,
+        "var1_dec_x100": 87,
+        "var1_raw_x100": 76
+       },
+       {
+        "tone": "A",
+        "dur_us": 199954,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7572,
+        "adc3_01mv": 7569,
+        "high_ns": 0,
+        "var1_dec_x100": 83,
+        "var1_raw_x100": 83
+       },
+       {
+        "tone": "A",
+        "dur_us": 199956,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7572,
+        "adc3_01mv": 7569,
+        "high_ns": 0,
+        "var1_dec_x100": 88,
+        "var1_raw_x100": 83
+       }
+      ]
+     }
+    },
+    {
+     "id": "7badd485-f093-4f57-b11f-ac0974014c96",
+     "after_send_s": 9.204745749011636,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 6,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.5,
+      "temp1": 26.6,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 99944,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7572,
+        "adc3_01mv": 7571,
+        "high_ns": 0,
+        "var1_dec_x100": 101,
+        "var1_raw_x100": 80
+       },
+       {
+        "tone": "A",
+        "dur_us": 199879,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7571,
+        "adc3_01mv": 7570,
+        "high_ns": 0,
+        "var1_dec_x100": 87,
+        "var1_raw_x100": 81
+       },
+       {
+        "tone": "A",
+        "dur_us": 199949,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7571,
+        "adc3_01mv": 7568,
+        "high_ns": 0,
+        "var1_dec_x100": 79,
+        "var1_raw_x100": 72
+       },
+       {
+        "tone": "A",
+        "dur_us": 199953,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7571,
+        "adc3_01mv": 7568,
+        "high_ns": 0,
+        "var1_dec_x100": 76,
+        "var1_raw_x100": 72
+       },
+       {
+        "tone": "A",
+        "dur_us": 199956,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7571,
+        "adc3_01mv": 7568,
+        "high_ns": 0,
+        "var1_dec_x100": 71,
+        "var1_raw_x100": 70
+       },
+       {
+        "tone": "A",
+        "dur_us": 199954,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7571,
+        "adc3_01mv": 7568,
+        "high_ns": 0,
+        "var1_dec_x100": 71,
+        "var1_raw_x100": 79
+       }
+      ]
+     }
+    },
+    {
+     "id": "3559ede7-95ea-4608-a514-b5451fcd6b96",
+     "after_send_s": 9.204749730997719,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 6,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.5,
+      "temp1": 26.6,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 99950,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7572,
+        "adc3_01mv": 7570,
+        "high_ns": 0,
+        "var1_dec_x100": 97,
+        "var1_raw_x100": 80
+       },
+       {
+        "tone": "A",
+        "dur_us": 199881,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7571,
+        "adc3_01mv": 7569,
+        "high_ns": 0,
+        "var1_dec_x100": 81,
+        "var1_raw_x100": 81
+       },
+       {
+        "tone": "A",
+        "dur_us": 199942,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7571,
+        "adc3_01mv": 7569,
+        "high_ns": 0,
+        "var1_dec_x100": 77,
+        "var1_raw_x100": 72
+       },
+       {
+        "tone": "A",
+        "dur_us": 199954,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7571,
+        "adc3_01mv": 7568,
+        "high_ns": 0,
+        "var1_dec_x100": 75,
+        "var1_raw_x100": 73
+       },
+       {
+        "tone": "A",
+        "dur_us": 199955,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7571,
+        "adc3_01mv": 7568,
+        "high_ns": 0,
+        "var1_dec_x100": 73,
+        "var1_raw_x100": 72
+       },
+       {
+        "tone": "A",
+        "dur_us": 199954,
+        "high_us": 0,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7571,
+        "adc3_01mv": 7568,
+        "high_ns": 0,
+        "var1_dec_x100": 73,
+        "var1_raw_x100": 72
+       }
+      ]
+     }
+    },
+    {
+     "id": "a9f6302a-a506-4438-824c-a2b7ab002425",
+     "after_send_s": 9.204753729980439,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 6,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.9,
+      "temp1": 26.6,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 99948,
+        "high_us": 99946,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7575,
+        "adc3_01mv": 7573,
+        "high_ns": 99946800,
+        "var1_dec_x100": 112,
+        "var1_raw_x100": 82
+       },
+       {
+        "tone": "A",
+        "dur_us": 199878,
+        "high_us": 199878,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7573,
+        "adc3_01mv": 7572,
+        "high_ns": 199878120,
+        "var1_dec_x100": 83,
+        "var1_raw_x100": 82
+       },
+       {
+        "tone": "A",
+        "dur_us": 199934,
+        "high_us": 199933,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7574,
+        "adc3_01mv": 7570,
+        "high_ns": 199933933,
+        "var1_dec_x100": 81,
+        "var1_raw_x100": 90
+       },
+       {
+        "tone": "A",
+        "dur_us": 199942,
+        "high_us": 199941,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7574,
+        "adc3_01mv": 7570,
+        "high_ns": 199941653,
+        "var1_dec_x100": 83,
+        "var1_raw_x100": 82
+       },
+       {
+        "tone": "A",
+        "dur_us": 199945,
+        "high_us": 199943,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7574,
+        "adc3_01mv": 7570,
+        "high_ns": 199943760,
+        "var1_dec_x100": 82,
+        "var1_raw_x100": 91
+       },
+       {
+        "tone": "A",
+        "dur_us": 199943,
+        "high_us": 199943,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7574,
+        "adc3_01mv": 7570,
+        "high_ns": 199943293,
+        "var1_dec_x100": 77,
+        "var1_raw_x100": 82
+       }
+      ]
+     }
+    },
+    {
+     "id": "64be8db7-bf12-4fd0-b005-6f4b2c555e68",
+     "after_send_s": 9.204758216976188,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 6,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.8,
+      "temp1": 26.6,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 99944,
+        "high_us": 99944,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7575,
+        "adc3_01mv": 7573,
+        "high_ns": 99944826,
+        "var1_dec_x100": 107,
+        "var1_raw_x100": 82
+       },
+       {
+        "tone": "A",
+        "dur_us": 199879,
+        "high_us": 199879,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7574,
+        "adc3_01mv": 7572,
+        "high_ns": 199879026,
+        "var1_dec_x100": 99,
+        "var1_raw_x100": 79
+       },
+       {
+        "tone": "A",
+        "dur_us": 199934,
+        "high_us": 199933,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7574,
+        "adc3_01mv": 7571,
+        "high_ns": 199933586,
+        "var1_dec_x100": 86,
+        "var1_raw_x100": 84
+       },
+       {
+        "tone": "A",
+        "dur_us": 199942,
+        "high_us": 199941,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7573,
+        "adc3_01mv": 7570,
+        "high_ns": 199941546,
+        "var1_dec_x100": 78,
+        "var1_raw_x100": 84
+       },
+       {
+        "tone": "A",
+        "dur_us": 199945,
+        "high_us": 199945,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7574,
+        "adc3_01mv": 7570,
+        "high_ns": 199945120,
+        "var1_dec_x100": 74,
+        "var1_raw_x100": 85
+       },
+       {
+        "tone": "A",
+        "dur_us": 199944,
+        "high_us": 199943,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7573,
+        "adc3_01mv": 7570,
+        "high_ns": 199943346,
+        "var1_dec_x100": 83,
+        "var1_raw_x100": 82
+       }
+      ]
+     }
+    },
+    {
+     "id": "969c87bc-ec4f-415d-89a7-55eef031ca6a",
+     "after_send_s": 9.204761832021177,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 5,
+      "n": 6,
+      "fa": 0.0,
+      "fb": 0.0,
+      "clk": 0,
+      "div": 1,
+      "settle_us": 0,
+      "armed": 1,
+      "tonesrc": 2,
+      "adc_overrun": 0,
+      "temp0": 26.5,
+      "temp1": 26.7,
+      "segments": [
+       {
+        "tone": "A",
+        "dur_us": 99944,
+        "high_us": 99944,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7573,
+        "adc3_01mv": 7571,
+        "high_ns": 99944066,
+        "var1_dec_x100": 107,
+        "var1_raw_x100": 78
+       },
+       {
+        "tone": "A",
+        "dur_us": 199873,
+        "high_us": 199873,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7571,
+        "adc3_01mv": 7570,
+        "high_ns": 199873333,
+        "var1_dec_x100": 89,
+        "var1_raw_x100": 75
+       },
+       {
+        "tone": "A",
+        "dur_us": 199931,
+        "high_us": 199930,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7572,
+        "adc3_01mv": 7569,
+        "high_ns": 199930626,
+        "var1_dec_x100": 87,
+        "var1_raw_x100": 82
+       },
+       {
+        "tone": "A",
+        "dur_us": 199944,
+        "high_us": 199943,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7572,
+        "adc3_01mv": 7569,
+        "high_ns": 199943853,
+        "var1_dec_x100": 77,
+        "var1_raw_x100": 82
+       },
+       {
+        "tone": "A",
+        "dur_us": 199944,
+        "high_us": 199944,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7572,
+        "adc3_01mv": 7570,
+        "high_ns": 199944520,
+        "var1_dec_x100": 89,
+        "var1_raw_x100": 81
+       },
+       {
+        "tone": "A",
+        "dur_us": 199943,
+        "high_us": 199943,
+        "edges": 0,
+        "tone_edges": 0,
+        "adc1_01mv": 7571,
+        "adc3_01mv": 7569,
+        "high_ns": 199943186,
+        "var1_dec_x100": 80,
+        "var1_raw_x100": 80
+       }
+      ]
+     }
+    }
+   ]
+  }
+ ]
+}

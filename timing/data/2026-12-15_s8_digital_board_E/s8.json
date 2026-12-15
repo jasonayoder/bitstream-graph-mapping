@@ -1,0 +1,489 @@
+{
+ "board": "E",
+ "serial": "34F650D6EEA51406",
+ "state": "clocked-digital-stream-t0",
+ "checks": [
+  {
+   "case": "full: base (good)",
+   "expected": "ok",
+   "got": {
+    "pulses": 0,
+    "status": "ok",
+    "fw": 4,
+    "n": 16,
+    "hz": 1000000,
+    "armed": 0,
+    "out": ""
+   },
+   "pass": true
+  },
+  {
+   "case": "full: pin26_PINTYPE_4 set",
+   "expected": "rejected interlock pin26_PINTYPE_4",
+   "got": {
+    "pulses": 0,
+    "status": "rejected",
+    "reason": "interlock pin26_PINTYPE_4"
+   },
+   "pass": true
+  },
+  {
+   "case": "full: pin26_PINTYPE_5 set",
+   "expected": "rejected interlock pin26_PINTYPE_5",
+   "got": {
+    "pulses": 0,
+    "status": "rejected",
+    "reason": "interlock pin26_PINTYPE_5"
+   },
+   "pass": true
+  },
+  {
+   "case": "full: pin35_PINTYPE_4 set",
+   "expected": "rejected interlock pin35_PINTYPE_4",
+   "got": {
+    "pulses": 0,
+    "status": "rejected",
+    "reason": "interlock pin35_PINTYPE_4"
+   },
+   "pass": true
+  },
+  {
+   "case": "full: pin35_PINTYPE_5 set",
+   "expected": "rejected interlock pin35_PINTYPE_5",
+   "got": {
+    "pulses": 0,
+    "status": "rejected",
+    "reason": "interlock pin35_PINTYPE_5"
+   },
+   "pass": true
+  },
+  {
+   "case": "full: base again (good)",
+   "expected": "ok",
+   "got": {
+    "pulses": 0,
+    "status": "ok",
+    "fw": 4,
+    "n": 16,
+    "hz": 1000000,
+    "armed": 0,
+    "out": ""
+   },
+   "pass": true
+  },
+  {
+   "case": "patch: pin26_PINTYPE_4 set",
+   "expected": "rejected interlock pin26_PINTYPE_4",
+   "got": {
+    "pulses": 0,
+    "status": "rejected",
+    "reason": "interlock pin26_PINTYPE_4"
+   },
+   "pass": true
+  },
+  {
+   "case": "patch: pin26_PINTYPE_5 set",
+   "expected": "rejected interlock pin26_PINTYPE_5",
+   "got": {
+    "pulses": 0,
+    "status": "rejected",
+    "reason": "interlock pin26_PINTYPE_5"
+   },
+   "pass": true
+  },
+  {
+   "case": "patch: pin35_PINTYPE_4 set",
+   "expected": "rejected interlock pin35_PINTYPE_4",
+   "got": {
+    "pulses": 0,
+    "status": "rejected",
+    "reason": "interlock pin35_PINTYPE_4"
+   },
+   "pass": true
+  },
+  {
+   "case": "patch: pin35_PINTYPE_5 set",
+   "expected": "rejected interlock pin35_PINTYPE_5",
+   "got": {
+    "pulses": 0,
+    "status": "rejected",
+    "reason": "interlock pin35_PINTYPE_5"
+   },
+   "pass": true
+  },
+  {
+   "case": "patch: wrong base CRC",
+   "expected": "rejected patch base",
+   "got": {
+    "pulses": 0,
+    "status": "rejected",
+    "reason": "patch base"
+   },
+   "pass": true
+  },
+  {
+   "case": "patch: wrong result CRC",
+   "expected": "rejected patch crc",
+   "got": {
+    "pulses": 0,
+    "status": "rejected",
+    "reason": "patch crc"
+   },
+   "pass": true
+  },
+  {
+   "case": "patch: bad parameters",
+   "expected": "rejected patch params",
+   "got": {
+    "pulses": 0,
+    "status": "rejected",
+    "reason": "patch params n out of range"
+   },
+   "pass": true
+  },
+  {
+   "case": "patch: good circuit",
+   "expected": "ok",
+   "got": {
+    "pulses": 0,
+    "status": "ok",
+    "fw": 4,
+    "n": 16,
+    "hz": 1000000,
+    "armed": 0,
+    "out": ""
+   },
+   "pass": true
+  },
+  {
+   "case": "bench: k=3, 512 BRAM bytes",
+   "expected": "ok",
+   "got": {
+    "pulses": 0,
+    "status": "ok",
+    "bench": 1,
+    "k": 3,
+    "bytes": 512,
+    "streamed": 0,
+    "gen_us": 45,
+    "crc_us": 1544,
+    "il_us": 9,
+    "load_us": 23596,
+    "load_min_us": 23582,
+    "load_max_us": 23672,
+    "stream_us": 2,
+    "iter_us": 25196,
+    "total_ms": 75
+   },
+   "pass": true
+  },
+  {
+   "case": "bench: bad parameters",
+   "expected": "rejected bench params",
+   "got": {
+    "pulses": 0,
+    "status": "rejected",
+    "reason": "bench params k or bytes out of range"
+   },
+   "pass": true
+  }
+ ],
+ "log": [
+  {
+   "case": "full: base (good)",
+   "batch": 1,
+   "t_send": 1797314374.190943,
+   "total_s": 2.195393797941506,
+   "evals": [
+    {
+     "id": "d836e6ad-71d0-4b89-9982-82cf47b4063c",
+     "after_send_s": 2.1953526448924094,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 4,
+      "n": 16,
+      "hz": 1000000,
+      "armed": 0,
+      "out": ""
+     }
+    }
+   ]
+  },
+  {
+   "case": "full: pin26_PINTYPE_4 set",
+   "batch": 1,
+   "t_send": 1797314376.401697,
+   "total_s": 0.28353883302770555,
+   "evals": [
+    {
+     "id": "5f39a615-75e2-4eab-9064-b4b97b10acf9",
+     "after_send_s": 0.28349589998833835,
+     "result": {
+      "pulses": 0,
+      "status": "rejected",
+      "reason": "interlock pin26_PINTYPE_4"
+     }
+    }
+   ]
+  },
+  {
+   "case": "full: pin26_PINTYPE_5 set",
+   "batch": 1,
+   "t_send": 1797314376.6993985,
+   "total_s": 0.18731148994993418,
+   "evals": [
+    {
+     "id": "4b21796e-2e71-4a95-b426-c292dfadc1c7",
+     "after_send_s": 0.18728110694792122,
+     "result": {
+      "pulses": 0,
+      "status": "rejected",
+      "reason": "interlock pin26_PINTYPE_5"
+     }
+    }
+   ]
+  },
+  {
+   "case": "full: pin35_PINTYPE_4 set",
+   "batch": 1,
+   "t_send": 1797314376.9001598,
+   "total_s": 0.2881359530147165,
+   "evals": [
+    {
+     "id": "d90ab6a8-2de1-4f3c-9514-6edcb83df482",
+     "after_send_s": 0.2880956899607554,
+     "result": {
+      "pulses": 0,
+      "status": "rejected",
+      "reason": "interlock pin35_PINTYPE_4"
+     }
+    }
+   ]
+  },
+  {
+   "case": "full: pin35_PINTYPE_5 set",
+   "batch": 1,
+   "t_send": 1797314377.203833,
+   "total_s": 0.18596478691324592,
+   "evals": [
+    {
+     "id": "bf4b829d-0cfe-450f-9f45-48e9ced32128",
+     "after_send_s": 0.18593268399126828,
+     "result": {
+      "pulses": 0,
+      "status": "rejected",
+      "reason": "interlock pin35_PINTYPE_5"
+     }
+    }
+   ]
+  },
+  {
+   "case": "full: base again (good)",
+   "batch": 1,
+   "t_send": 1797314377.4016232,
+   "total_s": 0.2896557400235906,
+   "evals": [
+    {
+     "id": "6a43a061-ddfc-476f-a237-0f5b026f011b",
+     "after_send_s": 0.28961525310296565,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 4,
+      "n": 16,
+      "hz": 1000000,
+      "armed": 0,
+      "out": ""
+     }
+    }
+   ]
+  },
+  {
+   "case": "patch: pin26_PINTYPE_4 set",
+   "batch": 1,
+   "t_send": 1797314377.7077255,
+   "total_s": 0.08485092199407518,
+   "evals": [
+    {
+     "id": "46b491ec-7d3a-4379-ae6e-5ab420828912",
+     "after_send_s": 0.08481191203463823,
+     "result": {
+      "pulses": 0,
+      "status": "rejected",
+      "reason": "interlock pin26_PINTYPE_4"
+     }
+    }
+   ]
+  },
+  {
+   "case": "patch: pin26_PINTYPE_5 set",
+   "batch": 1,
+   "t_send": 1797314377.8073583,
+   "total_s": 0.08604742598254234,
+   "evals": [
+    {
+     "id": "9384fb97-b8c4-473b-9089-195bc6f20729",
+     "after_send_s": 0.08601827791426331,
+     "result": {
+      "pulses": 0,
+      "status": "rejected",
+      "reason": "interlock pin26_PINTYPE_5"
+     }
+    }
+   ]
+  },
+  {
+   "case": "patch: pin35_PINTYPE_4 set",
+   "batch": 1,
+   "t_send": 1797314377.907136,
+   "total_s": 0.0871292349183932,
+   "evals": [
+    {
+     "id": "c4e10eec-9095-4abf-b3c6-077ab6390037",
+     "after_send_s": 0.087090197019279,
+     "result": {
+      "pulses": 0,
+      "status": "rejected",
+      "reason": "interlock pin35_PINTYPE_4"
+     }
+    }
+   ]
+  },
+  {
+   "case": "patch: pin35_PINTYPE_5 set",
+   "batch": 1,
+   "t_send": 1797314378.0091336,
+   "total_s": 0.08627453597728163,
+   "evals": [
+    {
+     "id": "36294bc8-f5bd-4f35-a53a-83de2211d606",
+     "after_send_s": 0.08623408700805157,
+     "result": {
+      "pulses": 0,
+      "status": "rejected",
+      "reason": "interlock pin35_PINTYPE_5"
+     }
+    }
+   ]
+  },
+  {
+   "case": "patch: wrong base CRC",
+   "batch": 1,
+   "t_send": 1797314378.1089523,
+   "total_s": 0.08752895903307945,
+   "evals": [
+    {
+     "id": "9338c8b7-29d2-467a-bebb-37d6e9c4260c",
+     "after_send_s": 0.08748628897592425,
+     "result": {
+      "pulses": 0,
+      "status": "rejected",
+      "reason": "patch base"
+     }
+    }
+   ]
+  },
+  {
+   "case": "patch: wrong result CRC",
+   "batch": 1,
+   "t_send": 1797314378.2111728,
+   "total_s": 0.08625241392292082,
+   "evals": [
+    {
+     "id": "40e38ee7-ff2a-4423-b29f-eb59094735ca",
+     "after_send_s": 0.08622298401314765,
+     "result": {
+      "pulses": 0,
+      "status": "rejected",
+      "reason": "patch crc"
+     }
+    }
+   ]
+  },
+  {
+   "case": "patch: bad parameters",
+   "batch": 1,
+   "t_send": 1797314378.3115695,
+   "total_s": 0.38807694206479937,
+   "evals": [
+    {
+     "id": "66873871-6e34-4763-8c3d-943a8b35474e",
+     "after_send_s": 0.38803721801377833,
+     "result": {
+      "pulses": 0,
+      "status": "rejected",
+      "reason": "patch params n out of range"
+     }
+    }
+   ]
+  },
+  {
+   "case": "patch: good circuit",
+   "batch": 1,
+   "t_send": 1797314378.715663,
+   "total_s": 0.08515858289320022,
+   "evals": [
+    {
+     "id": "6dde0c5b-4baf-4b7e-bd0c-a8f39c8f66c8",
+     "after_send_s": 0.08512898592744023,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "fw": 4,
+      "n": 16,
+      "hz": 1000000,
+      "armed": 0,
+      "out": ""
+     }
+    }
+   ]
+  },
+  {
+   "case": "bench: k=3, 512 BRAM bytes",
+   "batch": 1,
+   "t_send": 1797314378.813164,
+   "total_s": 0.18939574307296425,
+   "evals": [
+    {
+     "id": "245931a3-70dd-4ae5-b32b-b59b3d5e5d3b",
+     "after_send_s": 0.1893747301073745,
+     "result": {
+      "pulses": 0,
+      "status": "ok",
+      "bench": 1,
+      "k": 3,
+      "bytes": 512,
+      "streamed": 0,
+      "gen_us": 45,
+      "crc_us": 1544,
+      "il_us": 9,
+      "load_us": 23596,
+      "load_min_us": 23582,
+      "load_max_us": 23672,
+      "stream_us": 2,
+      "iter_us": 25196,
+      "total_ms": 75
+     }
+    }
+   ]
+  },
+  {
+   "case": "bench: bad parameters",
+   "batch": 1,
+   "t_send": 1797314379.0154703,
+   "total_s": 0.08941758703440428,
+   "evals": [
+    {
+     "id": "b8e4c520-59c3-4c0a-9ffd-7faf52e68b7b",
+     "after_send_s": 0.08937398006673902,
+     "result": {
+      "pulses": 0,
+      "status": "rejected",
+      "reason": "bench params k or bytes out of range"
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -84,3 +84,17 @@ def test_patch_line_and_layout():
     assert sum(n for _, n in runs) == lo["bram_bytes"] == 30 * 256 * 2
     assert all(a + n <= b for (a, n), (b, _) in zip(runs, runs[1:]))
     assert runs[-1][0] + runs[-1][1] <= lo["crc_bytes"][0] < lo["size"]
+
+
+def test_usb_payload_never_ends_on_a_full_packet():
+    """An upload whose length is a multiple of 64 bytes gets one space before the header's newline (the boards would
+    otherwise wait for its last bytes); other lengths and header-less uploads are unchanged."""
+    from bgm.backends.icefarm import usb_payload
+
+    for n in range(1, 2100):
+        h = "S hz=1000000 n=4 bits=5\n"
+        d = usb_payload(h, b"x" * n)
+        assert len(d) % 64 != 0
+        assert d.endswith(b"x" * n) and d.split(b"\n")[0].strip() == h.strip().encode()
+    assert usb_payload("S a\n", b"y" * 10) == b"S a\n" + b"y" * 10
+    assert usb_payload("", b"z" * 128) == b"z" * 128

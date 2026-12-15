@@ -646,6 +646,12 @@ You can say that I decided not to pursue them for the increased complexity at a 
 measurement gets the same patch support as an option (`upload: patch`), tested like v4 (disarmed build + S8, timing on
 one board); (3) the hardware backends compile and check bitstreams in parallel processes; (4) notes on the declined
 faster stream clock and hardware CRC in `timing/bram/README.md`.
+**Done (2026-12-15, journal 31):** worker image `bmc/icefarm:bgm-v4-1` applied (health 9/9): `clocked-digital-stream`
+= v4, patch uploads bgm's digital default; analog v5 in `timed-analog-measurement-patch` (`upload: patch`); S8 on both
+disarmed builds (16/16, 14/14). Analog per circuit: 2 ms windows 0.219 → 0.049 s, 1.1 s windows 1.314 → 1.151 s.
+Production check: 48 circuits, patch and full both 44/48 equal to the simulator; the other 4 oscillate (different on
+every run either way). Parallel compiling 36.8 → 9.9 ms per circuit. Found and fixed: a USB receive hang for uploads
+whose length is a multiple of 64 bytes (bgm pads the header by one space). Health PASS after every step.
 
 ### Item 16 — A faster way to guarantee safety (precompute once, check in microseconds) — `done` (approved 2026-12-14)
 **Request (2026-12-14, verbatim):** "I also want you to explore and see if there is another way to guarantee safety that

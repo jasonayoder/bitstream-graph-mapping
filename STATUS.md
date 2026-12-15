@@ -5,8 +5,9 @@ The ONE current-status page. Update it whenever something changes; the dated det
 The old checklist is archived (read-only) in [`docs/history/TODO_ARCHIVE_2026-12-11.md`](docs/history/TODO_ARCHIVE_2026-12-11.md).
 
 ## Now (2026-12-12)
-- **Hardware:** 9 pico2-ice boards (A–I) in iCEFARM on yatima, worker image `bmc/icefarm:bgm-patch-1` (since
-  2026-12-14: bgm-names-1 + trial states for clocked-digital-stream v4, patch uploads; WORKLOG item 15): states and firmware **timed-analog-measurement** (analog tone, frequency, variance tasks; formerly
+- **Hardware:** 9 pico2-ice boards (A–I) in iCEFARM on yatima, worker image `bmc/icefarm:bgm-v4-1` (since
+  2026-12-15: clocked-digital-stream **v4** with patch uploads in production, timed-analog-measurement v5 as the patch
+  option, disarmed twins for interlock tests; journal 31): states and firmware **timed-analog-measurement** (analog tone, frequency, variance tasks; formerly
   tone), **clocked-digital-stream** (digital tasks; formerly stream), **edge-counter-10ch** (formerly pulsecount_v2) —
   all with the USB hang fix — plus the observation-only raw-line log. Default override of `lab/yatima/icefarm_up.sh`.
 - **Nothing running.** All 9 boards `available` and healthy.
@@ -28,6 +29,7 @@ The old checklist is archived (read-only) in [`docs/history/TODO_ARCHIVE_2026-12
 | Date | What | Where |
 |---|---|---|
 | 12-12 | Firmware, worker states and backends renamed after what they do (old names still accepted in configs) | [30](docs/history/30_FIRMWARE_AND_STATE_NAMES.md) |
+| 12-15 | Patch uploads (digital default, analog option), BRAM layout and run-time writes, RP2350-only loop, parallel compiling, USB receive fix | [31](docs/history/31_PATCH_UPLOADS_AND_BRAM.md) |
 | 12-12 | USB fix in all firmwares (tone4, stream3, s3f): 0/61 critical uploads hang (unfixed 12/12); regression stages pass; images applied | [29](docs/history/29_USB_FIX_ALL_FIRMWARES.md), `results/2026-12-12_usb_fix_all_firmwares/` |
 | 12-12 | Firmware hang fixed: tone4_s 0/26 critical uploads, 0/600 replay (tone3 4/600) | [28](docs/history/28_FIRMWARE_HANG_ROOT_CAUSE.md) |
 | 12-11 | Firmware hang explained: result-line length L ≡ 116 mod 128 → lost last 64 bytes (8/8 vs 0/561); not electrical | [28](docs/history/28_FIRMWARE_HANG_ROOT_CAUSE.md), `results/2026-12-11_hang_rootcause/` |

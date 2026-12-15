@@ -6,7 +6,8 @@ run, the apply command and the rollback. Images are local only (`docker images b
 
 | Image | Folder | What it adds | State |
 |---|---|---|---|
-| `bmc/icefarm:bgm-patch-1` | [`icefarm_patch/`](icefarm_patch/APPLY.md) | the trial state `clocked-digital-stream-patch` (clocked-digital-stream v4: patch uploads, on-board BRAM bench; WORKLOG item 15); all other states unchanged | **applied 2026-12-14** (health 9/9; interlock test S8 16/16 on board E) |
+| `bmc/icefarm:bgm-v4-1` | [`icefarm_v4/`](icefarm_v4/APPLY.md) | clocked-digital-stream v4 in production (patch uploads), timed-analog-measurement v5 as the patch option, disarmed twins for S8 | **applied 2026-12-15** (health 9/9; S8 16/16 digital, 14/14 analog on board E) |
+| `bmc/icefarm:bgm-patch-1` | [`icefarm_patch/`](icefarm_patch/APPLY.md) | the trial state `clocked-digital-stream-patch` (clocked-digital-stream v4: patch uploads, on-board BRAM bench; WORKLOG item 15); all other states unchanged | rollback 0 (applied 2026-12-14 … 15) |
 | `bmc/icefarm:bgm-names-1` | [`icefarm_names/`](icefarm_names/APPLY.md) | worker states renamed after their firmware: `timed-analog-measurement`, `clocked-digital-stream`, `edge-counter-10ch` | rollback 1 (applied 2026-12-12 … 2026-12-14) |
 | `bmc/icefarm:v2-tone5-stream2-tone2-tone3-diag1-tone4-txsafe` | [`icefarm_txsafe/`](icefarm_txsafe/APPLY.md) | the USB hang fix in the other bgm firmwares too: stream3 (`stream`), pulse_count_v2 s3f (`pulsecount_v2`) | rollback 2 (old state names: `BGM_OLD_STATE_NAMES=1`) |
 | `bmc/icefarm:v2-tone5-stream2-tone2-tone3-diag1-tone4` | [`icefarm_tone4/`](icefarm_tone4/APPLY.md) | tone4 (tone3 + USB hang fix) as the `tone` firmware | rollback 3 |

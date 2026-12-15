@@ -47,14 +47,14 @@ A, B, D carried the legacy runs. Analog wiring (channels, parts, procedure, diag
 |---|---|---|---|
 | `icefarm-db-1` | postgres | 5433 | device table: `docker exec icefarm-db-1 psql -U postgres -p 5433 -At -c "select id, device_status from device order by id;"` |
 | `icefarm-control-1` | `evolvablehardware/icefarm:all` (0.1.16) | 8080 | clients talk to this; debug panel http://localhost:8080 |
-| `icefarm-worker-1` | **`bmc/icefarm:bgm-patch-1`** (since 2026-12-14: bgm-names-1 — states and firmware timed-analog-measurement, clocked-digital-stream, edge-counter-10ch, all with the USB hang fix — plus the trial states clocked-digital-stream-patch / -t0, firmware v4, WORKLOG item 15) | 8081 | owns the boards (privileged, `/dev` and `/run/udev` mounted); raw-line log of every board in `runs/icefarm_rawlog/<serial>.log` |
+| `icefarm-worker-1` | **`bmc/icefarm:bgm-v4-1`** (since 2026-12-15: clocked-digital-stream v4 — patch uploads — in production, timed-analog-measurement v4 unchanged plus v5 in `timed-analog-measurement-patch`, disarmed twins `clocked-digital-stream-t0` / `timed-analog-measurement-patch-t0`, edge-counter-10ch; WORKLOG item 15, journal 31) | 8081 | owns the boards (privileged, `/dev` and `/run/udev` mounted); raw-line log of every board in `runs/icefarm_rawlog/<serial>.log` |
 | `icefarm-flyway-1` | flyway | — | migrations; exits 0 (normal) |
 
 - Compose project **`icefarm`**, base file `~/Desktop/claude-swarm-icefarm/iCEFARM/docker/compose.yml` (not
   `~/Desktop/iCEFARM`, an older 0.1.15 checkout), plus the applied override
-  [`icefarm/icefarm_patch/compose.override.patch.yml`](icefarm/icefarm_patch/compose.override.patch.yml)
-  (since 2026-12-14: bgm-names-1 + the trial states for clocked-digital-stream version 4; `icefarm_patch/APPLY.md`).
-  Rollbacks: `icefarm_names/` (worker states renamed after their firmware; the USB hang fix in all bgm firmwares; the
+  [`icefarm/icefarm_v4/compose.override.v4.yml`](icefarm/icefarm_v4/compose.override.v4.yml)
+  (since 2026-12-15: patch uploads in production; `icefarm_v4/APPLY.md`).
+  Rollbacks: `icefarm_patch/` (the 2026-12-14 trial), `icefarm_names/` (worker states renamed after their firmware; the USB hang fix in all bgm firmwares; the
   raw-line log of diag1), `icefarm_txsafe/` (same firmware code, old state names `tone`/`stream`/`pulsecount_v2` — bgm then needs
   `BGM_OLD_STATE_NAMES=1`), `icefarm_tone4/`, `icefarm_diag1/compose.override.diag1-tone3.yml`.
 - Worker states (each flashes its own RP2350 firmware, `firmware/<same name>/`): `timed-analog-measurement` (tone

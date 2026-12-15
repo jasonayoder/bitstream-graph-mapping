@@ -1,0 +1,40 @@
+{
+ "board": "E",
+ "circuits": 48,
+ "cycles": 1024,
+ "patch": {
+  "equal_to_model": 44,
+  "seconds": 19.792916361009702,
+  "counts": {
+   "evaluations": 49,
+   "batches": 2,
+   "safety_fast": 47,
+   "safety_full": 1,
+   "uploads_full": 1,
+   "uploads_patch": 48,
+   "patch_bytes": 53788,
+   "patch_refused": 0
+  }
+ },
+ "full": {
+  "equal_to_model": 44,
+  "seconds": 34.56234452303033,
+  "counts": {
+   "evaluations": 48,
+   "batches": 1,
+   "safety_fast": 47,
+   "safety_full": 1,
+   "uploads_full": 0,
+   "uploads_patch": 0,
+   "patch_bytes": 0,
+   "patch_refused": 0
+  }
+ },
+ "patch_equal_full": 44,
+ "differ_from_model": [
+  16,
+  24,
+  31,
+  41
+ ]
+}

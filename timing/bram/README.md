@@ -52,8 +52,30 @@ What this shows:
    104 kB; the RP2350's DMA sniffer computes CRCs in hardware), and the checksum 1.3 ms (likewise). The worker's
    per-evaluation turn-around adds ≈ 15 ms in batches (0.061 s per circuit vs 45 ms write → result).
 
-Version 4 runs only in the trial states (`clocked-digital-stream-patch`, `-t0`); production digital runs keep version 3
-until the user decides to switch (bgm: `backend.params.upload: patch`).
+## In production since 2026-12-15 (the user's decision), and the analog option
+- **Digital:** the `clocked-digital-stream` state flashes version 4 and bgm's digital backend uploads patches by default
+  (`backend.params.upload: full` switches them off). Check through bgm's own backend (48 random circuits, delay-line
+  stimulus, board E): patches and full uploads both give 44/48 outputs equal to the simulator bit for bit; the other 4
+  circuits give a different output on every run with either upload (oscillating circuits), so patches reproduce full
+  uploads exactly ([`../data/2026-12-15_model_check_board_E/`](../data/2026-12-15_model_check_board_E/model_check.json)).
+- **Analog:** timed-analog-measurement **v5** (the same `firmware/common/patch.h`) in the state
+  `timed-analog-measurement-patch`; bgm's analog backend uses it with `upload: patch` (default stays `full`). Board E
+  ([`../data/2026-12-15_patch_analog_board_E/`](../data/2026-12-15_patch_analog_board_E/RESULTS.md)):
+
+  | Analog, per circuit | Full upload | Patch | Gain |
+  |---|---|---|---|
+  | 2 ms windows, batch of 16 | 0.219 s | **0.049 s** | 4.5× |
+  | 1.1 s windows (0.1 s lead + 5 × 200 ms), batch of 8 | 1.314 s | **1.151 s** | 12% |
+
+- Both disarmed builds passed the interlock test S8 first (digital 16/16, analog 14/14).
+- **Parallel compiling** (also the user's decision): the backends compile in their worker processes, one per CPU up to
+  4 — 36.8 → 9.9 ms per circuit ([`../compile_parallel.py`](../compile_parallel.py)). With patches, nine boards take
+  ≈ 7 ms per digital circuit, so the PC and the boards are now close.
+- **A USB receive hang found and fixed** (2026-12-15): the boards receive in 512-byte USB transfers, which end early
+  only on a short packet. An upload whose length was a multiple of 64 bytes but not of 512 (an analog patch of 1,280
+  bytes) left its last 256 bytes in the board's buffer; the firmware timed out, the worker re-flashed the board and
+  retried, forever. bgm now adds one space before the header's newline of such an upload (`usb_payload`; every header
+  parser skips spaces). The same could have hit a full upload whose header has an unlucky length (journal 31).
 
 ## Measured: block RAM written while the design runs (M3) — board E, 2026-12-14
 The BRAM loader ([`loader/`](loader/README.md)) writes and reads all 30 block RAMs at run time over the stream pins only
