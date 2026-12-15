@@ -35,6 +35,7 @@ import time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAWLOG = os.path.join(ROOT, "runs", "icefarm_rawlog")
+SAMPLE = 100  # the backends' default: the first and every 100th bitstream inside the mask still get the full check
 
 
 def mode():
@@ -51,9 +52,11 @@ def genomes(m, n, seed=20261214):
 
 
 def pc_test(out, n=50):
-    """Time the PC stages per genome: decode, compile, write the .bin, the safety check (S3 firmware interlock +
-    S4 client verifier); and the template load, cold (built or read from cache) and warm."""
-    from bgm.chip.interlock import verify_file
+    """Time the PC stages per genome: decode, compile, write the .bin, and the safety checks separately: the firmware
+    interlock S3, the fast safety-mask check (WORKLOG item 16) and, for reference, the full client verifier S4
+    (which runs only on samples and on bitstreams outside the mask); and the template load, cold and warm."""
+    from bgm.chip.interlock import client_check, firmware_check
+    from bgm.chip.safety_mask import load
     from bgm.phenotype.pack import write_bin
 
     m = mode()
@@ -63,6 +66,7 @@ def pc_test(out, n=50):
     t = time.perf_counter()
     m.template()
     t_tpl2 = time.perf_counter() - t
+    sm = load(m, True)
     rows = []
     with tempfile.TemporaryDirectory() as td:
         for i, g in enumerate(genomes(m, n)):
@@ -78,11 +82,20 @@ def pc_test(out, n=50):
             r["write_bin_s"] = time.perf_counter() - t
             r["bin_bytes"] = os.path.getsize(p)
             t = time.perf_counter()
-            ok = verify_file(p)
-            r["verify_s"] = time.perf_counter() - t
-            r["verified"] = bool(ok[0])
+            data = open(p, "rb").read()
+            ok3 = firmware_check(data)[0]
+            r["s3_s"] = time.perf_counter() - t
+            if sm is not None:
+                t = time.perf_counter()
+                r["mask_ok"] = bool(sm.check(data))
+                r["mask_s"] = time.perf_counter() - t
+            t = time.perf_counter()
+            ok4 = client_check(p)[0]
+            r["s4_s"] = time.perf_counter() - t
+            r["verify_s"] = r["s3_s"] + r["s4_s"]  # the full check, as before the fast check
+            r["verified"] = bool(ok3 and ok4)
             rows.append(r)
-    res = {"template_first_s": t_tpl, "template_again_s": t_tpl2, "genomes": rows}
+    res = {"template_first_s": t_tpl, "template_again_s": t_tpl2, "mask": sm is not None, "genomes": rows}
     with open(os.path.join(out, "pc.json"), "w") as f:
         json.dump(res, f, indent=1)
     return res
@@ -138,8 +151,10 @@ def board_test(out, board, seed=20261214):
                     gs = [[rnd.randint(0, 1) for _ in range(m.genome_length)] for _ in range(bsize)]
                     with tempfile.TemporaryDirectory(dir=be.workdir) as td:
                         p = time.perf_counter()
-                        paths = be._build(gs, td)  # compile + write + safety check (3 processes)
+                        c0 = (be.counts["safety_fast"], be.counts["safety_full"])
+                        paths = be._build(gs, td)  # compile + write + safety check (mask, or full S4 in 3 processes)
                         build_s = time.perf_counter() - p
+                        checks = {"fast": be.counts["safety_fast"] - c0[0], "full": be.counts["safety_full"] - c0[1]}
                         p = time.perf_counter()
                         ext = be.client.extend([serial])
                         extend_s = time.perf_counter() - p
@@ -166,6 +181,7 @@ def board_test(out, board, seed=20261214):
                                 "measure_s": meas_s,
                                 "batch": bsize,
                                 "build_s": build_s,
+                                "checks": checks,
                                 "extend_s": extend_s,
                                 "t_send": t_send,
                                 "total_s": time.perf_counter() - p_send,
@@ -229,15 +245,24 @@ def report(out):
         "| Stage | Median (ms) |",
         "|---|---|",
     ]
-    for k in ("decode_s", "compile_s", "write_bin_s", "verify_s"):
-        lines.append(f"| {k[:-2]} | {1000 * med([g[k] for g in pc['genomes']]):.1f} |")
+    keys = [
+        k
+        for k in ("decode_s", "compile_s", "write_bin_s", "s3_s", "mask_s", "s4_s", "verify_s")
+        if k in pc["genomes"][0]
+    ]
+    label = {
+        "s3_s": "S3 firmware interlock",
+        "mask_s": "fast check (safety mask)",
+        "s4_s": "S4 full decode (samples only)",
+        "verify_s": "full check S3 + S4 (before the fast check)",
+    }
+    for k in keys:
+        lines.append(f"| {label.get(k, k[:-2])} | {1000 * med([g[k] for g in pc['genomes']]):.2f} |")
     lines.append(f"| template, first load | {1000 * pc['template_first_s']:.0f} |")
     lines.append(f"| template, again (cached in memory) | {1000 * pc['template_again_s']:.2f} |")
     summary = {
-        "pc_ms": {
-            k[:-2]: 1000 * med([g[k] for g in pc["genomes"]])
-            for k in ("decode_s", "compile_s", "write_bin_s", "verify_s")
-        }
+        "pc_ms": {k[:-2]: 1000 * med([g[k] for g in pc["genomes"]]) for k in keys},
+        "mask": pc.get("mask", False),
     }
     bpath = os.path.join(out, "board.json")
     if os.path.exists(bpath):
@@ -325,7 +350,7 @@ def timeline(per_case, summary, path):
     pcm = summary["pc_ms"]
     stages = [
         ("compile + write", "#9CC1EE"),
-        ("safety check", "#2A78D6"),
+        ("safety check" if not summary.get("mask") else "safety check (S3 + mask + 1 % full)", "#2A78D6"),
         ("PC → board (iCEFARM)", "#C9C6BE"),
         ("USB transfer", "#F2B48F"),
         ("FPGA programming", "#EB6834"),
@@ -362,7 +387,7 @@ def timeline(per_case, summary, path):
         prog = m("rp_program_s")
         durs = [
             (pcm["compile"] + pcm["write_bin"]) / 1000,
-            pcm["verify"] / 1000,
+            (pcm["s3"] + pcm["mask"] + pcm["s4"] / SAMPLE) / 1000 if summary.get("mask") else pcm["verify"] / 1000,
             max(0.0, m("send_to_board_s") or 0.0),
             usb,
             prog,

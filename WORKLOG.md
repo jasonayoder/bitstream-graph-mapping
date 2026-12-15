@@ -590,7 +590,7 @@ banks without a full reset (believed not: iCE40 has no partial reconfiguration; 
 **Plan:** a design note with the user before any firmware change; then (a), the smallest change, measured with the
 `timing/` method.
 
-### Item 16 — A faster way to guarantee safety (precompute once, check in microseconds) — `done, in review` (approved 2026-12-14)
+### Item 16 — A faster way to guarantee safety (precompute once, check in microseconds) — `done` (approved 2026-12-14)
 **Request (2026-12-14, verbatim):** "I also want you to explore and see if there is another way to guarantee safety that
 is faster, even if it takes time to precompute or check things now over days or weeks that we can then use to quickly
 do checks once it is in place. Research and plan this as a later todo item."
@@ -652,3 +652,4 @@ changeable bits; input-free clockless: 2,362; each with 200/200 fast-and-full ag
 500 outside bits refused). Building a batch of 32 in the backend: 34.9 s with the full check → 4.7 s with the mask
 (31 cleared by the mask, 1 sampled full check of ~3 s). Per circuit the PC now needs ≈ 56 ms (compile + write) plus
 the occasional sample, below a board's 0.21 s.
+**User (2026-12-14): "Item 16 safety checks look good"** → done.
