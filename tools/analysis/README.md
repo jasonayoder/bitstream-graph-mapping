@@ -19,8 +19,8 @@ Everything here works on files only: run directories, results, the bgm models. S
 
 ### `qd_coverage.py` — how fast a quality-diversity run fills its grid
 - **What it does:** for each run, the share of the MAP-Elites grid occupied against the number of circuits generated
-  (a cell counts once a circuit that would enter the archive has landed there), one line per board, with a dashed line
-  at the cells a random circuit can reach at all (WORKLOG item 19).
+  (a cell counts once a circuit that would enter the archive has landed there), one line per board; the title states
+  the share of cells a random circuit can reach at all (WORKLOG item 19).
 - **Run:** `python tools/analysis/qd_coverage.py coverage.png runs/<date>_<name>-*`
 - **Use it when:** comparing ways of populating a map (the map-initialization study).
 - **You get:** a PNG figure and a table of final coverage per board.

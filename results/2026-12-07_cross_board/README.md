@@ -35,7 +35,9 @@ of the evolution run, each measured on every board (`tools/studies/proxy_study.p
 **Conclusion.** The physical effects are real and general; the timing itself is board-specific — board C runs evolved
 oscillators about 4× slower than the others (cause unknown; noted in [`lab/yatima/boards.yaml`](../../lab/yatima/boards.yaml)), so timing-sensitive
 results should name their board and not be expected to transfer one to one. Full story:
-[journal 24, part C — cross-board comparison](../../docs/history/24_DIGITAL_VS_ANALOG_PROXY.md).
+[journal 24, part C — cross-board comparison](../../docs/history/24_DIGITAL_VS_ANALOG_PROXY.md). Later (2026-12-16): the
+slowness is confined to very short feedback loops — in hand-built rings of 8–64 nodes board C is ~5 % faster than
+the others ([results/2026-12-16_ring_oscillators](../2026-12-16_ring_oscillators/README.md)).
 
 ## Files
 | File | What |

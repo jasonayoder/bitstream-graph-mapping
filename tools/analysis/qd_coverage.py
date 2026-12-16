@@ -8,8 +8,8 @@ random sampling. A cell counts as occupied once any circuit that would enter the
 ``threshold_min``) has landed there — for pure random sampling this is exactly the archive's occupancy. Reads each
 run's ``config.yaml`` (grid ``dims``, ``threshold_min``) and ``evaluations.jsonl`` (the ``measures`` of every circuit,
 in order). One line per run, labelled with the board letter; a dashed line marks the cells a random circuit can reach
-at all on this grid (from the PC-side loop-tangle frequencies of random genomes: no oscillator without a loop, and
-tangles above 16 nodes never occur). Prints a table of final coverage per board."""
+at all on this grid, stated in the title (from the PC-side loop-tangle frequencies of random genomes: no oscillator
+without a loop, and tangles above 16 nodes never occur). Prints a table of final coverage per board."""
 
 from __future__ import annotations
 
@@ -60,21 +60,28 @@ def main() -> int:
     ink, muted, grid = "#14213D", "#5F6878", "#E4E1D8"
     order = sorted(data, key=lambda d: -d[1][-1])
     top = {order[0][0], order[1][0]}
+    ends = []
     for b, ys, _, _ in data:
         pct = [100 * y / total for y in ys]
         hi = b in top
         ax.plot(range(1, len(pct) + 1), pct, lw=2.2 if hi else 1.4, color="#2A78D6" if hi else "#9AA3B2",
                 zorder=3 if hi else 2)  # fmt: skip
-        ax.text(len(pct) * 1.01, pct[-1], f"{b}  {pct[-1]:.1f} %", va="center", fontsize=10,
+        ends.append([pct[-1], len(pct), b, hi])
+    ymax = max(100 * d[1][-1] / total for d in data) * 1.35 + 1
+    gap = 0.045 * ymax  # keep end labels apart (in % units)
+    ends.sort()
+    for i in range(1, len(ends)):
+        ends[i][0] = max(ends[i][0], ends[i - 1][0] + gap)
+    for (y, n, b, hi), (_, ys, _, _) in zip(ends, sorted(data, key=lambda d: d[1][-1])):
+        ax.text(n * 1.01, y, f"{b}  {100 * ys[-1] / total:.1f} %", va="center", fontsize=10,
                 color=ink if hi else muted)  # fmt: skip
-    if reachable:
-        ax.axhline(100 * reachable / total, ls="--", lw=1, color=muted)
-        ax.text(10, 100 * reachable / total + 0.6, f"cells a random circuit can reach ({100 * reachable / total:.0f} %:"
-                " loops of 1–8 nodes)", fontsize=9, color=muted)  # fmt: skip
+    note = (f"; a random circuit can reach at most {100 * reachable / total:.0f} % (loops of 1–8 nodes)"
+            if reachable else "")  # fmt: skip
     ax.set_xlabel("circuits generated (random genomes, one board each)", color=ink)
     ax.set_ylabel(f"occupied cells (% of {total})", color=ink)
-    ax.set_title(f"Pure random sampling: how much of the {dims[0]} × {dims[1]} grid it fills", loc="left", color=ink,
-                 fontsize=12)  # fmt: skip
+    ax.set_title(f"Pure random sampling: how much of the {dims[0]} × {dims[1]} grid it fills{note}", loc="left",
+                 color=ink, fontsize=11)  # fmt: skip
+    ax.set_ylim(0, ymax)
     ax.grid(axis="y", color=grid, lw=0.8)
     for sp in ("top", "right"):
         ax.spines[sp].set_visible(False)

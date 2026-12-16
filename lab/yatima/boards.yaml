@@ -4,7 +4,7 @@
 boards:
   A: {serial: C47D0549D1C3DCA2, notes: "legacy run r2c (Thompson cell, clocked) until 2026-12-02; earmarked for a second analog wiring (docs/history/09 §11.1)"}
   B: {serial: EFB54F1CAC02552B, notes: "legacy run r2n (Thompson cell, clockless) until 2026-12-02"}
-  C: {serial: 0DD72323B12CBB01, notes: "runs free oscillators ~4x slower and noisier than the others (cause unknown): avoid for timing-sensitive runs"}
+  C: {serial: 0DD72323B12CBB01, notes: "runs free oscillators ~4x slower and noisier than the others (cause unknown): avoid for timing-sensitive runs. Only in 1-2-node loops (5-10x slower); rings of 8+ nodes run ~5% faster than on the other boards (journal 33)"}
   D: {serial: 776AD2A4E188A95A, notes: "legacy run d8a (digital delay line) until 2026-12-02"}
   E: {serial: 34F650D6EEA51406, notes: ""}
   F: {serial: 800CE6BD9F87C6F5, notes: ""}

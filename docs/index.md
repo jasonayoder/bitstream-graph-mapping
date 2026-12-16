@@ -39,6 +39,7 @@ quoted in entries before 2026-12-11 refer to the old layout (research code at th
 | 30 | firmware and worker states renamed after what they do: timed-analog-measurement, clocked-digital-stream, edge-counter-10ch |
 | 31 | patch uploads (digital default, analog option), block-RAM layout and run-time writes, the RP2350-only loop, parallel compiling, the USB receive fix |
 | 32 | node probe: the signal at each node of the two VarMax circuits and how much the reading wire changes them |
+| 33 | the slow-oscillator search: pilot, pure random baseline of the map, hand-built rings of 1–64 nodes (steady floor ~4 MHz on the 8×8 fabric) |
 
 The planning checklist used until 2026-12-11 is archived as [TODO_ARCHIVE_2026-12-11](history/TODO_ARCHIVE_2026-12-11.md).
 

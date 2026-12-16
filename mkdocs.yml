@@ -103,6 +103,7 @@ nav:
       - "30 Firmware and state names": history/30_FIRMWARE_AND_STATE_NAMES.md
       - "31 Patch uploads and BRAM": history/31_PATCH_UPLOADS_AND_BRAM.md
       - "32 Node probe (VarMax)": history/32_NODE_PROBE_VARMAX.md
+      - "33 Slow-oscillator search": history/33_SLOW_OSCILLATOR_SEARCH.md
       - "Checklist archive (to 2026-12-11)": history/TODO_ARCHIVE_2026-12-11.md
       - "References index": history/REFERENCES_INDEX.md
       - "User task suite": references/user/BENCHMARKS_task_suite_2026-12-01.md

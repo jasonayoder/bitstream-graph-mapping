@@ -709,6 +709,15 @@ I'd like to start a QD run on all 9 boards." → design reviewed one decision at
   they actually produce a meaningful output?" → `tools/studies/ring_oscillators.py`: rings of 1, 2, 4, 8, 12, 16, 24,
   32, 48, 64 nodes (one inverter, the rest buffers; loops between grid neighbours are always even), checked in the
   model (loop = ring, cone = ring) and by S3, mask and S4; measured 10× on every board after the random baseline.
+- **Random baseline done (2026-12-16, 16:28–17:28, all nine boards, ~2,950 circuits each, health 9/9):** 4.5–11.8 % of
+  the 448 cells (C 11.8, D 10.7, B 9.6 … H 4.5 %), still rising slowly; half the grid is out of reach for random circuits
+  (loops above 16 nodes never occur); only three circuits below 100 kHz, all erratic. Figure and table:
+  `results/2026-12-16_slow_osc_random_baseline/`.
+- **Rings measured (2026-12-16, all nine boards, 10 repeats, health 9/9):** rings of 8–64 nodes follow f = 280 MHz /
+  length (1.78 ns per node) and are very steady (0.01–0.03 %), but the 64-node ring runs at 4.3 MHz (my estimate of
+  0.5 MHz was wrong): no steady ring below ~4 MHz fits in the 8×8 fabric. Board C is slow only in 1–2-node loops.
+  `results/2026-12-16_ring_oscillators/`, journal 33. Next step (stated to the user, awaiting a decision): the
+  initialization study on the 8×8 fabric vs the full-fabric follow-up vs designed slow structures (dividers).
 
 ### Item 18 — Noise at each node of an evolved analog circuit, and what wiring the output there changes — `review`
 **Request (2026-12-15, verbatim):** "New idea for an experimental analysis if like you to do. On one of the evolved analog

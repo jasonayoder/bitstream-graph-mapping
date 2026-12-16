@@ -32,6 +32,7 @@ The old checklist is archived (read-only) in [`docs/history/TODO_ARCHIVE_2026-12
 | 12-12 | Firmware, worker states and backends renamed after what they do (old names still accepted in configs) | [30](docs/history/30_FIRMWARE_AND_STATE_NAMES.md) |
 | 12-15 | Patch uploads (digital default, analog option), BRAM layout and run-time writes, RP2350-only loop, parallel compiling, USB receive fix | [31](docs/history/31_PATCH_UPLOADS_AND_BRAM.md) |
 | 12-15 | Node probe of the VarMax circuits: the signal at each node and what the reading wire changes (≈ 1 % vs up to a third) | [32](docs/history/32_NODE_PROBE_VARMAX.md) |
+| 12-16 | Slow-oscillator MAP-Elites (item 19): pilot; random baseline fills 4.5–11.8 % of the map in 1 h; hand-built rings of 8–64 nodes are very steady but no slower than 4.3 MHz on the 8×8 fabric | [33](docs/history/33_SLOW_OSCILLATOR_SEARCH.md) |
 | 12-12 | USB fix in all firmwares (tone4, stream3, s3f): 0/61 critical uploads hang (unfixed 12/12); regression stages pass; images applied | [29](docs/history/29_USB_FIX_ALL_FIRMWARES.md), `results/2026-12-12_usb_fix_all_firmwares/` |
 | 12-12 | Firmware hang fixed: tone4_s 0/26 critical uploads, 0/600 replay (tone3 4/600) | [28](docs/history/28_FIRMWARE_HANG_ROOT_CAUSE.md) |
 | 12-11 | Firmware hang explained: result-line length L ≡ 116 mod 128 → lost last 64 bytes (8/8 vs 0/561); not electrical | [28](docs/history/28_FIRMWARE_HANG_ROOT_CAUSE.md), `results/2026-12-11_hang_rootcause/` |
@@ -57,7 +58,8 @@ The old checklist is archived (read-only) in [`docs/history/TODO_ARCHIVE_2026-12
 **Soon**
 - QD: noise handling during the run (re-measure elites), per-board archives and cross-board transfer of elites.
 - Valid temperature reading: sample the sensor with the FPGA unconfigured (firmware change) or an external sensor.
-- Board C runs oscillators ~4× slower than the others: find out why before timing-sensitive runs on it.
+- Board C runs oscillators ~4× slower than the others — only in 1–2-node loops; in rings of 8+ nodes it is ~5 % faster
+  (journal 33): find out why before timing-sensitive runs on it.
 - A better VarMax fitness (the 10 kS/s variance is an aliasing comb: journal 24, digital vs analog readout).
 - Ablation follow-ups: Thompson-mode and analog-tone adapters on hardware; edge counter above 24 MHz.
 - Multi-seed hardware vs sim comparisons (one seed each so far).

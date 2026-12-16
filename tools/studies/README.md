@@ -9,10 +9,12 @@ Background: journals 23–26 in `docs/history/`.
 ### `ring_oscillators.py` — hand-built rings of 1 … 64 nodes on every board
 - **What it does:** builds ring oscillators of 1, 2, 4, 8, 12, 16, 24, 32, 48 and 64 nodes on the 8×8 fabric (one
   inverting node, the rest copying; checked in the model and by the safety checks), measures each 10× on every board
-  in parallel (edge counts, 5 × 200 ms windows) and plots frequency and steadiness against loop length (WORKLOG item 19).
+  in parallel — one process per board, since iCEFARM clients hang when they share a process (edge counts, 5 × 200 ms
+  windows) — and plots frequency and steadiness against loop length (WORKLOG item 19). Result:
+  [results/2026-12-16_ring_oscillators](../../results/2026-12-16_ring_oscillators/README.md).
 - **Run:** `python tools/studies/ring_oscillators.py build runs/rings` · `measure runs/rings --boards A,…,I` · `report runs/rings`
 - **Use it when:** you want to know how slow and how steady a loop of a given length runs on a board.
-- **You get:** `rings.json`, `measurements.jsonl`, `RESULTS.md`, `rings.png`.
+- **You get:** `rings.json`, `measurements_<board>.jsonl`, `RESULTS.md`, `rings.png`.
 
 ### `node_probe.py` — the signal at each node, and what reading it changes (WORKLOG item 18)
 - **What it does:** for every node of an evolved analog circuit's output cone (plus two unconnected controls), one at a

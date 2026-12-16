@@ -89,6 +89,7 @@ Not answered here: VarMax fitness on other boards (needs a wired board), and why
 temperature? silicon lot?) — worth a look before using it for timing-sensitive runs.
 
 ## Next
-- Why board C is 4× slower; whether evolved timing-dependent circuits transfer between boards at all.
+- Why board C is 4× slower; whether evolved timing-dependent circuits transfer between boards at all. (Later, journal
+  33: only in 1–2-node loops; in rings of 8–64 nodes board C is ~5 % faster.)
 - Consider a fitness for future VarMax runs that is not an aliasing artefact (e.g. edge rate within a target band, or
   variance at several sampling rates).

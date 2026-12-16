@@ -105,8 +105,10 @@ def main() -> int:
     for lo, hi in ((0, 0), (1, 1), (2, 2), (3, 4), (5, 8), (9, 16), (17, 32), (33, 64)):
         fs = [r["f_hz"] for r in rows if lo <= r["tangle"] <= hi]
         if fs:
-            lines.append(f"| {lo}–{hi} | {len(fs):,} | {statistics.median(fs) / 1e6:.2f} MHz | {min(fs) / 1e3:,.0f} kHz |")
-    lines += ["", "**By board:**", "", "| Board | Circuits | Median f | Slowest | Share below 1 MHz |", "|---|---|---|---|---|"]
+            med_f, slowest = statistics.median(fs) / 1e6, min(fs) / 1e3
+            lines.append(f"| {lo}–{hi} | {len(fs):,} | {med_f:.2f} MHz | {slowest:,.0f} kHz |")
+    lines += ["", "**By board:**", "", "| Board | Circuits | Median f | Slowest | Share below 1 MHz |",
+              "|---|---|---|---|---|"]  # fmt: skip
     for b in sorted({r["board"] for r in rows}):
         fs = [r["f_hz"] for r in rows if r["board"] == b]
         lines.append(f"| {b} | {len(fs):,} | {statistics.median(fs) / 1e6:.2f} MHz | {min(fs) / 1e3:,.0f} kHz | "
@@ -120,8 +122,11 @@ def main() -> int:
         import matplotlib.pyplot as plt
 
         fig, axes = plt.subplots(1, 2, figsize=(12, 4.2), dpi=150)
-        for ax, key, label in ((axes[0], "tangle", "loop-tangle size (nodes)"), (axes[1], "self_loops",
-                                                                                  "nodes reading their own output")):  # fmt: skip
+        panels = (
+            (axes[0], "tangle", "loop-tangle size (nodes)"),
+            (axes[1], "self_loops", "nodes reading their own output"),
+        )
+        for ax, key, label in panels:
             xs = [r[key] for r in rows]
             ax.scatter(xs, [r["f_hz"] for r in rows], s=3, alpha=0.15, color="#2A78D6", lw=0)
             ax.set_yscale("log")
