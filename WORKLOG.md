@@ -653,10 +653,18 @@ Production check: 48 circuits, patch and full both 44/48 equal to the simulator;
 every run either way). Parallel compiling 36.8 → 9.9 ms per circuit. Found and fixed: a USB receive hang for uploads
 whose length is a multiple of 64 bytes (bgm pads the header by one space). Health PASS after every step.
 
-### Item 19 — A long VarMax/oscillation MAP-Elites run for stable low-frequency circuits — `discussing options`
+### Item 19 — A long VarMax/oscillation MAP-Elites run for stable low-frequency circuits — `design review`
 **Request (2026-12-15, verbatim):** "I'd like to run a long-term varmax qd (map elites) to see if we can find more stable
 low frequency circuits. Lets talk through options and ideas, I'm ok with shrink the behavioral space to help put
 pressure on those"
+**Options discussed (2026-12-15):** objective (steadiness from edge counts / ADC variance / steadiness gated by
+swing), a smaller behaviour space (100 kHz – 3 MHz + an overflow bin; loop length), noise handling (longer windows,
+re-measured elites), boards and duration, warm start.
+**User (2026-12-16, verbatim):** "The qd experiment on board I. To be clear since we can pulse count fitness on it, there
+is no reason we couldn't run that on any of the other boards as well, right?" → yes (edge counts on pin 27 work on every
+board; only the ADC is board I's); per-board archives recommended (boards run circuits at different speeds).
+**User (2026-12-16, verbatim):** "Lets fo ahead and review the qd experimental design choices one at a time I do think
+I'd like to start a QD run on all 9 boards." → design reviewed one decision at a time; all 9 boards.
 
  of an evolved analog circuit, and what wiring the output there changes — `review`
 **Request (2026-12-15, verbatim):** "New idea for an experimental analysis if like you to do. On one of the evolved analog
