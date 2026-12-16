@@ -710,7 +710,7 @@ I'd like to start a QD run on all 9 boards." → design reviewed one decision at
   32, 48, 64 nodes (one inverter, the rest buffers; loops between grid neighbours are always even), checked in the
   model (loop = ring, cone = ring) and by S3, mask and S4; measured 10× on every board after the random baseline.
 
- of an evolved analog circuit, and what wiring the output there changes — `review`
+### Item 18 — Noise at each node of an evolved analog circuit, and what wiring the output there changes — `review`
 **Request (2026-12-15, verbatim):** "New idea for an experimental analysis if like you to do. On one of the evolved analog
 varmax, you did knockout tests. I am curious what kind of noise we get if you wire the output to different nodes in
 the graphs cone. Specifically by trying one at a time. We might be able to try the existing digital reads as well, but
@@ -735,7 +735,7 @@ driving pin 27. Fixed on the way: the edge counter reports windows of 100,001–
 `ablation-boards` (Part 6): a one-row figure of both circuits (`presentations/deck/figures/node_probe_slide.py`; labels
 ≥ 24 px on the slide) and one statement; published (version 27). No extra wiring on board I for now.
 
- for updating everything a change affects — `review`
+### Item 17 — A rule and a dependency map for updating everything a change affects — `review`
 **Request (2026-12-15, verbatim):** "Lets make a rule for making sure to update all the relevant materials when a change
 likenthis happens. Maybe you can make a map of dependencies to help guide the updating process when a new feature or
 use/functionality changes.  You can prompt the user to make decisions when there are judgements to be made about how
