@@ -697,6 +697,14 @@ I'd like to start a QD run on all 9 boards." → design reviewed one decision at
   you randomize before starting things? Maybe we should dedicate more time to randomized?" → answer: only the first
   batch (32 random genomes per board) — the emitter switches to mutation as soon as the archive is not empty.
   Literature survey started (archive initialization); then a fixed-budget comparison of initialization strategies.
+- Survey done (2026-12-16): the size of the random start is not studied in the literature; what helps is biased or
+  space-filling sampling, frontier/curiosity parent selection, exploration before quality, warm starts, and confirming
+  rare elites. User (verbatim, choosing S0/S1/S1s, S2 and the offline analysis; 3 h arms): "These are good ideas, I want
+  to do a systematic study of many different strategies compared as fairly as possible - im not sure how big the
+  budget should be, so lets start with a baseline of just purely random circuits, lets do that across all boards
+  seeing what kind of percentage we get with 1 hr of running. I'd like a graph of the percentage of occupied locations
+  in the grid over number of generated circuits" → random baseline on all nine boards (1 h,
+  `configs/hw_slow_osc_random_baseline.yaml`); offline analysis of the pilot meanwhile.
 
  of an evolved analog circuit, and what wiring the output there changes — `review`
 **Request (2026-12-15, verbatim):** "New idea for an experimental analysis if like you to do. On one of the evolved analog

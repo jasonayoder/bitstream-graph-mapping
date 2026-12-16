@@ -41,6 +41,7 @@ flowchart LR
 | [`hw_pulsecount_fabric8_noinput_clockless.yaml`](hw_pulsecount_fabric8_noinput_clockless.yaml) | hardware: evolve a circuit that oscillates at a target frequency |
 | [`hw_oscillation_me_fabric8_noinput_clockless.yaml`](hw_oscillation_me_fabric8_noinput_clockless.yaml) | hardware: MAP-Elites over free-running oscillators (frequency × circuit size) |
 | [`hw_slow_oscillator_me_fabric8_noinput_clockless.yaml`](hw_slow_oscillator_me_fabric8_noinput_clockless.yaml) | hardware, all nine boards (one archive each): MAP-Elites for steady SLOW oscillators — steadiness × slowness, frequency bins fine below 10 kHz × loop-tangle size, elites re-measured |
+| [`hw_slow_osc_random_baseline.yaml`](hw_slow_osc_random_baseline.yaml) | hardware, all nine boards: the random baseline of the map-initialization study — every candidate a fresh random genome, on the 56 × 8 slow-oscillator grid |
 
 ---
 
