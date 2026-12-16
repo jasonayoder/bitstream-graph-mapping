@@ -294,7 +294,8 @@ survive. Params: `mu` (20), `lambda_` (40), `cxpb` (0.3), `flips` (2.0).
 They keep an archive of diverse solutions indexed by the [descriptors](#descriptors) instead of one population.
 Shared params: `batch_size` (32 genomes per generation per emitter), `emitters` (1), `flips` (2.0), `cxpb` (0.3),
 `crossover` (`one_point`), `measure_ranges` (the range of each descriptor axis; default: the descriptors' declared
-ranges — set only to zoom in).
+ranges — set only to zoom in), `random_init` (0: random genomes only while the archive is empty, i.e. one batch; N:
+random genomes until each emitter has produced N, then mutation — the random phase of MAP-Elites).
 
 #### `map_elites`
 A grid archive: one cell per combination of descriptor bins; a genome enters if its cell is empty or it beats the
@@ -397,6 +398,7 @@ archive axis). Some need data only the simulator has ("needs").
 | `log_spread` | −4–2 | task metrics | log10 of the window-to-window frequency spread. |
 | `cone_size` | 0.5–16.5 | genome | Number of nodes wired into the output (16 and more share the last bin). |
 | `freq_bin_slow` | 0–34 | task metrics | Frequency bin with fine bins at the slow end (use `dims` 34): 1–10 kHz in 0.05-decade bins, 10–100 kHz in 0.1-decade bins, 100 kHz–3.16 MHz in 0.5-decade bins, one bin above. |
+| `freq_bin_slow56` | 0–56 | task metrics | Frequency bin, fine at the slow end and stepped all the way up (use `dims` 56): 1–10 kHz in 0.05-decade bins, 10 kHz–40 MHz in 0.1-decade bins. |
 | `loop_tangle` | 0–8 | genome | Size of the output's loop tangle (largest set of nodes in the output's cone that all feed back to each other) in 8 doubling bins (use `dims` 8): 0, 1, 2, 3–4, 5–8, 9–16, 17–32, 33–64 nodes. |
 
 ## Allowed combinations

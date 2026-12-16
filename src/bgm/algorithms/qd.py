@@ -38,10 +38,20 @@ class DeapBitEmitter(EmitterBase):
     ``flips`` expected flipped bits. Empty archive: ``initial_genomes`` then random genomes."""
 
     def __init__(
-        self, archive, *, batch_size=32, flips=2.0, cxpb=0.5, crossover="one_point", initial_genomes=None, seed=None
+        self,
+        archive,
+        *,
+        batch_size=32,
+        flips=2.0,
+        cxpb=0.5,
+        crossover="one_point",
+        initial_genomes=None,
+        seed=None,
+        random_init=0,
     ):
         """Check and store the operator settings; ``initial_genomes`` (k × n_bits array of 0/1) are emitted first,
-        before any random genomes."""
+        before any random genomes; ``random_init``: emit random genomes (no mutation) until this many genomes have
+        been asked for — the random phase of MAP-Elites (0: random only while the archive is empty)."""
         n = archive.solution_dim
         super().__init__(
             archive,
@@ -62,6 +72,7 @@ class DeapBitEmitter(EmitterBase):
             crossover,
         )
         self._rand = PrivateRandom(seed)
+        self._random_init = int(random_init)
         self._initial, self._ip = None, 0
         if initial_genomes is not None and len(initial_genomes):
             g = np.asarray(initial_genomes, dtype=GENOME_DTYPE)
@@ -94,7 +105,7 @@ class DeapBitEmitter(EmitterBase):
                     indpb = self._flips / self._n
                     rows += [tools.mutFlipBit(p.astype(int).tolist(), indpb)[0] for p in par]
                 out = np.array(rows, dtype=GENOME_DTYPE)
-            elif self.archive.empty:
+            elif self.archive.empty or self.stats["asked"] < self._random_init:  # the random phase
                 rows = [[R.randint(0, 1) for _ in range(self._n)] for _ in range(self._batch_size)]
                 out = np.array(rows, dtype=GENOME_DTYPE)
             else:
@@ -149,9 +160,11 @@ class _QD(Algorithm):
         flips=2.0,
         cxpb=0.3,
         crossover="one_point",
+        random_init=0,
     ):
         """``measure_ranges``: the range of each descriptor axis (from the descriptors, or the config);
-        ``batch_size``, ``emitters``, ``flips``, ``cxpb``, ``crossover``: the emitter settings. The warm-start
+        ``batch_size``, ``emitters``, ``flips``, ``cxpb``, ``crossover``: the emitter settings; ``random_init``: number
+        of random genomes per emitter before mutation starts (0: only while the archive is empty). The warm-start
         genomes go to the first emitter."""
         super().__init__(n_bits, seed, initial)
         self.measure_ranges = [tuple(map(float, r)) for r in measure_ranges]
@@ -166,6 +179,7 @@ class _QD(Algorithm):
                 crossover=crossover,
                 initial_genomes=init if i == 0 else None,
                 seed=seed * 1009 + i + 1,
+                random_init=random_init,
             )
             for i in range(emitters)
         ]

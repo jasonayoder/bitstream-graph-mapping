@@ -653,7 +653,7 @@ Production check: 48 circuits, patch and full both 44/48 equal to the simulator;
 every run either way). Parallel compiling 36.8 → 9.9 ms per circuit. Found and fixed: a USB receive hang for uploads
 whose length is a multiple of 64 bytes (bgm pads the header by one space). Health PASS after every step.
 
-### Item 19 — A long VarMax/oscillation MAP-Elites run for stable low-frequency circuits — `pilot done, awaiting decision`
+### Item 19 — A long VarMax/oscillation MAP-Elites run for stable low-frequency circuits — `initialization study`
 **Request (2026-12-15, verbatim):** "I'd like to run a long-term varmax qd (map elites) to see if we can find more stable
 low frequency circuits. Lets talk through options and ideas, I'm ok with shrink the behavioral space to help put
 pressure on those"
@@ -690,6 +690,13 @@ I'd like to start a QD run on all 9 boards." → design reviewed one decision at
   (1,048 circuits below 1 MHz, 24 below 100 kHz, 15 cells), board A 383 kHz (10 cells). Re-measurement works (27 elites
   moved cells on A and C). Proposed for the long run: 0.1-decade bins from 100 kHz to 40 MHz (56 bins), optionally a
   warm start from the previous map's 2–10 MHz elites.
+- User (2026-12-16): frequency axis → **0.1-decade bins above 100 kHz** (56 bins). On the warm start, verbatim: "Hmm, it
+  might be worth trying a series of experiments with a fixed budget on the best way to get the initial map populated.
+  Research the approaches in the literature and we can consider our own circumstances to try to help with
+  brainstorming ideas here. This is a super important detail and might be worth exploring. One thought, how long did
+  you randomize before starting things? Maybe we should dedicate more time to randomized?" → answer: only the first
+  batch (32 random genomes per board) — the emitter switches to mutation as soon as the archive is not empty.
+  Literature survey started (archive initialization); then a fixed-budget comparison of initialization strategies.
 
  of an evolved analog circuit, and what wiring the output there changes — `review`
 **Request (2026-12-15, verbatim):** "New idea for an experimental analysis if like you to do. On one of the evolved analog

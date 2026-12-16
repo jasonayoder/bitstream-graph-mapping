@@ -77,3 +77,29 @@ def test_map_elites_remeasurement_catches_lucky_elite():
     assert after[tuple(re[0])] == pytest.approx(min(d[tuple(re[0])][0], 0.1))
     assert tuple(re[1]) not in after
     assert alg.stats()["remeasured"] == 2 and alg.stats()["dropped"] == 1
+
+
+def test_freq_bins_56():
+    """56 bins: 0.05 decade at 1-10 kHz, 0.1 decade from 10 kHz to 40 MHz (stepping stones down from the fast end)."""
+    from bgm.descriptors.registry import FREQ_BIN_EDGES_56, _freq_bin_slow56
+
+    assert len(FREQ_BIN_EDGES_56) == 56
+
+    def b(f):
+        return _freq_bin_slow56(Context(None, extra={"f_mean_hz": f}))
+
+    assert [b(f) for f in (1000, 9999, 10000, 1e5, 1e6, 1e7, 3.9e7, 1e8)] == [0.5, 19.5, 20.5, 30.5, 40.5, 50.5, 55.5,
+                                                                              55.5]  # fmt: skip
+
+
+def test_random_init_phase():
+    """With ``random_init`` the emitter keeps emitting random genomes after the archive has members, then mutates."""
+    alg = get_algorithm("map_elites", n_bits=64, seed=3, measure_ranges=[(0, 4)], dims=[4], threshold_min=0.0,
+                        batch_size=4, random_init=8)  # fmt: skip
+    g1 = alg.ask()
+    alg.tell(g1, [0.5] * 4, [[0.5], [1.5], [2.5], [3.5]])
+    g2 = alg.ask()  # still the random phase: not near any elite
+    assert min(min(sum(x != y for x, y in zip(a, e)) for e in g1) for a in g2) > 10
+    alg.tell(g2, [-1.0] * 4, [[0.5]] * 4)
+    g3 = alg.ask()  # mutation phase: each child is a few flips from an elite
+    assert max(min(sum(x != y for x, y in zip(a, e)) for e in g1) for a in g3) < 20

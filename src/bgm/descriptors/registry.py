@@ -235,3 +235,22 @@ def _loop_tangle(ctx):
     n = largest_loop_tangle(ctx.phenotype)
     i = 0 if n == 0 else min(7, 1 + (n - 1).bit_length())  # 1 -> 1, 2 -> 2, 3-4 -> 3, 5-8 -> 4, ..., 33-64 -> 7
     return i + 0.5
+
+
+FREQ_BIN_EDGES_56 = [3.0 + 0.05 * i for i in range(20)] + [4.0 + 0.1 * i for i in range(36)]  # 1-10 kHz: 0.05 decade;
+# 10 kHz - 40 MHz: 0.1 decade (the pilot showed that one coarse top bin leaves no stepping stones; WORKLOG item 19)
+
+
+@register_descriptor("freq_bin_slow56", (0.0, float(len(FREQ_BIN_EDGES_56))), needs=("metrics",))
+def _freq_bin_slow56(ctx):
+    """Frequency bin, fine at the slow end and stepped all the way up (56 bins, use ``dims`` 56): 1-10 kHz in
+    0.05-decade bins (0-19), 10 kHz-40 MHz in 0.1-decade bins (20-55; above 40 MHz shares bin 55). Returns the bin
+    index + 0.5; a dead or sub-1-kHz circuit returns 0.5 (not archived: objective below ``threshold_min``)."""
+    import bisect
+    import math
+
+    f = float(ctx.extra.get("f_mean_hz", 0.0))
+    if f <= 0:
+        return 0.5
+    i = bisect.bisect_right(FREQ_BIN_EDGES_56, math.log10(f) + 1e-12) - 1
+    return max(0, min(i, len(FREQ_BIN_EDGES_56) - 1)) + 0.5

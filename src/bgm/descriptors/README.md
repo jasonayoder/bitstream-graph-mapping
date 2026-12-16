@@ -17,6 +17,7 @@ cell, so a run ends with a map of different working solutions instead of one.
 | `log_spread` | −4–2 | log10 of the frequency spread over the measurement windows |
 | `cone_size` | 0.5–16.5 | number of nodes wired into the output |
 | `freq_bin_slow` | 0–34 | frequency bin, fine at the slow end (1–10 kHz in 0.05 decade … one bin above 3.16 MHz) |
+| `freq_bin_slow56` | 0–56 | frequency bin, fine at 1–10 kHz (0.05 decade), 0.1 decade from 10 kHz to 40 MHz |
 | `loop_tangle` | 0–8 | size of the output's loop tangle (largest strongly connected component of its cone), doubling bins |
 
 **Why it matters.** Which behaviours an archive spreads over shapes what a QD run discovers; descriptors are plug-ins
