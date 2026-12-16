@@ -653,7 +653,7 @@ Production check: 48 circuits, patch and full both 44/48 equal to the simulator;
 every run either way). Parallel compiling 36.8 → 9.9 ms per circuit. Found and fixed: a USB receive hang for uploads
 whose length is a multiple of 64 bytes (bgm pads the header by one space). Health PASS after every step.
 
-### Item 19 — A long VarMax/oscillation MAP-Elites run for stable low-frequency circuits — `pilot running`
+### Item 19 — A long VarMax/oscillation MAP-Elites run for stable low-frequency circuits — `pilot done, awaiting decision`
 **Request (2026-12-15, verbatim):** "I'd like to run a long-term varmax qd (map elites) to see if we can find more stable
 low frequency circuits. Lets talk through options and ideas, I'm ok with shrink the behavioral space to help put
 pressure on those"
@@ -685,6 +685,11 @@ I'd like to start a QD run on all 9 boards." → design reviewed one decision at
   tangle has 5 nodes.
 - Run question confirmed; user: "Yes, do it, but i want to later try on a full fabric to see if we need more nodes to
   succeed" → follow-up noted: the same search on a larger fabric (more nodes, longer loops possible).
+- **Pilot (2026-12-16, 15:06–16:07, all 9 boards, ~2,960 evaluations each, health 9/9):** 7 boards never went below
+  3.8 MHz (2–4 cells: everything above 3.16 MHz shares one bin, so no stepping stones); board C reached 89.8 kHz
+  (1,048 circuits below 1 MHz, 24 below 100 kHz, 15 cells), board A 383 kHz (10 cells). Re-measurement works (27 elites
+  moved cells on A and C). Proposed for the long run: 0.1-decade bins from 100 kHz to 40 MHz (56 bins), optionally a
+  warm start from the previous map's 2–10 MHz elites.
 
  of an evolved analog circuit, and what wiring the output there changes — `review`
 **Request (2026-12-15, verbatim):** "New idea for an experimental analysis if like you to do. On one of the evolved analog
