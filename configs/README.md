@@ -40,6 +40,7 @@ flowchart LR
 | [`hw_varmax_fabric8_noinput_clockless.yaml`](hw_varmax_fabric8_noinput_clockless.yaml) | hardware: variance maximisation of an input-free, clockless circuit (analog-wired board I) |
 | [`hw_pulsecount_fabric8_noinput_clockless.yaml`](hw_pulsecount_fabric8_noinput_clockless.yaml) | hardware: evolve a circuit that oscillates at a target frequency |
 | [`hw_oscillation_me_fabric8_noinput_clockless.yaml`](hw_oscillation_me_fabric8_noinput_clockless.yaml) | hardware: MAP-Elites over free-running oscillators (frequency × circuit size) |
+| [`hw_slow_oscillator_me_fabric8_noinput_clockless.yaml`](hw_slow_oscillator_me_fabric8_noinput_clockless.yaml) | hardware, all nine boards (one archive each): MAP-Elites for steady SLOW oscillators — steadiness × slowness, frequency bins fine below 10 kHz × loop-tangle size, elites re-measured |
 
 ---
 
@@ -254,7 +255,9 @@ For quality-diversity runs over free-running oscillators (no target frequency): 
 frequency over the windows, `1 / (1 + spread / spread_scale)` with spread = max/min − 1. Params: `lead_us` (100000),
 `windows` (5), `window_us` (200000), `heldout_windows` (10), `heldout_window_us` (500000), `spread_scale` (0.01:
 1 % spread gives objective 0.5), `min_hz` (1000: a circuit with a dead window or a mean frequency below this gets
-objective −1, so a `threshold_min: 0.0` archive never keeps it).
+objective −1, so a `threshold_min: 0.0` archive never keeps it), `slowness_exp` (0 = off) and `slowness_ref_hz`
+(1000): the objective is multiplied by `(slowness_ref_hz / f) ** slowness_exp`, so among equally steady circuits
+the slower one wins (0.1: 0.79 at 10 kHz, 0.50 at 1 MHz).
 
 ---
 
@@ -296,7 +299,9 @@ ranges — set only to zoom in).
 #### `map_elites`
 A grid archive: one cell per combination of descriptor bins; a genome enters if its cell is empty or it beats the
 occupant. Params: `dims` (cells per axis, e.g. `[46, 16]`; default `[10, 10]`), `threshold_min` (minimum objective to
-enter the archive; e.g. 0.0 keeps dead circuits out when their objective is −1).
+enter the archive; e.g. 0.0 keeps dead circuits out when their objective is −1), `reevaluate` (0: off; e.g. 0.2 adds
+20 % to each batch to re-measure archive elites, least-measured first: an elite keeps the worst objective it ever had
+and moves to the cell of its newest measurement, so a lucky measurement on noisy hardware cannot hold a cell).
 
 #### `cma_mae`
 MAP-Elites with a soft archive threshold that drifts toward the best objective (CMA-MAE's annealing; the CMA part is
@@ -391,6 +396,8 @@ archive axis). Some need data only the simulator has ("needs").
 | `log_freq` | 3.0–7.6 | task metrics (`pulsecount`/`oscillation`) | log10 of the output frequency in Hz (1 kHz … 40 MHz); equal bins are logarithmic frequency bins. |
 | `log_spread` | −4–2 | task metrics | log10 of the window-to-window frequency spread. |
 | `cone_size` | 0.5–16.5 | genome | Number of nodes wired into the output (16 and more share the last bin). |
+| `freq_bin_slow` | 0–34 | task metrics | Frequency bin with fine bins at the slow end (use `dims` 34): 1–10 kHz in 0.05-decade bins, 10–100 kHz in 0.1-decade bins, 100 kHz–3.16 MHz in 0.5-decade bins, one bin above. |
+| `loop_tangle` | 0–8 | genome | Size of the output's loop tangle (largest set of nodes in the output's cone that all feed back to each other) in 8 doubling bins (use `dims` 8): 0, 1, 2, 3–4, 5–8, 9–16, 17–32, 33–64 nodes. |
 
 ## Allowed combinations
 The checker refuses, before anything runs:

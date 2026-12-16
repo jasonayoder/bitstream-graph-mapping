@@ -1,0 +1,79 @@
+"""The pieces of the slow-oscillator MAP-Elites run (WORKLOG item 19), without hardware: the oscillation task's
+steadiness × slowness objective, the uneven frequency bins (``freq_bin_slow``), the loop-tangle descriptor, and
+MAP-Elites with elite re-measurement (a lucky measurement must not keep its cell)."""
+
+from __future__ import annotations
+
+import pytest
+
+from bgm.algorithms import get_algorithm
+from bgm.descriptors.registry import FREQ_BIN_EDGES, Context, _freq_bin_slow, _loop_tangle, largest_loop_tangle
+from bgm.phenotype.model import Node, Phenotype
+from bgm.tasks import get_task
+
+
+class _Ev:
+    """Just enough of an Evaluation: timed segments with edges (lead + 5 windows of 200 ms)."""
+
+    def __init__(self, hz):
+        self.info = {"segments": [{"dur_us": 100_000, "edges": 0}] + [{"dur_us": 200_000, "edges": int(h / 5)}
+                                                                         for h in hz]}  # fmt: skip
+
+
+def test_slowness_factor():
+    """steadiness × (1 kHz / f)^0.1: equally steady, the slower circuit scores higher; off by default."""
+    t = get_task("oscillation", spread_scale=0.03, slowness_exp=0.1)
+    fast = t._score(_Ev([1e6] * 5)).fitness
+    slow = t._score(_Ev([1e4] * 5)).fitness
+    assert slow == pytest.approx(10**-0.1) and fast == pytest.approx(1e-3**0.1) and slow > fast
+    assert get_task("oscillation")._score(_Ev([1e6] * 5)).fitness == pytest.approx(1.0)
+    assert t._score(_Ev([500] * 5)).fitness == -1.0  # below min_hz: dead
+
+
+def test_freq_bins_uneven():
+    """34 bins: 0.05 decade at 1-10 kHz, 0.1 decade at 10-100 kHz, 0.5 decade to 3.16 MHz, one bin above."""
+    assert len(FREQ_BIN_EDGES) == 34
+
+    def b(f):
+        return _freq_bin_slow(Context(None, extra={"f_mean_hz": f}))
+
+    assert [b(f) for f in (1000, 1100, 9999, 10000, 99999, 100000, 1e6, 3.2e6, 4e7)] == [
+        0.5, 0.5, 19.5, 20.5, 29.5, 30.5, 32.5, 33.5, 33.5]  # fmt: skip
+
+
+def _ph(edges, out):
+    """A phenotype from node -> list of source nodes (2-input nodes, function irrelevant here)."""
+    nodes = {k: Node(inputs=tuple(("node", s) for s in v) or (("const", 0),), func=6) for k, v in edges.items()}
+    return Phenotype(nodes=nodes, outputs={"out": ("node", out)})
+
+
+def test_loop_tangle():
+    """Largest strongly connected component of the output's cone, in doubling bins."""
+    ring5 = _ph({i: [(i - 1) % 5] for i in range(5)}, 0)
+    assert largest_loop_tangle(ring5) == 5 and _loop_tangle(Context(ring5)) == 4.5  # 5-8 nodes: bin 4
+    selfloop = _ph({0: [0], 1: [0]}, 1)
+    assert largest_loop_tangle(selfloop) == 1 and _loop_tangle(Context(selfloop)) == 1.5
+    chain = _ph({0: [], 1: [0], 2: [1]}, 2)
+    assert largest_loop_tangle(chain) == 0 and _loop_tangle(Context(chain)) == 0.5
+
+
+def test_map_elites_remeasurement_catches_lucky_elite():
+    """A genome that scored 1.0 once and 0.1 when re-measured ends with 0.1 (the worst); re-measured elites are
+    appended to the batch; a re-measurement below threshold_min drops the elite."""
+    alg = get_algorithm("map_elites", n_bits=8, seed=1, measure_ranges=[(0, 4)], dims=[4], threshold_min=0.0,
+                        batch_size=4, reevaluate=0.5)  # fmt: skip
+    g = alg.ask()
+    assert len(g) == 4  # empty archive: nothing to re-measure yet
+    alg.tell(g, [1.0, 0.2, 0.3, 0.4], [[0.5], [1.5], [2.5], [3.5]])
+    g2 = alg.ask()
+    assert len(g2) == 6  # 4 new + 2 re-measured elites
+    re = g2[4:]
+    fits = [-1.0] * 4 + [0.1, -1.0]  # new ones dead; first re-measured elite now poor, second dead
+    meas = [[0.5]] * 4 + [None, None]
+    d = {tuple(s): (o, m) for s, o, m in zip(*(alg.archive.data()[k] for k in ("solution", "objective", "measures")))}
+    meas[4], meas[5] = list(d[tuple(re[0])][1]), list(d[tuple(re[1])][1])
+    alg.tell(g2, fits, meas)
+    after = {tuple(s): o for s, o in zip(alg.archive.data()["solution"], alg.archive.data()["objective"])}
+    assert after[tuple(re[0])] == pytest.approx(min(d[tuple(re[0])][0], 0.1))
+    assert tuple(re[1]) not in after
+    assert alg.stats()["remeasured"] == 2 and alg.stats()["dropped"] == 1

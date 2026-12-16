@@ -7,7 +7,9 @@ archives and the ask/tell scheduler; DEAP provides the bit operators (``DeapBitE
 archive members).
 
 - ``map_elites``: a grid archive (one cell per combination of descriptor bins); a genome enters if its cell is empty
-  or it beats the occupant.
+  or it beats the occupant. With ``reevaluate`` > 0 (noisy hardware), each batch also re-measures that share of
+  archive elites (least-measured first): an elite keeps the WORST objective it has ever had and moves to the cell of
+  its newest measurement, so a lucky measurement cannot hold a cell (WORKLOG item 19).
 - ``cma_mae``: a *soft* grid archive whose acceptance threshold drifts towards the best objective seen in each cell
   (``learning_rate`` < 1, starting at ``threshold_min``), plus a normal result archive. (The CMA part of CMA-MAE is
   replaced by bit-flip emitters, because genomes are binary.)
@@ -220,11 +222,72 @@ class _QD(Algorithm):
 class MapElites(_QD):
     """MAP-Elites: a grid archive with ``dims`` cells per descriptor axis."""
 
-    def __init__(self, n_bits, seed=0, initial=None, *, measure_ranges, dims=(10, 10), threshold_min=None, **kw):
+    def __init__(self, n_bits, seed=0, initial=None, *, measure_ranges, dims=(10, 10), threshold_min=None,
+                 reevaluate=0.0, **kw):  # fmt: skip
         """``dims``: cells per axis (e.g. [46, 16]); ``threshold_min``: minimum objective to enter the archive (e.g.
-        0.0 keeps dead circuits with objective -1 out)."""
-        self.dims, self.tmin = list(dims), threshold_min
+        0.0 keeps dead circuits with objective -1 out); ``reevaluate``: share of each batch (0 ... 1) added to
+        re-measure archive elites (0 = plain MAP-Elites)."""
+        if not 0.0 <= reevaluate <= 1.0:
+            raise ValueError("reevaluate must be between 0 and 1")
+        self.dims, self.tmin, self.reeval = list(dims), threshold_min, float(reevaluate)
+        self._rng = np.random.default_rng(seed + 7919)
+        self._n_meas: dict = {}  # genome bytes -> number of measurements of an archive elite
+        self._pending_new, self._pending_re = 0, []
+        self.re_stats = {"remeasured": 0, "moved": 0, "dropped": 0}
         super().__init__(n_bits, seed, initial, measure_ranges=measure_ranges, **kw)
+
+    def ask(self):
+        """The emitters' batch, plus (with ``reevaluate``) the least-measured archive elites to measure again."""
+        batch = super().ask()
+        self._pending_new, self._pending_re = len(batch), []
+        k = int(round(self.reeval * len(batch)))
+        d = self.archive.data()
+        if k and len(d["objective"]):
+            keys = [np.asarray(x, dtype=GENOME_DTYPE).tobytes() for x in d["solution"]]
+            order = sorted(range(len(keys)), key=lambda i: (self._n_meas.get(keys[i], 1), self._rng.random()))
+            for i in order[:k]:
+                self._pending_re.append(keys[i])
+                batch.append(np.asarray(d["solution"][i]).astype(int).tolist())
+        return batch
+
+    def _tell(self, genomes, fit, measures):
+        """New genomes go to the scheduler as usual; re-measured elites get min(old, new) objective and the new
+        measures, and the archive is rebuilt from its updated elites (the library cannot lower an elite in place)."""
+        n = self._pending_new
+        super()._tell(genomes[:n], fit[:n], None if measures is None else measures[:n])
+        if not self._pending_re:
+            return
+        a = self.archive
+        d = a.data()
+        sols = [np.asarray(x, dtype=GENOME_DTYPE) for x in d["solution"]]
+        objs, meas = list(map(float, d["objective"])), [list(map(float, m)) for m in d["measures"]]
+        pos = {x.tobytes(): i for i, x in enumerate(sols)}
+        for key, f, m in zip(self._pending_re, fit[n:], measures[n:]):
+            i = pos.get(key)
+            if i is None:  # replaced by a better newcomer in this batch: nothing to update
+                continue
+            self.re_stats["remeasured"] += 1
+            self._n_meas[key] = self._n_meas.get(key, 1) + 1
+            old_cell = int(a.index_of(np.asarray([meas[i]]))[0])
+            objs[i], meas[i] = min(objs[i], float(f)), list(map(float, m))
+            if int(a.index_of(np.asarray([meas[i]]))[0]) != old_cell:
+                self.re_stats["moved"] += 1
+            if self.tmin is not None and objs[i] <= self.tmin:
+                self.re_stats["dropped"] += 1
+        a.clear()
+        keep = [i for i in range(len(sols)) if self.tmin is None or objs[i] > self.tmin]
+        if keep:
+            a.add(np.stack([sols[i] for i in keep]), np.asarray([objs[i] for i in keep]),
+                  np.asarray([meas[i] for i in keep]))  # fmt: skip
+        alive = {sols[i].tobytes() for i in keep}
+        self._n_meas = {k: v for k, v in self._n_meas.items() if k in alive}
+
+    def stats(self):
+        """MAP-Elites statistics plus the re-measurement counters (with ``reevaluate``)."""
+        out = super().stats()
+        if self.reeval:
+            out.update(self.re_stats)
+        return out
 
     def _archives(self, seed):
         # threshold_min needs a learning rate in pyribs; learning_rate = 1 is exactly MAP-Elites

@@ -653,7 +653,7 @@ Production check: 48 circuits, patch and full both 44/48 equal to the simulator;
 every run either way). Parallel compiling 36.8 → 9.9 ms per circuit. Found and fixed: a USB receive hang for uploads
 whose length is a multiple of 64 bytes (bgm pads the header by one space). Health PASS after every step.
 
-### Item 19 — A long VarMax/oscillation MAP-Elites run for stable low-frequency circuits — `design review`
+### Item 19 — A long VarMax/oscillation MAP-Elites run for stable low-frequency circuits — `pilot running`
 **Request (2026-12-15, verbatim):** "I'd like to run a long-term varmax qd (map elites) to see if we can find more stable
 low frequency circuits. Lets talk through options and ideas, I'm ok with shrink the behavioral space to help put
 pressure on those"
@@ -665,6 +665,26 @@ is no reason we couldn't run that on any of the other boards as well, right?" �
 board; only the ADC is board I's); per-board archives recommended (boards run circuits at different speeds).
 **User (2026-12-16, verbatim):** "Lets fo ahead and review the qd experimental design choices one at a time I do think
 I'd like to start a QD run on all 9 boards." → design reviewed one decision at a time; all 9 boards.
+- Decision 1 (objective): **steadiness × slowness** (user's choice). Note: within a fine frequency bin the slowness
+  factor hardly differs, so it acts only with coarse frequency bins or no frequency axis (decision 2).
+- Decision 2 (behaviour space), user: "I'm interested mostly in getting sub 100k bins, I like the idea of loop length
+  as a descriptor along with frequency, but wamt bins sizes finer at the lower level and coarse at the higher level."
+  → 2a frequency bins: 1–10 kHz in 0.05-decade bins (20), 10–100 kHz in 0.1 (10), 100 kHz–3 MHz in 0.5 (3), above
+  3 MHz one bin = 34 bins, floor 1 kHz; 2b loop length = size of the largest strongly connected component in the
+  output's cone (bins 0, 1, 2, 3–4, 5–8, 9–16, 17–32, 33–64 = 8); 272 cells per board.
+- Decision 3: 3a 5 × 200 ms windows (after 100 ms settling; ≈ 1.15–1.3 s per evaluation); 3b re-measure archive
+  elites during the run (worst score counts; evicted if they move to another cell) — new MAP-Elites code.
+- Decision 4: 4a slowness = (1 kHz / f)^0.1; 4b steadiness scale 3 % (objective = 1 / (1 + spread / 0.03) × slowness).
+- Decision 5, user: "1h pilot and then another that ends at 7am tomorrow" (2026-12-17 07:00 EST); warm start: "Random only".
+- Kept as before (not asked): batch 32, 3 flips, crossover 0.3; about 20 % of each batch re-measures elites; analog patch
+  uploads (firmware v5, ~12 % faster); one archive per board (`per_board`), all 9 boards.
+- Code (2026-12-16): oscillation task `slowness_exp`/`slowness_ref_hz`; descriptors `freq_bin_slow` (34 uneven bins)
+  and `loop_tangle` (largest strongly connected component of the output's cone, 8 doubling bins); MAP-Elites
+  `reevaluate`; config `configs/hw_slow_oscillator_me_fabric8_noinput_clockless.yaml`; tests
+  `tests/unit/test_slow_oscillator_qd.py`. Side finding: rep2's loops are single self-feeding nodes (tangle 1); run 1's
+  tangle has 5 nodes.
+- Run question confirmed; user: "Yes, do it, but i want to later try on a full fabric to see if we need more nodes to
+  succeed" → follow-up noted: the same search on a larger fabric (more nodes, longer loops possible).
 
  of an evolved analog circuit, and what wiring the output there changes — `review`
 **Request (2026-12-15, verbatim):** "New idea for an experimental analysis if like you to do. On one of the evolved analog

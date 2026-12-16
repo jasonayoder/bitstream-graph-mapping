@@ -165,7 +165,10 @@ class PulseCount(Task):
 @register_task("oscillation")
 class Oscillation(Task):
     """Free-running oscillation for quality-diversity runs (no target): objective = CONSISTENCY of the frequency over
-    the scored windows, ``1 / (1 + spread / spread_scale)`` with spread = max/min - 1 (a steady oscillator -> 1).
+    the scored windows, ``1 / (1 + spread / spread_scale)`` with spread = max/min - 1 (a steady oscillator -> 1),
+    optionally times a SLOWNESS factor ``(slowness_ref_hz / f_mean) ** slowness_exp`` (``slowness_exp`` 0 = off, the
+    default; e.g. 0.1 with 1 kHz: 0.79 at 10 kHz, 0.50 at 1 MHz — slower wins among equally steady circuits; WORKLOG
+    item 19).
     A circuit with a dead window or a mean frequency below ``min_hz`` gets objective -1 (never archived when the archive
     has ``threshold_min: 0``). The behaviour descriptors (``log_freq``, ``cone_size``, ...) come from
     ``bgm.descriptors``; the measurements are those of the pulsecount task (hardware-timed windows)."""
@@ -181,13 +184,18 @@ class Oscillation(Task):
         heldout_window_us: int = 500_000,
         spread_scale: float = 0.01,
         min_hz: float = 1000.0,
+        slowness_exp: float = 0.0,
+        slowness_ref_hz: float = 1000.0,
     ):
-        """Windows and their lengths, ``spread_scale`` (the spread at which the objective is 0.5) and ``min_hz``
-        (slower circuits count as dead)."""
+        """Windows and their lengths, ``spread_scale`` (the spread at which the steadiness is 0.5), ``min_hz``
+        (slower circuits count as dead) and the slowness factor ``(slowness_ref_hz / f) ** slowness_exp`` (0 = off)."""
         if not (1 <= windows <= 100 and 1 <= heldout_windows <= 100) or window_us < 1000 or heldout_window_us < 1000:
             raise ValueError("oscillation: 1 ... 100 windows of >= 1 ms")
         if spread_scale <= 0 or min_hz < 1:
             raise ValueError("oscillation: spread_scale > 0, min_hz >= 1")
+        if not 0 <= slowness_exp <= 2 or slowness_ref_hz <= 0:
+            raise ValueError("oscillation: 0 <= slowness_exp <= 2, slowness_ref_hz > 0")
+        self.slowness_exp, self.slowness_ref_hz = float(slowness_exp), float(slowness_ref_hz)
         self.windows, self.window_us, self.lead_us = windows, window_us, lead_us
         self.heldout_windows, self.heldout_window_us = heldout_windows, heldout_window_us
         self.spread_scale, self.min_hz = spread_scale, min_hz
@@ -202,6 +210,8 @@ class Oscillation(Task):
             "heldout_window_us": self.heldout_window_us,
             "spread_scale": self.spread_scale,
             "min_hz": self.min_hz,
+            "slowness_exp": self.slowness_exp,
+            "slowness_ref_hz": self.slowness_ref_hz,
         }
 
     def make_episodes(self, seed, split):
@@ -217,16 +227,22 @@ class Oscillation(Task):
         return PulseCountStimulus(lead_us=self.lead_us, window_us=self.window_us, windows=self.windows)
 
     def _score(self, evaluation) -> Score:
-        """Objective 1 / (1 + spread / spread_scale) for a live circuit, -1 for a dead one; the frequencies go into
-        the metrics (the ``log_freq`` and ``log_spread`` descriptors read them)."""
+        """Objective steadiness × slowness for a live circuit (steadiness 1 / (1 + spread / spread_scale); slowness
+        1 unless ``slowness_exp`` > 0), -1 for a dead one; the frequencies go into the metrics (the ``log_freq``,
+        ``freq_bin_slow`` and ``log_spread`` descriptors read them)."""
         freqs = window_freqs(evaluation.info["segments"], 1)
         pos = [x for x in freqs if x > 0]
-        alive = len(pos) == len(freqs) and sum(freqs) / len(freqs) >= self.min_hz
+        f_mean = sum(freqs) / len(freqs)
+        alive = len(pos) == len(freqs) and f_mean >= self.min_hz
         spread = (max(freqs) / min(freqs) - 1.0) if alive else float("inf")
-        f = 1.0 / (1.0 + spread / self.spread_scale) if alive else -1.0
+        steady = 1.0 / (1.0 + spread / self.spread_scale) if alive else -1.0
+        slow = (self.slowness_ref_hz / f_mean) ** self.slowness_exp if alive and self.slowness_exp else 1.0
+        f = steady * slow if alive else -1.0
         return Score(
             f,
             {
+                "steadiness": steady,
+                "slowness": slow,
                 "f_mean_hz": sum(freqs) / len(freqs),
                 "f_min_hz": min(freqs),
                 "f_max_hz": max(freqs),
