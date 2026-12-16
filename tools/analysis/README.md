@@ -17,6 +17,22 @@ Everything here works on files only: run directories, results, the bgm models. S
 - **Use it when:** after an oscillation MAP-Elites run (and after `tools/studies/validate_archive.py`).
 - **You get:** a PNG figure.
 
+### `qd_coverage.py` — how fast a quality-diversity run fills its grid
+- **What it does:** for each run, the share of the MAP-Elites grid occupied against the number of circuits generated
+  (a cell counts once a circuit that would enter the archive has landed there), one line per board, with a dashed line
+  at the cells a random circuit can reach at all (WORKLOG item 19).
+- **Run:** `python tools/analysis/qd_coverage.py coverage.png runs/<date>_<name>-*`
+- **Use it when:** comparing ways of populating a map (the map-initialization study).
+- **You get:** a PNG figure and a table of final coverage per board.
+
+### `slow_osc_features.py` — which genome features go with slow oscillators
+- **What it does:** decodes every live circuit of measured runs and relates its frequency to features computable
+  without a board (loop-tangle size, cone size, self-loops, inverting nodes, share of 1 bits) and to the board: rank
+  correlations, frequency by tangle size and by board (WORKLOG item 19).
+- **Run:** `python tools/analysis/slow_osc_features.py <out folder> runs/<date>_<name>-*`
+- **Use it when:** choosing how to bias the starting population of a slow-oscillator search.
+- **You get:** `features.csv`, `report.md`, `features.png`.
+
 ### `plot_ablation_maps.py` — figures for knockout studies
 - **What it does:** (1) a board × knockout matrix (colour = change of the edge rate, cells inside the board's noise floor
   hatched), (2) the fabric map of the evolved circuit with the effect of every knocked-out node, (3) a drift strip.
