@@ -705,6 +705,10 @@ I'd like to start a QD run on all 9 boards." → design reviewed one decision at
   seeing what kind of percentage we get with 1 hr of running. I'd like a graph of the percentage of occupied locations
   in the grid over number of generated circuits" → random baseline on all nine boards (1 h,
   `configs/hw_slow_osc_random_baseline.yaml`); offline analysis of the pilot meanwhile.
+- User (2026-12-16, verbatim): "Hmmm, let's try to hand design circuits that are loops of different length and see if
+  they actually produce a meaningful output?" → `tools/studies/ring_oscillators.py`: rings of 1, 2, 4, 8, 12, 16, 24,
+  32, 48, 64 nodes (one inverter, the rest buffers; loops between grid neighbours are always even), checked in the
+  model (loop = ring, cone = ring) and by S3, mask and S4; measured 10× on every board after the random baseline.
 
  of an evolved analog circuit, and what wiring the output there changes — `review`
 **Request (2026-12-15, verbatim):** "New idea for an experimental analysis if like you to do. On one of the evolved analog
