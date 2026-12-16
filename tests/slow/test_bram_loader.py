@@ -1,7 +1,7 @@
 """The BRAM loader (``timing/bram/loader/``, WORKLOG item 15, M3) in the CXXRTL twin of the stream firmware: words
 written at run time over the stream pins are read back exactly, with frames back to back; and, where the rebuilt
 nextpnr exists, the loader's bitstream passes the safety checks S3 and S4 (it drives only pin 27). Needs yosys and
-g++."""
+g++; the simulation also needs ``yosys-config`` (the CXXRTL headers; Ubuntu package yosys-dev)."""
 
 from __future__ import annotations
 
@@ -19,7 +19,8 @@ ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)
 LOADER = os.path.join(ROOT, "timing", "bram", "loader")
 
 
-@pytest.mark.skipif(not (shutil.which("yosys") and shutil.which("g++")), reason="yosys or g++ missing")
+@pytest.mark.skipif(not (shutil.which("yosys") and shutil.which("yosys-config") and shutil.which("g++")),
+                    reason="yosys, yosys-config (CXXRTL headers; Ubuntu package yosys-dev) or g++ missing")  # fmt: skip
 def test_loader_reads_back_what_it_wrote():
     """42 run-time writes (random places in 4 block RAMs, plus the first and last address) read back exactly."""
     r = subprocess.run([sys.executable, os.path.join(LOADER, "loader_trial.py"), "sim"], capture_output=True,
