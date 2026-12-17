@@ -480,7 +480,7 @@ def main() -> int:
     ap.add_argument("out")
     ap.add_argument("--seeds", type=int, default=8, help="searches per stage (the best is kept)")
     ap.add_argument("--iters", type=int, default=20000, help="annealing steps per search")
-    ap.add_argument("--boards", default="A,B,C,D,E,F,G,H,I")
+    ap.add_argument("--boards", default="all", help="board letters, or all = every board not removed")
     ap.add_argument("--k", type=int, default=10)
     a = ap.parse_args()
     if a.what == "design":
@@ -488,7 +488,9 @@ def main() -> int:
     elif a.what == "simulate":
         return 0 if cmd_simulate(a.out) else 1
     elif a.what == "measure":
-        cmd_measure(a.out, a.boards.split(","), a.k)
+        from bgm.config.lab import expand_names
+
+        cmd_measure(a.out, expand_names(a.boards.split(",")), a.k)
     else:
         cmd_report(a.out)
     return 0

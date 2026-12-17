@@ -1,6 +1,8 @@
 # The pico2-ice boards on yatima (RP2350B + iCE40UP5K-SG48, tinyVision.ai), all in the iCEFARM worker.
 # Configs and tools may name a board by its LETTER (e.g. boards.serials: [I]); bgm resolves it with this file
 # (override the file with the environment variable BGM_BOARDS=<path>). Keep this the ONLY place serials are listed.
+# A board that leaves the lab gets `removed: <date>` and is NEVER deleted (old results map serials to letters here);
+# naming its letter is then an error, and `all` in configs/tools means every board without `removed`.
 boards:
   A: {serial: C47D0549D1C3DCA2, notes: "legacy run r2c (Thompson cell, clocked) until 2026-12-02; earmarked for a second analog wiring (docs/history/09 §11.1)"}
   B: {serial: EFB54F1CAC02552B, notes: "legacy run r2n (Thompson cell, clockless) until 2026-12-02"}

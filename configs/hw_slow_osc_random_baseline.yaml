@@ -55,7 +55,7 @@ budget:
 validate_every: 0                # no periodic held-out checks (one check of the best genome at the end)
 clocked: false                   # no FPGA clock: the circuit runs free
 boards:
-  serials: [A, B, C, D, E, F, G, H, I]   # all nine boards (lab/yatima/boards.yaml)
+  serials: [all]                # every board in lab/yatima/boards.yaml not marked removed
   strategy: per_board            # one independent run and archive per board (boards run circuits at different speeds)
 recorder:
   root: runs                     # run directories go to runs/<date>_<name>-<board> (not in git)

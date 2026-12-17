@@ -41,6 +41,14 @@ A, B, D carried the legacy runs. Analog wiring (channels, parts, procedure, diag
 - **Never plug an RP2040 pico-ice into this host while the worker runs** (its `pico-ice` model name is accepted, the
   flash fails, the board is marked `broken`, 2026-12-05).
 - Never open `/dev/ttyACM*` directly: the worker owns the boards.
+- **Removing a board** (one board other than I leaves the lab in the next day or two — user, 2026-12-17): do not start
+  multi-board runs that could still be running when it is unplugged (ask the user). Once it is gone: in `boards.yaml`
+  add `removed: <date>` to its entry and **never delete the entry** (old results map serials to letters through it);
+  naming its letter is then an error, and configs/tools that say `all` (every board not removed — the nine-board
+  configs and `tools/studies/{ring_oscillators,divider_chain}.py`) use the remaining boards. Then check that iCEFARM
+  lists the remaining boards as available (`lab/yatima/icefarm_up.sh` plan), health-check them (`--health`), update
+  the board count here, in STATUS and in the docs that say "nine boards", and compare studies across the change only
+  on the boards both sides share.
 
 ## iCEFARM stack
 | Container | Image | Port | Notes |

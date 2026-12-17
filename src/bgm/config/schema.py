@@ -52,7 +52,8 @@ class Budget(_Strict):
 
 
 class Boards(_Strict):
-    """Board serials, or board letters of the local lab (``lab/<lab>/boards.yaml``, see ``bgm.config.lab``)."""
+    """Board serials, or board letters of the local lab (``lab/<lab>/boards.yaml``, see ``bgm.config.lab``), or
+    ``all`` for every board still in the lab."""
 
     serials: list[str] = Field(default_factory=list)
     strategy: Literal["pool", "per_board"] = "pool"
@@ -60,10 +61,10 @@ class Boards(_Strict):
     @model_validator(mode="after")
     def _resolve_letters(self):
         """Translate board letters (``I``) to serial numbers through the lab's board list, so the rest of bgm only
-        sees serials."""
-        from bgm.config.lab import resolve_serial
+        sees serials; ``all`` first becomes every board not marked removed."""
+        from bgm.config.lab import expand_names, resolve_serial
 
-        self.serials = [resolve_serial(s) for s in self.serials]
+        self.serials = [resolve_serial(s) for s in expand_names(self.serials)]
         return self
 
 

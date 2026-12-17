@@ -11,6 +11,9 @@ The old checklist is archived (read-only) in [`docs/history/TODO_ARCHIVE_2026-12
   tone), **clocked-digital-stream** (digital tasks; formerly stream), **edge-counter-10ch** (formerly pulsecount_v2) —
   all with the USB hang fix — plus the observation-only raw-line log. Default override of `lab/yatima/icefarm_up.sh`.
 - **Nothing running.** All 9 boards `available` and healthy.
+- **One board other than I leaves the lab in the next day or two** (user, 2026-12-17): configs and tools for "every
+  board" say `all` (boards not marked `removed` in `lab/yatima/boards.yaml`); procedure in `lab/yatima/README.md`
+  (Boards → Removing a board). No long multi-board runs without asking until then.
 - **Firmware hang — fixed in every bgm firmware (journals 28, 29):** the cause was a USB burst ending on a full 64-byte
   packet (result lines of 628/756/884 bytes). Fix (`TX_SAFE`) in tone4, stream3 and pulse_count_v2 s3f: after the fix
   0/61 critical uploads hung (unfixed 12/12); all regression stages pass. Reports for iCEFARM and TinyUSB are ready in

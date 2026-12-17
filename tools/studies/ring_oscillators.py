@@ -225,7 +225,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("what", choices=("build", "measure", "measure-one", "report"))
     ap.add_argument("out")
-    ap.add_argument("--boards", default="A,B,C,D,E,F,G,H,I")
+    ap.add_argument("--boards", default="all", help="board letters, or all = every board not removed")
     ap.add_argument("--k", type=int, default=10)
     ap.add_argument(
         "--circuits", default="rings.json", help="measure-one: the circuits file in <out> (divider_chain.py)"
@@ -234,7 +234,9 @@ def main() -> int:
     if a.what == "build":
         build(a.out)
     elif a.what == "measure":
-        measure(a.out, a.boards.split(","), a.k)
+        from bgm.config.lab import expand_names
+
+        measure(a.out, expand_names(a.boards.split(",")), a.k)
     elif a.what == "measure-one":  # used by measure: one board in this process
         return 0 if measure_board(a.out, a.boards, a.k, sum(map(ord, a.boards)), a.circuits) else 1
     else:

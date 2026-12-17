@@ -82,7 +82,7 @@ At least one of `generations`, `evaluations`, `wall_hours` must be set; the run 
 ### boards
 | Key | Type (default) | What it does |
 |---|---|---|
-| `serials` | list (`[]`) | The boards to use: board **letters** of the local lab (`A`…`I`, mapped through `lab/yatima/boards.yaml`) or full serial numbers. Required by hardware backends; the run reserves exactly these boards in iCEFARM. |
+| `serials` | list (`[]`) | The boards to use: board **letters** of the local lab (`A`…`I`, mapped through `lab/yatima/boards.yaml`) or full serial numbers, or `all` = every board of `boards.yaml` not marked `removed` (configs that mean "every board" use it, so they keep working when a board leaves the lab). Required by hardware backends; the run reserves exactly these boards in iCEFARM. |
 | `strategy` | `pool` / `per_board` (`pool`) | `pool`: one population, evaluations shared round robin over all listed boards. `per_board`: `bgm run` starts one independent run per board (useful to compare boards). |
 
 ### recorder
