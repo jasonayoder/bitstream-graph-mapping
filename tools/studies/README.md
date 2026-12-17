@@ -28,6 +28,14 @@ Background: journals 23–26 in `docs/history/`.
   feedback loops work on a board.
 - **You get:** `circuits.json`, `layout.txt`, `simulation.txt`, `measurements_<board>.jsonl`, `RESULTS.md`, `dividers.png`.
 
+### `remeasure_candidates.py` — are slow steady-looking circuits really steady?
+- **What it does:** takes a list of candidates (arm, board, evaluation number; e.g. `seed_study.py`'s
+  `slow_steady.csv`), looks up their genomes, measures each k times on its own board with a known ring as a control,
+  and confirms a candidate only if at least 8 of 10 repeats are steady and its frequency holds (WORKLOG item 19).
+- **Run:** `python tools/studies/remeasure_candidates.py build runs/x <candidates.csv>` · `measure runs/x` · `report runs/x`
+- **Use it when:** a search reports a rare elite measured only once.
+- **You get:** `candidates_<board>.json`, `measurements_<board>.jsonl`, `report.md`, `remeasure.csv`, `remeasure.png`.
+
 ### `seed_pools.py` — starting genomes for the map-initialization study
 - **What it does:** builds seven pools of ~200 genomes for the slow-oscillator MAP-Elites (random loops of 2–64 nodes,
   the same in random genomes, coupled loops, loop-biased random genomes, earlier elites, the hand-built rings with

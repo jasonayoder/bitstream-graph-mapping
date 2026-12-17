@@ -31,9 +31,19 @@ normally, all 63 health checks passed. Analysis: new tool `tools/analysis/seed_s
   steady-looking circuits (single measurements): 10.2–17.7 kHz on board I (`elites`, 8 circuits, loops of 3–4
   nodes), 94–200 kHz on boards C and D; random sampling's slowest was 674 kHz.
 
+## Re-measuring the slow steady candidates
+User: "Remeasure slow steady candidates". New tool `tools/studies/remeasure_candidates.py`: all 93 steady-looking
+circuits below 300 kHz, each 10× on the board that found it (A 1, B 13, C 64, D 7, I 8), random order, plus the
+8-node ring as a control on each board; health 5/5. **Confirmed (≥ 8 of 10 repeats steady, frequency within 10 %):
+0 of 93.** 70 candidates were never steady again, the best 4 of 10; median spread 12.8 % (originally 1–3 %); 67 of
+93 came back faster (median 1.2×); board I's 10–18 kHz circuits now 16–390 kHz with 24–60 % spread. The controls:
+10/10 steady at 34–37 MHz on every board. Selection on luck: the map keeps the single measurements that looked
+slowest and steadiest. [`results/2026-12-17_slow_candidates_remeasured/`](../../results/2026-12-17_slow_candidates_remeasured/README.md).
+
 ## What it means
 Seeding fills the map two to three times faster than random sampling, and designed loops are the only route into the
 long-loop rows. The `elites` arm benefits from two earlier hours of search, so it is not budget-fair. The slow steady
-circuits are candidates until re-measured. One run per arm and board, at different times of night, plus the
+circuits did not survive re-measurement (0 of 93): the coverage results stand, the steady-cell counts at the slow
+end do not, and a search for slow steady circuits must re-measure elites while it runs. One run per arm and board, at different times of night, plus the
 all-or-nothing behaviour, make close rankings unreliable. Open (the user decides): re-measure the slow candidates;
 repeat the best arms and random with re-measurement or for longer; combine elites with coupled loops.

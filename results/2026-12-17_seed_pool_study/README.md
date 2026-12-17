@@ -73,7 +73,10 @@ baseline a day earlier; the all-or-nothing behaviour means a ranking between nei
 `biased`, `loops`) is not reliable from one hour. Next steps (the user decides): re-measure the slow steady
 candidates; repeat the best arms (and random) with re-measurement on, or for longer, to separate the strategies from
 luck; combine an elite pool with coupled loops. Full story:
-[journal 34 — the seed-pool study](../../docs/history/34_SEED_POOL_STUDY.md).
+[journal 34 — the seed-pool study](../../docs/history/34_SEED_POOL_STUDY.md). **Later the same day:** all 93 slow
+steady-looking circuits re-measured 10× on their boards — none is steady (0 of 93; median spread 12.8 %), so the
+steady-cell counts and slowest steady circuits above reflect lucky single measurements
+([results/2026-12-17_slow_candidates_remeasured](../2026-12-17_slow_candidates_remeasured/README.md)).
 
 ## Files
 | File | What |

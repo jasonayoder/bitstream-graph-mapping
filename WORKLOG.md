@@ -744,6 +744,11 @@ I'd like to start a QD run on all 9 boards." → design reviewed one decision at
   rings 10.4 %; four arms beat random on all 9 boards; only designed loops reach rows 5–7; outcomes per board are
   all-or-nothing; slow steady candidates 10–18 kHz on board I (single measurements, to be re-measured). Next step:
   the user decides (re-measure candidates, repeat arms with re-measurement / longer, combine elites + coupled).
+- User (2026-12-17, verbatim): "This report should go into the repo? Did you not do that?" → it was (commit 7d3eea6,
+  pushed; `results/2026-12-17_seed_pool_study/`). User (verbatim): "Remeasure slow steady candidates" →
+  `tools/studies/remeasure_candidates.py`; all 93 candidates 10× on their own boards + an 8-node ring control per
+  board; health 5/5. **0 of 93 confirmed** (median spread 12.8 %, 67 of 93 faster than first measured; controls
+  10/10 steady): selection on luck. `results/2026-12-17_slow_candidates_remeasured/`, journal 34.
 
 ### Item 18 — Noise at each node of an evolved analog circuit, and what wiring the output there changes — `review`
 **Request (2026-12-15, verbatim):** "New idea for an experimental analysis if like you to do. On one of the evolved analog
