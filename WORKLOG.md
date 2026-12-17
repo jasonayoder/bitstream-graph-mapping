@@ -749,6 +749,18 @@ I'd like to start a QD run on all 9 boards." → design reviewed one decision at
   `tools/studies/remeasure_candidates.py`; all 93 candidates 10× on their own boards + an 8-node ring control per
   board; health 5/5. **0 of 93 confirmed** (median spread 12.8 %, 67 of 93 faster than first measured; controls
   10/10 steady): selection on luck. `results/2026-12-17_slow_candidates_remeasured/`, journal 34.
+- User (2026-12-17, verbatim): "One of the boards (other than I) will be randomly removed in the next day or two. Plan
+  accordingly" → `all` (boards not marked `removed`) in configs/tools, removal procedure in `lab/yatima/README.md`.
+  User (verbatim): "It will happen tomorrow around 10 or 11am. We have one more night with all boards. Lets do another
+  batch of trying to randomize the start population more fully NO ongoing running algorithm though, lets just focus
+  on methods of generating the initial seeds without using existing ones" → 10 generator ideas + a random control
+  offered; user (verbatim): "All 11 and the random control, try to let things run longer so each method can show if
+  it is stalling and what that slope looks like" → **study 2, seed generation**: generators `loops`, `loops_bg`,
+  `coupled`, `biased`, `stratified`, `gate_loops`, `sparse`, `copy_heavy`, `self_loops`, `loop_readout`
+  (`tools/studies/seed_pools.py --set generators`, 4,800 genomes per pool, more than an arm measures) and the random
+  control; 1.2 h per arm on all nine boards, one after another (`configs/seedgen/`). Smoke test (board A, 2 min):
+  96/96 measured genomes identical to the pool in order (no mutation). Started 2026-12-17 18:47, ends ≈ 08:15, before
+  the board is removed (≈ 10–11 am on 12-18).
 
 ### Item 18 — Noise at each node of an evolved analog circuit, and what wiring the output there changes — `review`
 **Request (2026-12-15, verbatim):** "New idea for an experimental analysis if like you to do. On one of the evolved analog

@@ -10,7 +10,7 @@ The old checklist is archived (read-only) in [`docs/history/TODO_ARCHIVE_2026-12
   option, disarmed twins for interlock tests; journal 31): states and firmware **timed-analog-measurement** (analog tone, frequency, variance tasks; formerly
   tone), **clocked-digital-stream** (digital tasks; formerly stream), **edge-counter-10ch** (formerly pulsecount_v2) —
   all with the USB hang fix — plus the observation-only raw-line log. Default override of `lab/yatima/icefarm_up.sh`.
-- **Nothing running.** All 9 boards `available` and healthy.
+- **Running (2026-12-17 18:47 → ≈ 08:15):** the seed-generation study on all nine boards (`configs/seedgen/`, WORKLOG item 19).
 - **One board other than I leaves the lab in the next day or two** (user, 2026-12-17): configs and tools for "every
   board" say `all` (boards not marked `removed` in `lab/yatima/boards.yaml`); procedure in `lab/yatima/README.md`
   (Boards → Removing a board). No long multi-board runs without asking until then.

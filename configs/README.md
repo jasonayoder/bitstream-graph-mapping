@@ -43,6 +43,7 @@ flowchart LR
 | [`hw_slow_oscillator_me_fabric8_noinput_clockless.yaml`](hw_slow_oscillator_me_fabric8_noinput_clockless.yaml) | hardware, all nine boards (one archive each): MAP-Elites for steady SLOW oscillators — steadiness × slowness, frequency bins fine below 10 kHz × loop-tangle size, elites re-measured |
 | [`hw_slow_osc_random_baseline.yaml`](hw_slow_osc_random_baseline.yaml) | hardware, all nine boards: the random baseline of the map-initialization study — every candidate a fresh random genome, on the 56 × 8 slow-oscillator grid |
 | `hw_slow_osc_seed_<pool>.yaml` (7: `loops`, `loops_bg`, `coupled`, `biased`, `elites`, `rings`, `slow`) | hardware, all nine boards: the seed-pool arms of the map-initialization study — identical to the random baseline, but starting from a seed pool in [`seed_pools/`](seed_pools/README.md) (`tools/studies/seed_pools.py`) and then mutating the map's entries |
+| [`seedgen/`](seedgen/README.md) (11 configs) | hardware, every board: the seed-generation study — each arm measures only genomes from one generator (no mutation, no earlier circuits) for 1.2 hours, plus a pure-random control |
 
 ---
 

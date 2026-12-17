@@ -40,7 +40,8 @@ Background: journals 23–26 in `docs/history/`.
 - **What it does:** builds seven pools of ~200 genomes for the slow-oscillator MAP-Elites (random loops of 2–64 nodes,
   the same in random genomes, coupled loops, loop-biased random genomes, earlier elites, the hand-built rings with
   mutants, the slow erratic finds with mutants) and reports each pool's loop-tangle bins (WORKLOG item 19).
-- **Run:** `python tools/studies/seed_pools.py configs/seed_pools` (then `bgm run configs/hw_slow_osc_seed_<pool>.yaml`)
+- **Run:** `python tools/studies/seed_pools.py configs/seed_pools` (then `bgm run configs/hw_slow_osc_seed_<pool>.yaml`);
+  study 2's ten generators: `--set generators --n 4800 --seed 2` (pools for `configs/seedgen/`)
 - **Use it when:** comparing ways of starting a quality-diversity run with pure random sampling.
 - **You get:** `pool_<name>.json` = `{"about": …, "genomes": [hex, …]}` (the configs' `seed_genomes`).
 

@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Seed pools for the map-initialization study: collections of starting genomes for slow-oscillator MAP-Elites.
 
-    .venv312/bin/python tools/studies/seed_pools.py <out folder> [--n 200] [--seed 1]
+    .venv312/bin/python tools/studies/seed_pools.py <out folder> [--n 200] [--seed 1]                  # study 1
+    .venv312/bin/python tools/studies/seed_pools.py <out folder> --set generators --n 4800 --seed 2   # study 2
 
 Why (WORKLOG item 19): pure random sampling fills only 4.5–11.8 % of the 56 × 8 slow-oscillator map in an hour, and
 random genomes almost never contain a feedback loop longer than 8 nodes. The user asked to compare it with seeding
@@ -23,6 +24,21 @@ PC; every bitstream still passes the safety checks when a run compiles it. Pools
 - ``rings``: the 10 hand-built rings of 1–64 nodes (``results/2026-12-16_ring_oscillators``), each with mutants
   (3 expected bit flips) up to the pool size.
 - ``slow``: every live circuit below 1 MHz from the random baseline (all erratic), with mutants up to the pool size.
+
+Set ``generators`` (study 2, the user: "focus on methods of generating the initial seeds without using existing
+ones"; no mutation, no earlier circuits — each run measures nothing but its pool, which is larger than an arm can
+measure): ``loops``, ``loops_bg``, ``coupled`` and ``biased`` as above, an independent random stream per pool, and
+
+- ``stratified``: one loop per genome whose size covers the map's seven loop rows equally (a node reading its own
+  output; 2; 4; 6–8; 10–16; 18–32; 34–64 nodes), every other node constant 0.
+- ``gate_loops``: a random loop in a random genome where every loop node applies a random 2-input function (one that
+  depends on its predecessor) to its predecessor and a random second input, not only copy or invert.
+- ``sparse``: random genomes in which only a random share (5–100 %) of the nodes is active, the rest constant 0.
+- ``copy_heavy``: random genomes whose nodes mostly (80 %) copy or invert one of their inputs, so chains and loops
+  form by themselves.
+- ``self_loops``: random genomes with 1–8 nodes that read their own output (through a function that depends on it).
+- ``loop_readout``: a random loop (rest constant 0) plus a random path of 1–12 nodes from it, each applying a random
+  function to the node before it and a random second input; the output is at the end of the path, off the loop.
 """
 
 from __future__ import annotations
@@ -231,6 +247,122 @@ def pool_rings(rng, n):
     return mutants(rng, [r["genome"] for r in rings], n)
 
 
+DEPENDS_ON_A = [f for f in range(16) if (f & 1) != (f >> 1 & 1) or (f >> 2 & 1) != (f >> 3 & 1)]
+COPY_FUNCS = (BUF, INV, 0b1100, 0b0011)  # a, not a, b, not b (index a + 2b)
+ROW_LENGTHS = {1: (1, 1), 2: (2, 2), 3: (4, 4), 4: (6, 8), 5: (10, 16), 6: (18, 32), 7: (34, 64)}
+
+
+def pool_stratified(m, rng, n):
+    """``stratified``: loops spread equally over the map's seven loop-size rows."""
+    out = []
+    while len(out) < n:
+        row = 1 + len(out) % 7
+        lo, hi = ROW_LENGTHS[row]
+        nodes = empty_nodes(m)
+        if row == 1:
+            p = rng.choice([c for c in nodes if c != tuple(m.in_node)])  # the output cannot sit on the input node
+            nodes[p] = {"A": m.code("own"), "B": m.code("0"), "f": INV, "reg": 0}
+            out.append(m.encode_nodes(nodes, out_on(m, rng, [p])))
+            continue
+        target = 2 * rng.randint((lo + 1) // 2, hi // 2)
+        cyc = grow_loop(rng, target)
+        if not cyc or not lo <= len(cyc) <= hi:
+            continue
+        write_loop(m, nodes, cyc, rng)
+        out.append(m.encode_nodes(nodes, out_on(m, rng, cyc)))
+    return out
+
+
+def pool_gate_loops(m, rng, n):
+    """``gate_loops``: a loop of random 2-input functions (each depending on the predecessor) in a random genome."""
+    out = []
+    while len(out) < n:
+        cyc = grow_loop(rng, loop_length(rng))
+        if not cyc:
+            continue
+        nodes = random_nodes(m, rng)
+        for i, p in enumerate(cyc):
+            nodes[p] = {"A": face(m, p, cyc[i - 1]), "B": rng.randrange(8), "f": rng.choice(DEPENDS_ON_A), "reg": 0}
+        out.append(m.encode_nodes(nodes, out_on(m, rng, cyc)))
+    return out
+
+
+def pool_sparse(m, rng, n):
+    """``sparse``: random genomes with only a random share (5–100 %) of active nodes."""
+    out = []
+    for _ in range(n):
+        share = rng.uniform(0.05, 1.0)
+        nodes, rnd = empty_nodes(m), random_nodes(m, rng)
+        active = [p for p in nodes if rng.random() < share and p != tuple(m.in_node)] or [(1, 0)]
+        for p in active:
+            nodes[p] = rnd[p]
+        out.append(m.encode_nodes(nodes, out_on(m, rng, active)))
+    return out
+
+
+def pool_copy_heavy(m, rng, n):
+    """``copy_heavy``: random genomes whose nodes mostly copy or invert one input."""
+    out = []
+    for _ in range(n):
+        nodes = random_nodes(m, rng)
+        for p in nodes:
+            if rng.random() < 0.8:
+                nodes[p]["f"] = rng.choice(COPY_FUNCS)
+        out.append(m.encode_nodes(nodes, out_on(m, rng, list(nodes))))
+    return out
+
+
+def pool_self_loops(m, rng, n):
+    """``self_loops``: random genomes with 1–8 nodes reading their own output."""
+    out = []
+    for _ in range(n):
+        nodes = random_nodes(m, rng)
+        cells = rng.sample(sorted(c for c in nodes if c != tuple(m.in_node)), rng.randint(1, 8))
+        for p in cells:
+            nodes[p] = {"A": m.code("own"), "B": rng.randrange(8), "f": rng.choice(DEPENDS_ON_A), "reg": 0}
+        out.append(m.encode_nodes(nodes, out_on(m, rng, cells)))
+    return out
+
+
+def pool_loop_readout(m, rng, n):
+    """``loop_readout``: a loop plus a random path of 1–12 processing nodes from it; output at the path's end."""
+    out = []
+    while len(out) < n:
+        cyc = grow_loop(rng, loop_length(rng))
+        if not cyc:
+            continue
+        nodes = empty_nodes(m)
+        write_loop(m, nodes, cyc, rng)
+        used, prev, path = set(cyc), rng.choice(cyc), []
+        for _ in range(rng.randint(1, 12)):
+            nxt = [q for q in ((prev[0] + du, prev[1] + dv) for du, dv in DIRS) if inside(q) and q not in used]
+            if not nxt:
+                break
+            q = rng.choice(nxt)
+            nodes[q] = {"A": face(m, q, prev), "B": rng.randrange(8), "f": rng.choice(DEPENDS_ON_A), "reg": 0}
+            used.add(q)
+            path.append(q)
+            prev = q
+        if not path or path[-1] == tuple(m.in_node):
+            continue
+        out.append(m.encode_nodes(nodes, out_on(m, rng, [path[-1]])))
+    return out
+
+
+GENERATORS = {
+    "loops": lambda m, r, n: pool_loops(m, r, n, background=False),
+    "loops_bg": lambda m, r, n: pool_loops(m, r, n, background=True),
+    "coupled": pool_coupled,
+    "biased": pool_biased,
+    "stratified": pool_stratified,
+    "gate_loops": pool_gate_loops,
+    "sparse": pool_sparse,
+    "copy_heavy": pool_copy_heavy,
+    "self_loops": pool_self_loops,
+    "loop_readout": pool_loop_readout,
+}
+
+
 def main() -> int:
     """Build every pool and check that each genome decodes (and, for the loop pools, that its loop is there)."""
     from bgm.descriptors.registry import largest_loop_tangle
@@ -240,27 +372,33 @@ def main() -> int:
     ap.add_argument("out")
     ap.add_argument("--n", type=int, default=200)
     ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--set", default="study1", choices=("study1", "generators"),
+                    help="study1: the seven pools of 2026-12-17 (one shared random stream, reproducible); "
+                    "generators: the ten generated pools of study 2 (one random stream per pool)")  # fmt: skip
     a = ap.parse_args()
     m = mode()
     rng = random.Random(a.seed)
-    pools = {
-        "loops": pool_loops(m, rng, a.n, background=False),
-        "loops_bg": pool_loops(m, rng, a.n, background=True),
-        "coupled": pool_coupled(m, rng, a.n),
-        "biased": pool_biased(m, rng, a.n),
-        "elites": pool_elites(a.n),
-        "rings": pool_rings(rng, a.n),
-        "slow": pool_slow(rng, a.n),
-    }
+    if a.set == "generators":
+        pools = {k: g(m, random.Random(a.seed * 1000 + i), a.n) for i, (k, g) in enumerate(GENERATORS.items())}
+    else:
+        pools = {
+            "loops": pool_loops(m, rng, a.n, background=False),
+            "loops_bg": pool_loops(m, rng, a.n, background=True),
+            "coupled": pool_coupled(m, rng, a.n),
+            "biased": pool_biased(m, rng, a.n),
+            "elites": pool_elites(a.n),
+            "rings": pool_rings(rng, a.n),
+            "slow": pool_slow(rng, a.n),
+        }
     os.makedirs(a.out, exist_ok=True)
-    doc = {k: v.strip() for k, v in (x.split(":", 1) for x in __doc__.split("\n- ")[1:])}
+    doc = {k: v.split("\n\n")[0].strip() for k, v in (x.split(":", 1) for x in __doc__.split("\n- ")[1:])}
     for name, gs in pools.items():
         tangles = [largest_loop_tangle(m.decode(g, clocked=False)) for g in gs]
         hist = {}
         for t in tangles:
             b = 0 if t == 0 else min(7, 1 + (t - 1).bit_length())
             hist[b] = hist.get(b, 0) + 1
-        print(f"{name:9s} {len(gs):4d} genomes; loop-tangle bins {dict(sorted(hist.items()))}")
+        print(f"{name:12s} {len(gs):5d} genomes; loop-tangle bins {dict(sorted(hist.items()))}", flush=True)
         json.dump({"about": doc.get(f"``{name}``", name), "genomes": [genome_hex(g) for g in gs]},
                   open(os.path.join(a.out, f"pool_{name}.json"), "w"))  # fmt: skip
     return 0
