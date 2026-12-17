@@ -48,6 +48,8 @@ produce steady slow oscillators. The hand-built rings measured right after
 64 nodes runs at 4.3 MHz, so steady sub-MHz cells may simply be empty in this fabric. The coverage curve is still the
 yardstick for the other initialization strategies, but which cells are reachable at all needs to be settled first.
 Full story: [journal 33 — the slow-oscillator search](../../docs/history/33_SLOW_OSCILLATOR_SEARCH.md).
+Later (2026-12-17): seven seed pools against this baseline, same settings — up to 2.7× the coverage
+([results/2026-12-17_seed_pool_study](../2026-12-17_seed_pool_study/README.md)).
 
 ## Files
 | File | What |

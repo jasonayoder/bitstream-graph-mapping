@@ -40,6 +40,7 @@ quoted in entries before 2026-12-11 refer to the old layout (research code at th
 | 31 | patch uploads (digital default, analog option), block-RAM layout and run-time writes, the RP2350-only loop, parallel compiling, the USB receive fix |
 | 32 | node probe: the signal at each node of the two VarMax circuits and how much the reading wire changes them |
 | 33 | the slow-oscillator search: pilot, pure random baseline of the map, hand-built rings of 1–64 nodes (steady floor ~4 MHz on the 8×8 fabric), hand-built dividers (exact ÷2, as steady as the ring) |
+| 34 | seed pools for the slow-oscillator map: seven overnight arms against pure random sampling (2–3× the coverage; long loops only from designed seeds) |
 
 The planning checklist used until 2026-12-11 is archived as [TODO_ARCHIVE_2026-12-11](history/TODO_ARCHIVE_2026-12-11.md).
 

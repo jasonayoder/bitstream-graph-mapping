@@ -25,6 +25,14 @@ Everything here works on files only: run directories, results, the bgm models. S
 - **Use it when:** comparing ways of populating a map (the map-initialization study).
 - **You get:** a PNG figure and a table of final coverage per board.
 
+### `seed_study.py` — seed pools against pure random sampling
+- **What it does:** reads every evaluation of the seven seed-pool arms and the random baseline (all nine boards) and
+  compares them: map coverage against circuits generated, final coverage per board, coverage after the pool alone,
+  map rows reached, cells with steady circuits and the slowest steady circuits (WORKLOG item 19).
+- **Run:** `python tools/analysis/seed_study.py <out folder>`
+- **Use it when:** judging a way of starting a quality-diversity run against random sampling.
+- **You get:** `coverage.png`, `report.md`, `slow_steady.csv`.
+
 ### `slow_osc_features.py` — which genome features go with slow oscillators
 - **What it does:** decodes every live circuit of measured runs and relates its frequency to features computable
   without a board (loop-tangle size, cone size, self-loops, inverting nodes, share of 1 bits) and to the board: rank

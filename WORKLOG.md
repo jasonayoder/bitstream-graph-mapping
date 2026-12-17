@@ -738,6 +738,12 @@ I'd like to start a QD run on all 9 boards." → design reviewed one decision at
   mutation; otherwise identical to the random baseline; 1 h each on all nine boards, one after another
   (`configs/hw_slow_osc_seed_*.yaml`, `runs/seed_study/run_all.sh`). Smoke test on board A (2 min): 96/96 seeds alive,
   map rows 5–7 (loops of 9–64 nodes) reached at once. Started 2026-12-17 00:01, ends ≈ 07:30.
+- **Seed-pool study done (2026-12-17 00:01–07:10, 63 runs, every health check passed):** user: "Yes, write up a
+  report!" → `results/2026-12-17_seed_pool_study/`, journal 34, `tools/analysis/seed_study.py`. Coverage after 1 h
+  (mean of 9 boards): random 7.6 %, elites 20.6, coupled 17.0, loops_bg 16.2, biased 14.4, loops 14.1, slow 13.2,
+  rings 10.4 %; four arms beat random on all 9 boards; only designed loops reach rows 5–7; outcomes per board are
+  all-or-nothing; slow steady candidates 10–18 kHz on board I (single measurements, to be re-measured). Next step:
+  the user decides (re-measure candidates, repeat arms with re-measurement / longer, combine elites + coupled).
 
 ### Item 18 — Noise at each node of an evolved analog circuit, and what wiring the output there changes — `review`
 **Request (2026-12-15, verbatim):** "New idea for an experimental analysis if like you to do. On one of the evolved analog

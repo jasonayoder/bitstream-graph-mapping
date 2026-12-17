@@ -17,8 +17,8 @@ scripts are in [`firmware/`](../firmware/README.md).
 | Folder | What it is for | Tools |
 |---|---|---|
 | [`hardware_checks/`](hardware_checks/README.md) | Does a board measure correctly? The board health check, and quick checks of one measurement path with known circuits and known answers. | `health_check`, `hw_adc1_check`, `hw_varmax_smoke`, `pulsecount_check`, `zlp_check` |
-| [`studies/`](studies/README.md) | Experiments on evolved circuits beyond a plain run: knockouts, drift-proof replication, cross-board comparisons, re-measurements, the task suite. | `ablation`, `interleaved`, `build_pair_knockouts`, `proxy_study`, `validate_archive`, `hw_varmax_remeasure`, `hw_suite`, `cross_board_genomes`, `cross_board_knockouts`, `hw_retest_elites_seq10` |
-| [`analysis/`](analysis/README.md) | Offline (no hardware): figures, algorithm sweeps in simulation, warm-start pools. | `plot_twoin_circuit`, `plot_qd_archive`, `plot_ablation_maps`, `draw_analog_wiring`, `sweep_sim`, `build_qd_seed_pool` |
+| [`studies/`](studies/README.md) | Experiments on evolved circuits beyond a plain run: knockouts, drift-proof replication, cross-board comparisons, re-measurements, the task suite. | `ablation`, `interleaved`, `build_pair_knockouts`, `proxy_study`, `validate_archive`, `hw_varmax_remeasure`, `hw_suite`, `cross_board_genomes`, `cross_board_knockouts`, `hw_retest_elites_seq10`, `node_probe`, `ring_oscillators`, `divider_chain`, `seed_pools` |
+| [`analysis/`](analysis/README.md) | Offline (no hardware): figures, algorithm sweeps in simulation, warm-start pools. | `plot_twoin_circuit`, `plot_qd_archive`, `plot_ablation_maps`, `draw_analog_wiring`, `sweep_sim`, `build_qd_seed_pool`, `slow_osc_features`, `qd_coverage`, `seed_study` |
 | [`debugging/`](debugging/README.md) | Reproducing and diagnosing problems. | `hang_repro` |
 | [`host/`](host/README.md) | The lab computer itself. | `hw_guard.sh`, `memchk` |
 | [`repo/`](repo/README.md) | The repository: documentation site, readability rules and the change map (what to update when something changes). | `readability_check`, `mkdocs_hooks`, `change_map` |
