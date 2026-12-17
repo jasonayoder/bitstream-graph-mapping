@@ -727,6 +727,17 @@ I'd like to start a QD run on all 9 boards." → design reviewed one decision at
   delays (a broken control fails). Boards: 35 → 17.5 → 8.7 MHz, ÷2.00 per stage on every board, spread 0.013–0.027 %
   (as steady as the ring). ≈ 20 nodes per halving → 100 kHz ≈ 180 nodes, 1 kHz ≈ 310 on a larger fabric.
   `results/2026-12-16_divider_chain/`, journal 33. No slides (user).
+- User (2026-12-16, verbatim): "What if we seed a bunch of random loops and mutstions of then as a comparison point for
+  the purely random circuits? Maybe try different seeds which are repeatedly mutated to for like an hour? Give me like
+  10 ideas for starting seeds or collections we could use test this idea out across all the boards overnight. I want
+  options and a quick decision so we can kick this off and I can go to bed" → 10 ideas offered; user chose the
+  recommended 7 arms: `loops` (random loops, 2–64 nodes, rest constant 0), `loops_bg` (same in a random genome),
+  `coupled` (2–3 loops sharing an XOR node), `biased` (random genome + a random walk of copying nodes), `elites`
+  (best per cell of the pilot and baseline), `rings` (the 10 hand-built rings + mutants), `slow` (the baseline's
+  sub-MHz circuits + mutants); ~200 genomes each (`tools/studies/seed_pools.py`, `configs/seed_pools/`), then MAP-Elites
+  mutation; otherwise identical to the random baseline; 1 h each on all nine boards, one after another
+  (`configs/hw_slow_osc_seed_*.yaml`, `runs/seed_study/run_all.sh`). Smoke test on board A (2 min): 96/96 seeds alive,
+  map rows 5–7 (loops of 9–64 nodes) reached at once. Started 2026-12-17 00:01, ends ≈ 07:30.
 
 ### Item 18 — Noise at each node of an evolved analog circuit, and what wiring the output there changes — `review`
 **Request (2026-12-15, verbatim):** "New idea for an experimental analysis if like you to do. On one of the evolved analog

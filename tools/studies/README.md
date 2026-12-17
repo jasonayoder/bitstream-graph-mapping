@@ -28,6 +28,14 @@ Background: journals 23–26 in `docs/history/`.
   feedback loops work on a board.
 - **You get:** `circuits.json`, `layout.txt`, `simulation.txt`, `measurements_<board>.jsonl`, `RESULTS.md`, `dividers.png`.
 
+### `seed_pools.py` — starting genomes for the map-initialization study
+- **What it does:** builds seven pools of ~200 genomes for the slow-oscillator MAP-Elites (random loops of 2–64 nodes,
+  the same in random genomes, coupled loops, loop-biased random genomes, earlier elites, the hand-built rings with
+  mutants, the slow erratic finds with mutants) and reports each pool's loop-tangle bins (WORKLOG item 19).
+- **Run:** `python tools/studies/seed_pools.py configs/seed_pools` (then `bgm run configs/hw_slow_osc_seed_<pool>.yaml`)
+- **Use it when:** comparing ways of starting a quality-diversity run with pure random sampling.
+- **You get:** `pool_<name>.json` = `{"about": …, "genomes": [hex, …]}` (the configs' `seed_genomes`).
+
 ### `node_probe.py` — the signal at each node, and what reading it changes (WORKLOG item 18)
 - **What it does:** for every node of an evolved analog circuit's output cone (plus two unconnected controls), one at a
   time: (A) moves the output there with the pin gene, (B) adds an extra wire from the node to pin 18 and measures the
