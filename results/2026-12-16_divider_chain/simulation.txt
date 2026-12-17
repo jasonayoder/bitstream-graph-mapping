@@ -1,0 +1,21 @@
+seed  0: ring 34.129 MHz  stage 1 17.063 MHz  stage 2  8.532 MHz  OK
+seed  1: ring 35.934 MHz  stage 1 17.965 MHz  stage 2  8.982 MHz  OK
+seed  2: ring 35.112 MHz  stage 1 17.556 MHz  stage 2  8.778 MHz  OK
+seed  3: ring 35.491 MHz  stage 1 17.746 MHz  stage 2  8.873 MHz  OK
+seed  4: ring 36.917 MHz  stage 1 18.460 MHz  stage 2  9.230 MHz  OK
+seed  5: ring 32.972 MHz  stage 1 16.487 MHz  stage 2  8.244 MHz  OK
+seed  6: ring 34.366 MHz  stage 1 17.183 MHz  stage 2  8.591 MHz  OK
+seed  7: ring 38.216 MHz  stage 1 19.108 MHz  stage 2  9.553 MHz  OK
+seed  8: ring 35.017 MHz  stage 1 17.508 MHz  stage 2  8.754 MHz  OK
+seed  9: ring 35.907 MHz  stage 1 17.952 MHz  stage 2  8.977 MHz  OK
+seed 10: ring 35.330 MHz  stage 1 17.663 MHz  stage 2  8.834 MHz  OK
+seed 11: ring 34.806 MHz  stage 1 17.404 MHz  stage 2  8.701 MHz  OK
+seed 12: ring 34.506 MHz  stage 1 17.253 MHz  stage 2  8.627 MHz  OK
+seed 13: ring 35.006 MHz  stage 1 17.503 MHz  stage 2  8.752 MHz  OK
+seed 14: ring 34.353 MHz  stage 1 17.176 MHz  stage 2  8.587 MHz  OK
+seed 15: ring 34.687 MHz  stage 1 17.343 MHz  stage 2  8.672 MHz  OK
+seed 16: ring 37.191 MHz  stage 1 18.596 MHz  stage 2  9.298 MHz  OK
+seed 17: ring 35.142 MHz  stage 1 17.570 MHz  stage 2  8.786 MHz  OK
+seed 18: ring 36.641 MHz  stage 1 18.320 MHz  stage 2  9.160 MHz  OK
+seed 19: ring 35.641 MHz  stage 1 17.820 MHz  stage 2  8.909 MHz  OK
+all 20 seeds divide by 2 at every stage

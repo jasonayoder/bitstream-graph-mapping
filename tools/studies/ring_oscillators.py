@@ -107,7 +107,7 @@ def build(out):
     json.dump({"rings": rings}, open(os.path.join(out, "rings.json"), "w"))
 
 
-def measure_board(out, board, k, seed):
+def measure_board(out, board, k, seed, circuits="rings.json"):
     """One board, in its own process: build and check the bitstreams, then measure every ring k times in random order,
     10 measurements per upload batch, each batch appended to ``measurements_<board>.jsonl`` as it arrives; health
     check at the end."""
@@ -115,7 +115,9 @@ def measure_board(out, board, k, seed):
     from bgm.tasks import get_task
     from bgm.tasks.pulsecount import window_freqs
 
-    rings = json.load(open(os.path.join(out, "rings.json")))["rings"]
+    d = json.load(open(os.path.join(out, circuits)))
+    rings = d.get("rings") or d["circuits"]  # rings.json: {"rings": [{length, genome}]}; others: {name, genome}
+    label = "length" if "rings" in d else "name"
     task = get_task("oscillation", spread_scale=0.03)
     be = TimedAnalogMeasurementBackend(mode(), serials=[board], clocked=False, workers=1, health_check=False)
     path_out = os.path.join(out, f"measurements_{board}.jsonl")
@@ -130,7 +132,7 @@ def measure_board(out, board, k, seed):
                 res = be.measure_files([paths[i] for i in chunk], task.stimulus("train", 0))
                 with open(path_out, "a") as f:
                     for i, (serial, segs) in zip(chunk, res):
-                        f.write(json.dumps({"board": board, "serial": serial, "length": rings[i]["length"],
+                        f.write(json.dumps({"board": board, "serial": serial, label: rings[i][label],
                                             "freqs_hz": window_freqs(segs, 1)}) + "\n")  # fmt: skip
                 n += len(chunk)
     finally:
@@ -225,13 +227,16 @@ def main() -> int:
     ap.add_argument("out")
     ap.add_argument("--boards", default="A,B,C,D,E,F,G,H,I")
     ap.add_argument("--k", type=int, default=10)
+    ap.add_argument(
+        "--circuits", default="rings.json", help="measure-one: the circuits file in <out> (divider_chain.py)"
+    )
     a = ap.parse_args()
     if a.what == "build":
         build(a.out)
     elif a.what == "measure":
         measure(a.out, a.boards.split(","), a.k)
     elif a.what == "measure-one":  # used by measure: one board in this process
-        return 0 if measure_board(a.out, a.boards, a.k, sum(map(ord, a.boards))) else 1
+        return 0 if measure_board(a.out, a.boards, a.k, sum(map(ord, a.boards)), a.circuits) else 1
     else:
         report(a.out)
     return 0

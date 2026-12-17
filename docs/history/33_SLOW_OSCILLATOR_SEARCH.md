@@ -1,9 +1,10 @@
-# 33 The slow-oscillator search: pilot, random baseline and hand-built rings (2026-12-16)
+# 33 The slow-oscillator search: pilot, random baseline, hand-built rings and dividers (2026-12-16)
 
 WORKLOG item 19, the user's request: "I'd like to run a long-term varmax qd (map elites) to see if we can find more
 stable low frequency circuits." The design was reviewed one decision at a time (all recorded in `WORKLOG.md`).
 Results: [`results/2026-12-16_slow_osc_random_baseline/`](../../results/2026-12-16_slow_osc_random_baseline/README.md)
-and [`results/2026-12-16_ring_oscillators/`](../../results/2026-12-16_ring_oscillators/README.md).
+, [`results/2026-12-16_ring_oscillators/`](../../results/2026-12-16_ring_oscillators/README.md) and
+[`results/2026-12-16_divider_chain/`](../../results/2026-12-16_divider_chain/README.md).
 
 ## The search as designed
 - **Mode:** `twoin` 8×8, no input, clockless; edge counts on pin 27 (works on every board), 5 windows of 200 ms after
@@ -58,9 +59,28 @@ by S3, mask and S4, each measured 10× on every board in random order. Health 9/
 - The measurement first hung for an hour with nine iCEFARM clients in threads of one process; one process per board
   (with results written every 10 measurements) fixed it.
 
+## Hand-built frequency dividers (all nine boards)
+The user chose to test a divider first ("Proceed with 2, no slides yet"); asked whether these runs are clockless and
+input-free — yes, all of them (`no_input: true`, `clocked: false`); the dividers too, their "clock" being the ring's
+own signal. New tool `tools/studies/divider_chain.py`:
+
+- **Design:** each stage a master–slave toggle flip-flop of eight NAND-type nodes (b may read a, d may read c). With
+  two inputs per node from N/S/E/W neighbours the eight nodes are forced into one 2 × 4 core, and the timing signal
+  has to go around it; a whole-chip search with a one-delay skew rule found no layout. What worked: one stage per
+  4 × 6 box, placed by simulated annealing under the two real race rules (slave output must not reach an open
+  master gate, master output must not reach an open slave gate, with relays on those paths adding margin). 8-node
+  ring + 2 stages = 47 of 64 nodes (23 relays).
+- **Simulation:** an event-driven timing simulator of the decoded genome (1.78 ns per node, inertial, ring started
+  at 0; it reproduces the measured rings of 8–64 nodes within ~3 %): 20/20 starts divide correctly with ±15, ±30
+  and ±50 % node-delay differences; a broken control (stage 1's master gates 6× slower) fails 4/10.
+- **Boards (10 repeats per tap, health 9/9):** ring 33.5–37.1 MHz, stage 1 16.8–18.5 MHz, stage 2 8.38–9.27 MHz;
+  ÷2.00 per stage on every board (1.9994–2.0000); spread 0.013–0.027 % at every tap, no worse than the ring.
+  [`results/2026-12-16_divider_chain/`](../../results/2026-12-16_divider_chain/README.md).
+
 ## What it means
 Long rings give a clean, very steady output, but nothing steady below ~4 MHz exists as a plain ring in this fabric.
-The slow circuits the searches find are short erratic loops, mostly on board C. Steady oscillators below 100 kHz
-need far more nodes (≈ 2,800 per ring at 1.78 ns per node, about half the iCE40UP5K — the user's planned full-fabric
-run) or a different structure, such as a divider built from feedback loops behind a fast ring. This changes what the
-initialization study can show on the 8×8 fabric; how to proceed is the user's decision (WORKLOG item 19).
+The slow circuits the searches find are short erratic loops, mostly on board C. Dividers built from feedback loops
+work exactly and keep the ring's steadiness, at about 20 nodes per halving: 100 kHz from a 35 MHz ring needs
+≈ 180 nodes and 1 kHz ≈ 310, against ≈ 2,800 for a 100 kHz ring — the case for the user's full-fabric follow-up. In
+the 8×8 fabric two stages fit and end at ~8.7 MHz. Whether evolution can find such structures, and how to proceed
+with the initialization study, is the user's decision (WORKLOG item 19).

@@ -1,0 +1,10 @@
+~S1   ~S1    S1   Sb1   ~S1   ~S1    d2   Sb2  
+~S1     .   ~c1    d1   ~S1   ~S1    c2    S2  
+~S1     .    c1   ~ring ~S1    b2   Mb2   ~S2  
+ a1   ~a1    M1   ~ring ~S1    a2    M2   ~S2  
+~ring  b1   Mb1   ~ring   .   ~S2   ~S2   ~S2  
+~ring   .     .   ~ring   .     .     .     .  
+ R7    R6    R5    R4     .     .     .     .  
+ R0    R1    R2    R3     .     .     .     .  
+
+R0..R7 ring (R0 inverts); a b M Mb c d S Sb + stage number: the toggle stages; ~X: relay copying signal X (~ring: the ring's signal, ~S1: stage 1's output); . constant 0. Cost 82, 23 relays, 47 of 64 cells.

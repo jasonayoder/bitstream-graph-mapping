@@ -718,6 +718,15 @@ I'd like to start a QD run on all 9 boards." → design reviewed one decision at
   0.5 MHz was wrong): no steady ring below ~4 MHz fits in the 8×8 fabric. Board C is slow only in 1–2-node loops.
   `results/2026-12-16_ring_oscillators/`, journal 33. Next step (stated to the user, awaiting a decision): the
   initialization study on the 8×8 fabric vs the full-fabric follow-up vs designed slow structures (dividers).
+- User (2026-12-16, verbatim): "Proceed with 2, no slides yet" → hand-built dividers. User, during it: "Woah, woah,
+  woah... for these pulse count tasks with QD, I had been assuming clockless, are we doing a clockless inputless
+  behavior?!?!" → yes, every pulse-count/oscillation config is `no_input: true`, `clocked: false`; "Ok, I was just
+  making sure. When you mentioned clock relays I was concerned" (the dividers' "clock" is only the ring's signal).
+- **Dividers done (2026-12-16, all nine boards, 10 repeats per tap, health 9/9):** `tools/studies/divider_chain.py`;
+  8-node ring + two toggle stages (47 of 64 nodes); timing simulation of the decoded genome passes with ±50 % node
+  delays (a broken control fails). Boards: 35 → 17.5 → 8.7 MHz, ÷2.00 per stage on every board, spread 0.013–0.027 %
+  (as steady as the ring). ≈ 20 nodes per halving → 100 kHz ≈ 180 nodes, 1 kHz ≈ 310 on a larger fabric.
+  `results/2026-12-16_divider_chain/`, journal 33. No slides (user).
 
 ### Item 18 — Noise at each node of an evolved analog circuit, and what wiring the output there changes — `review`
 **Request (2026-12-15, verbatim):** "New idea for an experimental analysis if like you to do. On one of the evolved analog

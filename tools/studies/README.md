@@ -13,8 +13,20 @@ Background: journals 23–26 in `docs/history/`.
   windows) — and plots frequency and steadiness against loop length (WORKLOG item 19). Result:
   [results/2026-12-16_ring_oscillators](../../results/2026-12-16_ring_oscillators/README.md).
 - **Run:** `python tools/studies/ring_oscillators.py build runs/rings` · `measure runs/rings --boards A,…,I` · `report runs/rings`
+  (`measure-one … --circuits <file>` measures any `{"circuits": [{name, genome}]}` file; `divider_chain.py` uses it)
 - **Use it when:** you want to know how slow and how steady a loop of a given length runs on a board.
 - **You get:** `rings.json`, `measurements_<board>.jsonl`, `RESULTS.md`, `rings.png`.
+
+### `divider_chain.py` — hand-built frequency dividers behind a ring, on every board
+- **What it does:** places an 8-node ring and two toggle stages (master–slave flip-flops of 2-input nodes, clockless)
+  on the 8×8 fabric by a search that respects the flip-flop's race rules, checks the decoded genome in an
+  event-driven timing simulation, measures the ring and each stage's output on every board (with
+  `ring_oscillators.py`'s measurement) and reports frequency, steadiness and division ratio (WORKLOG item 19).
+  Result: [results/2026-12-16_divider_chain](../../results/2026-12-16_divider_chain/README.md).
+- **Run:** `python tools/studies/divider_chain.py design runs/dividers/x` · `simulate runs/dividers/x` · `measure runs/dividers/x` · `report runs/dividers/x`
+- **Use it when:** you want slow, steady signals from a fast ring, or a test of whether latches built from
+  feedback loops work on a board.
+- **You get:** `circuits.json`, `layout.txt`, `simulation.txt`, `measurements_<board>.jsonl`, `RESULTS.md`, `dividers.png`.
 
 ### `node_probe.py` — the signal at each node, and what reading it changes (WORKLOG item 18)
 - **What it does:** for every node of an evolved analog circuit's output cone (plus two unconnected controls), one at a
