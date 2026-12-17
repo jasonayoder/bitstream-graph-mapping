@@ -2,8 +2,8 @@
 
 WORKLOG item 19, the user's request: "I'd like to run a long-term varmax qd (map elites) to see if we can find more
 stable low frequency circuits." The design was reviewed one decision at a time (all recorded in `WORKLOG.md`).
-Results: [`results/2026-12-16_slow_osc_random_baseline/`](../../results/2026-12-16_slow_osc_random_baseline/README.md)
-, [`results/2026-12-16_ring_oscillators/`](../../results/2026-12-16_ring_oscillators/README.md) and
+Results: [`results/2026-12-16_slow_osc_random_baseline/`](../../results/2026-12-16_slow_osc_random_baseline/README.md),
+[`results/2026-12-16_ring_oscillators/`](../../results/2026-12-16_ring_oscillators/README.md) and
 [`results/2026-12-16_divider_chain/`](../../results/2026-12-16_divider_chain/README.md).
 
 ## The search as designed
