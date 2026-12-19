@@ -74,8 +74,6 @@ def setup():
                 out.flush()
                 if subprocess.call(cmd, stdout=out, stderr=subprocess.STDOUT, env=env) != 0:
                     raise RuntimeError("setup step failed: " + " ".join(cmd) + " (see .bgm/setup.log)")
-        for f in glob.glob(os.path.join(EXP, "icestorm", "*")):  # zip extraction may drop the executable bit
-            os.chmod(f, 0o755)
         open(os.path.join(STATE, "setup.done"), "w").close()
         log("setup done")
     return py
@@ -188,6 +186,12 @@ def main():
         sys.stderr.write("bgm setup failed (see .bgm/setup.log)\n")
         return 1
     tools = os.path.join(EXP, "icestorm")
+    for f in glob.glob(os.path.join(tools, "*")):  # GLaDOS's zip extraction drops the executable bit (every trial)
+        if not os.access(f, os.X_OK):
+            try:
+                os.chmod(f, 0o755)
+            except OSError:  # another trial owns the file and already made it executable
+                pass
     env = dict(os.environ, PATH=tools + os.pathsep + os.environ.get("PATH", ""), BGM_ICEBOX_PATH=tools,
                BGM_CACHE=os.path.join(EXP, "cache"), BGM_BOARDS=os.path.join(EXP, "lab", "boards.yaml"),
                PYTHONUNBUFFERED="1")  # fmt: skip

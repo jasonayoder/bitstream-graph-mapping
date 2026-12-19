@@ -1,0 +1,13 @@
+# configs/qd4 — the 4-day QD study of the slow-oscillator map (WORKLOG item 19)
+
+What makes MAP-Elites on the slow-oscillator map most effective (coverage per board-hour, confirmed steady cells,
+consistency across boards)? One folder per day, each with the arms in `order.txt`, run one after another on boards
+A–F and I (board G is kept free for GLaDOS tests) by `runs/qd4/run_day.sh <day>` (not in git: a loop over
+`bgm run configs/qd4/<day>/<arm>.yaml`). All arms use the map and objective of `../hw_slow_osc_random_baseline.yaml`;
+the search arms re-measure 20 % of each batch from the archive. Starting pools are not in git: rebuild them with
+`python tools/studies/seed_pools.py runs/qd4/pools --set generators --n 1000 --seed 3`; `pool_mixed.json` is the
+first 500 genomes of `pool_gate_loops.json` and of `pool_coupled.json`, interleaved.
+
+| Folder | What |
+|---|---|
+| `day1/` | does the best start still win once the search runs? random, gate_loops, loop_readout and mixed starts (1,000 circuits each, then mutation), 5 h each, plus a 1-hour random-sampling control |

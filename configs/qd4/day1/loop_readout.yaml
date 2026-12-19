@@ -1,0 +1,62 @@
+# HARDWARE: 4-day QD study, day 1, arm `loop_readout` (WORKLOG item 19). Same map and objective as
+# hw_slow_osc_random_baseline.yaml; 1,000 loop_readout genomes (seed 3), then MAP-Elites mutation.
+# Ask before using boards.
+name: hw-qd4-d1-loop-readout   # run directories: runs/<date>_<name>-<board>
+seed_genomes: [runs/qd4/pools/pool_loop_readout.json]   # this arm's start (tools/studies/seed_pools.py --set generators --n 1000 --seed 3)
+seed: 20261216                   # random seed (GA choices; each board's run uses the same seed)
+notes: >-                        # the user's request, verbatim (2026-12-19), and this arm
+  "Id like to try running more qd variance maximization runs over this weekend and next week. Help.me.sketch a
+  plan to use them for the next 4 days that will help capture useful.data on what is most effective"; answers:
+  "Slow osc map, not var max", keep the objective, keep 1 board free ("Free G"). Day 1 (does the best start still win once the search runs?), arm `loop_readout`: 1,000 loop_readout genomes (seed 3), then MAP-Elites mutation;
+  5 h on boards A–F and I, one archive each.
+
+mode:
+  name: twoin                    # one node per logic tile on a square grid; each node picks 2 inputs and a 2-input function
+  params:
+    preset: fabric8              # the standard 8x8 grid (tiles x 17..10, y 30..23)
+    inputs: news_own_zero        # each node input is one of {N, S, E, W neighbour, the node's own output, constant 0}
+    output: pin_gene             # 8 extra genome bits choose which node drives the output pin
+    no_input: true               # no input signal at all: FPGA pin 26 is not routed (input-free experiment)
+
+task:
+  name: oscillation              # oscillate steadily; objective = steadiness × slowness (configs/README.md#oscillation)
+  params:
+    windows: 5                   # 5 scored windows ...
+    window_us: 200000            # ... of 200 ms (decision 3a)
+    lead_us: 100000              # 100 ms settling after loading
+    spread_scale: 0.03           # a 3 % window-to-window spread gives steadiness 0.5 (decision 4b)
+    slowness_exp: 0.1            # × (1 kHz / f)^0.1: 0.79 at 10 kHz, 0.50 at 1 MHz (decision 4a)
+    slowness_ref_hz: 1000
+    min_hz: 1000                 # below 1 kHz (or any dead window) = dead circuit, objective -1
+
+algorithm:
+  name: map_elites               # quality diversity: keep the best genome in each cell of a behaviour grid
+  params:
+    dims: [56, 8]                # 56 frequency bins (freq_bin_slow56) x 8 loop-tangle bins = 448 cells
+    batch_size: 32               # 32 new genomes per generation
+    random_init: 0               # no random phase: the pool first, then mutants
+    reevaluate: 0.2              # 20 % of each batch re-measures archive elites (worst score counts)
+    flips: 3.0                   # expected flipped bits per mutated genome
+    cxpb: 0.3                    # crossover probability
+    threshold_min: 0.0           # objective must be > 0 to enter: keeps dead circuits out
+
+backend:
+  name: timed-analog-measurement # boards via iCEFARM: timed measurement of the output pin (edge counts)
+  params:
+    upload: patch                # firmware v5: only the bytes that differ from the board's base (~12 % faster)
+    workers: 1                   # one compile process per board (nine boards run at once)
+descriptors: [freq_bin_slow56, loop_tangle]   # archive axes: frequency (56 bins, fine at the slow end); loop-tangle size
+budget:
+  generations: null              # no generation limit
+  evaluations: null              # no evaluation limit
+  wall_hours: 5               # per board
+  stop_when_solved: false        # keep searching
+validate_every: 0                # no periodic held-out checks (one check of the best genome at the end)
+clocked: false                   # no FPGA clock: the circuit runs free
+boards:
+  serials: [A, B, C, D, E, F, I] # board G stays free (GLaDOS tests; user, 2026-12-19)
+  strategy: per_board            # one independent run and archive per board (boards run circuits at different speeds)
+recorder:
+  root: runs                     # run directories go to runs/<date>_<name>-<board> (not in git)
+  checkpoint_every: 1            # save a checkpoint every generation (so `bgm resume` can continue)
+  record_evaluations: true       # log every evaluation to evaluations.jsonl

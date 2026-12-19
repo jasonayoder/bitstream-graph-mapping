@@ -1,6 +1,6 @@
 # tools/hardware_checks — does a board measure correctly?
 
-Files: the checks below, `data/ring16.bin` (the known-good bitstream of the health check), and the wrappers
+Files: the checks below and the wrappers (the health check's known-good bitstream is `src/bgm/data/ring16.bin`, part of the bgm package since 2026-12-19)
 `health_check_serial.sh <board>` (prints the worker's firmware status, then runs `health_check.py`) and
 `health_check.sh` (= board A).
 
@@ -11,7 +11,7 @@ All use hardware (one board via iCEFARM; ask first) and end with a health check.
 
 ### `health_check.py` — is the board working at all? (run after every hardware step)
 - **What it does:** loads one known-good circuit — a 16-stage ring oscillator, 1.5 MHz on FPGA pin 27, shipped as
-  `data/ring16.bin` (checksum verified) — through iCEFARM's own `pulsecount` state and checks the one-second edge count
+  `src/bgm/data/ring16.bin` (checksum verified; the check itself is `bgm.backends.health`, this script wraps it) — through iCEFARM's own `pulsecount` state and checks the one-second edge count
   is within −0.1 % … 0 % of the prediction. Waits for the board to become available; always ends the reservation.
   `tools/hardware_checks/health_check_serial.sh <board>` is a wrapper around it (used by many scripts).
 - **Run:** `python tools/hardware_checks/health_check.py I` (or `tools/hardware_checks/health_check_serial.sh I`)

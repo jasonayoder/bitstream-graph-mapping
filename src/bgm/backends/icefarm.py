@@ -40,6 +40,7 @@ import logging
 import multiprocessing
 import os
 import subprocess
+import sys
 import tempfile
 import time
 
@@ -48,8 +49,6 @@ from bgm.chip.interlock import firmware_check, output_cells, verify_file
 from bgm.phenotype.pack import write_bin
 from bgm.tasks.base import concat_inputs
 
-ROOT = os.path.dirname(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))))
-HEALTH = os.path.join(ROOT, "tools", "hardware_checks", "health_check_serial.sh")
 STREAM_HZ = (125000, 250000, 500000, 1000000)
 STREAM_MAX_N = 16384
 PATCH_MAX = 49152  # the firmware's patch buffer (firmware/clocked-digital-stream/patch.h, version 4)
@@ -291,11 +290,14 @@ class _IcefarmBackend:
                 self.client = None
 
     def health_checks(self) -> dict:
-        """Run the board health check on every serial (after close()). Returns {serial: passed}."""
+        """Run the board health check (``bgm.backends.health``) on every serial after close(), each in its own process
+        (iCEFARM clients must not share a process) and through this backend's iCEFARM address, so it works on yatima
+        and from other machines alike. Returns {serial: passed}."""
         self.close()
         out = {}
         for s in self.serials:
-            r = subprocess.run([HEALTH, s], capture_output=True, text=True, cwd=ROOT)
+            cmd = [sys.executable, "-m", "bgm.backends.health", s, "--url", self.url]
+            r = subprocess.run(cmd, capture_output=True, text=True, timeout=600)
             out[s] = "1/1 evaluations passed" in r.stdout
         return out
 

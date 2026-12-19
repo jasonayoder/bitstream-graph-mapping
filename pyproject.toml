@@ -32,7 +32,7 @@ bgm = "bgm.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-bgm = ["py.typed", "data/*.json"]
+bgm = ["py.typed", "data/*.json", "data/*.bin"]
 
 [tool.ruff]
 line-length = 120

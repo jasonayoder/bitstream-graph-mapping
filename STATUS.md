@@ -10,8 +10,8 @@ The old checklist is archived (read-only) in [`docs/history/TODO_ARCHIVE_2026-12
   option, disarmed twins for interlock tests; journal 31): states and firmware **timed-analog-measurement** (analog tone, frequency, variance tasks; formerly
   tone), **clocked-digital-stream** (digital tasks; formerly stream), **edge-counter-10ch** (formerly pulsecount_v2) —
   all with the USB hang fix — plus the observation-only raw-line log. Default override of `lab/yatima/icefarm_up.sh`.
-- **Nothing running.** The seed-generation study finished on all nine boards (2026-12-17 18:47 → 12-18 08:14, 11 arms,
-  every health check passed); journal 35.
+- **Running (2026-12-19 00:57 → ≈ 22:30):** 4-day QD study, day 1, on boards A–F and I (`configs/qd4/day1/`,
+  WORKLOG item 19); board G is kept free for GLaDOS tests.
 - **Board H was taken out of the lab on 2026-12-18** (user): marked `removed` in `lab/yatima/boards.yaml` (entry kept for
   old results); `all` in configs/tools now means the 8 boards A–G and I; iCEFARM sees 8 boards; health 8/8 PASS.
   Comparisons with earlier nine-board studies use the boards both share.

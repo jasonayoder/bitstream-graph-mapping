@@ -666,6 +666,15 @@ worker image. User: "Yes." (build it).
 **Done (2026-12-19):** `worker_url_for` in `bgm.backends.icefarm` (+3 unit tests); `tools/glados/` (launcher,
 `build_zip.py`, two example configs, README); local stand-in test passes (simulation trial `ok`, broken one `failed`,
 nothing on stderr). Next: a simulation trial on GLaDOS, then one board from GLaDOS (needs the go-ahead).
+**User (2026-12-19, verbatim):** "Can you use the locally.installed glados on yatima to test things out? I'm pretty sure it
+was installed" → found `~/Desktop/GLADOS-Monorepo` with minikube (stopped) and a built runner image; the full local
+stack needs minikube (3 CPUs, 7.8 GB) and a Google/GitHub sign-in, so it was not started (day 1 runs on 7 boards).
+Instead `tools/glados/runner_harness.py` runs the zip through GLaDOS's own runner code in its runner image (backend
+calls patched, as in the runner's tests): simulation trial `ok`, 3-minute hardware trial on board G (kept free by the
+user) through `yatima.csse.rose-hulman.edu` `ok` with a passing health check. Fixed: the executable bit (lost in
+GLaDOS's extraction) is restored in every trial; the board health check moved into bgm (`bgm.backends.health`,
+bitstream `src/bgm/data/ring16.bin`; `tools/hardware_checks/health_check.py` wraps it) so it runs from the zip and
+through a remote iCEFARM. Not yet tested: the first-trial setup's downloads (uv, Python 3.12, PyPI) and the web UI.
 
 ### Item 19 — A long VarMax/oscillation MAP-Elites run for stable low-frequency circuits — `initialization study`
 **Request (2026-12-15, verbatim):** "I'd like to run a long-term varmax qd (map elites) to see if we can find more stable
@@ -784,6 +793,14 @@ I'd like to start a QD run on all 9 boards." → design reviewed one decision at
   copy_heavy 9.9, self_loops 9.1, random 8.2, stratified 7.5, sparse 7.3, loops 5.0, loops_bg 5.0; random control =
   12-16 baseline at 2,900 (no drift); clean loops stall, loops with varied logic win; no board lottery without
   mutation. Next step: the user decides (e.g. MAP-Elites from a gate_loops pool with re-measurement, 8 boards).
+- User (2026-12-19, verbatim): "Id like to try running more qd variance maximization runs over this weekend and next
+  week. Help.me.sketch a plan to use them for the next 4 days that will help capture useful.data on what is most
+  effective" → 4-day plan (day 1 starts × search; day 2 the best two for 10 h; day 3 search settings; day 4
+  re-measurement, cross-board check and a reference run). User: "1 yes Slow osc map, not var max / 2 yes keep current /
+  3 sure, keep.1 board free for that", then "Free G" → **day 1 started 2026-12-19 00:57** on A–F and I
+  (`configs/qd4/day1/`): MAP-Elites with 20 % re-measurement, 5 h each, started from 1,000 random genomes, 1,000
+  gate_loops, 1,000 loop_readout, 500 gate_loops + 500 coupled (new pools, seed 3), then a 1-hour random-sampling
+  control; smoke test: pool genomes first in order, elites re-measured. Ends ≈ 22:30.
 
 ### Item 18 — Noise at each node of an evolved analog circuit, and what wiring the output there changes — `review`
 **Request (2026-12-15, verbatim):** "New idea for an experimental analysis if like you to do. On one of the evolved analog
