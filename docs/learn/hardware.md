@@ -17,7 +17,7 @@ The **pico2-ice** board (by tinyVision) carries two chips:
   that can drive and read pins with exact timing. Our **firmware** on it is the lab instrument: it loads the
   bitstream, plays the stimulus into the FPGA, clocks it, and measures the output.
 
-Nine of these boards (A–I) sit in a USB hub on the lab computer *yatima*, served by **iCEFARM**, a program that hands
+Eight of these boards (A–G and I; a ninth, H, was taken out on 2026-12-18) sit in a USB hub on the lab computer *yatima*, served by **iCEFARM**, a program that hands
 boards out to experiments and flashes the right firmware onto them. bgm never talks to a board directly.
 
 ## What the chip looks like inside

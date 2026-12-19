@@ -761,6 +761,10 @@ I'd like to start a QD run on all 9 boards." → design reviewed one decision at
   control; 1.2 h per arm on all nine boards, one after another (`configs/seedgen/`). Smoke test (board A, 2 min):
   96/96 measured genomes identical to the pool in order (no mutation). Started 2026-12-17 18:47, ends ≈ 08:15, before
   the board is removed (≈ 10–11 am on 12-18).
+- **Study 2 finished (2026-12-18 08:14):** 11 arms, every run ended normally, health 9/9 after each arm. User
+  (2026-12-19, verbatim): "Board is gone" → board **H** (BD034A15C6F8EA5C, the only serial missing on USB): marked
+  `removed: 2026-12-18` in `lab/yatima/boards.yaml`, `icefarm_up.sh` now expects only boards not removed (8 on USB,
+  8 expected), health 8/8 PASS; STATUS, lab README, learning page and configs README updated.
 
 ### Item 18 — Noise at each node of an evolved analog circuit, and what wiring the output there changes — `review`
 **Request (2026-12-15, verbatim):** "New idea for an experimental analysis if like you to do. On one of the evolved analog

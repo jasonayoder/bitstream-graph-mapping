@@ -5,15 +5,16 @@ The ONE current-status page. Update it whenever something changes; the dated det
 The old checklist is archived (read-only) in [`docs/history/TODO_ARCHIVE_2026-12-11.md`](docs/history/TODO_ARCHIVE_2026-12-11.md).
 
 ## Now (2026-12-12)
-- **Hardware:** 9 pico2-ice boards (A–I) in iCEFARM on yatima, worker image `bmc/icefarm:bgm-v4-1` (since
+- **Hardware:** 8 pico2-ice boards (A–G and I; H removed 2026-12-18) in iCEFARM on yatima, worker image `bmc/icefarm:bgm-v4-1` (since
   2026-12-15: clocked-digital-stream **v4** with patch uploads in production, timed-analog-measurement v5 as the patch
   option, disarmed twins for interlock tests; journal 31): states and firmware **timed-analog-measurement** (analog tone, frequency, variance tasks; formerly
   tone), **clocked-digital-stream** (digital tasks; formerly stream), **edge-counter-10ch** (formerly pulsecount_v2) —
   all with the USB hang fix — plus the observation-only raw-line log. Default override of `lab/yatima/icefarm_up.sh`.
-- **Running (2026-12-17 18:47 → ≈ 08:15):** the seed-generation study on all nine boards (`configs/seedgen/`, WORKLOG item 19).
-- **One board other than I leaves the lab in the next day or two** (user, 2026-12-17): configs and tools for "every
-  board" say `all` (boards not marked `removed` in `lab/yatima/boards.yaml`); procedure in `lab/yatima/README.md`
-  (Boards → Removing a board). No long multi-board runs without asking until then.
+- **Nothing running.** The seed-generation study finished on all nine boards (2026-12-17 18:47 → 12-18 08:14, 11 arms,
+  every health check passed); write-up pending.
+- **Board H was taken out of the lab on 2026-12-18** (user): marked `removed` in `lab/yatima/boards.yaml` (entry kept for
+  old results); `all` in configs/tools now means the 8 boards A–G and I; iCEFARM sees 8 boards; health 8/8 PASS.
+  Comparisons with earlier nine-board studies use the boards both share.
 - **Firmware hang — fixed in every bgm firmware (journals 28, 29):** the cause was a USB burst ending on a full 64-byte
   packet (result lines of 628/756/884 bytes). Fix (`TX_SAFE`) in tone4, stream3 and pulse_count_v2 s3f: after the fix
   0/61 critical uploads hung (unfixed 12/12); all regression stages pass. Reports for iCEFARM and TinyUSB are ready in

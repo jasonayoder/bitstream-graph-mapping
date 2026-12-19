@@ -15,7 +15,7 @@ LAB=$(cd "$(dirname "$0")" && pwd)
 # The applied worker image is defined by this override (keep in sync with lab/yatima/README.md and icefarm/README.md):
 ICEFARM_OVERRIDE=${ICEFARM_OVERRIDE:-$LAB/icefarm/icefarm_v4/compose.override.v4.yml}
 C="docker compose -p icefarm -f $ICEFARM_DIR/compose.yml -f $ICEFARM_OVERRIDE"
-SERIALS=$(grep -o "serial: [0-9A-F]*" "$LAB/boards.yaml" | awk '{print $2}' | xargs)   # from boards.yaml (the only list)
+SERIALS=$(grep -v "removed:" "$LAB/boards.yaml" | grep -o "serial: [0-9A-F]*" | awk '{print $2}' | xargs)   # boards.yaml (the only list), boards not removed
 NB=$(echo $SERIALS | wc -w)   # boards expected
 MODE=start; GO=0; HEALTH=0
 for a in "$@"; do case $a in --go) GO=1;; --health) HEALTH=1;; --compose) MODE=compose;; *) echo "unknown option $a"; exit 2;; esac; done

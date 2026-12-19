@@ -7,7 +7,7 @@ General hardware safety rules (pins, interlock, health checks): [`docs/guide/ope
 
 | File | What |
 |---|---|
-| [`boards.yaml`](boards.yaml) | the 9 boards: letter → serial, wiring, quirks (the only place serials are listed) |
+| [`boards.yaml`](boards.yaml) | the boards: letter → serial, wiring, quirks (the only place serials are listed); H removed 2026-12-18, entry kept |
 | [`icefarm-startup.md`](icefarm-startup.md) | bringing iCEFARM back after a reboot / crash, step by step |
 | [`icefarm_up.sh`](icefarm_up.sh) | the start-up script (plan → `--go` → `--health`) |
 | [`icefarm/`](icefarm/README.md) | worker image overlays: Dockerfiles, state parsers, firmware UF2s, compose overrides, apply/rollback notes |
@@ -31,7 +31,7 @@ General hardware safety rules (pins, interlock, health checks): [`docs/guide/ope
   '!/snap/bin/gh auth git-credential'`); never paste tokens.
 
 ## Boards
-Nine **pico2-ice** (tinyVision.ai; RP2350B + iCE40UP5K-SG48 — not RP2040 pico-ice) on Realtek RTS5411 USB hubs, each
+Eight **pico2-ice** (A–G and I; nine until H was taken out on 2026-12-18) (tinyVision.ai; RP2350B + iCE40UP5K-SG48 — not RP2040 pico-ice) on Realtek RTS5411 USB hubs, each
 `2e8a:0009` "Pico" (CDC serial + "Reset" interface) while running iCEFARM firmware. Letters, serials and notes:
 [`boards.yaml`](boards.yaml). In short: **I** is the only analog-wired board (pin 27 → ADC1); **C** is ~4× slower in short feedback loops (not in long rings, journal 33);
 A, B, D carried the legacy runs. Analog wiring (channels, parts, procedure, diagrams): [docs/reference/analog-wiring.md](../../docs/reference/analog-wiring.md); wiring evidence and the J3 pinout: [docs/reference/j3-wiring-evidence.md](../../docs/reference/j3-wiring-evidence.md),
@@ -41,7 +41,8 @@ A, B, D carried the legacy runs. Analog wiring (channels, parts, procedure, diag
 - **Never plug an RP2040 pico-ice into this host while the worker runs** (its `pico-ice` model name is accepted, the
   flash fails, the board is marked `broken`, 2026-12-05).
 - Never open `/dev/ttyACM*` directly: the worker owns the boards.
-- **Removing a board** (one board other than I leaves the lab in the next day or two — user, 2026-12-17): do not start
+- **Removing a board** (done for H on 2026-12-18: marked `removed`, iCEFARM sees 8 boards, health 8/8 PASS; the worker's
+  database still lists H as `available` until the next worker restart — harmless, bgm never reserves a removed board): do not start
   multi-board runs that could still be running when it is unplugged (ask the user). Once it is gone: in `boards.yaml`
   add `removed: <date>` to its entry and **never delete the entry** (old results map serials to letters through it);
   naming its letter is then an error, and configs/tools that say `all` (every board not removed — the nine-board
