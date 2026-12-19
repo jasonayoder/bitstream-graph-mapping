@@ -175,12 +175,18 @@ def test_board_letters(tmp_path, monkeypatch):
 
 
 def test_repo_boards_file_resolves_all_letters():
-    from bgm.config.lab import load_boards, resolve_serial
+    """Every board still in the lab resolves to a 16-digit serial; a board marked ``removed`` is refused by letter
+    but keeps a valid serial in the file (old results map serials to letters through it)."""
+    from bgm.config.lab import SERIAL, active_letters, load_boards, resolve_serial
 
     b = load_boards()
     if not b:
         pytest.skip("no lab boards.yaml in this checkout")
-    assert all(len(resolve_serial(k)) == 16 for k in b)
+    assert all(len(resolve_serial(k)) == 16 for k in active_letters(b))
+    assert all(SERIAL.match(str(v["serial"])) for v in b.values())
+    for k in set(b) - set(active_letters(b)):
+        with pytest.raises(ValueError, match="removed"):
+            resolve_serial(k)
 
 
 def test_former_backend_names_still_load():
