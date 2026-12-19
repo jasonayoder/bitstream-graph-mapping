@@ -765,6 +765,11 @@ I'd like to start a QD run on all 9 boards." → design reviewed one decision at
   (2026-12-19, verbatim): "Board is gone" → board **H** (BD034A15C6F8EA5C, the only serial missing on USB): marked
   `removed: 2026-12-18` in `lab/yatima/boards.yaml`, `icefarm_up.sh` now expects only boards not removed (8 on USB,
   8 expected), health 8/8 PASS; STATUS, lab README, learning page and configs README updated.
+- **Study 2 written up (2026-12-19):** `results/2026-12-18_seed_generators/`, journal 35, `tools/analysis/seedgen_study.py`.
+  End coverage (mean of 9 boards, ~3,550 circuits): gate_loops 17.8 %, loop_readout 16.7, biased 12.8, coupled 11.1,
+  copy_heavy 9.9, self_loops 9.1, random 8.2, stratified 7.5, sparse 7.3, loops 5.0, loops_bg 5.0; random control =
+  12-16 baseline at 2,900 (no drift); clean loops stall, loops with varied logic win; no board lottery without
+  mutation. Next step: the user decides (e.g. MAP-Elites from a gate_loops pool with re-measurement, 8 boards).
 
 ### Item 18 — Noise at each node of an evolved analog circuit, and what wiring the output there changes — `review`
 **Request (2026-12-15, verbatim):** "New idea for an experimental analysis if like you to do. On one of the evolved analog

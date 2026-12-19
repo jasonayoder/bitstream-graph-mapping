@@ -33,6 +33,14 @@ Everything here works on files only: run directories, results, the bgm models. S
 - **Use it when:** judging a way of starting a quality-diversity run against random sampling.
 - **You get:** `coverage.png`, `report.md`, `slow_steady.csv`.
 
+### `seedgen_study.py` — seed generators against pure random genomes (study 2)
+- **What it does:** reads the eleven arms of the seed-generation study (ten generators, no search, and a random
+  control) and reports coverage at 1,000 / 2,900 / end, end slope, boards above the control, live share and rows
+  reached; draws coverage curves and the rate of new cells (where each method stalls) (WORKLOG item 19).
+- **Run:** `python tools/analysis/seedgen_study.py <out folder>`
+- **Use it when:** comparing ways of generating starting circuits without a search algorithm.
+- **You get:** `coverage.png`, `report.md`.
+
 ### `slow_osc_features.py` — which genome features go with slow oscillators
 - **What it does:** decodes every live circuit of measured runs and relates its frequency to features computable
   without a board (loop-tangle size, cone size, self-loops, inverting nodes, share of 1 bits) and to the board: rank

@@ -1,0 +1,11 @@
+loops
+loops_bg
+coupled
+biased
+stratified
+random
+gate_loops
+sparse
+copy_heavy
+self_loops
+loop_readout

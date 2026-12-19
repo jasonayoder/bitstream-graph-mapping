@@ -9,6 +9,8 @@ on every board still in the lab (`all`), one archive per board, otherwise identi
 described there). Run all arms in `order.txt` one after another with `runs/seedgen/run_all.sh` (not in git: a loop
 over `bgm run configs/seedgen/<arm>.yaml`).
 
+Results: [`results/2026-12-18_seed_generators`](../../results/2026-12-18_seed_generators/README.md) (journal 35).
+
 | File | What |
 |---|---|
 | `order.txt` | the arms in the order they run (the random control in the middle of the night) |

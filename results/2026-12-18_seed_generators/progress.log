@@ -1,0 +1,23 @@
+=== 2026-12-17 18:47:31 start loops
+=== 2026-12-17 20:01:01 end loops (exit 0); health: 9/9 PASS
+=== 2026-12-17 20:01:01 start loops_bg
+=== 2026-12-17 21:14:17 end loops_bg (exit 0); health: 9/9 PASS
+=== 2026-12-17 21:14:17 start coupled
+=== 2026-12-17 22:27:43 end coupled (exit 0); health: 9/9 PASS
+=== 2026-12-17 22:27:43 start biased
+=== 2026-12-17 23:40:50 end biased (exit 0); health: 9/9 PASS
+=== 2026-12-17 23:40:50 start stratified
+=== 2026-12-18 00:54:10 end stratified (exit 0); health: 9/9 PASS
+=== 2026-12-18 00:54:10 start random
+=== 2026-12-18 02:07:26 end random (exit 0); health: 9/9 PASS
+=== 2026-12-18 02:07:26 start gate_loops
+=== 2026-12-18 03:20:50 end gate_loops (exit 0); health: 9/9 PASS
+=== 2026-12-18 03:20:50 start sparse
+=== 2026-12-18 04:34:22 end sparse (exit 0); health: 9/9 PASS
+=== 2026-12-18 04:34:22 start copy_heavy
+=== 2026-12-18 05:47:46 end copy_heavy (exit 0); health: 9/9 PASS
+=== 2026-12-18 05:47:46 start self_loops
+=== 2026-12-18 07:01:11 end self_loops (exit 0); health: 9/9 PASS
+=== 2026-12-18 07:01:11 start loop_readout
+=== 2026-12-18 08:14:41 end loop_readout (exit 0); health: 9/9 PASS
+=== 2026-12-18 08:14:41 all arms done
