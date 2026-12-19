@@ -653,6 +653,20 @@ Production check: 48 circuits, patch and full both 44/48 equal to the simulator;
 every run either way). Parallel compiling 36.8 → 9.9 ms per circuit. Found and fixed: a USB receive hang for uploads
 whose length is a multiple of 64 bytes (bgm pads the header by one space). Health PASS after every step.
 
+### Item 20 — bgm as a GLaDOS experiment (zip + launcher), boards through iCEFARM on yatima — `review`
+**Request (2026-12-19, verbatim):** "I am planning to use glados with bgm and the icefarm, I wanted to verify all the
+dependencies and if we could package the bgm as a zip and script compatible with glados's privileged mode? Let me know
+if we need changes to make it compatible or not."
+**Answer:** not as is (runner Python 3.9 vs bgm 3.12, stderr = failure, flat parameters, all trials at once, IceStorm,
+iCEFARM's `localhost` worker address); fixable with a launcher in the zip. User: GLaDOS is on the RHIT network; on
+changing iCEFARM, verbatim: "Is this truly necessary? Couldn't bgm run and connect to the icefarm running on yatima
+now?" → not necessary: bgm rewrites the worker address itself; all privileges available; "Are icefarm and bgm
+cleanly.separated or not?" → in code yes (one module, optional client package), in operation bgm needs our custom
+worker image. User: "Yes." (build it).
+**Done (2026-12-19):** `worker_url_for` in `bgm.backends.icefarm` (+3 unit tests); `tools/glados/` (launcher,
+`build_zip.py`, two example configs, README); local stand-in test passes (simulation trial `ok`, broken one `failed`,
+nothing on stderr). Next: a simulation trial on GLaDOS, then one board from GLaDOS (needs the go-ahead).
+
 ### Item 19 — A long VarMax/oscillation MAP-Elites run for stable low-frequency circuits — `initialization study`
 **Request (2026-12-15, verbatim):** "I'd like to run a long-term varmax qd (map elites) to see if we can find more stable
 low frequency circuits. Lets talk through options and ideas, I'm ok with shrink the behavioral space to help put

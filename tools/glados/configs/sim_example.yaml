@@ -1,0 +1,30 @@
+# GLaDOS example (simulation only, no boards): MAP-Elites on the 8-node delay line in the circuit model, 20
+# generations. The first test of the GLaDOS package: needs no iCEFARM and no hardware. Copied from
+# configs/delay8_fabric8_sim_mapelites.yaml with a short budget; parameters of a GLaDOS trial override it
+# (tools/glados/glados_main.py).
+name: glados-sim-example        # replaced per trial by the launcher (glados-<trial>)
+seed: 1                          # random seed (GA choices and training stimuli)
+
+mode:
+  name: twoin                    # one node per logic tile on a square grid; each node picks 2 inputs and a 2-input function
+  params:
+    preset: fabric8              # the standard 8x8 grid (tiles x 17..10, y 30..23); input node (0,0) clamped to the input, output node (7,7)
+task: {name: delay-line, params: {d: 8}}         # output(t) = input(t-8)
+
+algorithm:
+  name: map_elites               # grid archive over the descriptors below
+  params:
+    dims: [8, 8]                 # 8 bins per descriptor = 64 archive cells
+    batch_size: 32               # new genomes per generation
+    flips: 4.0                   # expected flipped bits per mutation
+    cxpb: 0.3                    # crossover probability
+
+backend: {name: sim, params: {settle_iters: 20}} # the circuit model
+
+descriptors:                     # the two archive axes (both 0..1)
+  - registered_fraction          # share of nodes that use their register
+  - toggle_rate                  # share of cycles on which the output changes
+
+budget:
+  generations: 20                # a quick check: 20 generations (~1 minute)
+validate_every: 10               # held-out check of the best genome every 10 generations

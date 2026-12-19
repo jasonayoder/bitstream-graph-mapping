@@ -353,7 +353,7 @@ Shared params:
 
 | Param | Type (default) | What it does |
 |---|---|---|
-| `url` | URL (`http://localhost:8080`) | The iCEFARM control server. |
+| `url` | URL (`http://localhost:8080`) | The iCEFARM control server. From another machine (e.g. a GLaDOS runner) use `http://yatima.csse.rose-hulman.edu:8080`: bgm then reaches the workers at the same host, because iCEFARM hands out their addresses as `localhost` (`worker_url_for` in `bgm.backends.icefarm`). |
 | `workers` | integer or null (null: one per CPU, up to 4) | Worker processes that compile the batch's bitstreams and run the full safety decode (S4) in parallel (36.8 → 9.9 ms per circuit with 4 on yatima). |
 | `result_timeout` | seconds (120) | How long to wait for a batch's results before failing the evaluation. |
 | `reserve_tries` | integer (20) | Attempts to reserve the boards before giving up. |

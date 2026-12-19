@@ -117,6 +117,25 @@ def usb_payload(header: str, body: bytes) -> bytes:
     return data
 
 
+LOCAL_HOSTS = ("localhost", "127.0.0.1", "::1", "0.0.0.0")
+
+
+def worker_url_for(control_url: str, worker_url: str) -> str:
+    """The address at which this client can reach a worker. iCEFARM's control server hands out each worker's address
+    as the worker registered it — on yatima ``http://localhost:8081``. A client on the same machine can use that; a
+    client elsewhere (e.g. a GLaDOS runner reaching ``http://yatima.csse.rose-hulman.edu:8080``) would try to connect
+    to itself. So when the control server is remote and the worker address is local, the worker's host becomes the
+    control server's host (the worker's port is kept); otherwise the address is unchanged. Why here and not in
+    iCEFARM: no worker configuration change, no re-flash, and local runs are unaffected."""
+    from urllib.parse import urlsplit, urlunsplit
+
+    c, w = urlsplit(control_url), urlsplit(worker_url)
+    if not w.hostname or w.hostname not in LOCAL_HOSTS or not c.hostname or c.hostname in LOCAL_HOSTS:
+        return worker_url
+    host = f"[{c.hostname}]" if ":" in c.hostname else c.hostname
+    return urlunsplit((w.scheme, f"{host}:{w.port}" if w.port else host, w.path, w.query, w.fragment))
+
+
 def _make_client(state: str, url: str, name: str, logger):
     """An iCEFARM batch client for ``state``, extended so that each evaluation carries its own header line in front
     of the bitstream (iCEFARM's client sends files only). Imported lazily: simulation runs need no iCEFARM client
@@ -139,7 +158,13 @@ def _make_client(state: str, url: str, name: str, logger):
                 return {"files": {self.id: usb_payload(self.header, f.read())}}
 
     class _Client(BatchClient):
-        """iCEFARM's batch client with bgm's reservation settings."""
+        """iCEFARM's batch client with bgm's reservation settings, reaching workers at an address this machine can
+        use (``worker_url_for``)."""
+
+        def addSerial(self, serial, worker_url):
+            """Remember a board's worker address, rewritten for a remote control server (every later socket and
+            request to the board's worker reads it from here)."""
+            super().addSerial(serial, worker_url_for(url, worker_url))
 
         def reserve_serials(self, serials):
             """Reserve exactly these boards in the state (results flushed every 10 s or when 25 bitstreams remain;

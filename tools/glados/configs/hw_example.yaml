@@ -1,0 +1,59 @@
+# GLaDOS example (hardware, ONE board per trial): pure random sampling of the slow-oscillator map (as
+# configs/hw_slow_osc_random_baseline.yaml) for 3 minutes on the trial's `board`, through iCEFARM on yatima.
+# Every trial of a GLaDOS experiment starts at once: give each trial a different `board`. Ask before using boards.
+name: glados-hw-example         # replaced per trial by the launcher (glados-<trial>)
+seed: 20261216                   # random seed (GA choices; each board's run uses the same seed)
+notes: >-                        # what the trial asks
+  GLaDOS hardware example: pure random sampling of the slow-oscillator map on ONE board (the trial's `board`).
+
+mode:
+  name: twoin                    # one node per logic tile on a square grid; each node picks 2 inputs and a 2-input function
+  params:
+    preset: fabric8              # the standard 8x8 grid (tiles x 17..10, y 30..23)
+    inputs: news_own_zero        # each node input is one of {N, S, E, W neighbour, the node's own output, constant 0}
+    output: pin_gene             # 8 extra genome bits choose which node drives the output pin
+    no_input: true               # no input signal at all: FPGA pin 26 is not routed (input-free experiment)
+
+task:
+  name: oscillation              # oscillate steadily; objective = steadiness × slowness (configs/README.md#oscillation)
+  params:
+    windows: 5                   # 5 scored windows ...
+    window_us: 200000            # ... of 200 ms (decision 3a)
+    lead_us: 100000              # 100 ms settling after loading
+    spread_scale: 0.03           # a 3 % window-to-window spread gives steadiness 0.5 (decision 4b)
+    slowness_exp: 0.1            # × (1 kHz / f)^0.1: 0.79 at 10 kHz, 0.50 at 1 MHz (decision 4a)
+    slowness_ref_hz: 1000
+    min_hz: 1000                 # below 1 kHz (or any dead window) = dead circuit, objective -1
+
+algorithm:
+  name: map_elites               # quality diversity: keep the best genome in each cell of a behaviour grid
+  params:
+    dims: [56, 8]                # 56 frequency bins (freq_bin_slow56) x 8 loop-tangle bins = 448 cells
+    batch_size: 32               # 32 new genomes per generation
+    random_init: 1000000000      # PURE RANDOM: every genome is random (the random phase never ends)
+    reevaluate: 0.0              # no re-measurement (pure random sampling)
+    flips: 3.0                   # expected flipped bits per mutated genome
+    cxpb: 0.3                    # crossover probability
+    threshold_min: 0.0           # objective must be > 0 to enter: keeps dead circuits out
+
+backend:
+  name: timed-analog-measurement # boards via iCEFARM: timed measurement of the output pin (edge counts)
+  params:
+    upload: patch                # firmware v5: only the bytes that differ from the board's base (~12 % faster)
+    workers: 1                   # one compile process (several trials may share the runner)
+    url: http://yatima.csse.rose-hulman.edu:8080   # iCEFARM on yatima, reached from the GLaDOS cluster
+descriptors: [freq_bin_slow56, loop_tangle]   # archive axes: frequency (56 bins, fine at the slow end); loop-tangle size
+budget:
+  generations: null              # no generation limit
+  evaluations: null              # no evaluation limit
+  wall_hours: 0.05               # 3 minutes: a first hardware check (raise it per trial: wall_hours)
+  stop_when_solved: false        # keep searching
+validate_every: 0                # no periodic held-out checks (one check of the best genome at the end)
+clocked: false                   # no FPGA clock: the circuit runs free
+boards:
+  serials: [A]                   # one board per trial; set the trial's `board` parameter
+  strategy: pool                 # this trial's one board
+recorder:
+  root: runs                     # run directories go to runs/<date>_<name>-<board> (not in git)
+  checkpoint_every: 1            # save a checkpoint every generation (so `bgm resume` can continue)
+  record_evaluations: true       # log every evaluation to evaluations.jsonl
