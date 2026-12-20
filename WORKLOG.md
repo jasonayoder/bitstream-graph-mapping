@@ -801,6 +801,11 @@ I'd like to start a QD run on all 9 boards." → design reviewed one decision at
   (`configs/qd4/day1/`): MAP-Elites with 20 % re-measurement, 5 h each, started from 1,000 random genomes, 1,000
   gate_loops, 1,000 loop_readout, 500 gate_loops + 500 coupled (new pools, seed 3), then a 1-hour random-sampling
   control; smoke test: pool genomes first in order, elites re-measured. Ends ≈ 22:30.
+- **Day 1 done (2026-12-19 22:04, all runs ended normally, health 35/35):** map filled after 5 h (~14,900 circuits per
+  board, mean of 7 boards): gate_loops 60.4 % (32–70 %), mixed 58.3 % (51–67 %), loop_readout 50.8 %, random start
+  30.7 %, random-sampling control 8.1 % (no drift). User: "Status on qd?" → **day 2 started 23:28** (as planned):
+  mixed and gate_loops, 10 h each, new seeds (run seed 20261220, pools seed 4), then the 1-hour control
+  (`configs/qd4/day2/`); ends ≈ 21:30 on 12-20.
 
 ### Item 18 — Noise at each node of an evolved analog circuit, and what wiring the output there changes — `review`
 **Request (2026-12-15, verbatim):** "New idea for an experimental analysis if like you to do. On one of the evolved analog
