@@ -1,0 +1,5 @@
+flips8
+nocx
+flips1
+flips3
+control

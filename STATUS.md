@@ -10,9 +10,9 @@ The old checklist is archived (read-only) in [`docs/history/TODO_ARCHIVE_2026-12
   option, disarmed twins for interlock tests; journal 31): states and firmware **timed-analog-measurement** (analog tone, frequency, variance tasks; formerly
   tone), **clocked-digital-stream** (digital tasks; formerly stream), **edge-counter-10ch** (formerly pulsecount_v2) —
   all with the USB hang fix — plus the observation-only raw-line log. Default override of `lab/yatima/icefarm_up.sh`.
-- **Running (2026-12-19 23:28 → ≈ 12-20 21:30):** 4-day QD study, day 2, on boards A–F and I (`configs/qd4/day2/`,
-  WORKLOG item 19); day 1 done (gate_loops 60 %, mixed 58 %, random start 31 % of the map after 5 h); board G is kept
-  free for GLaDOS tests.
+- **Running (2026-12-21 00:03 → ≈ 21:30):** 4-day QD study, day 3 (search settings), on boards A–F and I
+  (`configs/qd4/day3/`, WORKLOG item 19); days 1–2 done (gate_loops the reliable start: 60 % / 56 % of the map after
+  5 h, 64 % after 10 h; random start 31 %); board G is kept free for GLaDOS tests.
 - **Board H was taken out of the lab on 2026-12-18** (user): marked `removed` in `lab/yatima/boards.yaml` (entry kept for
   old results); `all` in configs/tools now means the 8 boards A–G and I; iCEFARM sees 8 boards; health 8/8 PASS.
   Comparisons with earlier nine-board studies use the boards both share.

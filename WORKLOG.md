@@ -806,6 +806,12 @@ I'd like to start a QD run on all 9 boards." → design reviewed one decision at
   30.7 %, random-sampling control 8.1 % (no drift). User: "Status on qd?" → **day 2 started 23:28** (as planned):
   mixed and gate_loops, 10 h each, new seeds (run seed 20261220, pools seed 4), then the 1-hour control
   (`configs/qd4/day2/`); ends ≈ 21:30 on 12-20.
+- **Day 2 done (2026-12-20 20:32, health 21/21):** at the day-1 budget (14,800 circuits) gate_loops 56.0 % (day 1:
+  60.4 %), mixed 42.2 % (day 1: 58.1 %); after 10 h (29,700) gate_loops 64.2 % (57–72 %), mixed 54.0 % (33–67 %);
+  still +9–11 cells per 2,000 circuits; control 9.0 %. gate_loops is the reliable start. User: "Day 2 done?" →
+  **day 3 started 2026-12-21** (as planned): the gate_loops start (pool seed 5, the same for all arms, run seed
+  20261221) with 8 flips, 3 flips without crossover, 1 flip, 3 flips (the reference), 5 h each, then the control
+  (`configs/qd4/day3/`); ends ≈ 21:30 on 12-21.
 
 ### Item 18 — Noise at each node of an evolved analog circuit, and what wiring the output there changes — `review`
 **Request (2026-12-15, verbatim):** "New idea for an experimental analysis if like you to do. On one of the evolved analog

@@ -10,5 +10,6 @@ first 500 genomes of `pool_gate_loops.json` and of `pool_coupled.json`, interlea
 
 | Folder | What |
 |---|---|
+| `day3/` | which search settings help? the gate_loops start (pool seed 5 → `runs/qd4/pools_s5`, run seed 20261221) with 8, 3 (no crossover), 1 and 3 expected bit-flips, 5 h each, then the control |
 | `day2/` | how long until it plateaus, and is it luck? the two best day-1 starts (mixed, gate_loops) for 10 h each with new seeds (run 20261220, pools seed 4 → `runs/qd4/pools_s4`), then the 1-hour control |
 | `day1/` | does the best start still win once the search runs? random, gate_loops, loop_readout and mixed starts (1,000 circuits each, then mutation), 5 h each, plus a 1-hour random-sampling control |
