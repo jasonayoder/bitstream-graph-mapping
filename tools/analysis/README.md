@@ -25,6 +25,15 @@ Everything here works on files only: run directories, results, the bgm models. S
 - **Use it when:** comparing ways of populating a map (the map-initialization study).
 - **You get:** a PNG figure and a table of final coverage per board.
 
+### `qd4_study.py` — the 4-day QD study, per day and arm
+- **What it does:** reads the arms of the chosen days (`configs/qd4/day<N>/order.txt`) and reports the map cells the
+  archive holds (after re-measurement) against measurements, at fixed budgets and at the end, the range over boards,
+  the recent gain, and re-measured / moved / dropped elites; draws coverage curves and every board's final coverage
+  (WORKLOG item 19).
+- **Run:** `python tools/analysis/qd4_study.py <out folder> --days 1,2`
+- **Use it when:** comparing MAP-Elites recipes run day by day on all boards.
+- **You get:** `coverage.png`, `report.md`.
+
 ### `seed_study.py` — seed pools against pure random sampling
 - **What it does:** reads every evaluation of the seven seed-pool arms and the random baseline (all nine boards) and
   compares them: map coverage against circuits generated, final coverage per board, coverage after the pool alone,

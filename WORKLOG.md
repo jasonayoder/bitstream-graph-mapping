@@ -812,6 +812,9 @@ I'd like to start a QD run on all 9 boards." → design reviewed one decision at
   **day 3 started 2026-12-21** (as planned): the gate_loops start (pool seed 5, the same for all arms, run seed
   20261221) with 8 flips, 3 flips without crossover, 1 flip, 3 flips (the reference), 5 h each, then the control
   (`configs/qd4/day3/`); ends ≈ 21:30 on 12-21.
+- User (2026-12-21, verbatim): "Is this inappropriate pushed report with graphs for me to review?" → it was not (only
+  WORKLOG/STATUS text): interim report `results/2026-12-21_qd4_days1-2/` with figure, journal 36, tool
+  `tools/analysis/qd4_study.py`.
 
 ### Item 18 — Noise at each node of an evolved analog circuit, and what wiring the output there changes — `review`
 **Request (2026-12-15, verbatim):** "New idea for an experimental analysis if like you to do. On one of the evolved analog

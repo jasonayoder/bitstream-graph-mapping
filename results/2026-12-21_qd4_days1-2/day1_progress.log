@@ -1,0 +1,11 @@
+=== 2026-12-19 00:57:18 start day1/random
+=== 2026-12-19 05:58:22 end day1/random (exit 0); health: 7/7 PASS
+=== 2026-12-19 05:58:22 start day1/gate_loops
+=== 2026-12-19 10:59:54 end day1/gate_loops (exit 0); health: 7/7 PASS
+=== 2026-12-19 10:59:54 start day1/loop_readout
+=== 2026-12-19 16:01:22 end day1/loop_readout (exit 0); health: 7/7 PASS
+=== 2026-12-19 16:01:23 start day1/mixed
+=== 2026-12-19 21:02:45 end day1/mixed (exit 0); health: 7/7 PASS
+=== 2026-12-19 21:02:45 start day1/control
+=== 2026-12-19 22:03:58 end day1/control (exit 0); health: 7/7 PASS
+=== 2026-12-19 22:03:58 day1 done
