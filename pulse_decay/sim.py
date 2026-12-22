@@ -1,0 +1,180 @@
+#!/usr/bin/env python3
+"""Event-driven timing simulation of the synthesized pulse-ring netlist (no board, no vendor simulator).
+
+    .venv312/bin/python pulse_decay/sim.py n9c            # a few demonstration trials, printed
+
+Why: the ring and the pulse generator are unclocked loops whose behaviour lives in gate delays; the installed
+simulators either have no delays or cannot run a combinational loop. This simulates the netlist Yosys wrote for
+nextpnr (``build/pulse_decay/<variant>.json``: lookup tables, carry cells and flip-flops of every kind the design
+uses) with a delay per cell, so the real design — command frames, pulse generator, ring, ripple lap counter, readout —
+is tested together, and the cycle layout in ``frames.py`` is checked against it. It is a logic check, not a
+prediction of the chip: delays are nominal (1 ns per lookup table, rise and fall settable separately for the ring
+stages to make pulses shrink or grow), wires have no delay, and a pulse shorter than a cell's delay is swallowed
+(inertial delay)."""
+
+from __future__ import annotations
+
+import heapq
+import json
+import os
+import re
+import sys
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(HERE)
+sys.path.insert(0, HERE)
+import frames  # noqa: E402
+
+FF = re.compile(r"^SB_DFF(N?)(E?)(SR|SS|R|S)?$")
+
+
+class Netlist:
+    """The design's cells and nets, with the simulation state (one value per net bit)."""
+
+    def __init__(self, path: str, ring_rise=1.0, ring_fall=1.0, lut=1.0, tco=0.3):
+        """Load Yosys's JSON netlist; ``ring_rise`` / ``ring_fall``: delay of the ring stages r0…; ``lut``: of every
+        other lookup table; ``tco``: clock-to-output of the flip-flops (ns)."""
+        m = json.load(open(path))["modules"]["pulse_ring"]
+        self.port = {k: v["bits"][0] for k, v in m["ports"].items()}
+        self.val, self.cells, self.readers = {}, [], {}
+        for name, c in m["cells"].items():
+            con = {k: v[0] for k, v in c["connections"].items()}
+            cell = {"name": name, "type": c["type"], "con": con}
+            if c["type"] == "SB_LUT4":
+                cell["init"] = int(c["parameters"]["LUT_INIT"], 2)
+                ring = re.fullmatch(r"r\d+", name) is not None
+                cell["delay"] = (ring_rise, ring_fall) if ring else (lut, lut)
+            elif c["type"] == "SB_CARRY":
+                cell["delay"] = (0.1, 0.1)
+            elif FF.match(c["type"]):
+                neg, en, rs = FF.match(c["type"]).groups()
+                cell.update(neg=bool(neg), en=bool(en), rs=rs or "", tco=tco)
+            else:
+                raise ValueError(f"cell type {c['type']} is not modelled")
+            i = len(self.cells)
+            self.cells.append(cell)
+            out = con["O" if c["type"] == "SB_LUT4" else "CO" if c["type"] == "SB_CARRY" else "Q"]
+            cell["out"] = out
+            for k, b in con.items():
+                if b != out or k not in ("O", "CO", "Q"):
+                    if isinstance(b, int):
+                        self.readers.setdefault(b, []).append(i)
+                        self.val.setdefault(b, 0)
+            self.val.setdefault(out, 0)
+        self.t, self.heap, self.seq, self.pending = 0.0, [], 0, {}
+        for i, c in enumerate(self.cells):  # let every combinational cell settle from the all-zero start
+            if "delay" in c:
+                self._schedule(i)
+        self.run(50.0)
+
+    def v(self, b) -> int:
+        """Value of a net bit (constants are the strings "0" / "1")."""
+        return self.val[b] if isinstance(b, int) else int(b == "1")
+
+    def _target(self, c) -> int:
+        """What a combinational cell's output should be for its present inputs."""
+        g = c["con"]
+        if c["type"] == "SB_LUT4":
+            k = self.v(g["I0"]) | self.v(g["I1"]) << 1 | self.v(g["I2"]) << 2 | self.v(g["I3"]) << 3
+            return c["init"] >> k & 1
+        a, b, ci = self.v(g["I0"]), self.v(g["I1"]), self.v(g["CI"])
+        return (a & b) | ((a | b) & ci)
+
+    def _schedule(self, i):
+        """(Re)plan a combinational cell's output change; a change undone before it happens is dropped."""
+        c = self.cells[i]
+        want = self._target(c)
+        if want != self.val[c["out"]]:
+            if i not in self.pending:
+                self.seq += 1
+                self.pending[i] = self.seq
+                heapq.heappush(self.heap, (self.t + c["delay"][0 if want else 1], self.seq, i, None))
+        else:
+            self.pending.pop(i, None)
+
+    def _set(self, b, value):
+        """Change a net and tell its readers (flip-flops see clock edges and asynchronous resets here)."""
+        if self.val[b] == value:
+            return
+        self.val[b] = value
+        for i in self.readers.get(b, ()):
+            c = self.cells[i]
+            if "delay" in c:
+                self._schedule(i)
+                continue
+            g = c["con"]
+            asyn = c["rs"] in ("R", "S")
+            if asyn and g.get(c["rs"]) == b and value == 1:
+                self._ff_out(i, 0 if c["rs"] == "R" else 1)
+            elif g["C"] == b and value == (0 if c["neg"] else 1):
+                if asyn and self.v(g[c["rs"]]):
+                    continue  # held by the asynchronous reset / set
+                if c["en"] and not self.v(g["E"]):
+                    continue
+                d = self.v(g["D"])
+                if c["rs"] == "SR" and self.v(g["R"]):
+                    d = 0
+                if c["rs"] == "SS" and self.v(g["S"]):
+                    d = 1
+                self._ff_out(i, d)
+
+    def _ff_out(self, i, value):
+        """A flip-flop's output takes ``value`` after its clock-to-output delay."""
+        self.seq += 1
+        heapq.heappush(self.heap, (self.t + self.cells[i]["tco"], self.seq, i, value))
+
+    def run(self, until: float):
+        """Process events up to time ``until``."""
+        while self.heap and self.heap[0][0] <= until:
+            self.t, sq, i, value = heapq.heappop(self.heap)
+            c = self.cells[i]
+            if value is None:  # a combinational cell
+                if self.pending.get(i) != sq:
+                    continue
+                del self.pending[i]
+                value = self._target(c)
+            self._set(c["out"], value)
+        self.t = until
+
+    def stream(self, bits: str, period: float = 400.0) -> str:
+        """Run a stream as the firmware does: put each input bit, raise the clock, lower it, sample pin 27 at the end
+        of the cycle. Returns the sampled output bits."""
+        out = []
+        for b in bits:
+            self._set(self.port["din"], int(b))
+            self.run(self.t + period * 0.25)
+            self._set(self.port["clk"], 1)
+            self.run(self.t + period * 0.5)
+            self._set(self.port["clk"], 0)
+            self.run(self.t + period * 0.25)
+            out.append(str(self.val[self.port["dout"]]))
+        return "".join(out)
+
+
+def netlist(variant: str, **kw) -> Netlist:
+    """The simulated design of a built variant."""
+    return Netlist(os.path.join(ROOT, "build", "pulse_decay", variant + ".json"), **kw)
+
+
+def trials(variant: str, specs: list[dict], period: float = 400.0, **delays) -> list[tuple]:
+    """Simulate a list of trials (``frames.trial_bits`` arguments); returns each trial's (laps, stopped at reading,
+    fate, readings)."""
+    bits, where, _ = frames.stream(specs)
+    out = netlist(variant, **delays).stream(bits, period)
+    res = []
+    for spec, at in zip(specs, where):
+        counts = frames.counts(out, at)
+        res.append((*frames.outcome(counts, frames.levels(out, at), spec["pol"]), counts))
+    return res
+
+
+if __name__ == "__main__":
+    v = sys.argv[1] if len(sys.argv) > 1 else "n9c"
+    demo = [("no pulse (control)", {"pol": 0, "wsel": 3, "pulse": False}, {}),
+            ("high pulse, equal rise and fall", {"pol": 0, "wsel": 3}, {}),
+            ("high pulse, rise slower than fall", {"pol": 0, "wsel": 3}, {"ring_rise": 1.03, "ring_fall": 1.0}),
+            ("low pulse, rise slower than fall", {"pol": 1, "wsel": 3}, {"ring_rise": 1.03, "ring_fall": 1.0}),
+            ("calibration, tap 3", {"pol": 0, "wsel": 3, "cal": True}, {})]  # fmt: skip
+    for label, spec, delays in demo:
+        laps, stopped, fate, r = trials(v, [spec], **delays)[0]
+        print(f"{label:36s} readings {r}  -> {fate}, {laps} laps")

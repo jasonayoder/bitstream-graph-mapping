@@ -5,9 +5,16 @@ This folder holds the first experiment of a project on precarious "mortal" compu
 2023): find out whether, and how, an unsustained pulse decays (WORKLOG item 21). It is separate from bgm's evolved
 circuits: the design is written in Verilog and built with Yosys / nextpnr / IceStorm (bgm's 2-input fabric has no
 flip-flops clocked by the circuit itself, which the lap counter needs); bgm supplies the safety checks, the iCEFARM
-backends and the lab rules. Status: **plan awaiting the user's approval — nothing built, no board used.**
+backends and the lab rules. Plan approved by the user on 2026-12-22. Build: `python pulse_decay/build.py`; test without a board:
+`pytest tests/slow/test_pulse_decay.py`; trials on a board: `python pulse_decay/trial.py <stage> <out>`.
 
 | File | What |
 |---|---|
 | `TASK.md` | the task as agreed with the user (the original request adapted to this lab; the user's decisions applied) |
 | `PLAN.md` | the plan to approve: design, checks before hardware, trials, analysis, stop conditions |
+| `design.py` | writes each ring variant's Verilog, every ring, delay and pulse cell fixed to a logic cell; documents the design |
+| `pulse_ring.pcf` | the pins: clock 35 and data 26 in, pin 27 out |
+| `build.py` | Yosys → nextpnr → icepack per variant, then the checks: loop preserved, firmware interlock rules, full pin check; writes the manifest |
+| `frames.py` | the stream protocol: command frames in, ring level and lap count out; what a trial's readings mean |
+| `sim.py` | event-driven timing simulation of the synthesized netlist (logic check of the whole design, not a model of the chip) |
+| `trial.py` | runs the stages on a board through iCEFARM (calibration, control, first look, sweep, long trials) and logs every trial |
