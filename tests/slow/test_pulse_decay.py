@@ -80,3 +80,10 @@ def test_calibration_counts_the_delay_chain(built):
         assert fate == "running"
         rates.append(counts[-1] - counts[0])
     assert rates[0] > rates[1] > rates[2] > 0
+
+
+def test_lap_mode_measures_the_lap_time(built):
+    """In lap mode the cleared ring oscillates with a period of two laps: 9 stages of 1 ns → one count per 18 ns."""
+    _, _, fate, counts = built.trials("n9c", [{"pol": 0, "wsel": 7, "lap": True}], period=400.0)[0]
+    assert fate == "running"
+    assert {b - a for a, b in zip(counts, counts[1:])} == {36 * 400 // 18}

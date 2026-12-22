@@ -13,7 +13,7 @@ Cycle layout (checked by the simulation in ``tests/slow/test_pulse_decay.py``):
            ``READ_PERIOD`` cycles apart.
   trial:   frame clear + counter reset (with the trial's polarity and width) → ``HOLD`` idle cycles → frame release →
            frame trigger (omitted in a control trial) → ``readings`` readings. The trigger frame's last cycle is the
-           pulse's time zero."""
+           pulse's time zero. Calibration and lap trials hold their mode instead and release only the counter."""
 
 from __future__ import annotations
 
@@ -30,23 +30,26 @@ def frame(clear=0, crst=0, trig=0, capture=0, pol=0, wsel=0, cal=0) -> str:
 
 
 def trial_bits(
-    pol: int, wsel: int, pulse: bool = True, readings: int = 4, cal: bool = False
-) -> tuple[str, list[int], int]:
+    pol: int, wsel: int, pulse: bool = True, readings: int = 4, cal: bool = False, lap: bool = False
+) -> tuple:
     """Input bits of one trial; per reading, the cycle (within the trial) of its first bit; and the cycle of time
-    zero (the pulse's trigger; for a control or calibration trial the release of the counter). ``pulse`` = False is
-    the control (no trigger). ``cal`` = True measures the delay chain instead: the chain oscillates through tap
-    ``wsel`` and the counter counts it (the ring stays cleared)."""
-    c = int(cal)
-    bits = frame(clear=1, crst=1, pol=pol, wsel=wsel, cal=c) + "0" * HOLD
-    bits += frame(clear=c, pol=pol, wsel=wsel, cal=c)  # release (calibration: the ring stays cleared)
-    if pulse and not cal:
-        bits += frame(trig=1, pol=pol, wsel=wsel)
+    zero (the pulse's trigger; for a control, calibration or lap trial the release of the counter). ``pulse`` = False
+    is the control (no trigger). ``cal`` = True measures the delay chain instead: the chain oscillates through tap
+    ``wsel`` and the counter counts it (the ring stays cleared). ``lap`` = True measures the ring's lap time: the
+    cleared ring is made to oscillate (period = two laps) and the counter counts it."""
+    if cal or lap:
+        hold = {"clear": 1, "trig": int(lap), "pol": pol, "wsel": wsel, "cal": 1}
+        bits = frame(crst=1, **hold) + "0" * HOLD + frame(**hold)
+    else:
+        hold = {"trig": int(pulse), "pol": pol, "wsel": wsel}
+        bits = frame(clear=1, crst=1, pol=pol, wsel=wsel) + "0" * HOLD + frame(pol=pol, wsel=wsel)
+        if pulse:
+            bits += frame(**hold)
     t0 = len(bits) - 1
     at = []
     for _ in range(readings):
         at.append(len(bits) + READ_AT)
-        bits += frame(clear=c, trig=int(pulse and not cal), capture=1, pol=pol, wsel=wsel, cal=c)
-        bits += "0" * (READ_PERIOD - FRAME)
+        bits += frame(capture=1, **hold) + "0" * (READ_PERIOD - FRAME)
     return bits, at, t0
 
 

@@ -12,13 +12,19 @@ pin 27 sampled every cycle):
 - **Command frames (system clock):** a start bit 1, then 9 bits, most significant first: ``clear``, ``crst``, ``trig``,
   ``capture``, ``pol``, ``wsel`` (3 bits), ``cal``. The levels hold until the next frame; ``capture`` is a one-cycle
   strobe when its frame completes.
-- **Ring (no clock):** stage 0 is the injection stage: ``clear ? pol : (pol ? prev & ~pulse : prev | pulse)`` — idle
+- **Ring (no clock):** stage 0 is the injection stage: ``clear ? (pulse ? ~prev : pol) : (pol ? prev & ~pulse : prev |
+  pulse)`` (during a trial's clear the pulse line is 0, so the ring is forced to ``pol``) — idle
   level 0 and a high pulse for ``pol`` = 0, idle level 1 and a low pulse for ``pol`` = 1; the other stages copy.
 - **Pulse generator (no clock):** ``trig`` runs through a chain of 20 copying stages ``d1 … d20``; the pulse of width
   step ``k`` is ``d0 & ~dk`` (one lookup table per tap, enabled by ``wsel``), so its width is the delay of k stages;
   the eight pulses are OR-ed. Taps: 1, 2, 3, 4, 6, 9, 14, 20 stages.
-- **Calibration (``cal`` = 1):** ``d0`` becomes the inverse of the selected tap, so the chain oscillates with half
-  period = the tap's delay + a constant, and the lap counter counts that oscillation instead of the ring.
+- **Calibration (``cal`` = 1, ``trig`` = 0):** ``d0`` becomes the inverse of the selected tap, so the chain
+  oscillates with half period = the tap's delay + a constant, and the lap counter counts that oscillation instead of
+  the ring.
+- **Lap mode (``cal`` = 1, ``trig`` = 1, ``clear`` = 1):** the pulse line is held at 1, which makes the cleared
+  stage 0 invert (``~prev``): the ring itself oscillates with a period of two laps (one lap per edge) and the lap
+  counter counts it. This measures the lap time of the very cells and wires the pulses travel, in the same
+  bitstream; it uses only input combinations of stage 0 that trials never produce (clear with the pulse line high).
 - **Lap counter (no system clock):** 24 toggle flip-flops in a ripple chain; the first is clocked by a tap in the
   middle of the ring (one rising edge = one lap), reset by ``crst``.
 - **Readout (system clock):** ``capture`` copies the ring's level at the counter tap and the counter into a shift
@@ -112,17 +118,17 @@ def verilog(variant: str) -> str:
         L.append(lut(f"pg{k}", f"X15/Y10/lc{k}", 0x0020, ["d[0]", f"d[{t}]", f"en{k}"], f"p[{k}]"))
     L += [lut("por_lo", "X15/Y11/lc0", 0xFFFE, ["p[0]", "p[1]", "p[2]", "p[3]"], "p_lo"),
           lut("por_hi", "X15/Y11/lc1", 0xFFFE, ["p[4]", "p[5]", "p[6]", "p[7]"], "p_hi"),
-          lut("por", "X15/Y11/lc2", 0xEEEE, ["p_lo", "p_hi"], "pulse"),
+          lut("por", "X15/Y11/lc2", 0xFEEE, ["p_lo", "p_hi", "cal", "trig"], "pulse"),  # | (cal & trig): lap mode
           "",
           "    // ---- the ring: stage 0 injects (clear ? pol : pol ? prev & ~pulse : prev | pulse), the others copy",
           f"    wire [{n - 1}:0] r;",
-          lut("r0", rb[0], 0xF20E, [f"r[{n - 1}]", "pulse", "clear", "pol"], "r[0]")]  # fmt: skip
+          lut("r0", rb[0], 0x724E, [f"r[{n - 1}]", "pulse", "clear", "pol"], "r[0]")]  # fmt: skip
     for i in range(1, n):
         L.append(lut(f"r{i}", rb[i], 0xAAAA, [f"r[{i - 1}]"], f"r[{i}]"))
     L += ["",
-          f"    // ---- lap counter: ripple chain of toggles, first clocked by ring stage {tap} (calibration: by d0)",
+          f"    // ---- lap counter: ripple chain of toggles, first clocked by ring stage {tap} (calibration: d0)",
           "    wire cclk;",
-          lut("cclk_lut", "X10/Y10/lc0", 0x00CA, [f"r[{tap}]", "d[0]", "cal"], "cclk"),
+          lut("cclk_lut", "X10/Y10/lc0", 0xAACA, [f"r[{tap}]", "d[0]", "cal", "trig"], "cclk"),  # d0 if cal & ~trig
           f"    reg [{COUNTER_BITS - 1}:0] q = 0;",
           "    assign count = q;",
           f"    assign level = r[{tap}];",

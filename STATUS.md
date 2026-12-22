@@ -10,7 +10,8 @@ The old checklist is archived (read-only) in [`docs/history/TODO_ARCHIVE_2026-12
   option, disarmed twins for interlock tests; journal 31): states and firmware **timed-analog-measurement** (analog tone, frequency, variance tasks; formerly
   tone), **clocked-digital-stream** (digital tasks; formerly stream), **edge-counter-10ch** (formerly pulsecount_v2) —
   all with the USB hang fix — plus the observation-only raw-line log. Default override of `lab/yatima/icefarm_up.sh`.
-- **Running (2026-12-21 00:03 → ≈ 21:30):** 4-day QD study, day 3 (search settings), on boards A–F and I
+- **Nothing running.** 4-day QD study: day 3 (search settings) finished 2026-12-21 21:09 on boards A–F and I, write-up and
+  day 4 pending
   (`configs/qd4/day3/`, WORKLOG item 19); days 1–2 done (gate_loops the reliable start: 60 % / 56 % of the map after
   5 h, 64 % after 10 h; random start 31 %); board G is kept free for GLaDOS tests.
 - **Board H was taken out of the lab on 2026-12-18** (user): marked `removed` in `lab/yatima/boards.yaml` (entry kept for
@@ -37,6 +38,7 @@ The old checklist is archived (read-only) in [`docs/history/TODO_ARCHIVE_2026-12
 | 12-12 | Firmware, worker states and backends renamed after what they do (old names still accepted in configs) | [30](docs/history/30_FIRMWARE_AND_STATE_NAMES.md) |
 | 12-15 | Patch uploads (digital default, analog option), BRAM layout and run-time writes, RP2350-only loop, parallel compiling, USB receive fix | [31](docs/history/31_PATCH_UPLOADS_AND_BRAM.md) |
 | 12-15 | Node probe of the VarMax circuits: the signal at each node and what the reading wire changes (≈ 1 % vs up to a third) | [32](docs/history/32_NODE_PROBE_VARMAX.md) |
+| 12-22 | Pulse-decay test (item 21, Phase 0 of the mortal-computing project): every unsustained pulse dies or fills the ring within a few laps; ≈ 0.3 ns per stage, direction set by the placement | [37](docs/history/37_PULSE_DECAY.md) |
 | 12-20 | 4-day QD study, days 1–2 (item 19, interim): gate_loops start → 60 % of the map after 5 h, 64 % after 10 h (random start 31 %); robust across seeds; half of re-measured elites move cells | [36](docs/history/36_QD4_STUDY.md) |
 | 12-18 | Seed generators (item 19): ten ways of building starting circuits from scratch, no search, nine boards overnight — gate_loops 17.8 %, loop_readout 16.7 % vs random 8.2 %; clean loops stall at 5 %; no drift between nights | [35](docs/history/35_SEED_GENERATORS.md) |
 | 12-17 | Seed-pool study (item 19): seven seed pools vs pure random, all nine boards overnight — elites 20.6 %, coupled 17.0 % vs random 7.6 % map coverage; long loops only from designed seeds; slow steady candidates re-measured: 0 of 93 steady (lucky single measurements) | [34](docs/history/34_SEED_POOL_STUDY.md) |

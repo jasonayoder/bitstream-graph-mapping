@@ -47,6 +47,7 @@ worked examples, including hardware runs: [`examples/`](examples/README.md).
 | [`presentations/`](presentations/README.md) | slide decks and figure scripts |
 | [`timing/`](timing/README.md) | how long a hardware evaluation takes, stage by stage: the timing test and its recorded data |
 | [`ctrnn/`](ctrnn/README.md) | separate work: a CTRNN compiler for the iCE40 (self-contained) |
+| [`pulse_decay/`](pulse_decay/README.md) | separate experiment: does a pulse circulating in unclocked logic run down? (Phase 0 of the mortal-computing project; Verilog + Yosys/nextpnr) |
 
 ## Contributing
 Read [`docs/guide/contributing.md`](docs/guide/contributing.md) first: every folder has a README, every file states

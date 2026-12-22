@@ -43,6 +43,7 @@ quoted in entries before 2026-12-11 refer to the old layout (research code at th
 | 34 | seed pools for the slow-oscillator map: seven overnight arms against pure random sampling (2–3× the coverage; long loops only from designed seeds); the slow steady candidates re-measured: none steady |
 | 35 | seed generators: ten ways of building starting circuits from scratch, no search, against random genomes (loops with varied logic: 2× the coverage; clean loops stall) |
 | 36 | the 4-day QD study of the slow-oscillator map (in progress): a gate_loops start doubles what MAP-Elites fills (60–64 % vs 31 % from random) |
+| 37 | pulse-decay test (Phase 0 of the mortal-computing project): a pulse in an unclocked ring shrinks or grows by a fixed amount per stage and never persists; the direction depends on the placement |
 
 The planning checklist used until 2026-12-11 is archived as [TODO_ARCHIVE_2026-12-11](history/TODO_ARCHIVE_2026-12-11.md).
 

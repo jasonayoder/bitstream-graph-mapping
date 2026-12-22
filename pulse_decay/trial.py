@@ -6,6 +6,7 @@
     .venv312/bin/python pulse_decay/trial.py look    <out> [--board I]     # one ring, all widths, both polarities
     .venv312/bin/python pulse_decay/trial.py sweep   <out> [--board I] [--repeats 30]
     .venv312/bin/python pulse_decay/trial.py long    <out> [--board I]     # conditions that were still running
+    .venv312/bin/python pulse_decay/trial.py lap     <out> [--board I]     # lap time of every ring (lap mode)
 
 Why (WORKLOG item 21): the experiment's data. Each command appends one JSON line per trial to ``<out>/trials.jsonl``
 (stage, variant, ring length, placement, polarity, width step, the readings with their times, laps, fate) and ends
@@ -111,6 +112,7 @@ class Board:
                 records.append({"stage": stage, "board": self.board, "variant": v, "ring_len": entry["ring_len"],
                                 "placement": entry["placement"], "pol": spec["pol"], "wsel": spec["wsel"],
                                 "pulse": bool(spec.get("pulse", True)), "cal": bool(spec.get("cal", False)),
+                                "lap": bool(spec.get("lap", False)), "sha256": entry["sha256"][:16],
                                 "t_us": [(a - t0) * 1e6 / HZ for a in at], "counts": counts, "levels": lev,
                                 "laps": laps, "stopped_at": stopped, "fate": fate, "time": time.time()})  # fmt: skip
             i += len(chunk)
@@ -179,7 +181,7 @@ def summarize(recs: list[dict]):
 def main() -> int:
     """Run one stage on the board."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=("cal", "control", "look", "sweep", "long"))
+    ap.add_argument("what", choices=("cal", "control", "look", "sweep", "long", "lap"))
     ap.add_argument("out")
     ap.add_argument("--board", default="I")
     ap.add_argument("--repeats", type=int, default=30)
@@ -192,6 +194,12 @@ def main() -> int:
     try:
         if a.what == "cal":
             cmd_cal(b, mf)
+        elif a.what == "lap":  # the ring oscillates in lap mode: period = 2 laps, the counter counts periods
+            for v, e in mf.items():
+                recs = b.run("lap", e, [{"pol": p, "wsel": 7, "lap": True, "readings": 6} for p in (0, 1)] * 5)
+                f = [x for x in map(rate_mhz, recs) if x]
+                txt = f"{500 / (sum(f) / len(f)):.2f} ns per lap ({len(f)}/{len(recs)} trials)" if f else "no count"
+                print(f"{v:5s} {txt}", flush=True)
         elif a.what == "control":
             ok = cmd_control(b, mf)
         elif a.what == "look":

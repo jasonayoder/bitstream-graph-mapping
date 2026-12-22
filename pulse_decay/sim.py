@@ -174,7 +174,8 @@ if __name__ == "__main__":
             ("high pulse, equal rise and fall", {"pol": 0, "wsel": 3}, {}),
             ("high pulse, rise slower than fall", {"pol": 0, "wsel": 3}, {"ring_rise": 1.03, "ring_fall": 1.0}),
             ("low pulse, rise slower than fall", {"pol": 1, "wsel": 3}, {"ring_rise": 1.03, "ring_fall": 1.0}),
-            ("calibration, tap 3", {"pol": 0, "wsel": 3, "cal": True}, {})]  # fmt: skip
+            ("calibration, tap 3", {"pol": 0, "wsel": 3, "cal": True}, {}),
+            ("lap mode", {"pol": 0, "wsel": 7, "lap": True}, {})]  # fmt: skip
     for label, spec, delays in demo:
         laps, stopped, fate, r = trials(v, [spec], **delays)[0]
         print(f"{label:36s} readings {r}  -> {fate}, {laps} laps")

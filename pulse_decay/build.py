@@ -40,9 +40,9 @@ def expected_cells(variant: str) -> dict:
     """{cell name: (logic cell, truth table)} of everything that must survive place-and-route unchanged."""
     n, placement = design.VARIANTS[variant]
     rb, cb = design.ring_bels(n, placement), design.chain_bels()
-    cells = {"r0": (rb[0], 0xF20E), "d0": (cb[0], 0x003A), "cclk_lut": ("X10/Y10/lc0", 0x00CA),
+    cells = {"r0": (rb[0], 0x724E), "d0": (cb[0], 0x003A), "cclk_lut": ("X10/Y10/lc0", 0xAACA),
              "por_lo": ("X15/Y11/lc0", 0xFFFE), "por_hi": ("X15/Y11/lc1", 0xFFFE),
-             "por": ("X15/Y11/lc2", 0xEEEE)}  # fmt: skip
+             "por": ("X15/Y11/lc2", 0xFEEE)}  # fmt: skip
     cells.update({f"r{i}": (rb[i], 0xAAAA) for i in range(1, n)})
     cells.update({f"d{i}": (cb[i], 0xAAAA) for i in range(1, design.CHAIN + 1)})
     cells.update({f"pg{k}": (f"X15/Y10/lc{k}", 0x0020) for k in range(len(design.TAPS))})

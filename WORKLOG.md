@@ -653,7 +653,7 @@ Production check: 48 circuits, patch and full both 44/48 equal to the simulator;
 every run either way). Parallel compiling 36.8 → 9.9 ms per circuit. Found and fixed: a USB receive hang for uploads
 whose length is a multiple of 64 bytes (bgm pads the header by one space). Health PASS after every step.
 
-### Item 21 — Pulse-decay test (Phase 0 of the mortal-computing project) — `plan awaiting approval`
+### Item 21 — Pulse-decay test (Phase 0 of the mortal-computing project) — `review`
 **Request (2026-12-22, verbatim):** "Please adjust this prompt to be more appropriate for you to.complete (inwill review
 it) given that the original agent who wrote this knew nothing about our bgm capabilities or hardware setup: Inwill.approve
 the plan before you begin it on an available board (probably the one with the analog readout)" + the pasted task
@@ -666,8 +666,15 @@ firmware for now / 2. Remove all temperature requests and the hairdryer, this do
 should take it now" and "Quick queation- does it make sense to use yosis/nextpnr or not for this task?" → yes (the bgm
 fabric has no flip-flops clocked by the circuit; precedent `timing/bram/loader/`; nextpnr's free routing is handled
 by one bitstream per ring with width and polarity selected at run time).
-**Written (2026-12-22):** `pulse_decay/TASK.md` (the agreed task) and `pulse_decay/PLAN.md` (the plan). Nothing built,
-no board used: waiting for the user's approval of the plan.
+**Written (2026-12-22):** `pulse_decay/TASK.md` (the agreed task) and `pulse_decay/PLAN.md` (the plan).
+**User (2026-12-22, verbatim): "Plan approved, get started"** → done the same day (journal 37,
+`results/2026-12-22_pulse_decay/`): design, build with loop and safety checks, netlist simulation (6 slow tests), then
+on board I lap times, calibration, control (360/360 at zero), and the sweep of 2,880 trials; health PASS after every
+stage. Result: no pulse persists; compact rings shrink high pulses by ≈ 0.3 ns per stage (dead in 1–5 laps) and grow
+low ones; the spread-out ring does the reverse at 0.17 ns per stage; 80 of 96 conditions identical in all 30 trials.
+Supply desk study: fixed regulators, jumpers SJ4 / SJ5 / SJ6 to cut. Recommendation: yes, build on it; dependence on
+temperature and supply voltage still to be measured. Changes to the plan: a ring-level bit in the readout (died vs
+filled), lap mode for lap times, six variants (not seven), no `long` stage needed, ADC not used.
 
 ### Item 20 — bgm as a GLaDOS experiment (zip + launcher), boards through iCEFARM on yatima — `review`
 **Request (2026-12-19, verbatim):** "I am planning to use glados with bgm and the icefarm, I wanted to verify all the

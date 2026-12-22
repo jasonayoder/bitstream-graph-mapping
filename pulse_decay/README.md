@@ -5,7 +5,8 @@ This folder holds the first experiment of a project on precarious "mortal" compu
 2023): find out whether, and how, an unsustained pulse decays (WORKLOG item 21). It is separate from bgm's evolved
 circuits: the design is written in Verilog and built with Yosys / nextpnr / IceStorm (bgm's 2-input fabric has no
 flip-flops clocked by the circuit itself, which the lap counter needs); bgm supplies the safety checks, the iCEFARM
-backends and the lab rules. Plan approved by the user on 2026-12-22. Build: `python pulse_decay/build.py`; test without a board:
+backends and the lab rules. Plan approved by the user on 2026-12-22; done the same day: results in
+[`results/2026-12-22_pulse_decay`](../results/2026-12-22_pulse_decay/README.md) (journal 37). Build: `python pulse_decay/build.py`; test without a board:
 `pytest tests/slow/test_pulse_decay.py`; trials on a board: `python pulse_decay/trial.py <stage> <out>`.
 
 | File | What |
@@ -17,4 +18,5 @@ backends and the lab rules. Plan approved by the user on 2026-12-22. Build: `pyt
 | `build.py` | Yosys → nextpnr → icepack per variant, then the checks: loop preserved, firmware interlock rules, full pin check; writes the manifest |
 | `frames.py` | the stream protocol: command frames in, ring level and lap count out; what a trial's readings mean |
 | `sim.py` | event-driven timing simulation of the synthesized netlist (logic check of the whole design, not a model of the chip) |
+| `analyze.py` | turns the logged trials into data.csv, the summary tables and the figure |
 | `trial.py` | runs the stages on a board through iCEFARM (calibration, control, first look, sweep, long trials) and logs every trial |
