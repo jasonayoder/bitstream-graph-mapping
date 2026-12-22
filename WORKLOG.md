@@ -838,6 +838,11 @@ I'd like to start a QD run on all 9 boards." → design reviewed one decision at
 - User (2026-12-21, verbatim): "Is this inappropriate pushed report with graphs for me to review?" → it was not (only
   WORKLOG/STATUS text): interim report `results/2026-12-21_qd4_days1-2/` with figure, journal 36, tool
   `tools/analysis/qd4_study.py`.
+- **Day 3 done (2026-12-21 21:09, health 35/35):** 3 flips + crossover 57.7 % (54–60 %), 8 flips 54.2 %, 1 flip 50.1 %,
+  no crossover 48.3 %; control 9.5 %. `results/2026-12-22_qd4_day3/`. User (2026-12-22, after item 21): "Yes, proceed" →
+  **day 4 started 2026-12-22 04:55**: `tools/studies/qd4_elites.py` re-measures the 2,013 final elites of day 2's
+  gate_loops maps (10× own board, 3× neighbouring board), then the 12-hour reference run (pool seed 6, run seed
+  20261222) and the control; ends ≈ 19:30. User: "Is one board open?" → yes, G (kept free throughout).
 
 ### Item 18 — Noise at each node of an evolved analog circuit, and what wiring the output there changes — `review`
 **Request (2026-12-15, verbatim):** "New idea for an experimental analysis if like you to do. On one of the evolved analog

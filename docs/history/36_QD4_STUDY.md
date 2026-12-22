@@ -22,5 +22,14 @@ archive holds after re-measurement; measurements = new circuits + re-measured el
   dropped: the map's cells are not all stable; day 4 measures how many are.
 - Conclusion so far: start from gate_loops; longer runs keep paying slowly.
 
-## Day 3 (2026-12-21, running)
-gate_loops start (pool seed 5, the same for all arms), 1 / 3 / 8 bit-flips and 3 without crossover, 5 h each.
+## Day 3 (2026-12-21; 35 board runs, all ended normally, health checks all passed)
+gate_loops start (pool seed 5 and the run seed the same for all arms), 5 h each: 3 flips with crossover (the setting
+of days 1–2) 57.7 % (54–60 % over boards), 8 flips 54.2 %, 1 flip 50.1 % (one board at 30 %), 3 flips without
+crossover 48.3 % (one board at 36 %); control 9.5 %. The reference recipe gave 60.4 / 56.0 / 57.7 % on three days: a
+day-to-day spread of about 4 points, so only "no crossover" and "1 flip" are clearly worse. Keep 3 flips with
+crossover. [`results/2026-12-22_qd4_day3/`](../../results/2026-12-22_qd4_day3/README.md).
+
+## Day 4 (2026-12-22, running)
+`tools/studies/qd4_elites.py`: the 2,013 final elites of day 2's 10-hour gate_loops maps re-measured 10× on their own
+board and 3× on a neighbouring board (A → B → … → I → A); then a 12-hour reference run of the recipe (pool seed 6) and
+the control (`configs/qd4/day4/`).

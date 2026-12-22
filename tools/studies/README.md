@@ -28,6 +28,14 @@ Background: journals 23–26 in `docs/history/`.
   feedback loops work on a board.
 - **You get:** `circuits.json`, `layout.txt`, `simulation.txt`, `measurements_<board>.jsonl`, `RESULTS.md`, `dividers.png`.
 
+### `qd4_elites.py` — are a finished map's elites real, and do they carry over to another board?
+- **What it does:** takes the final archives of one arm of the 4-day QD study, measures every elite 10× on the board
+  that found it and 3× on a neighbouring board, and reports per board and frequency band how many are alive, steady,
+  still in their frequency bin, and confirmed (WORKLOG item 19, day 4).
+- **Run:** `python tools/studies/qd4_elites.py build runs/qd4/day4` · `measure runs/qd4/day4` · `report runs/qd4/day4`
+- **Use it when:** a quality-diversity map is finished and its coverage is to be trusted.
+- **You get:** `own/` and `cross/` (candidates and measurements per board), `report.md`, `elites.csv`, `elites.png`.
+
 ### `remeasure_candidates.py` — are slow steady-looking circuits really steady?
 - **What it does:** takes a list of candidates (arm, board, evaluation number; e.g. `seed_study.py`'s
   `slow_steady.csv`), looks up their genomes, measures each k times on its own board with a known ring as a control,
