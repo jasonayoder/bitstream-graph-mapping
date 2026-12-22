@@ -34,7 +34,7 @@ Without approval (offline, or on board G with the `tools/hw_*.py` scripts and a 
 3. A leaner Euler datapath and a registered product (`06` §5); several networks per bitstream.
 
 Needs a go-ahead: applying any firmware or worker image (`09` step 3, `10` P3/P4); any board other than G.
-Open questions for the user: `09` §4 (where the firmware lives), `10` §6 (the pendulum rig).
+Open questions for the user: `09` §4 (where the firmware lives), `10` §6 (the pendulum rig; options surveyed in `11`).
 
 ## 4. Go-aheads: what to say, what each one unlocks
 Nothing below happens without the matching go-ahead. Each is independent.

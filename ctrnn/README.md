@@ -29,6 +29,7 @@ environment check, the next step, and the list of go-aheads with what each one u
 | `notes/08_BOARD_G_DEMOS.md` | long runs by chaining streams, coarse time steps, random networks on board G |
 | `notes/09_PLAN_FIRMWARE_MULTI_STREAM.md` | plan (not built): firmware that continues a run across streams |
 | `notes/10_PLAN_SENSOR_INPUTS_PENDULUM.md` | plan (not built): sensor inputs and motor outputs, inverted pendulum |
+| `notes/11_PENDULUM_RIG_OPTIONS.md` | survey of published pendulum builds, parts and printed parts; recommendation |
 | `results/` | hardware results with figures; one folder per session, each with a README |
 | `rtl/core/` | the CTRNN core and its serial top |
 | `ctrnn_fp/` | Python: port of Beer's Euler step (`beer.py`), fixed-point model (`fixed.py`), oscillation measures |
