@@ -12,7 +12,7 @@ Read this page first in a new session, then `ctrnn/README.md` (rules) and the no
 | Wider checks, first optimisation | done (`06`): ten random networks of sizes 1–14 bit-exact in simulation; 48 random oscillators within about 0.1 % in period; pipelined sum, selectable table size, read-out interval |
 | Stand-alone safety check | `tools/check_bitstream.py`; the core's bitstream passes |
 | Isolation | user 2026-12-22: keep everything in `ctrnn/`, it may move to its own repository. Nothing imports `bgm` |
-| Hardware | **nothing has run on a board** (most boards were in use on 2026-12-22) |
+| Hardware | **first runs done on board G, 2026-12-22 (`07`)**: two-neuron oscillator and a run-time-loaded five-neuron network, every bit equal to the model at 250 kHz and 1 MHz. Only board G is released for this work (`tools/hw_run.py` enforces it) |
 | Firmware | nothing changed. bgm's stream firmware already gives what the core needs (clock, one input bit, sampled outputs); bgm also proved run-time block RAM writes on a board (its WORKLOG item 15) |
 
 ## 2. Check that the environment is still good (2 minutes, offline)
@@ -25,11 +25,13 @@ ls build/tools/nextpnr-ice40                        # rebuilt place-and-route to
 If `build/` is gone (fresh clone, cleanup): rebuild nextpnr with the recipe in `02` §3 (about 15 minutes); the tests
 rebuild the rest themselves.
 
-## 3. Next steps that need no approval
+## 3. Next steps
+Without approval (offline, or on board G with `tools/hw_run.py` and a health check after each step):
 1. External inputs and motor outputs; several networks per bitstream; more than 14 neurons.
 2. A leaner Euler datapath (cells) and a registered product (clock); see `06` §5.
-3. Post-synthesis simulation.
-4. A stand-alone hardware runner script (needs a decision, see G5).
+3. On board G: the 1,024-entry table variant, random networks, every DSP site.
+
+Needs a go-ahead: runs longer than one 16,384-cycle stream (a firmware change, `07`); any other board.
 
 ## 4. Go-aheads: what to say, what each one unlocks
 Nothing below happens without the matching go-ahead. Each is independent.

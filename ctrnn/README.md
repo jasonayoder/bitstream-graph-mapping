@@ -11,7 +11,9 @@ environment check, the next step, and the list of go-aheads with what each one u
 - A complete CTRNN core exists and is verified in simulation: one bitstream runs any network of up to 14 neurons,
   bit for bit equal to the fixed-point model on Beer's two oscillators, with parameters loadable at run time over
   the input pin (`notes/05_CORE.md`). Random networks of sizes 1–14 are bit-exact too (`notes/06`).
-- **Nothing has run on hardware and no firmware was changed.** The folder imports nothing from `bgm`.
+- **It runs on hardware:** on board G (the only board released for this work) the read-out equals the model bit
+  for bit, from the bitstream and after a run-time load (`notes/07_FIRST_HARDWARE_RUN.md`). No firmware was
+  changed. The folder imports nothing from `bgm`.
 
 ## Contents
 | Path | What |
@@ -23,6 +25,7 @@ environment check, the next step, and the list of go-aheads with what each one u
 | `notes/04_TOOL_PROBES.md` | hard-block builds, safety checks, simulation, block RAM bitstream map, DSP bits, Bok trial |
 | `notes/05_CORE.md` | the core: how it works, verification, resources, limits |
 | `notes/06_WIDER_CHECKS_AND_OPTIMISATION.md` | random-network checks, oscillator study, optimised core, what is not done |
+| `notes/07_FIRST_HARDWARE_RUN.md` | the first runs on board G |
 | `rtl/core/` | the CTRNN core and its serial top |
 | `ctrnn_fp/` | Python: port of Beer's Euler step (`beer.py`), fixed-point model (`fixed.py`), oscillation measures |
 | `ref/`, `nets/` | driver that runs Beer's unchanged C++ class; the two-neuron oscillator in his file format |
