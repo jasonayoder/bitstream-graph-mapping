@@ -9,6 +9,7 @@ Read this page first in a new session, then `ctrnn/README.md` (rules) and the no
 | Reference and fixed-point model | done (`03`) |
 | Tool chain, bitstream map | done (`02`, `04`) |
 | **CTRNN core** | **done in simulation (`05`)**: one bitstream runs any network up to 14 neurons, bit for bit equal to the model on both oscillators, loadable at run time over the input pin; 1,452 logic cells, 4 block RAMs, 1 DSP |
+| Wider checks, first optimisation | done (`06`): ten random networks of sizes 1–14 bit-exact in simulation; 48 random oscillators within about 0.1 % in period; pipelined sum, selectable table size, read-out interval |
 | Stand-alone safety check | `tools/check_bitstream.py`; the core's bitstream passes |
 | Isolation | user 2026-12-22: keep everything in `ctrnn/`, it may move to its own repository. Nothing imports `bgm` |
 | Hardware | **nothing has run on a board** (most boards were in use on 2026-12-22) |
@@ -25,9 +26,9 @@ If `build/` is gone (fresh clone, cleanup): rebuild nextpnr with the recipe in `
 rebuild the rest themselves.
 
 ## 3. Next steps that need no approval
-1. Optimise the core for size and speed (`05` §5 item 4); keep the tests green.
-2. Wider checks of the formats: random center-crossing oscillators, N up to 14.
-3. Read-out decimation; external inputs; several networks per bitstream.
+1. External inputs and motor outputs; several networks per bitstream; more than 14 neurons.
+2. A leaner Euler datapath (cells) and a registered product (clock); see `06` §5.
+3. Post-synthesis simulation.
 4. A stand-alone hardware runner script (needs a decision, see G5).
 
 ## 4. Go-aheads: what to say, what each one unlocks

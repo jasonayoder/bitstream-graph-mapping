@@ -20,7 +20,8 @@
 // words, write the configuration (cfg_we with N, KS, run = 1). Writing the configuration restarts at neuron 0.
 module ctrnn_core #(
     parameter N = 2,                 // number of neurons at start (the network in the bitstream)
-    parameter KS = 22,               // its rate scale: k = word * 2^-KS
+    parameter KS = 22,               // its rate scale: k = word * 2^-KS (16..31)
+    parameter TB = 8,                // sigmoid table size: 2^TB entries over [0, 16) (8, 9 or 10)
     parameter P_HEX = "p.hex", parameter S_HEX = "s.hex", parameter T_HEX = "t.hex", parameter D_HEX = "d.hex"
 ) (
     input             clk,
@@ -29,7 +30,7 @@ module ctrnn_core #(
     input             ld_swe,        //            write ld_data to S[ld_addr] (only while halted and ready)
     input      [7:0]  ld_addr,
     input      [15:0] ld_data,
-    input             cfg_we,        // set N = ld_data[3:0], KS = ld_data[8:4], run = ld_data[15]; restart at neuron 0
+    input             cfg_we,        // set N = ld_data[3:0], KS - 16 = ld_data[7:4], run = ld_data[15]; restart at neuron 0
     output            ready,         // waiting for go
     output reg        nvalid,        // one-cycle pulse: ny/no/nidx hold the neuron just updated
     output reg [31:0] ny,            // its new state
@@ -37,22 +38,23 @@ module ctrnn_core #(
     output reg [3:0]  nidx
 );
     reg [3:0] nreg = N;
-    reg [4:0] ks = KS;
+    reg [3:0] ks = KS - 16;          // rate scale minus 16
     reg       run = 1;
     wire [7:0] TH_BASE = nreg * nreg, K_BASE = TH_BASE + nreg;
-    localparam [4:0] W = 0, M0 = 1, M1 = 2, M2 = 3, Y0 = 4, Y1 = 5, Y2 = 6, Y3 = 7, E0 = 8, E1 = 9, E2 = 10,
+    localparam [4:0] W = 0, M0 = 1, Y0 = 4, Y1 = 5, Y2 = 6, Y3 = 7, E0 = 8, E1 = 9, E2 = 10,
                      E3 = 11, E4 = 12, E5 = 13, E6 = 14, G0 = 15, G1 = 16, G2 = 17;
 
     reg [15:0] pmem [0:255];
     reg [15:0] smem [0:255];
-    reg [15:0] tmem [0:255];
-    reg [15:0] dmem [0:255];
+    reg [15:0] tmem [0:(1 << TB) - 1];
+    reg [15:0] dmem [0:(1 << TB) - 1];
     initial begin
         $readmemh(P_HEX, pmem); $readmemh(S_HEX, smem); $readmemh(T_HEX, tmem); $readmemh(D_HEX, dmem);
     end
 
     reg [4:0]  st = W;
-    reg [3:0]  i = 0, j = 0;
+    reg [3:0]  i = 0;
+    reg [4:0]  j = 0;                // position in the pipelined sum: 0 .. N+1
     reg        phase = 0;            // 0: old outputs at 32, new at 48; 1: swapped
     reg [7:0]  wp = 0;               // weight pointer, runs through P during a step
     reg signed [31:0] acc = 0;       // weighted sum, 23 fraction bits, wraps like the model
@@ -88,15 +90,20 @@ module ctrnn_core #(
     reg [7:0]  paddr, saddr, swaddr;
     reg [15:0] swdata;
     reg        swe;
-    wire signed [33:0] ysum = y + (eacc >>> ks);
-    wire signed [31:0] ysat = (ysum > 34'sd2147483647) ? 32'sh7fffffff :
-                              (ysum < -34'sd2147483648) ? 32'sh80000000 : ysum[31:0];
+    // (eacc + half) >> KS, computed as ((eacc >> (KS-1)) + 1) >> 1 with KS-1 = 15 + ks: no variable constant
+    wire signed [36:0] esh = $signed(eacc[51:15]) >>> ks;
+    wire signed [36:0] ernd = (esh + 37'sd1) >>> 1;
+    wire signed [37:0] ysum = y + ernd;
+    wire signed [31:0] ysat = (ysum > 38'sd2147483647) ? 32'sh7fffffff :
+                              (ysum < -38'sd2147483648) ? 32'sh80000000 : ysum[31:0];
     wire signed [32:0] xs = y + (th <<< 9);
     wire [16:0] h  = (|m[32:24]) ? 17'd65535 : {1'b0, treg} + prod_u[24:8];
+    wire [TB-1:0] tidx = m[23:24-TB];
+    wire [7:0] tfrac = m[23-TB:16-TB];
     wire [16:0] hr = (h + 17'd16) >> 5;
     wire [15:0] onew = neg ? 16'd2048 - hr[15:0] : 16'd2048 + hr[15:0];
     always @* begin
-        paddr = wp; saddr = obase + j; swe = 0; swaddr = i; swdata = y[15:0];
+        paddr = wp; saddr = obase + j[3:0]; swe = 0; swaddr = i; swdata = y[15:0];
         case (st)
             Y0: saddr = i;
             Y1: saddr = 8'd16 + i;
@@ -115,8 +122,8 @@ module ctrnn_core #(
         if (swe) smem[swaddr] <= swdata;
         else if (ld_swe) smem[ld_addr] <= ld_data;
         if (ld_pwe) pmem[ld_addr] <= ld_data;
-        tq <= tmem[m[23:16]];
-        dq <= dmem[m[23:16]];
+        tq <= tmem[tidx];
+        dq <= dmem[tidx];
     end
 
     assign ready = (st == W);
@@ -124,10 +131,15 @@ module ctrnn_core #(
         nvalid <= 0;
         case (st)
             W:  if (go & run) begin acc <= 0; j <= 0; if (i == 0) wp <= 0; st <= M0; end
-            // weighted sum: one term per three cycles (address, operands, accumulate)
-            M0: st <= M1;
-            M1: begin a <= pq; b <= sq; st <= M2; end
-            M2: begin acc <= acc + prod; wp <= wp + 1; j <= j + 1; st <= (j == nreg - 1) ? Y0 : M0; end
+            // weighted sum, pipelined: in cycle j the address of term j goes out, the operands of term j-1 are
+            // registered and the product of term j-2 is added. N + 2 cycles for N terms.
+            M0: begin
+                a <= pq; b <= sq;
+                if (j >= 2) acc <= acc + prod;
+                if (j < nreg) wp <= wp + 1;
+                j <= j + 1;
+                if (j == nreg + 1) st <= Y0;
+            end
             // fetch the state and the rate
             Y0: st <= Y1;
             Y1: begin ylo <= sq; st <= Y2; end
@@ -135,7 +147,7 @@ module ctrnn_core #(
             Y3: begin b <= pq; diff <= (acc >>> 3) - y; st <= E0; end
             // Euler update: k * diff from 15-bit slices of diff (each fits the signed operand), plus half an LSB
             E0: begin a <= {1'b0, diff[14:0]}; st <= E1; end
-            E1: begin eacc <= prod + (52'sd1 <<< (ks - 1)); a <= {1'b0, diff[29:15]}; st <= E2; end
+            E1: begin eacc <= prod; a <= {1'b0, diff[29:15]}; st <= E2; end
             E2: begin eacc <= eacc + (prod <<< 15); a <= {{13{diff[32]}}, diff[32:30]}; st <= E3; end
             E3: begin eacc <= eacc + (prod <<< 30); st <= E4; end
             E4: begin y <= ysat; st <= E5; end
@@ -143,7 +155,7 @@ module ctrnn_core #(
             // sigmoid of y + bias: mirror, table, interpolate
             E6: begin neg <= xs[32]; m <= xs[32] ? -xs : xs; st <= G0; end
             G0: st <= G1;
-            G1: begin a <= dq; b <= {8'b0, m[15:8]}; treg <= tq; st <= G2; end
+            G1: begin a <= dq; b <= {8'b0, tfrac}; treg <= tq; st <= G2; end
             G2: begin
                 ny <= y; no <= onew; nidx <= i; nvalid <= 1;
                 if (i == nreg - 1) begin i <= 0; phase <= ~phase; end else i <= i + 1;
@@ -151,6 +163,6 @@ module ctrnn_core #(
             end
             default: st <= W;
         endcase
-        if (cfg_we) begin nreg <= ld_data[3:0]; ks <= ld_data[8:4]; run <= ld_data[15]; i <= 0; phase <= 0; end
+        if (cfg_we) begin nreg <= ld_data[3:0]; ks <= ld_data[7:4]; run <= ld_data[15]; i <= 0; phase <= 0; end
     end
 endmodule

@@ -23,10 +23,10 @@ def decode(dout: str, sync: str) -> list[tuple[int, int]]:
     return vals
 
 
-def run(name, net, dt, y0, cycles, steps, bits=None):
+def run(name, net, dt, y0, cycles, steps, bits=None, extra=()):
     out = os.path.join(HERE, "build", "nets", name)
     subprocess.run([sys.executable, os.path.join(HERE, "tools", "build_net.py"), net, repr(dt), *map(repr, y0),
-                    "--out", out, "--steps", str(steps)], check=True, capture_output=True)  # fmt: skip
+                    "--out", out, "--steps", str(steps), *extra], check=True, capture_output=True)  # fmt: skip
     sim = subprocess.run(
         [os.path.join(HERE, "tools", "sim_net.sh"), out, bits or str(cycles)],
         check=True,
@@ -69,3 +69,10 @@ def test_load_a_different_network_at_run_time():
     dout, sync = sim.stdout.split()
     after = decode(dout[start:], sync[start:])
     assert len(after) >= 400 and after == expected(m, 200)[: len(after)]
+
+
+def test_larger_table_and_decimated_readout_bit_exact():
+    """A 1,024-entry sigmoid table and a read-out of every 8th step: still the model's values, and 8 times the reach."""
+    got, want = run("beer2_tb10", os.path.join(NETS, "beer2_osc.ns"), 0.01, [0.1, -0.2], 40000, 3000,
+                    extra=("--tab-bits", "10", "--dec", "3"))  # fmt: skip
+    assert len(got) >= 150 and got == want[: len(got)]

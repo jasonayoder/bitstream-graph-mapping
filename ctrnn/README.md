@@ -10,7 +10,7 @@ environment check, the next step, and the list of go-aheads with what each one u
 ## Status (2026-12-22)
 - A complete CTRNN core exists and is verified in simulation: one bitstream runs any network of up to 14 neurons,
   bit for bit equal to the fixed-point model on Beer's two oscillators, with parameters loadable at run time over
-  the input pin (`notes/05_CORE.md`).
+  the input pin (`notes/05_CORE.md`). Random networks of sizes 1–14 are bit-exact too (`notes/06`).
 - **Nothing has run on hardware and no firmware was changed.** The folder imports nothing from `bgm`.
 
 ## Contents
@@ -22,12 +22,13 @@ environment check, the next step, and the list of go-aheads with what each one u
 | `notes/03_REFERENCE_MODEL_AND_FORMATS.md` | the definition (Beer's Euler step), the fixed-point model, the format study |
 | `notes/04_TOOL_PROBES.md` | hard-block builds, safety checks, simulation, block RAM bitstream map, DSP bits, Bok trial |
 | `notes/05_CORE.md` | the core: how it works, verification, resources, limits |
+| `notes/06_WIDER_CHECKS_AND_OPTIMISATION.md` | random-network checks, oscillator study, optimised core, what is not done |
 | `rtl/core/` | the CTRNN core and its serial top |
 | `ctrnn_fp/` | Python: port of Beer's Euler step (`beer.py`), fixed-point model (`fixed.py`), oscillation measures |
 | `ref/`, `nets/` | driver that runs Beer's unchanged C++ class; the two-neuron oscillator in his file format |
 | `rtl/probes/`, `sim/` | three hard-block probe designs; a simulation test bench that behaves like the stream2 firmware |
 | `tools/` | fetch and build the reference, format study, probe build flow, simulation, block RAM map, Bok container |
-| `tests/` | 23 tests: `cd ctrnn && ../.venv312/bin/python -m pytest -q` |
+| `tests/` | 25 tests (about 7 minutes): `cd ctrnn && ../.venv312/bin/python -m pytest -q` |
 | `build/`, `refs/` | not in git: build outputs (including the rebuilt nextpnr) and downloaded reference files |
 
 ## Working rules

@@ -20,10 +20,12 @@ def images(m: FixedCTRNN) -> dict[str, list[int]]:
     n, f = m.n, m.f
     if n > MAX_N:
         raise ValueError(f"this core holds at most {MAX_N} neurons")
-    if (f.fw, f.fb, f.fo, f.fy, f.ybits, f.acc_bits, f.tab_bits, f.range_bits, f.ft, f.fi, f.interp, f.diff_bits) != (
-        11, 11, 12, 20, 32, 32, 8, 4, 16, 8, True, 0,
-    ) or not f.round_dy:  # fmt: skip
-        raise ValueError("the core implements the default formats only")
+    if (f.fw, f.fb, f.fo, f.fy, f.ybits, f.acc_bits, f.range_bits, f.ft, f.fi, f.interp, f.diff_bits) != (
+        11, 11, 12, 20, 32, 32, 4, 16, 8, True, 0,
+    ) or not f.round_dy or f.tab_bits not in (8, 9, 10):  # fmt: skip
+        raise ValueError("the core implements the default formats only (table of 256, 512 or 1,024 entries)")
+    if not 16 <= m.q.ks <= 31:
+        raise ValueError("rate scale outside 16..31: dt/tau is too large or too small for the core")
     if any(m.q.inp):
         raise ValueError("external inputs are not in the core yet")
     p, s = [0] * 256, [0] * 256
@@ -38,12 +40,14 @@ def images(m: FixedCTRNN) -> dict[str, list[int]]:
     return {"p": p, "s": s, "t": list(m.sig.tab), "d": list(m.sig.dtab)}
 
 
-def expected(m: FixedCTRNN, steps: int) -> list[tuple[int, int]]:
-    """(state as unsigned 32 bits, output) of every neuron for steps 1..steps, in the order the core emits them."""
+def expected(m: FixedCTRNN, steps: int, dec: int = 0) -> list[tuple[int, int]]:
+    """(state as unsigned 32 bits, output) of every neuron, in the order the core emits them, for `steps` model
+    steps. With read-out interval exponent `dec` only steps 1, 1 + 2^dec, 1 + 2*2^dec, ... are included."""
     out = []
-    for _ in range(steps):
+    for k in range(steps):
         m.step()
-        out += [(m.y[i] & 0xFFFFFFFF, m.o[i]) for i in range(m.n)]
+        if k % (1 << dec) == 0:
+            out += [(m.y[i] & 0xFFFFFFFF, m.o[i]) for i in range(m.n)]
     return out
 
 
@@ -53,10 +57,11 @@ def frame(op: int, addr: int, data: int) -> str:
     return "1" + "".join(str(v >> k & 1) for k in range(26))
 
 
-def load_stream(m: FixedCTRNN) -> str:
-    """Input bits that load a network into a running core: halt, wait, parameters, state, configure and run."""
+def load_stream(m: FixedCTRNN, dec: int = 0) -> str:
+    """Input bits that load a network into a running core: halt, wait, parameters, state, configure and run.
+    `dec` is the read-out interval exponent (0 = every step)."""
     img, n = images(m), m.n
-    cfg = n | m.q.ks << 4
+    cfg = n | (m.q.ks - 16) << 4 | dec << 8
     bits = frame(2, 0, cfg) + "0" * 128
     for a in range(n * n + 2 * n):
         bits += frame(0, a, img["p"][a])

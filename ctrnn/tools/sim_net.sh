@@ -11,4 +11,7 @@ if [ ! -x tb ] || [ -n "$(find "$here/rtl/core" "$here/sim/stream_tb.cc" p.hex s
     yosys -q -p "read_verilog -I$dir $here/rtl/core/ctrnn_core.v $here/rtl/core/ctrnn_top.v; read_verilog $dat/ice40/cells_sim.v; hierarchy -top ctrnn_top; proc; flatten; write_cxxrtl model.cc" > yosys_sim.log 2>&1
     g++ -O1 -std=c++14 -w -I"$dat/include" -DTOP=p_ctrnn__top -include model.cc -o tb "$here/sim/stream_tb.cc"
 fi
-if [ "${#cycles}" -le 7 ]; then ./tb "$(printf '0%.0s' $(seq 1 "$cycles"))"; else ./tb "$cycles"; fi
+case "$cycles" in
+    @*) ./tb "$cycles" ;;                                   # @FILE: input bits from a file (absolute path)
+    *)  if [ "${#cycles}" -le 7 ]; then ./tb "$(printf '0%.0s' $(seq 1 "$cycles"))"; else ./tb "$cycles"; fi ;;
+esac

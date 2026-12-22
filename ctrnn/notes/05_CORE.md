@@ -1,5 +1,7 @@
 # The CTRNN core: first complete design, verified in simulation (2026-12-22)
 
+> Timing, configuration word and resource numbers were updated the same day: see note 06 §3 and §4.
+
 Offline only. Nothing has run on a board. No code here imports `bgm` (the folder may move to its own repository).
 
 ## 1. What exists
