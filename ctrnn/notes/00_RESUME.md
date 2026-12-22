@@ -2,18 +2,17 @@
 
 Read this page first in a new session, then `ctrnn/README.md` (rules) and the notes it points to.
 
-## 1. Where things stand
+## 1. Where things stand (updated 2026-12-22)
 | Item | State |
 |---|---|
 | Planning decisions | answered by the user 2026-12-10 (`01_PLAN.md` §6) |
-| Reference | Beer's `CTRNN.cpp` compiled unchanged; Python port gives identical numbers (`03`) |
-| Fixed-point model | `ctrnn_fp/fixed.py`; within 0.02 % of Beer's float Euler in period on two oscillators (`03`) |
-| Tool chain | yosys + rebuilt nextpnr build block RAM and DSP designs that pass both safety checks (`02`, `04`) |
-| Parameters through the bitstream | rule verified for all 30 block RAMs (`04` §5); the patcher itself is not written |
-| Register-level components | **not started** (only three throw-away probes exist in `rtl/probes/`) |
-| Hardware | **nothing has run on a board** |
-| Firmware | **nothing changed**; the RP2350 memory controller exists only as an intention |
-| Last commit touching `ctrnn/` | `0c0b4e1` plus the commit that adds this page |
+| Reference and fixed-point model | done (`03`) |
+| Tool chain, bitstream map | done (`02`, `04`) |
+| **CTRNN core** | **done in simulation (`05`)**: one bitstream runs any network up to 14 neurons, bit for bit equal to the model on both oscillators, loadable at run time over the input pin; 1,452 logic cells, 4 block RAMs, 1 DSP |
+| Stand-alone safety check | `tools/check_bitstream.py`; the core's bitstream passes |
+| Isolation | user 2026-12-22: keep everything in `ctrnn/`, it may move to its own repository. Nothing imports `bgm` |
+| Hardware | **nothing has run on a board** (most boards were in use on 2026-12-22) |
+| Firmware | nothing changed. bgm's stream firmware already gives what the core needs (clock, one input bit, sampled outputs); bgm also proved run-time block RAM writes on a board (its WORKLOG item 15) |
 
 ## 2. Check that the environment is still good (2 minutes, offline)
 ```bash
@@ -25,34 +24,25 @@ ls build/tools/nextpnr-ice40                        # rebuilt place-and-route to
 If `build/` is gone (fresh clone, cleanup): rebuild nextpnr with the recipe in `02` §3 (about 15 minutes); the tests
 rebuild the rest themselves.
 
-## 3. Next step that needs no approval
-Build the components as register-level designs, one at a time, each equal to `ctrnn_fp/fixed.py` bit for bit in
-simulation (`tools/sim_stream.sh` pattern, tests in `tests/`):
-
-1. serial shell (shift in, shift out, frame decoder)
-2. block RAM read and write through the shell
-3. multiply-accumulate step on one DSP block (instantiate the block; synthesize without `-dsp`, see `04` §3)
-4. sigmoid unit (256-entry table of σ − ½ and its differences, 8-bit interpolation, mirrored)
-5. Euler update unit (two multiplies on the full difference)
-6. one neuron, then Beer's two-neuron oscillator (`nets/beer2_osc.ns`)
-7. the bitstream patcher (host side), from the rule in `04` §5
-
-To start this, say: **"continue with the offline components"**.
+## 3. Next steps that need no approval
+1. Optimise the core for size and speed (`05` §5 item 4); keep the tests green.
+2. Wider checks of the formats: random center-crossing oscillators, N up to 14.
+3. Read-out decimation; external inputs; several networks per bitstream.
+4. A stand-alone hardware runner script (needs a decision, see G5).
 
 ## 4. Go-aheads: what to say, what each one unlocks
 Nothing below happens without the matching go-ahead. Each is independent.
 
 | # | Go-ahead | Say something like | What I need from you | What then happens |
 |---|---|---|---|---|
-| G1 | Hardware tests of the components | "go ahead on hardware with board E" | a board letter from `lab/yatima/boards.yaml` that no other run is using; components of §3 must exist first | plan tests H1–H9, one at a time, with the existing stream firmware, a health check after each; stop at the first unexpected result |
+| G1 | Hardware tests of the components | "go ahead on hardware with board E" | a board letter from `lab/yatima/boards.yaml` that no other run is using; the core exists (`05`) | the core's bitstream on that board with the existing stream firmware: read-out compared bit for bit with the model, then a run-time load; a health check after each step; stop at the first unexpected result |
 | G2 | Design of the RP2350 memory controller | "write up the memory controller proposal" | nothing | a paper proposal only: protocol, pins, safety checks, firmware changes. Nothing is built |
 | G3 | Build and deploy that firmware | "approved, build and apply the firmware" (after reading G2) | approval of the proposal; a quiet moment, because applying a worker image re-flashes all boards | new firmware state, offline tests, image applied under the repository's procedure |
 | G4 | Verilog simulator | either run `sudo apt install iverilog verilator` yourself, or say "build Icarus in user space" | – | only needed for cocotb-style tests; not needed for §3 |
-| G5 | `bgm` reuse | "ctrnn may import bgm" or "keep ctrnn standalone" | – | decides whether the safety checks and the iCEFARM client are imported or re-implemented |
+| G5 | How the hardware test reaches a board | "use the icefarm client directly from ctrnn" or "call bgm's tools as external commands" | – | ctrnn stays import-free either way (user 2026-12-22); this decides whether the runner talks to iCEFARM itself (needs the `icefarm` Python package and the stream state's name) or shells out to bgm |
 | G6 | Bok, further | "build Bok's main branch and retry" | – | a container build of the unreleased compiler and a re-run of `tools/bok/examples/`; the release cannot build this datapath (`04` §7) |
 
-G1 is the usual next one once §3 is done. G5 should be settled before G1, because hardware tests need the safety
-checks and the board client.
+G1 is the next one: the core is ready for a board. G5 must be settled with it.
 
 ## 5. Things a new session must know
 - All CTRNN files stay in `ctrnn/`; commit only `ctrnn/` paths. Other sessions work in the rest of the repository.

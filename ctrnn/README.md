@@ -7,13 +7,11 @@ outside this folder is one row in `docs/index.md` that points here.
 **Picking this work up? Read [`notes/00_RESUME.md`](notes/00_RESUME.md) first:** current state, a 2-minute
 environment check, the next step, and the list of go-aheads with what each one unlocks.
 
-## Status (2026-12-10, unchanged on 2026-12-12)
-- The user answered the planning decisions: Beer's CTRNN code is the definition, start small, oscillators only, the
-  RP2350 as memory controller is the target (plan §6).
-- Offline groundwork is done: a bit-accurate fixed-point model checked against Beer's code on two oscillators, a
-  working tool chain for block RAM and DSP designs, the map from block RAM words to bitstream bytes (notes 02–04).
-- **Nothing has run on hardware and no firmware was changed.** Next: the components as register-level designs
-  (plan §9).
+## Status (2026-12-22)
+- A complete CTRNN core exists and is verified in simulation: one bitstream runs any network of up to 14 neurons,
+  bit for bit equal to the fixed-point model on Beer's two oscillators, with parameters loadable at run time over
+  the input pin (`notes/05_CORE.md`).
+- **Nothing has run on hardware and no firmware was changed.** The folder imports nothing from `bgm`.
 
 ## Contents
 | Path | What |
@@ -23,18 +21,19 @@ environment check, the next step, and the list of go-aheads with what each one u
 | `notes/02_TOOLS_AND_REFERENCES.md` | Beer's reference files, tools, the nextpnr rebuild, simulator status, how to run things |
 | `notes/03_REFERENCE_MODEL_AND_FORMATS.md` | the definition (Beer's Euler step), the fixed-point model, the format study |
 | `notes/04_TOOL_PROBES.md` | hard-block builds, safety checks, simulation, block RAM bitstream map, DSP bits, Bok trial |
+| `notes/05_CORE.md` | the core: how it works, verification, resources, limits |
+| `rtl/core/` | the CTRNN core and its serial top |
 | `ctrnn_fp/` | Python: port of Beer's Euler step (`beer.py`), fixed-point model (`fixed.py`), oscillation measures |
 | `ref/`, `nets/` | driver that runs Beer's unchanged C++ class; the two-neuron oscillator in his file format |
 | `rtl/probes/`, `sim/` | three hard-block probe designs; a simulation test bench that behaves like the stream2 firmware |
 | `tools/` | fetch and build the reference, format study, probe build flow, simulation, block RAM map, Bok container |
-| `tests/` | 19 tests: `cd ctrnn && ../.venv312/bin/python -m pytest -q` |
+| `tests/` | 23 tests: `cd ctrnn && ../.venv312/bin/python -m pytest -q` |
 | `build/`, `refs/` | not in git: build outputs (including the rebuilt nextpnr) and downloaded reference files |
 
 ## Working rules
 - New CTRNN files go here. Notes are numbered inside `notes/` (01, 02, …), independently of `docs/history/`.
-- Files outside `ctrnn/` are not edited for this work. Assumption to confirm with the user: code here may import
-  the `bgm` package and read `refs/`, `build/` and the bgm docs. (So far nothing committed here imports `bgm`; its
-  safety checks were called by hand for note 04.)
+- Files outside `ctrnn/` are not edited for this work, and nothing here imports `bgm`: the user may move this
+  folder to its own repository (2026-12-22). It uses the repository's `.venv312` only as a Python with pytest.
 - Anything this work needs changed outside the folder (a firmware state, the interlock, tool installs, downloads)
   is proposed to the user first.
 - Hardware rules are the repository's: `docs/guide/operations.md` is binding; boards only through iCEFARM
