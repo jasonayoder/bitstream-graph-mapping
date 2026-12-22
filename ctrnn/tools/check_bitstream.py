@@ -74,6 +74,19 @@ def decode_check(path: str) -> str:
     return f"ports not allowed: {bad}" if bad else ""
 
 
+_DECODED: dict[bytes, str] = {}
+
+
+def decode_check_cached(path: str, data: bytes) -> str:
+    """decode_check, remembered per file content: the decode takes seconds, and a session sends one file often."""
+    import hashlib
+
+    key = hashlib.sha256(data).digest()
+    if key not in _DECODED:
+        _DECODED[key] = decode_check(path)
+    return _DECODED[key]
+
+
 def main() -> int:
     path = sys.argv[1]
     r1 = firmware_check(open(path, "rb").read())

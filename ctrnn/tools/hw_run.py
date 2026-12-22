@@ -66,48 +66,81 @@ def values(dout: str, sync: str) -> list[tuple[int, int]]:
     return out
 
 
-def run_stream(serial: str, bin_path: str, bits: str, hz: int, url: str) -> tuple[str, str]:
-    """One evaluation on the board: returns the sampled dout and sync bit strings."""
-    from icefarm.client.lib.BatchClient import BatchClient, Evaluation
+class Board:
+    """One reserved board in the stream state, for any number of evaluations. Use as a context manager: the
+    reservation is released on exit, also after an error."""
 
-    header = f"S hz={hz} n={len(bits)} bits={encode(bits)} outs={OUTS}\n"
+    def __init__(self, letter: str = "G", hz: int = 1000000, url: str = "http://localhost:8080"):
+        if letter not in ALLOWED:
+            raise ValueError(f"board {letter} is not released for this work (allowed: {sorted(ALLOWED)})")
+        if hz not in HZ:
+            raise ValueError(f"hz must be one of {HZ}")
+        self.letter, self.serial, self.hz, self.url, self.client = letter, ALLOWED[letter], hz, url, None
 
-    class Ev(Evaluation):
-        """One evaluation: the bitstream file for one board, sent with the header line in front."""
+    def __enter__(self):
+        from icefarm.client.lib.BatchClient import BatchClient
 
-        def __init__(self, serials, filepath):
-            super().__init__(serials)
-            self.filepath = filepath
+        self.client = BatchClient(self.url, f"ctrnn-{os.getpid()}", logging.getLogger("ctrnn.hw"))
+        try:
+            got = None
+            for _ in range(12):
+                args = {"flush_interval_seconds": 10, "flush_at_bitstreams_remaining": 25}
+                got = self.client.reserveSpecific([self.serial], STATE, args)
+                if got and list(got) == [self.serial]:
+                    break
+                time.sleep(10)
+            else:
+                raise RuntimeError(f"could not reserve {self.serial}: {got!r}")
+        except BaseException:
+            self.client.stop()
+            raise
+        return self
 
-        def _toJson(self):
-            with open(self.filepath, "rb") as f:
-                return {"files": {self.id: payload(header, f.read())}}
+    def __exit__(self, *exc):
+        self.client.stop()
 
-    client = BatchClient(url, f"ctrnn-{os.getpid()}", logging.getLogger("ctrnn.hw"))
-    try:
-        got = None
-        for _ in range(12):
-            got = client.reserveSpecific(
-                [serial], STATE, {"flush_interval_seconds": 10, "flush_at_bitstreams_remaining": 25}
-            )
-            if got and list(got) == [serial]:
-                break
-            time.sleep(10)
-        else:
-            raise RuntimeError(f"could not reserve {serial}: {got!r}")
-        for _ in range(12):  # the board is listed once its state's firmware is flashed
-            if serial in (client.extend([serial]) or []):
+    def stream(self, bin_path: str, bits: str) -> tuple[str, str]:
+        """One evaluation: load the (checked) bitstream, clock in `bits`; returns the sampled dout and sync bits."""
+        from icefarm.client.lib.BatchClient import Evaluation
+
+        data = open(bin_path, "rb").read()
+        bad = check_bitstream.firmware_check(data) or check_bitstream.decode_check_cached(bin_path, data)
+        if bad:
+            raise RuntimeError(f"REFUSED by the safety check: {bad}")
+        if not 1 <= len(bits) <= MAX_N:
+            raise ValueError(f"a stream has 1..{MAX_N} cycles")
+        header = f"S hz={self.hz} n={len(bits)} bits={encode(bits)} outs={OUTS}\n"
+
+        class Ev(Evaluation):
+            """One evaluation: the bitstream file for one board, sent with the header line in front."""
+
+            def __init__(self, serials, filepath):
+                super().__init__(serials)
+                self.filepath = filepath
+
+            def _toJson(self):
+                return {"files": {self.id: payload(header, data)}}
+
+        for _ in range(12):  # the board is listed once its state's firmware is flashed; also renews the 1 h lease
+            if self.serial in (self.client.extend([self.serial]) or []):
                 break
             time.sleep(5)
         else:
             raise RuntimeError("reservation extension failed")
-        res = [r.value for r in client.evaluateEvaluations([Ev({serial}, bin_path)], result_timeout=120)]
-    finally:
-        client.stop()
-    if len(res) != 1 or not isinstance(res[0], dict) or res[0].get("status") != "ok" or res[0].get("n") != len(bits):
-        raise RuntimeError(f"bad result: {str(res)[:300]}")
-    v = res[0]
-    return decode_hex(str(v["o27"]), len(bits)), decode_hex(str(v["o18"]), len(bits))
+        res = [r.value for r in self.client.evaluateEvaluations([Ev({self.serial}, bin_path)], result_timeout=120)]
+        ok = (
+            len(res) == 1 and isinstance(res[0], dict) and res[0].get("status") == "ok" and res[0].get("n") == len(bits)
+        )
+        if not ok:
+            raise RuntimeError(f"bad result: {str(res)[:300]}")
+        return decode_hex(str(res[0]["o27"]), len(bits)), decode_hex(str(res[0]["o18"]), len(bits))
+
+
+def run_stream(serial: str, bin_path: str, bits: str, hz: int, url: str) -> tuple[str, str]:
+    """One evaluation on a board given by serial (kept for the command line below)."""
+    letter = next(k for k, v in ALLOWED.items() if v == serial)
+    with Board(letter, hz, url) as b:
+        return b.stream(bin_path, bits)
 
 
 def main() -> int:

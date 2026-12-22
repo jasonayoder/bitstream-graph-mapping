@@ -13,6 +13,8 @@ Read this page first in a new session, then `ctrnn/README.md` (rules) and the no
 | Stand-alone safety check | `tools/check_bitstream.py`; the core's bitstream passes |
 | Isolation | user 2026-12-22: keep everything in `ctrnn/`, it may move to its own repository. Nothing imports `bgm` |
 | Hardware | **first runs done on board G, 2026-12-22 (`07`)**: two-neuron oscillator and a run-time-loaded five-neuron network, every bit equal to the model at 250 kHz and 1 MHz. Only board G is released for this work (`tools/hw_run.py` enforces it) |
+| Demos on board G | done (`08`, `results/2026-12-22_board_G/`): whole oscillations by chaining streams (8,088 steps), coarse time steps, 20 random networks of sizes 1–14, the 1,024-entry table: about 7,900 values, no mismatch |
+| Plans, not built | `09` firmware that continues a run across streams; `10` sensor inputs and motor outputs for an inverted pendulum (stages P0–P4, questions for the user) |
 | Firmware | nothing changed. bgm's stream firmware already gives what the core needs (clock, one input bit, sampled outputs); bgm also proved run-time block RAM writes on a board (its WORKLOG item 15) |
 
 ## 2. Check that the environment is still good (2 minutes, offline)
@@ -26,12 +28,13 @@ If `build/` is gone (fresh clone, cleanup): rebuild nextpnr with the recipe in `
 rebuild the rest themselves.
 
 ## 3. Next steps
-Without approval (offline, or on board G with `tools/hw_run.py` and a health check after each step):
-1. External inputs and motor outputs; several networks per bitstream; more than 14 neurons.
-2. A leaner Euler datapath (cells) and a registered product (clock); see `06` §5.
-3. On board G: the 1,024-entry table variant, random networks, every DSP site.
+Without approval (offline, or on board G with the `tools/hw_*.py` scripts and a health check around each session):
+1. Plan 10 stages P0 and P1: pendulum simulation with the fixed-point CTRNN; inputs and motor read-out in the core.
+2. Plan 09 step 1 and 2: code and host-test the continue line (no image is applied).
+3. A leaner Euler datapath and a registered product (`06` §5); several networks per bitstream.
 
-Needs a go-ahead: runs longer than one 16,384-cycle stream (a firmware change, `07`); any other board.
+Needs a go-ahead: applying any firmware or worker image (`09` step 3, `10` P3/P4); any board other than G.
+Open questions for the user: `09` §4 (where the firmware lives), `10` §6 (the pendulum rig).
 
 ## 4. Go-aheads: what to say, what each one unlocks
 Nothing below happens without the matching go-ahead. Each is independent.

@@ -1,0 +1,77 @@
+{
+ "seed": 1,
+ "tab_bits": 8,
+ "board": "G",
+ "cases": [
+  {
+   "n": 1,
+   "extreme": false,
+   "dt": 0.05,
+   "steps": 239,
+   "values": 239
+  },
+  {
+   "n": 2,
+   "extreme": false,
+   "dt": 0.05,
+   "steps": 116,
+   "values": 232
+  },
+  {
+   "n": 2,
+   "extreme": true,
+   "dt": 0.05,
+   "steps": 116,
+   "values": 232
+  },
+  {
+   "n": 3,
+   "extreme": true,
+   "dt": 0.1,
+   "steps": 75,
+   "values": 225
+  },
+  {
+   "n": 5,
+   "extreme": false,
+   "dt": 0.05,
+   "steps": 41,
+   "values": 205
+  },
+  {
+   "n": 7,
+   "extreme": false,
+   "dt": 0.1,
+   "steps": 27,
+   "values": 189
+  },
+  {
+   "n": 8,
+   "extreme": true,
+   "dt": 0.1,
+   "steps": 22,
+   "values": 176
+  },
+  {
+   "n": 11,
+   "extreme": false,
+   "dt": 0.1,
+   "steps": 13,
+   "values": 143
+  },
+  {
+   "n": 14,
+   "extreme": false,
+   "dt": 0.1,
+   "steps": 8,
+   "values": 112
+  },
+  {
+   "n": 14,
+   "extreme": true,
+   "dt": 0.1,
+   "steps": 8,
+   "values": 112
+  }
+ ]
+}

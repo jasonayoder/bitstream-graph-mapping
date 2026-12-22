@@ -26,12 +26,16 @@ environment check, the next step, and the list of go-aheads with what each one u
 | `notes/05_CORE.md` | the core: how it works, verification, resources, limits |
 | `notes/06_WIDER_CHECKS_AND_OPTIMISATION.md` | random-network checks, oscillator study, optimised core, what is not done |
 | `notes/07_FIRST_HARDWARE_RUN.md` | the first runs on board G |
+| `notes/08_BOARD_G_DEMOS.md` | long runs by chaining streams, coarse time steps, random networks on board G |
+| `notes/09_PLAN_FIRMWARE_MULTI_STREAM.md` | plan (not built): firmware that continues a run across streams |
+| `notes/10_PLAN_SENSOR_INPUTS_PENDULUM.md` | plan (not built): sensor inputs and motor outputs, inverted pendulum |
+| `results/` | hardware results with figures; one folder per session, each with a README |
 | `rtl/core/` | the CTRNN core and its serial top |
 | `ctrnn_fp/` | Python: port of Beer's Euler step (`beer.py`), fixed-point model (`fixed.py`), oscillation measures |
 | `ref/`, `nets/` | driver that runs Beer's unchanged C++ class; the two-neuron oscillator in his file format |
 | `rtl/probes/`, `sim/` | three hard-block probe designs; a simulation test bench that behaves like the stream2 firmware |
 | `tools/` | fetch and build the reference, format study, probe build flow, simulation, block RAM map, Bok container |
-| `tests/` | 25 tests (about 7 minutes): `cd ctrnn && ../.venv312/bin/python -m pytest -q` |
+| `tests/` | 26 tests (about 8 minutes): `cd ctrnn && ../.venv312/bin/python -m pytest -q` |
 | `build/`, `refs/` | not in git: build outputs (including the rebuilt nextpnr) and downloaded reference files |
 
 ## Working rules
