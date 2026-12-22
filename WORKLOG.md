@@ -653,6 +653,22 @@ Production check: 48 circuits, patch and full both 44/48 equal to the simulator;
 every run either way). Parallel compiling 36.8 → 9.9 ms per circuit. Found and fixed: a USB receive hang for uploads
 whose length is a multiple of 64 bytes (bgm pads the header by one space). Health PASS after every step.
 
+### Item 21 — Pulse-decay test (Phase 0 of the mortal-computing project) — `plan awaiting approval`
+**Request (2026-12-22, verbatim):** "Please adjust this prompt to be more appropriate for you to.complete (inwill review
+it) given that the original agent who wrote this knew nothing about our bgm capabilities or hardware setup: Inwill.approve
+the plan before you begin it on an available board (probably the one with the analog readout)" + the pasted task
+"Pulse-decay test on the pico2-ice (Phase 0)": a ring of N non-inverting LUT stages holding an injected pulse, an
+asynchronous lap counter, sweeps of pulse width, polarity, ring length (3, 5, 9, 17, 33) and placement, ≥ 30 repeats,
+a no-pulse control, a temperature comparison, a supply-voltage desk study, a report with a yes/no recommendation
+(originally with new RP2350 firmware and PIO-made pulses).
+**Adapted prompt offered (2026-12-22)** with three decisions; user (verbatim): "1 lets keep it with just existing
+firmware for now / 2. Remove all temperature requests and the hairdryer, this does not need it initially / 3 yes pulse
+should take it now" and "Quick queation- does it make sense to use yosis/nextpnr or not for this task?" → yes (the bgm
+fabric has no flip-flops clocked by the circuit; precedent `timing/bram/loader/`; nextpnr's free routing is handled
+by one bitstream per ring with width and polarity selected at run time).
+**Written (2026-12-22):** `pulse_decay/TASK.md` (the agreed task) and `pulse_decay/PLAN.md` (the plan). Nothing built,
+no board used: waiting for the user's approval of the plan.
+
 ### Item 20 — bgm as a GLaDOS experiment (zip + launcher), boards through iCEFARM on yatima — `review`
 **Request (2026-12-19, verbatim):** "I am planning to use glados with bgm and the icefarm, I wanted to verify all the
 dependencies and if we could package the bgm as a zip and script compatible with glados's privileged mode? Let me know
