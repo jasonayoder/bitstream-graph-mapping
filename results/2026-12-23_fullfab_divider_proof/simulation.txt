@@ -1,0 +1,4 @@
+ring 34545.2 kHz  stage 1 17272.7 kHz  stage 2 8636.3 kHz  stage 3 4318.1 kHz  stage 4 2159.1 kHz  stage 5 1079.5 kHz  stage 6 539.8 kHz  stage 7 269.9 kHz  stage 8 134.9 kHz  stage 9 67.5 kHz  OK
+ring 35166.8 kHz  stage 1 17583.4 kHz  stage 2 8791.7 kHz  stage 3 4395.8 kHz  stage 4 2197.9 kHz  stage 5 1099.0 kHz  stage 6 549.5 kHz  stage 7 274.7 kHz  stage 8 137.4 kHz  stage 9 68.7 kHz  OK
+ring 34980.9 kHz  stage 1 17490.4 kHz  stage 2 8745.2 kHz  stage 3 4372.6 kHz  stage 4 2186.3 kHz  stage 5 1093.2 kHz  stage 6 546.6 kHz  stage 7 273.3 kHz  stage 8 136.6 kHz  stage 9 68.3 kHz  OK
+every simulated stage halves its input

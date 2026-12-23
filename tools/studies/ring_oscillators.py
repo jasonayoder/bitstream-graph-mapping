@@ -107,7 +107,7 @@ def build(out):
     json.dump({"rings": rings}, open(os.path.join(out, "rings.json"), "w"))
 
 
-def measure_board(out, board, k, seed, circuits="rings.json"):
+def measure_board(out, board, k, seed, circuits="rings.json", full=False):
     """One board, in its own process: build and check the bitstreams, then measure every ring k times in random order,
     10 measurements per upload batch, each batch appended to ``measurements_<board>.jsonl`` as it arrives; health
     check at the end."""
@@ -119,7 +119,13 @@ def measure_board(out, board, k, seed, circuits="rings.json"):
     rings = d.get("rings") or d["circuits"]  # rings.json: {"rings": [{length, genome}]}; others: {name, genome}
     label = "length" if "rings" in d else "name"
     task = get_task("oscillation", spread_scale=0.03)
-    be = TimedAnalogMeasurementBackend(mode(), serials=[board], clocked=False, workers=1, health_check=False)
+    if full:  # the full 22 × 30 fabric (divider_fabric.py) instead of the 8 × 8 one
+        from bgm.modes.base import get_mode
+
+        m = get_mode("twoin", inputs="news_own_zero", output="pin_gene", no_input=True)
+    else:
+        m = mode()
+    be = TimedAnalogMeasurementBackend(m, serials=[board], clocked=False, workers=1, health_check=False)
     path_out = os.path.join(out, f"measurements_{board}.jsonl")
     n = 0
     try:
@@ -230,6 +236,7 @@ def main() -> int:
     ap.add_argument(
         "--circuits", default="rings.json", help="measure-one: the circuits file in <out> (divider_chain.py)"
     )
+    ap.add_argument("--fabric", default="8x8", choices=("8x8", "full"), help="measure-one: the circuits' fabric")
     a = ap.parse_args()
     if a.what == "build":
         build(a.out)
@@ -238,7 +245,7 @@ def main() -> int:
 
         measure(a.out, expand_names(a.boards.split(",")), a.k)
     elif a.what == "measure-one":  # used by measure: one board in this process
-        return 0 if measure_board(a.out, a.boards, a.k, sum(map(ord, a.boards)), a.circuits) else 1
+        return 0 if measure_board(a.out, a.boards, a.k, sum(map(ord, a.boards)), a.circuits, a.fabric == "full") else 1
     else:
         report(a.out)
     return 0

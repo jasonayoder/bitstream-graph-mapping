@@ -653,7 +653,7 @@ Production check: 48 circuits, patch and full both 44/48 equal to the simulator;
 every run either way). Parallel compiling 36.8 → 9.9 ms per circuit. Found and fixed: a USB receive hang for uploads
 whose length is a multiple of 64 bytes (bgm pads the header by one space). Health PASS after every step.
 
-### Item 22 — Evolving steady sub-100 kHz oscillators on the full fabric — `running`
+### Item 22 — Evolving steady sub-100 kHz oscillators on the full fabric — `waiting for a safety decision`
 **Request (2026-12-23, verbatim):** "Lets do 1 and 2. I want a full size fabric. Analysis can come later. Propose a new
 experimental setup based on what we know to try tonevolve stable sub 100khz oscillators" (1 = several measurements
 before a circuit may enter a slow cell, 2 = a larger fabric with room for dividers; from the 4-day study's final report).
@@ -669,6 +669,13 @@ descriptor `loop_tangle11`; `tools/studies/divider_fabric.py` (a chainable 4 × 
 search, the 12-stage hand-built chain — 287 nodes, 35 MHz → 68 kHz at stage 9 in the model — and the seed pools; 12 of
 12 sampled block seeds divide in the model); `configs/fullfab/{a,b,c}.yaml`; the validated safety mask of the
 full-fabric template (`bgm safety build`).
+**Existence proof (2026-12-23, boards A–F and I, health 7/7):** the hand-built chain is steady on every board — stage 9
+64.9–74.3 kHz, stage 12 8.1–9.3 kHz, ÷8.00 per three stages, spread 0.014–0.07 %
+(`results/2026-12-23_fullfab_divider_proof/`).
+**Blocked (2026-12-23):** `bgm safety build` refuses the full-fabric template: 39 changeable bits (wire switches of
+pin-gene output routes) lie in block-RAM tiles of column 19, and the mask rules allow changeable bits only in logic
+tiles. A change of the safety code needs the user's approval; the arms wait for the decision (allow routing switches
+in RAM tiles / fixed output node without pin gene / full pin check on every bitstream, ~4× slower).
 
 ### Item 21 — Pulse-decay test (Phase 0 of the mortal-computing project) — `review`
 **Request (2026-12-22, verbatim):** "Please adjust this prompt to be more appropriate for you to.complete (inwill review

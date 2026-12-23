@@ -213,7 +213,8 @@ def cmd_chain(out: str, stages: int):
 def cmd_measure(out: str, boards: list[str], k: int):
     """Every tap k times on every board (one process per board)."""
     procs = [subprocess.Popen([sys.executable, os.path.join(HERE, "ring_oscillators.py"), "measure-one", out,
-                               "--boards", b, "--k", str(k), "--circuits", "circuits.json"], cwd=ROOT)
+                               "--boards", b, "--k", str(k), "--circuits", "circuits.json", "--fabric", "full"],
+                              cwd=ROOT)
              for b in boards]  # fmt: skip
     print("boards finished, exit codes", [p.wait() for p in procs])
 
