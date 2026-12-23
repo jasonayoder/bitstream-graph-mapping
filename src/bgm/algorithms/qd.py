@@ -21,6 +21,8 @@ Pinned: ribs==0.12.2 (archive behaviour differs between versions)."""
 
 from __future__ import annotations
 
+import warnings
+
 import numpy as np
 from deap import tools
 from ribs.archives import DNSArchive, GridArchive, ProximityArchive
@@ -31,6 +33,57 @@ from bgm.algorithms.base import Algorithm, PrivateRandom, register_algorithm
 
 GENOME_DTYPE = np.int8
 CROSSOVERS = {"one_point": tools.cxOnePoint, "two_point": tools.cxTwoPoint}
+
+
+def gray4(v: int) -> list[int]:
+    """4-bit Gray code of v, most significant bit first (the pin gene's coding in mode ``twoin``)."""
+    g = v ^ (v >> 1)
+    return [(g >> (3 - i)) & 1 for i in range(4)]
+
+
+def ungray4(bits) -> int:
+    """The value of a 4-bit Gray code (most significant bit first)."""
+    v = 0
+    for b in bits:
+        v = (v << 1) | ((v & 1) ^ int(b))
+    return v
+
+
+def block_copy(a: list[int], R, grid, block_max=(12, 8)) -> list[int]:
+    """Copy a random rectangle of grid nodes to another place of the genome (a duplication mutation). ``grid`` =
+    (columns, rows, bits per node): the genome holds the nodes row by row, then (optionally) the 8-bit output pin gene
+    of mode ``twoin`` (two 4-bit Gray fields: row value, column value; value v selects row / column floor(v * n / 16)).
+    Half of the copies land directly next to the source (shifted by the block's own width or height: a tiling
+    duplicate), the others anywhere. If the output node lies in the source block, the output moves with the copy with
+    probability 1/2 (when the shifted node can be selected by the pin gene). Why: node inputs are relative (N, S, E,
+    W), so a copied sub-circuit — e.g. one frequency-divider stage — still works where it lands; bit-flips cannot
+    build such a stage, duplication can repeat one. Returns the genome unchanged if no placement fits."""
+    W, H, nb = grid
+    for _ in range(10):
+        w, h = R.randint(1, min(block_max[0], W)), R.randint(1, min(block_max[1], H))
+        sx, sy = R.randrange(W - w + 1), R.randrange(H - h + 1)
+        if R.random() < 0.5:
+            dx, dy = R.choice(((w, 0), (-w, 0), (0, h), (0, -h)))
+        else:
+            dx, dy = R.randrange(W - w + 1) - sx, R.randrange(H - h + 1) - sy
+        if (dx or dy) and 0 <= sx + dx <= W - w and 0 <= sy + dy <= H - h:
+            break
+    else:
+        return a
+    out = list(a)
+    for v in range(sy, sy + h):
+        for u in range(sx, sx + w):
+            s, d = (v * W + u) * nb, ((v + dy) * W + u + dx) * nb
+            out[d : d + nb] = a[s : s + nb]
+    pin = W * H * nb
+    if len(a) == pin + 8 and R.random() < 0.5:
+        row, col = ungray4(a[pin : pin + 4]) * H // 16, ungray4(a[pin + 4 : pin + 8]) * W // 16
+        if sx <= col < sx + w and sy <= row < sy + h:
+            rv = [x for x in range(16) if x * H // 16 == row + dy]
+            cv = [x for x in range(16) if x * W // 16 == col + dx]
+            if rv and cv:
+                out[pin : pin + 8] = gray4(rv[0]) + gray4(cv[0])
+    return out
 
 
 class DeapBitEmitter(EmitterBase):
@@ -48,10 +101,15 @@ class DeapBitEmitter(EmitterBase):
         initial_genomes=None,
         seed=None,
         random_init=0,
+        block_copy=0.0,
+        block_grid=None,
+        block_max=(12, 8),
     ):
         """Check and store the operator settings; ``initial_genomes`` (k × n_bits array of 0/1) are emitted first,
         before any random genomes; ``random_init``: emit random genomes (no mutation) until this many genomes have
-        been asked for — the random phase of MAP-Elites (0: random only while the archive is empty)."""
+        been asked for — the random phase of MAP-Elites (0: random only while the archive is empty). ``block_copy``:
+        share of offspring made by the duplication mutation ``block_copy`` (instead of bit-flips) on a grid genome
+        ``block_grid`` = [columns, rows, bits per node], blocks up to ``block_max`` = [width, height] nodes."""
         n = archive.solution_dim
         super().__init__(
             archive,
@@ -71,6 +129,9 @@ class DeapBitEmitter(EmitterBase):
             float(cxpb),
             crossover,
         )
+        if not 0.0 <= block_copy <= 1.0 or (block_copy and (block_grid is None or len(block_grid) != 3)):
+            raise ValueError("block_copy needs 0..1 and block_grid = [columns, rows, bits per node]")
+        self._block, self._grid, self._bmax = float(block_copy), block_grid and tuple(block_grid), tuple(block_max)
         self._rand = PrivateRandom(seed)
         self._random_init = int(random_init)
         self._initial, self._ip = None, 0
@@ -121,7 +182,10 @@ class DeapBitEmitter(EmitterBase):
                             if self._crossover == "uniform"
                             else CROSSOVERS[self._crossover](a, b)
                         )
-                    (a,) = tools.mutFlipBit(a, indpb)
+                    if self._block and R.random() < self._block:
+                        a = block_copy(a, R, self._grid, self._bmax)  # a duplication instead of bit-flips
+                    else:
+                        (a,) = tools.mutFlipBit(a, indpb)
                     out[i] = a
         self.stats["asked"] += len(out)
         return out
@@ -161,11 +225,15 @@ class _QD(Algorithm):
         cxpb=0.3,
         crossover="one_point",
         random_init=0,
+        block_copy=0.0,
+        block_grid=None,
+        block_max=(12, 8),
     ):
         """``measure_ranges``: the range of each descriptor axis (from the descriptors, or the config);
         ``batch_size``, ``emitters``, ``flips``, ``cxpb``, ``crossover``: the emitter settings; ``random_init``: number
-        of random genomes per emitter before mutation starts (0: only while the archive is empty). The warm-start
-        genomes go to the first emitter."""
+        of random genomes per emitter before mutation starts (0: only while the archive is empty); ``block_copy``,
+        ``block_grid``, ``block_max``: the duplication mutation (``DeapBitEmitter``). The warm-start genomes go to
+        the first emitter."""
         super().__init__(n_bits, seed, initial)
         self.measure_ranges = [tuple(map(float, r)) for r in measure_ranges]
         archive, result = self._archives(seed)
@@ -180,6 +248,9 @@ class _QD(Algorithm):
                 initial_genomes=init if i == 0 else None,
                 seed=seed * 1009 + i + 1,
                 random_init=random_init,
+                block_copy=block_copy,
+                block_grid=block_grid,
+                block_max=block_max,
             )
             for i in range(emitters)
         ]
@@ -237,12 +308,33 @@ class MapElites(_QD):
     """MAP-Elites: a grid archive with ``dims`` cells per descriptor axis."""
 
     def __init__(self, n_bits, seed=0, initial=None, *, measure_ranges, dims=(10, 10), threshold_min=None,
-                 reevaluate=0.0, **kw):  # fmt: skip
+                 reevaluate=0.0, confirm=0, confirm_spread=0.03, evict_spread=None, **kw):  # fmt: skip
         """``dims``: cells per axis (e.g. [46, 16]); ``threshold_min``: minimum objective to enter the archive (e.g.
         0.0 keeps dead circuits with objective -1 out); ``reevaluate``: share of each batch (0 ... 1) added to
-        re-measure archive elites (0 = plain MAP-Elites)."""
+        re-measure archive elites (0 = plain MAP-Elites).
+
+        ``confirm`` > 0 (oscillation tasks; needs the metrics ``f_min_hz`` / ``f_max_hz`` / ``f_mean_hz``): a
+        circuit enters the archive only after ``confirm`` further, independent measurements. Why: a cell needs only
+        one occupant, so erratic circuits whose single measurement happened to look steady fill the slow cells
+        (2026-12-22: 0 of 883 elites below 100 kHz confirmed). A newcomer that would take a cell and whose windows
+        agree within ``confirm_spread`` (max / min − 1) is measured again; it is rejected as soon as a measurement is
+        dead or the frequencies of ALL its windows so far differ by more than ``confirm_spread``; after 1 +
+        ``confirm`` agreeing measurements it enters with its worst objective and the measures of its median
+        measurement. A re-measured elite (``reevaluate``) is removed if it is dead or its frequency has left the
+        range it entered with by more than ``evict_spread`` (default 2 × ``confirm_spread``, to allow slow drift);
+        otherwise it keeps its cell."""
         if not 0.0 <= reevaluate <= 1.0:
             raise ValueError("reevaluate must be between 0 and 1")
+        if confirm < 0 or confirm_spread <= 0:
+            raise ValueError("confirm >= 0 and confirm_spread > 0")
+        self.confirm, self.cspread = int(confirm), float(confirm_spread)
+        self.espread = float(evict_spread) if evict_spread is not None else 2 * self.cspread
+        self.wants_metrics = self.confirm > 0  # the runner then sets ``batch_metrics`` before every tell
+        self.batch_metrics = None
+        self._cand: dict = {}  # genome bytes -> the measurements of a candidate awaiting confirmation
+        self._range: dict = {}  # genome bytes -> (lowest, highest window frequency) of a confirmed elite
+        self._pending_conf: list = []
+        self.c_stats = {"candidates": 0, "confirmed": 0, "rejected": 0, "evicted": 0}
         self.dims, self.tmin, self.reeval = list(dims), threshold_min, float(reevaluate)
         self._rng = np.random.default_rng(seed + 7919)
         self._n_meas: dict = {}  # genome bytes -> number of measurements of an archive elite
@@ -253,8 +345,12 @@ class MapElites(_QD):
     def ask(self):
         """The emitters' batch, plus (with ``reevaluate``) the least-measured archive elites to measure again."""
         batch = super().ask()
-        self._pending_new, self._pending_re = len(batch), []
-        k = int(round(self.reeval * len(batch)))
+        self._pending_new, self._pending_re, self._pending_conf = len(batch), [], []
+        for key, c in list(self._cand.items())[:16]:  # confirmations: every measurement a candidate still needs
+            for _ in range(1 + self.confirm - len(c["obj"])):
+                self._pending_conf.append(key)
+                batch.append(list(c["genome"]))
+        k = int(round(self.reeval * self._pending_new))
         d = self.archive.data()
         if k and len(d["objective"]):
             keys = [np.asarray(x, dtype=GENOME_DTYPE).tobytes() for x in d["solution"]]
@@ -268,6 +364,9 @@ class MapElites(_QD):
         """New genomes go to the scheduler as usual; re-measured elites get min(old, new) objective and the new
         measures, and the archive is rebuilt from its updated elites (the library cannot lower an elite in place)."""
         n = self._pending_new
+        if self.confirm:
+            self._tell_confirm(genomes, fit, measures)
+            return
         super()._tell(genomes[:n], fit[:n], None if measures is None else measures[:n])
         if not self._pending_re:
             return
@@ -296,11 +395,90 @@ class MapElites(_QD):
         alive = {sols[i].tobytes() for i in keep}
         self._n_meas = {k: v for k, v in self._n_meas.items() if k in alive}
 
+    def _tell_confirm(self, genomes, fit, measures):
+        """``_tell`` with ``confirm``: nothing enters the archive unconfirmed (see ``__init__``)."""
+        mets = self.batch_metrics
+        if mets is None or len(mets) != len(genomes):
+            raise ValueError("confirm needs the batch's metrics (Runner sets batch_metrics)")
+        self.batch_metrics = None
+        n, nc = self._pending_new, len(self._pending_conf)
+        a, tmin = self.archive, (self.tmin if self.tmin is not None else float("-inf"))
+
+        def fr(m):  # (lowest, highest, mean window frequency) of one measurement, or None if dead
+            lo, hi = m.get("f_min_hz") or 0.0, m.get("f_max_hz") or 0.0
+            return (lo, hi, m.get("f_mean_hz") or 0.0) if lo > 0 and m.get("alive", True) else None
+
+        # the emitters must be told about their batch, but none of it may enter the archive directly
+        with warnings.catch_warnings():  # pyribs warns that nothing was added to an empty archive: intended here
+            warnings.simplefilter("ignore", UserWarning)
+            super()._tell(genomes[:n], [tmin - 1.0] * n, measures[:n])
+        d = a.data()
+        held = {int(i): float(o) for i, o in zip(d["index"], d["objective"])}
+        for g, f, m, met in zip(genomes[:n], fit[:n], measures[:n], mets[:n]):  # newcomers → candidates
+            r = fr(met)
+            if f <= tmin or r is None or r[1] / r[0] - 1 > self.cspread:
+                continue
+            cell = int(a.index_of(np.asarray([m], dtype=float))[0])
+            key = np.asarray(g, dtype=GENOME_DTYPE).tobytes()
+            if f > held.get(cell, float("-inf")) and key not in self._cand and len(self._cand) < 64:
+                self._cand[key] = {"genome": list(g), "obj": [float(f)], "meas": [list(map(float, m))], "fr": [r]}
+                self.c_stats["candidates"] += 1
+        for key, f, m, met in zip(self._pending_conf, fit[n : n + nc], measures[n : n + nc], mets[n : n + nc]):
+            c = self._cand.get(key)
+            if c is None:  # already rejected by an earlier measurement of this batch
+                continue
+            r = fr(met)
+            lo = min([x[0] for x in c["fr"]] + ([r[0]] if r else []))
+            hi = max([x[1] for x in c["fr"]] + ([r[1]] if r else []))
+            if f <= tmin or r is None or hi / lo - 1 > self.cspread:
+                del self._cand[key]
+                self.c_stats["rejected"] += 1
+                continue
+            c["obj"].append(float(f))
+            c["meas"].append(list(map(float, m)))
+            c["fr"].append(r)
+            if len(c["obj"]) == 1 + self.confirm:  # confirmed: worst objective, the median measurement's cell
+                mid = sorted(range(len(c["fr"])), key=lambda i: c["fr"][i][2])[len(c["fr"]) // 2]
+                a.add(np.asarray([c["genome"]], dtype=GENOME_DTYPE), np.asarray([min(c["obj"])]),
+                      np.asarray([c["meas"][mid]]))  # fmt: skip
+                self._range[key] = (lo, hi)
+                del self._cand[key]
+                self.c_stats["confirmed"] += 1
+        if self._pending_re:  # re-measured elites: dead or drifted out of their range → removed; else they stay
+            d = a.data()
+            sols = [np.asarray(x, dtype=GENOME_DTYPE) for x in d["solution"]]
+            objs, meas = list(map(float, d["objective"])), [list(map(float, m)) for m in d["measures"]]
+            pos = {x.tobytes(): i for i, x in enumerate(sols)}
+            drop = set()
+            for key, f, met in zip(self._pending_re, fit[n + nc :], mets[n + nc :]):
+                i = pos.get(key)
+                if i is None:
+                    continue
+                self.re_stats["remeasured"] += 1
+                self._n_meas[key] = self._n_meas.get(key, 1) + 1
+                r, (lo, hi) = fr(met), self._range.get(key, (None, None))
+                if f <= tmin or r is None or (lo and max(hi, r[1]) / min(lo, r[0]) - 1 > self.espread):
+                    drop.add(i)
+                    self.c_stats["evicted"] += 1
+                else:
+                    objs[i] = min(objs[i], float(f))
+            a.clear()
+            keep = [i for i in range(len(sols)) if i not in drop]
+            if keep:
+                a.add(np.stack([sols[i] for i in keep]), np.asarray([objs[i] for i in keep]),
+                      np.asarray([meas[i] for i in keep]))  # fmt: skip
+        alive = {np.asarray(x, dtype=GENOME_DTYPE).tobytes() for x in a.data()["solution"]}
+        self._n_meas = {k: v for k, v in self._n_meas.items() if k in alive}
+        self._range = {k: v for k, v in self._range.items() if k in alive}
+
     def stats(self):
-        """MAP-Elites statistics plus the re-measurement counters (with ``reevaluate``)."""
+        """MAP-Elites statistics plus the re-measurement counters (with ``reevaluate``) and the confirmation
+        counters (with ``confirm``)."""
         out = super().stats()
         if self.reeval:
             out.update(self.re_stats)
+        if self.confirm:
+            out.update(self.c_stats, awaiting=len(self._cand))
         return out
 
     def _archives(self, seed):

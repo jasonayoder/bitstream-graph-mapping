@@ -237,6 +237,15 @@ def _loop_tangle(ctx):
     return i + 0.5
 
 
+@register_descriptor("loop_tangle11", (0.0, 11.0))
+def _loop_tangle11(ctx):
+    """``loop_tangle`` for large fabrics (the full 22 × 30 grid has 660 nodes): the size of the output's loop tangle
+    in 11 doubling bins (use ``dims`` 11): 0 none, 1, 2, 3-4, 5-8, 9-16, 17-32, 33-64, 65-128, 129-256, 257 and more
+    nodes. Returns the bin index + 0.5. Genotype-based."""
+    n = largest_loop_tangle(ctx.phenotype)
+    return (0 if n == 0 else min(10, 1 + (n - 1).bit_length())) + 0.5
+
+
 FREQ_BIN_EDGES_56 = [3.0 + 0.05 * i for i in range(20)] + [4.0 + 0.1 * i for i in range(36)]  # 1-10 kHz: 0.05 decade;
 # 10 kHz - 40 MHz: 0.1 decade (the pilot showed that one coarse top bin leaves no stepping stones; WORKLOG item 19)
 

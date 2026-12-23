@@ -28,6 +28,15 @@ Background: journals 23–26 in `docs/history/`.
   feedback loops work on a board.
 - **You get:** `circuits.json`, `layout.txt`, `simulation.txt`, `measurements_<board>.jsonl`, `RESULTS.md`, `dividers.png`.
 
+### `divider_fabric.py` — rings and divider chains on the full 22 × 30 fabric
+- **What it does:** finds a divider-stage tile that chains by translation (4 × 6 nodes, the race rules of
+  `divider_chain.py`), builds the hand-built existence proof (an 8-node ring and 12 halvings, checked in the timing
+  simulation), measures its taps on every board, and writes the starting pools of the full-fabric evolution arms
+  (`configs/fullfab/`: gate_loops circuits; rings with 1–3 divider tiles) (WORKLOG item 22).
+- **Run:** `python tools/studies/divider_fabric.py tile` · `chain runs/fullfab/proof` · `measure runs/fullfab/proof` · `report runs/fullfab/proof` · `pools runs/fullfab/pools`
+- **Use it when:** slow, steady signals are needed on the full fabric, by hand or as seeds for evolution.
+- **You get:** `divider_tile.json` (the tile, next to the tool), `circuits.json`, `simulation.txt`, `measurements_<board>.jsonl`, `RESULTS.md`, `pool_*.json`.
+
 ### `qd4_elites.py` — are a finished map's elites real, and do they carry over to another board?
 - **What it does:** takes the final archives of one arm of the 4-day QD study, measures every elite 10× on the board
   that found it and 3× on a neighbouring board, and reports per board and frequency band how many are alive, steady,

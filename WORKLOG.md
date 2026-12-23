@@ -653,6 +653,23 @@ Production check: 48 circuits, patch and full both 44/48 equal to the simulator;
 every run either way). Parallel compiling 36.8 → 9.9 ms per circuit. Found and fixed: a USB receive hang for uploads
 whose length is a multiple of 64 bytes (bgm pads the header by one space). Health PASS after every step.
 
+### Item 22 — Evolving steady sub-100 kHz oscillators on the full fabric — `running`
+**Request (2026-12-23, verbatim):** "Lets do 1 and 2. I want a full size fabric. Analysis can come later. Propose a new
+experimental setup based on what we know to try tonevolve stable sub 100khz oscillators" (1 = several measurements
+before a circuit may enter a slow cell, 2 = a larger fabric with room for dividers; from the 4-day study's final report).
+**Proposal (2026-12-23):** full fabric (22 × 30 = 660 nodes; even a 660-node ring runs near 0.4 MHz, so sub-100 kHz needs
+dividers: 8-node ring + 9 halvings ≈ 68 kHz in ~225 nodes); an existence proof with a hand-built chain; a map only
+confirmed circuits can enter; seeds with divider blocks and a block-copy (duplication) mutation; three arms of 10 h
+(A gate_loops + bit-flips, B blocks + bit-flips, C blocks + block-copy); success = confirmed steady sub-100 kHz cells.
+**User (verbatim): "1 y / 2 just 7 no G / 3 prep all and go"** (hand-designed blocks accepted; boards A–F and I; no
+go/no-go stop after the existence proof).
+**Prepared (2026-12-23):** MAP-Elites `confirm` / `confirm_spread` / `evict_spread` (nothing enters on one measurement;
+the runner passes the batch's metrics) and the emitter's `block_copy` / `block_grid` / `block_max` (5 unit tests);
+descriptor `loop_tangle11`; `tools/studies/divider_fabric.py` (a chainable 4 × 6 stage tile found by the race-aware
+search, the 12-stage hand-built chain — 287 nodes, 35 MHz → 68 kHz at stage 9 in the model — and the seed pools; 12 of
+12 sampled block seeds divide in the model); `configs/fullfab/{a,b,c}.yaml`; the validated safety mask of the
+full-fabric template (`bgm safety build`).
+
 ### Item 21 — Pulse-decay test (Phase 0 of the mortal-computing project) — `review`
 **Request (2026-12-22, verbatim):** "Please adjust this prompt to be more appropriate for you to.complete (inwill review
 it) given that the original agent who wrote this knew nothing about our bgm capabilities or hardware setup: Inwill.approve

@@ -205,6 +205,8 @@ class Runner:
         genomes = self.alg.ask()
         stim = self.task.stimulus("train", self.cfg.seed, self.alg.generation)
         fits, meas, scores, evs = self.evaluate(genomes, stim, "train")
+        if getattr(self.alg, "wants_metrics", False):  # e.g. MAP-Elites' confirmation needs the measured frequencies
+            self.alg.batch_metrics = [sc.metrics for sc in scores]
         self.alg.tell(genomes, fits, meas)
         self.elapsed += time.time() - t0
         st = {

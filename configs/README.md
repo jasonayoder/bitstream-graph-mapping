@@ -44,6 +44,7 @@ flowchart LR
 | [`hw_slow_osc_random_baseline.yaml`](hw_slow_osc_random_baseline.yaml) | hardware, every board (`all`; nine when they ran): the random baseline of the map-initialization study — every candidate a fresh random genome, on the 56 × 8 slow-oscillator grid |
 | `hw_slow_osc_seed_<pool>.yaml` (7: `loops`, `loops_bg`, `coupled`, `biased`, `elites`, `rings`, `slow`) | hardware, every board (`all`; nine when they ran): the seed-pool arms of the map-initialization study — identical to the random baseline, but starting from a seed pool in [`seed_pools/`](seed_pools/README.md) (`tools/studies/seed_pools.py`) and then mutating the map's entries |
 | [`seedgen/`](seedgen/README.md) (11 configs) | hardware, every board: the seed-generation study — each arm measures only genomes from one generator (no mutation, no earlier circuits) for 1.2 hours, plus a pure-random control |
+| [`fullfab/`](fullfab/README.md) (3 configs) | hardware, boards A–F and I: MAP-Elites for steady sub-100 kHz oscillators on the full 22 × 30 fabric, with confirmation before a circuit enters the map; arms: gate_loops start, divider-block start, divider blocks + block-copy mutation |
 
 ---
 
@@ -298,14 +299,24 @@ They keep an archive of diverse solutions indexed by the [descriptors](#descript
 Shared params: `batch_size` (32 genomes per generation per emitter), `emitters` (1), `flips` (2.0), `cxpb` (0.3),
 `crossover` (`one_point`), `measure_ranges` (the range of each descriptor axis; default: the descriptors' declared
 ranges — set only to zoom in), `random_init` (0: random genomes only while the archive is empty, i.e. one batch; N:
-random genomes until each emitter has produced N, then mutation — the random phase of MAP-Elites).
+random genomes until each emitter has produced N, then mutation — the random phase of MAP-Elites), `block_copy` (0:
+off; e.g. 0.2: that share of the offspring is made by copying a random rectangle of grid nodes to another place
+instead of bit-flips — a duplication, which can repeat a working sub-circuit because node inputs are relative; if the
+output node is in the block the output may move with it), `block_grid` (`[columns, rows, bits per node]` of the
+genome, required with `block_copy`, e.g. `[22, 30, 11]`), `block_max` (`[12, 8]`: largest block).
 
 #### `map_elites`
 A grid archive: one cell per combination of descriptor bins; a genome enters if its cell is empty or it beats the
 occupant. Params: `dims` (cells per axis, e.g. `[46, 16]`; default `[10, 10]`), `threshold_min` (minimum objective to
 enter the archive; e.g. 0.0 keeps dead circuits out when their objective is −1), `reevaluate` (0: off; e.g. 0.2 adds
 20 % to each batch to re-measure archive elites, least-measured first: an elite keeps the worst objective it ever had
-and moves to the cell of its newest measurement, so a lucky measurement on noisy hardware cannot hold a cell).
+and moves to the cell of its newest measurement, so a lucky measurement on noisy hardware cannot hold a cell),
+`confirm` (0: off; N: oscillation tasks only — a newcomer that would take a cell is measured N more times and enters
+only if every measurement is alive and the frequencies of all windows of all measurements agree within
+`confirm_spread` (0.03); it enters with its worst objective, in the cell of its median measurement; with `confirm`
+a re-measured elite keeps its cell, and is removed if it is dead or has left the frequency range it entered with by
+more than `evict_spread` (default twice `confirm_spread`). Why: without it, erratic circuits fill the slow cells —
+0 of 883 elites below 100 kHz were confirmed in the 4-day study).
 
 #### `cma_mae`
 MAP-Elites with a soft archive threshold that drifts toward the best objective (CMA-MAE's annealing; the CMA part is

@@ -103,3 +103,88 @@ def test_random_init_phase():
     alg.tell(g2, [-1.0] * 4, [[0.5]] * 4)
     g3 = alg.ask()  # mutation phase: each child is a few flips from an elite
     assert max(min(sum(x != y for x, y in zip(a, e)) for e in g1) for a in g3) < 20
+
+
+def _met(f, spread=0.001, alive=True):
+    """Metrics of one oscillation measurement at frequency f with the given window-to-window spread."""
+    return {"f_mean_hz": f, "f_min_hz": f / (1 + spread / 2), "f_max_hz": f * (1 + spread / 2), "alive": alive}
+
+
+def _confirm_alg(**kw):
+    """MAP-Elites with confirmation on a 4 × 4 grid; one genome per batch, no re-measurement unless asked."""
+    return get_algorithm("map_elites", n_bits=16, seed=1, measure_ranges=[(0, 4), (0, 4)], dims=[4, 4],
+                         threshold_min=0.0, batch_size=1, confirm=2, **kw)  # fmt: skip
+
+
+def _round(alg, results):
+    """One generation: ``results(i, genome)`` -> (objective, measures, metrics) for the i-th genome of the batch."""
+    batch = alg.ask()
+    out = [results(i, g) for i, g in enumerate(batch)]
+    alg.batch_metrics = [o[2] for o in out]
+    alg.tell(batch, [o[0] for o in out], [o[1] for o in out])
+    return batch
+
+
+def test_confirm_admits_only_circuits_that_repeat():
+    """A steady circuit enters after 1 + 2 agreeing measurements; nothing enters on a single measurement."""
+    alg = _confirm_alg()
+    _round(alg, lambda i, g: (0.5, [1.5, 1.5], _met(50_000)))
+    assert alg.stats()["elites"] == 0 and alg.stats()["awaiting"] == 1  # one measurement: only a candidate
+    batch = _round(alg, lambda i, g: (0.5, [1.5, 1.5], _met(50_300)))  # the newcomer + 2 confirmations
+    assert len(batch) == 3
+    s = alg.stats()
+    assert s["confirmed"] == 1 and s["elites"] >= 1
+
+
+def test_confirm_rejects_wandering_and_dead_circuits():
+    """A circuit whose repeats differ by more than 3 %, or that is dead in a repeat, never enters — even though
+    every single measurement looked steady."""
+    for second in (_met(80_000), _met(0, alive=False)):
+        alg = _confirm_alg()
+        _round(alg, lambda i, g: (0.5, [1.5, 1.5], _met(50_000)))
+        _round(alg, lambda i, g, second=second: (0.5 if second["alive"] else -1.0, [1.5, 1.5], second) if i else
+               (-1.0, [0.5, 0.5], _met(0, alive=False)))  # fmt: skip
+        s = alg.stats()
+        assert s["elites"] == 0 and s["confirmed"] == 0 and s["rejected"] == 1 and s["awaiting"] == 0
+
+
+def test_confirm_ignores_unsteady_newcomers_and_evicts_drifted_elites():
+    """A newcomer whose own windows disagree is not even a candidate; a confirmed elite that later measures 10 %
+    away is removed, one that measures 1 % away stays."""
+    alg = _confirm_alg()
+    _round(alg, lambda i, g: (0.5, [1.5, 1.5], _met(50_000, spread=0.2)))
+    assert alg.stats()["candidates"] == 0
+    for drift, kept in ((1.01, 1), (1.10, 0)):
+        alg = _confirm_alg(reevaluate=1.0)
+        _round(alg, lambda i, g: (0.5, [1.5, 1.5], _met(50_000)))
+        _round(alg, lambda i, g: (0.5, [1.5, 1.5], _met(50_000)) if i else (-1.0, [0.5, 0.5], _met(0, alive=False)))
+        assert alg.stats()["elites"] == 1
+        _round(alg, lambda i, g, drift=drift: (0.5, [1.5, 1.5], _met(50_000 * drift)) if i else
+               (-1.0, [0.5, 0.5], _met(0, alive=False)))  # fmt: skip
+        assert alg.stats()["elites"] == kept and alg.stats()["evicted"] == 1 - kept
+
+
+def test_block_copy_duplicates_a_patch_and_moves_the_output():
+    """The duplication mutation copies a rectangle of nodes unchanged to another place, leaves the rest alone, and
+    can move the output pin gene along with the copy."""
+    import random
+
+    from bgm.algorithms.qd import block_copy, gray4, ungray4
+
+    assert [ungray4(gray4(v)) for v in range(16)] == list(range(16))
+    W, H, nb = 16, 16, 3
+    rnd = random.Random(3)
+    base = [rnd.randint(0, 1) for _ in range(W * H * nb)] + gray4(5) + gray4(7)  # output at row 5, column 7
+    moved = changed = 0
+    for seed in range(300):
+        out = block_copy(base, random.Random(seed), (W, H, nb), (6, 6))
+        assert len(out) == len(base)
+        diff = {i // nb for i in range(W * H * nb) if out[i] != base[i]}
+        if not diff:
+            continue
+        changed += 1
+        us, vs = [i % W for i in diff], [i // W for i in diff]
+        assert max(us) - min(us) < 6 and max(vs) - min(vs) < 6  # all changes inside one block
+        moved += out[-8:] != base[-8:]
+    assert changed > 250 and moved > 0
+    assert block_copy(base, random.Random(1), (W, H, nb)) != base
