@@ -843,6 +843,12 @@ I'd like to start a QD run on all 9 boards." → design reviewed one decision at
   **day 4 started 2026-12-22 04:55**: `tools/studies/qd4_elites.py` re-measures the 2,013 final elites of day 2's
   gate_loops maps (10× own board, 3× neighbouring board), then the 12-hour reference run (pool seed 6, run seed
   20261222) and the control; ends ≈ 19:30. User: "Is one board open?" → yes, G (kept free throughout).
+- **Day 4 and the study done (2026-12-22 19:32; all runs normal, health checks all passed):** user: "How are the
+  results?" → `results/2026-12-23_qd4_final/`. Elites on their own board: 30 % confirmed (96 % above 4 MHz, 48 % at
+  1–4 MHz, 7 % at 0.1–1 MHz, 0 of 883 below 100 kHz); on another board 12 % (slow elites run at ~10 or 30 MHz there).
+  Reference run 67.8 % of the map after 12 h (62–72 %). Recipe: gate_loops start, 3 flips, crossover, 20 %
+  re-measurement. Open for the user: several measurements before a slow cell is entered; a larger fabric (dividers);
+  or the erratic slow circuits as the object of study.
 
 ### Item 18 — Noise at each node of an evolved analog circuit, and what wiring the output there changes — `review`
 **Request (2026-12-15, verbatim):** "New idea for an experimental analysis if like you to do. On one of the evolved analog

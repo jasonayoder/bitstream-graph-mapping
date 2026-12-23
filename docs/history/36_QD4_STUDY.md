@@ -1,4 +1,4 @@
-# 36 The 4-day QD study of the slow-oscillator map (2026-12-19 →, in progress)
+# 36 The 4-day QD study of the slow-oscillator map (2026-12-19 to 12-22)
 
 WORKLOG item 19. The user's request (verbatim): "Id like to try running more qd variance maximization runs over this
 weekend and next week. Help.me.sketch a plan to use them for the next 4 days that will help capture useful.data on
@@ -29,7 +29,18 @@ crossover 48.3 % (one board at 36 %); control 9.5 %. The reference recipe gave 6
 day-to-day spread of about 4 points, so only "no crossover" and "1 flip" are clearly worse. Keep 3 flips with
 crossover. [`results/2026-12-22_qd4_day3/`](../../results/2026-12-22_qd4_day3/README.md).
 
-## Day 4 (2026-12-22, running)
-`tools/studies/qd4_elites.py`: the 2,013 final elites of day 2's 10-hour gate_loops maps re-measured 10× on their own
-board and 3× on a neighbouring board (A → B → … → I → A); then a 12-hour reference run of the recipe (pool seed 6) and
-the control (`configs/qd4/day4/`).
+## Day 4 (2026-12-22; all runs ended normally, health checks all passed)
+`tools/studies/qd4_elites.py`: the 2,013 final elites of day 2's 10-hour gate_loops maps, 10× on their own board and
+3× on a neighbouring board (A → B → … → I → A).
+- Own board: confirmed (steady in ≥ 8 of 10 repeats, frequency within one bin) 30 % overall — 96 % above 4 MHz, 48 %
+  at 1–4 MHz, 7 % at 100 kHz–1 MHz, 0 of 883 below 100 kHz. 87 confirmed cells per board = 19 % of the map, against
+  the 64 % held.
+- Other board: 12 % confirmed (50 % above 4 MHz, ~0 below); nearly all slower elites run steadily at about 10 or
+  30 MHz there: the slow behaviour belongs to the board, not to the circuit as wired.
+- Reference run (recipe, pool seed 6, 12 h): 57.5 % at 5 h, 65.5 % at 10 h, 67.8 % at 12 h (62–72 %); control 10.0 %.
+
+## Conclusion
+Recipe: MAP-Elites from 1,000 gate_loops circuits, 3 flips, crossover 0.3, 20 % re-measurement — reproducible
+(60.4 / 56.0 / 57.7 / 57.5 % after 5 h on four days) and twice a random start. But a finished map's real content is
+its fast third; the slow cells hold erratic, board-specific circuits, and re-measurement during the run does not keep
+them out. Final report: [`results/2026-12-23_qd4_final/`](../../results/2026-12-23_qd4_final/README.md).
