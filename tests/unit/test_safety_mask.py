@@ -49,12 +49,16 @@ def test_forbidden_bit_kinds():
         ("logic", 11, 30, 1, 1): set(),
         ("ramb", 6, 30, 0, 0): {"routing a b"},  # a span-wire switch in a RAM tile: allowed (mask version 3)
         ("ramb", 6, 30, 1, 7): {"RamConfig PowerUp"},  # the RAM's own configuration: forbidden
-        ("ramt", 6, 29, 2, 2): {"buffer sp4_h_r_0 local_g0_0"},  # a buffer into the RAM tile: forbidden
+        ("ramt", 6, 29, 2, 2): {"buffer sp4_h_r_0 local_g0_0"},  # a buffer onto a local track: forbidden
+        ("ramb", 19, 23, 0, 19): {"buffer sp12_v_b_3 sp4_v_b_13"},  # a buffer between two span wires: allowed (v4)
+        ("ramb", 19, 23, 5, 5): {"buffer sp4_h_r_0 ram/WADDR_0"},  # a buffer into the RAM: forbidden
+        ("logic", 10, 29, 9, 9): {"buffer sp12_v_b_3 sp4_v_b_13", "ColBufCtrl glb_netwk_0"},  # mixed: forbidden
         ("ramt", 6, 29, 3, 3): {"routing a b", "ColBufCtrl glb_netwk_0"},  # mixed with a forbidden function
     }
     bad = S.forbidden(named)
     assert set(bad) == {("io", 18, 31, 1, 1), ("io", 18, 31, 2, 2), ("logic", 11, 30, 1, 1), ("ramb", 6, 30, 1, 7),
-                        ("ramt", 6, 29, 2, 2), ("ramt", 6, 29, 3, 3)}  # fmt: skip
+                        ("ramt", 6, 29, 2, 2), ("ramt", 6, 29, 3, 3), ("ramb", 19, 23, 5, 5),
+                        ("logic", 10, 29, 9, 9)}  # fmt: skip
 
 
 class _Mode:

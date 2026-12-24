@@ -52,7 +52,7 @@ import numpy as np
 from bgm.chip.interlock import client_check, firmware_check, interlock_config
 from bgm.route.nets import CACHE_DIR
 
-MASK_VERSION = 3  # 2: + block-RAM data bytes (WORKLOG item 15); 3: + routing switches in RAM tiles (item 22)
+MASK_VERSION = 4  # 2: + block-RAM data bytes (item 15); 3: + routing switches in RAM tiles; 4: + span buffers there
 SAFETY_DIR = os.path.join(CACHE_DIR, "safety")
 # IceStorm function names a genome may change, per tile type (the first word of the tile database entry). Everything
 # else — IO cell pin configuration (PINTYPE, IE/REN), IO bank, PLL, RAM, DSP, IP, global networks, column buffers,
@@ -60,8 +60,12 @@ SAFETY_DIR = os.path.join(CACHE_DIR, "safety")
 # In block-RAM tiles only ROUTING SWITCHES (span wires passing through the RAM column) may change — on the full
 # 22 × 30 fabric the output routes of 12 selectable nodes cross RAM column 19 (the user's approval, 2026-12-24, WORKLOG
 # item 22); the RAM tiles' own configuration (RamConfig, buffers into the RAM, column buffers, clocks) stays forbidden.
+# A buffer in a RAM tile is allowed only between two span wires (SPAN_BUFFER: e.g. "buffer sp12_v_b_3 sp4_v_b_13",
+# part of the same crossing routes) — never onto a local track or into the RAM.
 ALLOWED = {"logic": ("LC_", "buffer", "routing"), "io": ("buffer", "routing"), "ramb": ("routing",),
            "ramt": ("routing",)}  # fmt: skip
+SPAN_BUFFER = re.compile(r"^buffer sp(4|12)_[hv]_[a-z]_\d+ sp(4|12)_[hv]_[a-z]_\d+$")
+SPAN_BUFFER_TILES = ("ramb", "ramt")
 # Block-RAM CONTENTS (not RAM tile configuration) may differ from the base: the data bytes of bgm.chip.bram's layout.
 ALLOW_BRAM_DATA = True
 
@@ -119,7 +123,8 @@ def forbidden(named: dict) -> dict:
     bad = {}
     for b, names in named.items():
         ok = ALLOWED.get(b[0], ())
-        if not names or any(not n.startswith(ok) for n in names):
+        span = b[0] in SPAN_BUFFER_TILES
+        if not names or any(not (n.startswith(ok) or (span and SPAN_BUFFER.match(n))) for n in names):
             bad[b] = sorted(names)
     return bad
 
@@ -136,6 +141,7 @@ def rules_fingerprint() -> str:
     bram_rule = {"runs": lo["bram_runs"], "crc": lo["crc_bytes"], "commands": lo["bram_commands"]}
     rules = {"s3": interlock_config(), "s4_in": sorted(interlock.TONE_STREAM_INPUTS),
              "s4_out": sorted(interlock.TONE_STREAM_OUTPUTS), "allowed": ALLOWED,
+             "span_buffer": [SPAN_BUFFER.pattern, SPAN_BUFFER_TILES],
              "bram_data": bram_rule if ALLOW_BRAM_DATA else None, "v": MASK_VERSION}  # fmt: skip
     return hashlib.sha256(json.dumps(rules, sort_keys=True).encode()).hexdigest()[:8]
 

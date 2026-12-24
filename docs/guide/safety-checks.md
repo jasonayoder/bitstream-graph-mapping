@@ -47,8 +47,10 @@ a bitstream the mask accepted, the run stops (`SafetyError`) — the mask is wro
 4. **Routing switches in block-RAM tiles** (mask version 3, since 2026-12-24, WORKLOG item 22; the user's approval of
    this rule change, 2026-12-24): on the full 22 × 30 fabric the output routes of 12 selectable nodes pass through RAM
    column 19, so 39 changeable bits are span-wire switches inside RAM tiles (verified: node genes never change a
-   RAM-tile bit, only the output pin gene does). In RAM tiles only entries IceStorm names `routing` may change; the
-   RAM's own configuration, buffers into the RAM, column buffers and clocks stay forbidden. Whether pins 26 and 35 can
+   RAM-tile bit, only the output pin gene does). In RAM tiles only entries IceStorm names `routing` may change, and
+   (mask version 4, the same day, within the same approval) buffers between two span wires such as
+   `buffer sp12_v_b_3 sp4_v_b_13`, which belong to the same crossing routes; the RAM's own configuration, buffers into
+   the RAM or onto local tracks, column buffers and clocks stay forbidden. Whether pins 26 and 35 can
    be driven is still decided only by pin-configuration bits in IO tiles, which no mask allows.
 
 For the standard fabric (twoin 8×8 with pin gene), 2,400 configuration bits can change — 2,361 in logic tiles, 39
