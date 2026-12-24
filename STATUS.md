@@ -10,8 +10,10 @@ The old checklist is archived (read-only) in [`docs/history/TODO_ARCHIVE_2026-12
   option, disarmed twins for interlock tests; journal 31): states and firmware **timed-analog-measurement** (analog tone, frequency, variance tasks; formerly
   tone), **clocked-digital-stream** (digital tasks; formerly stream), **edge-counter-10ch** (formerly pulsecount_v2) —
   all with the USB hang fix — plus the observation-only raw-line log. Default override of `lab/yatima/icefarm_up.sh`.
-- **Nothing running.** The 4-day QD study finished 2026-12-22 19:32 (journal 36, `results/2026-12-23_qd4_final/`); all 8
-  boards idle.
+- **Running (2026-12-24 01:08 → ≈ 12-25 07:15):** item 22, steady sub-100 kHz oscillators on the full 22 × 30 fabric: arms A, B,
+  C (10 h each) on boards A–F and I (`configs/fullfab/`); the hand-built existence proof gave steady 68 kHz and 8.5 kHz
+  on all 7 boards. Safety mask version 4 (routing switches and span-to-span buffers in RAM tiles; the 8 × 8 masks need
+  `bgm safety rebuild` afterwards).
 - **Board H was taken out of the lab on 2026-12-18** (user): marked `removed` in `lab/yatima/boards.yaml` (entry kept for
   old results); `all` in configs/tools now means the 8 boards A–G and I; iCEFARM sees 8 boards; health 8/8 PASS.
   Comparisons with earlier nine-board studies use the boards both share.

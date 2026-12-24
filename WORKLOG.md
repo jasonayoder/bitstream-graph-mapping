@@ -653,7 +653,7 @@ Production check: 48 circuits, patch and full both 44/48 equal to the simulator;
 every run either way). Parallel compiling 36.8 → 9.9 ms per circuit. Found and fixed: a USB receive hang for uploads
 whose length is a multiple of 64 bytes (bgm pads the header by one space). Health PASS after every step.
 
-### Item 22 — Evolving steady sub-100 kHz oscillators on the full fabric — `waiting for a safety decision`
+### Item 22 — Evolving steady sub-100 kHz oscillators on the full fabric — `running`
 **Request (2026-12-23, verbatim):** "Lets do 1 and 2. I want a full size fabric. Analysis can come later. Propose a new
 experimental setup based on what we know to try tonevolve stable sub 100khz oscillators" (1 = several measurements
 before a circuit may enter a slow cell, 2 = a larger fabric with room for dividers; from the 4-day study's final report).
@@ -676,6 +676,15 @@ full-fabric template (`bgm safety build`).
 pin-gene output routes) lie in block-RAM tiles of column 19, and the mask rules allow changeable bits only in logic
 tiles. A change of the safety code needs the user's approval; the arms wait for the decision (allow routing switches
 in RAM tiles / fixed output node without pin gene / full pin check on every bitstream, ~4× slower).
+**User (2026-12-24, verbatim): "1 seems fine, this is just to jump the RAM columns right?"** → verified: node genes
+never change a RAM-tile bit; only the output pin gene does (12 of 256 selectable nodes route through RAM column 19).
+Mask version 3 (routing switches in RAM tiles) still refused 9 bits: buffers between two span wires of the same
+routes; mask version 4 allows those too (both ends span wires only; reported to the user as one step beyond the rule
+first described). Mask built and validated (23,617 changeable bits: 23,499 logic, 79 IO routing, 39 in RAM tiles; 4
+pin-enable bits and 500 outside bits refused; fast and full check agree on 200/200 random circuits). Smoke test (arm C,
+board A, 3 min): candidates wait, 32 confirmed, health PASS. **Arms started 2026-12-24 01:08** (`runs/fullfab/run_all.sh`):
+A → B → C, 10 h each on A–F and I; ends ≈ 07:15 on 12-25. To do afterwards: `bgm safety rebuild` for the 8 × 8 masks
+(invalidated by the new rules; those configs fall back to the full check meanwhile).
 
 ### Item 21 — Pulse-decay test (Phase 0 of the mortal-computing project) — `review`
 **Request (2026-12-22, verbatim):** "Please adjust this prompt to be more appropriate for you to.complete (inwill review
