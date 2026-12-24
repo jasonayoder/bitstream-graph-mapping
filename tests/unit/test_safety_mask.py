@@ -47,10 +47,14 @@ def test_forbidden_bit_kinds():
         ("io", 18, 31, 1, 1): {"IOB_0 PINTYPE_0"},
         ("io", 18, 31, 2, 2): {"routing a b", "IoCtrl IE_0"},
         ("logic", 11, 30, 1, 1): set(),
-        ("ramb", 6, 30, 0, 0): {"routing a b"},
+        ("ramb", 6, 30, 0, 0): {"routing a b"},  # a span-wire switch in a RAM tile: allowed (mask version 3)
+        ("ramb", 6, 30, 1, 7): {"RamConfig PowerUp"},  # the RAM's own configuration: forbidden
+        ("ramt", 6, 29, 2, 2): {"buffer sp4_h_r_0 local_g0_0"},  # a buffer into the RAM tile: forbidden
+        ("ramt", 6, 29, 3, 3): {"routing a b", "ColBufCtrl glb_netwk_0"},  # mixed with a forbidden function
     }
     bad = S.forbidden(named)
-    assert set(bad) == {("io", 18, 31, 1, 1), ("io", 18, 31, 2, 2), ("logic", 11, 30, 1, 1), ("ramb", 6, 30, 0, 0)}
+    assert set(bad) == {("io", 18, 31, 1, 1), ("io", 18, 31, 2, 2), ("logic", 11, 30, 1, 1), ("ramb", 6, 30, 1, 7),
+                        ("ramt", 6, 29, 2, 2), ("ramt", 6, 29, 3, 3)}  # fmt: skip
 
 
 class _Mode:

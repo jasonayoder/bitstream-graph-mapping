@@ -44,6 +44,12 @@ a bitstream the mask accepted, the run stops (`SafetyError`) — the mask is wro
    only with the safety rules it was built under (a second fingerprint of S3's data, S4's allowed ports, the list
    of allowed bit kinds and the block-RAM layout). Any change to the template or to a rule makes the mask invalid; the full check runs until it
    is rebuilt.
+4. **Routing switches in block-RAM tiles** (mask version 3, since 2026-12-24, WORKLOG item 22; the user's approval of
+   this rule change, 2026-12-24): on the full 22 × 30 fabric the output routes of 12 selectable nodes pass through RAM
+   column 19, so 39 changeable bits are span-wire switches inside RAM tiles (verified: node genes never change a
+   RAM-tile bit, only the output pin gene does). In RAM tiles only entries IceStorm names `routing` may change; the
+   RAM's own configuration, buffers into the RAM, column buffers and clocks stay forbidden. Whether pins 26 and 35 can
+   be driven is still decided only by pin-configuration bits in IO tiles, which no mask allows.
 
 For the standard fabric (twoin 8×8 with pin gene), 2,400 configuration bits can change — 2,361 in logic tiles, 39
 routing/buffer bits in the IO tiles next to pins 26/27 — and the mask was validated with 200 random circuits on which

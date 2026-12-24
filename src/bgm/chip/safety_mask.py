@@ -52,12 +52,16 @@ import numpy as np
 from bgm.chip.interlock import client_check, firmware_check, interlock_config
 from bgm.route.nets import CACHE_DIR
 
-MASK_VERSION = 2  # 2: + block-RAM data bytes (WORKLOG item 15)
+MASK_VERSION = 3  # 2: + block-RAM data bytes (WORKLOG item 15); 3: + routing switches in RAM tiles (item 22)
 SAFETY_DIR = os.path.join(CACHE_DIR, "safety")
 # IceStorm function names a genome may change, per tile type (the first word of the tile database entry). Everything
 # else — IO cell pin configuration (PINTYPE, IE/REN), IO bank, PLL, RAM, DSP, IP, global networks, column buffers,
 # configuration control — is forbidden: a mode whose genome reaches one gets no mask (docs/guide/safety-checks.md).
-ALLOWED = {"logic": ("LC_", "buffer", "routing"), "io": ("buffer", "routing")}
+# In block-RAM tiles only ROUTING SWITCHES (span wires passing through the RAM column) may change — on the full
+# 22 × 30 fabric the output routes of 12 selectable nodes cross RAM column 19 (the user's approval, 2026-12-24, WORKLOG
+# item 22); the RAM tiles' own configuration (RamConfig, buffers into the RAM, column buffers, clocks) stays forbidden.
+ALLOWED = {"logic": ("LC_", "buffer", "routing"), "io": ("buffer", "routing"), "ramb": ("routing",),
+           "ramt": ("routing",)}  # fmt: skip
 # Block-RAM CONTENTS (not RAM tile configuration) may differ from the base: the data bytes of bgm.chip.bram's layout.
 ALLOW_BRAM_DATA = True
 
@@ -281,7 +285,7 @@ def build(mode, clocked: bool, verify_kw: dict | None = None, n_random: int = 20
         crc: set = set()
         for kind, x, y, r, c in sorted(bits):
             ic = mode.compile(tpl, [0] * mode.genome_length, clocked=clocked)[0]
-            tiles = {"logic": ic.logic_tiles, "io": ic.io_tiles}[kind]
+            tiles = {"logic": ic.logic_tiles, "io": ic.io_tiles, "ramb": ic.ramb_tiles, "ramt": ic.ramt_tiles}[kind]
             row = list(tiles[(x, y)][r])
             row[c] = "1" if row[c] == "0" else "0"
             tiles[(x, y)][r] = "".join(row)
