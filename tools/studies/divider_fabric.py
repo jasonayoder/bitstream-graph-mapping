@@ -24,7 +24,9 @@ plus 9 halvings reaches ~68 kHz. This tool builds that on the full fabric:
 - ``pools``: the starting circuits of the evolution arms (``configs/fullfab/``): ``pool_gate_loops.json`` (random
   loops of random logic in random genomes, loop lengths up to 512, as in the 8 × 8 studies) and ``pool_blocks.json``
   (half of it rings of 8–64 nodes followed by 1–3 divider tiles at a random place, in an empty or a random
-  background, the output on a random stage; half gate_loops circuits)."""
+  background, the output on a random stage; half gate_loops circuits) and ``pool_wide.json`` (half of it a flat
+  ring across the fabric with 1–3 tiles above it starting at the left edge, so that up to five stages fit — the
+  seeds of arm D, whose stage-duplication mutation can then add stages; half gate_loops circuits)."""
 
 from __future__ import annotations
 
@@ -276,6 +278,30 @@ def block_seed(m, rng, tile, sel):
     raise RuntimeError("no placement with a selectable output found")
 
 
+def wide_seed(m, rng, tile, sel):
+    """One starting circuit with room to grow: a flat ring across the fabric (2–8 rows × 22 columns = 44–176 nodes,
+    about 6.4–1.6 MHz) with 1–3 divider tiles in the band above it, starting at the left edge, so that up to five
+    stages fit (the ring left of the tiles, as in ``block_seed``, leaves room for three at most — the 550 kHz limit
+    of arms B and C). The ring's corner feeds the first tile through relays in column 0; the output is on the last
+    stage; background empty or random."""
+    for _ in range(200):
+        rr, k = rng.choice((2, 4, 6, 8)), rng.randint(1, 3)
+        ty = rng.randrange(rr, m.H - TILE_H + 1)  # the tiles' first row; the ring lies directly below
+        out_cell = (TILE_W * k, ty + TILE_ROW)
+        if out_cell not in sel:
+            continue
+        layout = {}
+        cells = [(u, v + ty - rr) for u, v in cycle(rr, m.W)]
+        for i, p in enumerate(cells):
+            layout[p] = ("ring", cells[i - 1], i == 0)
+        relay_path(layout, [(0, ty - 1)] + [(0, y) for y in range(ty, ty + TILE_ROW + 1)])
+        for i in range(k):
+            put_tile(layout, tile, 1 + TILE_W * i, ty, i)
+        bg = seed_pools.random_nodes(m, rng) if rng.random() < 0.5 else None
+        return genome(m, layout, out_cell, bg)
+    raise RuntimeError("no placement with a selectable output found")
+
+
 def cmd_pools(out: str, n: int, seed: int):
     """The starting pools of the evolution arms."""
     from bgm.descriptors.registry import largest_loop_tangle
@@ -292,9 +318,12 @@ def cmd_pools(out: str, n: int, seed: int):
     blocks = [block_seed(m, rng, tile, sel) for _ in range(n // 2)]
     more = seed_pools.pool_gate_loops(m, random.Random(seed * 1000 + 3), n - n // 2)
     mixed = [g for pair in zip(blocks, more) for g in pair]
+    rng = random.Random(seed * 1000 + 4)
+    wide = [g for pair in zip([wide_seed(m, rng, tile, sel) for _ in range(n // 2)], more) for g in pair]
     os.makedirs(out, exist_ok=True)
     for name, gs, about in (("gate_loops", gate, "random loops (2–512 nodes) of random logic in random genomes"),
-                            ("blocks", mixed, "alternating: ring + 1–3 divider tiles; gate_loops")):  # fmt: skip
+                            ("blocks", mixed, "alternating: ring + 1–3 divider tiles; gate_loops"),
+                            ("wide", wide, "alternating: flat ring + 1–3 divider tiles; gate_loops")):  # fmt: skip
         ts = [largest_loop_tangle(m.decode(g, clocked=False)) for g in gs[:100]]
         print(f"pool_{name}: {len(gs)} genomes; loop tangle of the first 100: median {statistics.median(ts)}, "
               f"max {max(ts)}", flush=True)  # fmt: skip

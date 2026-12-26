@@ -303,7 +303,10 @@ random genomes until each emitter has produced N, then mutation — the random p
 off; e.g. 0.2: that share of the offspring is made by copying a random rectangle of grid nodes to another place
 instead of bit-flips — a duplication, which can repeat a working sub-circuit because node inputs are relative; if the
 output node is in the block the output may move with it), `block_grid` (`[columns, rows, bits per node]` of the
-genome, required with `block_copy`, e.g. `[22, 30, 11]`), `block_max` (`[12, 8]`: largest block).
+genome, required with `block_copy`, e.g. `[22, 30, 11]`), `block_max` (`[12, 8]`: largest block), `block_stage`
+(`[width, height, ax, ay]`: a share `block_stage_share` (0.5) of the duplications repeats the block in which the
+output node sits at column ax, row ay, one block width to the right, and moves the output onto the copy — for the
+divider tile `[4, 6, 3, 3]` this adds one halving to a chain).
 
 #### `map_elites`
 A grid archive: one cell per combination of descriptor bins; a genome enters if its cell is empty or it beats the
@@ -315,7 +318,9 @@ and moves to the cell of its newest measurement, so a lucky measurement on noisy
 only if every measurement is alive and the frequencies of all windows of all measurements agree within
 `confirm_spread` (0.03); it enters with its worst objective, in the cell of its median measurement; with `confirm`
 a re-measured elite keeps its cell, and is removed if it is dead or has left the frequency range it entered with by
-more than `evict_spread` (default twice `confirm_spread`). Why: without it, erratic circuits fill the slow cells —
+more than `evict_spread` (default twice `confirm_spread`); `confirm_scale` (off; e.g. 0.03): the archive objective
+becomes the worst measured objective / (1 + range of all the circuit's windows / `confirm_scale`), so with a wide
+`confirm_spread` (e.g. 0.2) imperfect circuits may enter and a more consistent one replaces a looser one in a cell. Why: without it, erratic circuits fill the slow cells —
 0 of 883 elites below 100 kHz were confirmed in the 4-day study).
 
 #### `cma_mae`

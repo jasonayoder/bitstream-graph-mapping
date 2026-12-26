@@ -188,3 +188,40 @@ def test_block_copy_duplicates_a_patch_and_moves_the_output():
         moved += out[-8:] != base[-8:]
     assert changed > 250 and moved > 0
     assert block_copy(base, random.Random(1), (W, H, nb)) != base
+
+
+def test_consistency_score_lets_a_steadier_circuit_take_the_cell():
+    """With a wide gate (20 %) and ``confirm_scale`` a circuit whose three measurements differ by 10 % may enter,
+    and a circuit that repeats within 0.1 % then replaces it in the same cell — at equal raw objective."""
+    alg = _confirm_alg(confirm_spread=0.2, confirm_scale=0.03)
+    freqs = iter([50_000, 52_000, 55_000])  # the first circuit: three measurements 10 % apart
+    _round(alg, lambda i, g: (0.5, [1.5, 1.5], _met(next(freqs))))
+    _round(alg, lambda i, g: (0.5, [1.5, 1.5], _met(next(freqs))) if i else (-1.0, [0.5, 0.5], _met(0, alive=False)))
+    assert alg.stats()["elites"] == 1
+    loose = float(alg.archive.data()["objective"][0])
+    assert loose < 0.5 / (1 + 0.09 / 0.03)  # scored down for its 10 % range
+    _round(alg, lambda i, g: (0.5, [1.5, 1.5], _met(50_000)))  # a newcomer in the same cell ...
+    _round(alg, lambda i, g: (0.5, [1.5, 1.5], _met(50_000)) if i else (-1.0, [0.5, 0.5], _met(0, alive=False)))
+    assert alg.stats()["elites"] == 1 and alg.stats()["confirmed"] == 2
+    assert float(alg.archive.data()["objective"][0]) > 0.45 > loose  # ... that repeats exactly takes the cell
+
+
+def test_stage_copy_repeats_the_block_at_the_output_and_moves_the_output():
+    """The stage duplication copies the block that ends at the output node one block width to the right and puts
+    the output on the copy; it declines when the copy would not fit."""
+    import random
+
+    from bgm.algorithms.qd import gray4, stage_copy, ungray4
+
+    W, H, nb = 16, 16, 3
+    rnd = random.Random(5)
+    base = [rnd.randint(0, 1) for _ in range(W * H * nb)] + gray4(8) + gray4(5)  # output at row 8, column 5
+    out = stage_copy(base, rnd, (W, H, nb), (4, 6, 3, 3))  # block columns 2..5, rows 5..10 -> columns 6..9
+    assert out is not None and ungray4(out[-4:]) == 9 and out[-8:-4] == base[-8:-4]
+    for v in range(H):
+        for u in range(W):
+            src = (u - 4, v) if 6 <= u <= 9 and 5 <= v <= 10 else (u, v)
+            s, d = (src[1] * W + src[0]) * nb, (v * W + u) * nb
+            assert out[d : d + nb] == base[s : s + nb]
+    edge = base[: W * H * nb] + gray4(8) + gray4(14)  # output at column 14: the copy would leave the grid
+    assert stage_copy(edge, rnd, (W, H, nb), (4, 6, 3, 3)) is None

@@ -696,6 +696,13 @@ Confirmed on own board 100 / 100 / 99 % (4-day study: 30 %), on another board 54
 What do you think? Maybe we should have a bigger allowance, like 10% or even 20% but allow replacements with higher
 consistency?" → data: only 1–6 live measurements per arm below 100 kHz lay between 3 % and 20 %; the proposal is still
 the better design (more stepping stones at 0.1–1 MHz); offered as the next arm, awaiting the user's decision.
+**User (2026-12-26, verbatim): "Yes, go for it use 1 and 2 use 6 boards not including I."** (1 = the wider gate with
+consistency-based replacement, 2 = a duplication aimed at whole divider stages) → **arm D** on A–F: `confirm_spread`
+0.2 with `confirm_scale` 0.03 (score = worst objective / (1 + range / 3 %)), `block_stage` [4, 6, 3, 3] (repeats the
+block at the output one block to the right and moves the output; in the model it halves the output in 16 of 16
+seeds). Found on the way: the tile chains only rightward and the fabric is 22 columns wide, so the old seeds (ring
+left of the tiles) could never hold more than three stages — the 550 kHz limit of arms B and C; arm D's seeds have a
+flat ring under the tiles (44–176 nodes) and room for five stages (`pool_wide.json`; seeds stay above 100 kHz).
 
 ### Item 21 — Pulse-decay test (Phase 0 of the mortal-computing project) — `review`
 **Request (2026-12-22, verbatim):** "Please adjust this prompt to be more appropriate for you to.complete (inwill review
