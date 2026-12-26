@@ -44,14 +44,32 @@ a bitstream the mask accepted, the run stops (`SafetyError`) — the mask is wro
    only with the safety rules it was built under (a second fingerprint of S3's data, S4's allowed ports, the list
    of allowed bit kinds and the block-RAM layout). Any change to the template or to a rule makes the mask invalid; the full check runs until it
    is rebuilt.
-4. **Routing switches in block-RAM tiles** (mask version 3, since 2026-12-24, WORKLOG item 22; the user's approval of
-   this rule change, 2026-12-24): on the full 22 × 30 fabric the output routes of 12 selectable nodes pass through RAM
-   column 19, so 39 changeable bits are span-wire switches inside RAM tiles (verified: node genes never change a
-   RAM-tile bit, only the output pin gene does). In RAM tiles only entries IceStorm names `routing` may change, and
-   (mask version 4, the same day, within the same approval) buffers between two span wires such as
-   `buffer sp12_v_b_3 sp4_v_b_13`, which belong to the same crossing routes; the RAM's own configuration, buffers into
-   the RAM or onto local tracks, column buffers and clocks stay forbidden. Whether pins 26 and 35 can
-   be driven is still decided only by pin-configuration bits in IO tiles, which no mask allows.
+4. **Wire connections in block-RAM tiles** (mask versions 3 and 4, 2026-12-24, WORKLOG item 22). On the full
+   22 × 30 fabric the routes that carry the output of 12 selectable nodes to pin 27 pass through RAM column 19, so 39
+   changeable bits lie inside RAM tiles. Verified before the change: node genes never change a RAM-tile bit; only the
+   output pin gene does. Two kinds of bit may change there, and nothing else:
+   - **routing switches** (entries IceStorm names `routing`, e.g. `routing sp12_h_l_23 sp12_v_t_23`): a connection
+     between two long ("span") wires — user's approval 2026-12-24: "1 seems fine, this is just to jump the RAM columns";
+   - **buffers between two span wires** (e.g. `buffer sp12_v_b_3 sp4_v_b_13`; the rule requires BOTH ends to be span
+     wires, `SPAN_BUFFER` in `safety_mask.py`): the same routes stepping from one long wire to another — user's
+     approval 2026-12-26: "Buffers between ram tiles seems fine, just document clearly".
+
+   Still forbidden in RAM tiles: the RAM's own configuration (`RamConfig`), buffers into the RAM or onto a tile's local
+   tracks, column buffers, clock and enable settings. Why this is safe: whether FPGA pins 26 and 35 can be driven is
+   decided only by pin-configuration bits in IO tiles, which no mask allows; a wire connection in a RAM tile can only
+   change which internal wires carry a signal. The mask's validation is unchanged (the pins' output-enable bits and 500
+   random outside bits must be refused; fast and full check must agree on 200 random circuits), and a sampled full
+   check runs during every hardware run.
+
+**What a genome may change, by tile type (the complete list, mask version 4):**
+
+| Tile type | May change | Never |
+|---|---|---|
+| logic | logic-cell settings (`LC_`), buffers, routing switches | column buffers, carry-in constants, anything else |
+| IO | buffers and routing switches of the output routes | pin type, input / output enable, pull-ups, IO bank, PLL |
+| block RAM | routing switches; buffers between two span wires | RAM configuration, buffers into the RAM or onto local tracks |
+| block-RAM contents | the 15,360 data bytes (item 3) | — |
+| DSP, IP, global networks, configuration control | nothing | everything |
 
 For the standard fabric (twoin 8×8 with pin gene), 2,400 configuration bits can change — 2,361 in logic tiles, 39
 routing/buffer bits in the IO tiles next to pins 26/27 — and the mask was validated with 200 random circuits on which

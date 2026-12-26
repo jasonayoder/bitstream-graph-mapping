@@ -685,6 +685,10 @@ pin-enable bits and 500 outside bits refused; fast and full check agree on 200/2
 board A, 3 min): candidates wait, 32 confirmed, health PASS. **Arms started 2026-12-24 01:08** (`runs/fullfab/run_all.sh`):
 A → B → C, 10 h each on A–F and I; ends ≈ 07:15 on 12-25. To do afterwards: `bgm safety rebuild` for the 8 × 8 masks
 (invalidated by the new rules; those configs fall back to the full check meanwhile).
+**User (2026-12-26, verbatim): "Buffers between ram tiles seems fine, just document clearly. Rebuild masks, yes. Final count
+- do it!"** → the mask rules documented with a per-tile-type table in `docs/guide/safety-checks.md`; arms A–C had
+finished 2026-12-25 07:20 (all runs normal, health 21/21); final re-measurement of every elite and the mask rebuild
+started 2026-12-26 (`runs/fullfab/final.sh`).
 
 ### Item 21 — Pulse-decay test (Phase 0 of the mortal-computing project) — `review`
 **Request (2026-12-22, verbatim):** "Please adjust this prompt to be more appropriate for you to.complete (inwill review

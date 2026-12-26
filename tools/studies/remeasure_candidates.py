@@ -69,14 +69,15 @@ def build(out, csv_path):
         print(f"board {b}: {len(cs) - 1} candidates + control")
 
 
-def measure(out, k):
-    """One process per board (iCEFARM clients must not share a process), all at once."""
+def measure(out, k, fabric="8x8"):
+    """One process per board (iCEFARM clients must not share a process), all at once; ``fabric`` = "full" for
+    circuits of the 22 × 30 fabric."""
     files = sorted(glob.glob(os.path.join(out, "candidates_*.json")))
     procs = []
     for f in files:
         b = os.path.basename(f)[len("candidates_") : -len(".json")]
         cmd = [sys.executable, os.path.join(HERE, "ring_oscillators.py"), "measure-one", out, "--boards", b,
-               "--k", str(k), "--circuits", os.path.basename(f)]  # fmt: skip
+               "--k", str(k), "--circuits", os.path.basename(f), "--fabric", fabric]  # fmt: skip
         procs.append(subprocess.Popen(cmd, cwd=ROOT))
     print("boards finished, exit codes", [p.wait() for p in procs])
 

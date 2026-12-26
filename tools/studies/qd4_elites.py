@@ -55,13 +55,14 @@ def bin_hz(i: int) -> float:
     return 10 ** ((E[i] + hi) / 2)
 
 
-def build(out: str, arm: str):
-    """Write the own-board and other-board candidate files from the arm's final archives."""
+def build(out: str, arm: str, runs: str | None = None):
+    """Write the own-board and other-board candidate files from the arm's final archives (``runs``: a glob of run
+    folders under runs/, for studies other than the 4-day one)."""
     from plot_qd_archive import load_elites
 
     letters = board_letters()
     elites = {}
-    for d in sorted(glob.glob(os.path.join(ROOT, "runs", f"*_hw-qd4-{arm}-??????"))):
+    for d in sorted(glob.glob(os.path.join(ROOT, "runs", runs or f"*_hw-qd4-{arm}-??????"))):
         _, el = load_elites(d)
         b = letters[d[-6:]]
         elites[b] = [{"name": f"{b}:{int(e['measures'][0])}/{int(e['measures'][1])}",
@@ -188,12 +189,14 @@ def main() -> int:
     ap.add_argument("what", choices=("build", "measure", "report"))
     ap.add_argument("out")
     ap.add_argument("--arm", default="d2-gate-loops")
+    ap.add_argument("--runs", default=None, help='build: a glob of run folders, e.g. "*_hw-fullfab-a-??????"')
+    ap.add_argument("--fabric", default="8x8", choices=("8x8", "full"), help="measure: the circuits' fabric")
     a = ap.parse_args()
     if a.what == "build":
-        build(a.out, a.arm)
+        build(a.out, a.arm, a.runs)
     elif a.what == "measure":
-        remeasure_candidates.measure(os.path.join(a.out, "own"), 10)
-        remeasure_candidates.measure(os.path.join(a.out, "cross"), 3)
+        remeasure_candidates.measure(os.path.join(a.out, "own"), 10, a.fabric)
+        remeasure_candidates.measure(os.path.join(a.out, "cross"), 3, a.fabric)
     else:
         report(a.out)
     return 0
