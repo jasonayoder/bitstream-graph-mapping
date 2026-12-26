@@ -653,7 +653,7 @@ Production check: 48 circuits, patch and full both 44/48 equal to the simulator;
 every run either way). Parallel compiling 36.8 → 9.9 ms per circuit. Found and fixed: a USB receive hang for uploads
 whose length is a multiple of 64 bytes (bgm pads the header by one space). Health PASS after every step.
 
-### Item 22 — Evolving steady sub-100 kHz oscillators on the full fabric — `running`
+### Item 22 — Evolving steady sub-100 kHz oscillators on the full fabric — `review`
 **Request (2026-12-23, verbatim):** "Lets do 1 and 2. I want a full size fabric. Analysis can come later. Propose a new
 experimental setup based on what we know to try tonevolve stable sub 100khz oscillators" (1 = several measurements
 before a circuit may enter a slow cell, 2 = a larger fabric with room for dividers; from the 4-day study's final report).
@@ -689,6 +689,13 @@ A → B → C, 10 h each on A–F and I; ends ≈ 07:15 on 12-25. To do afterwar
 - do it!"** → the mask rules documented with a per-tile-type table in `docs/guide/safety-checks.md`; arms A–C had
 finished 2026-12-25 07:20 (all runs normal, health 21/21); final re-measurement of every elite and the mask rebuild
 started 2026-12-26 (`runs/fullfab/final.sh`).
+**Final count (2026-12-26; health 42/42; masks rebuilt):** 0 elites below 100 kHz in any arm. Slowest cells: A 1.8–4.5
+MHz; B and C ≈ 560 kHz (the slowest seeds), two elites near 180 kHz that are board-specific, not longer chains.
+Confirmed on own board 100 / 100 / 99 % (4-day study: 30 %), on another board 54 / 65 / 64 % (12 %).
+`results/2026-12-26_fullfab_evolution/`, journal 38. User (verbatim): "I am wondering if the 3% was too restrictive?
+What do you think? Maybe we should have a bigger allowance, like 10% or even 20% but allow replacements with higher
+consistency?" → data: only 1–6 live measurements per arm below 100 kHz lay between 3 % and 20 %; the proposal is still
+the better design (more stepping stones at 0.1–1 MHz); offered as the next arm, awaiting the user's decision.
 
 ### Item 21 — Pulse-decay test (Phase 0 of the mortal-computing project) — `review`
 **Request (2026-12-22, verbatim):** "Please adjust this prompt to be more appropriate for you to.complete (inwill review

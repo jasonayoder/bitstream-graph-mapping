@@ -44,6 +44,7 @@ quoted in entries before 2026-12-11 refer to the old layout (research code at th
 | 35 | seed generators: ten ways of building starting circuits from scratch, no search, against random genomes (loops with varied logic: 2× the coverage; clean loops stall) |
 | 36 | the 4-day QD study of the slow-oscillator map: a gate_loops start doubles what MAP-Elites fills (68 % after 12 h), but only the fast third of a map's elites is confirmed on re-measurement, and slow elites do not carry over to another board |
 | 37 | pulse-decay test (Phase 0 of the mortal-computing project): a pulse in an unclocked ring shrinks or grows by a fixed amount per stage and never persists; the direction depends on the placement |
+| 38 | steady sub-100 kHz oscillators on the full 22 × 30 fabric: a hand-built divider chain gives them on every board; evolution with a confirmed map keeps seeded dividers but finds none below 100 kHz |
 
 The planning checklist used until 2026-12-11 is archived as [TODO_ARCHIVE_2026-12-11](history/TODO_ARCHIVE_2026-12-11.md).
 

@@ -1,0 +1,11 @@
+=== 2026-12-24 00:19:58 start mask build
+=== 2026-12-24 01:04:06 end mask build (exit 0): safety mask stored: /home/yoder1/.cache/bgm/safety/twoin_541e186408491415_5a5ad6f3_a6b33381.json
+=== 2026-12-24 01:04:06 start smoke test (arm c, board A, 3 minutes)
+=== 2026-12-24 01:08:22 end smoke test (exit 0, health ok 1): gen    3: best 0.5341 elites 14 qd 5.82 | 226 s
+=== 2026-12-24 01:08:22 start arm a
+=== 2026-12-24 11:12:10 end arm a (exit 0); health: 7/7 PASS
+=== 2026-12-24 11:12:10 start arm b
+=== 2026-12-24 21:16:25 end arm b (exit 0); health: 7/7 PASS
+=== 2026-12-24 21:16:25 start arm c
+=== 2026-12-25 07:20:46 end arm c (exit 0); health: 7/7 PASS
+=== 2026-12-25 07:20:46 all arms done

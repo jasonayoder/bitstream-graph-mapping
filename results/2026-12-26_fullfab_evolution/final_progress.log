@@ -1,0 +1,9 @@
+=== 2026-12-26 09:19:15 start elites arm a
+=== 2026-12-26 09:48:54 end elites arm a (exit 0); 14 health PASS, 0 FAIL
+=== 2026-12-26 09:48:54 start elites arm b
+=== 2026-12-26 10:22:13 end elites arm b (exit 0); 14 health PASS, 0 FAIL
+=== 2026-12-26 10:22:13 start elites arm c
+=== 2026-12-26 10:56:08 end elites arm c (exit 0); 14 health PASS, 0 FAIL
+=== 2026-12-26 10:56:08 start mask rebuild
+=== 2026-12-26 11:14:26 end mask rebuild (exit 0)
+=== FINAL DONE
