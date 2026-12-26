@@ -653,7 +653,7 @@ Production check: 48 circuits, patch and full both 44/48 equal to the simulator;
 every run either way). Parallel compiling 36.8 → 9.9 ms per circuit. Found and fixed: a USB receive hang for uploads
 whose length is a multiple of 64 bytes (bgm pads the header by one space). Health PASS after every step.
 
-### Item 22 — Evolving steady sub-100 kHz oscillators on the full fabric — `review`
+### Item 22 — Evolving steady sub-100 kHz oscillators on the full fabric — `running`
 **Request (2026-12-23, verbatim):** "Lets do 1 and 2. I want a full size fabric. Analysis can come later. Propose a new
 experimental setup based on what we know to try tonevolve stable sub 100khz oscillators" (1 = several measurements
 before a circuit may enter a slow cell, 2 = a larger fabric with room for dividers; from the 4-day study's final report).
@@ -703,6 +703,9 @@ block at the output one block to the right and moves the output; in the model it
 seeds). Found on the way: the tile chains only rightward and the fabric is 22 columns wide, so the old seeds (ring
 left of the tiles) could never hold more than three stages — the 550 kHz limit of arms B and C; arm D's seeds have a
 flat ring under the tiles (44–176 nodes) and room for five stages (`pool_wide.json`; seeds stay above 100 kHz).
+Model: seeds 199–3,231 kHz, one stage copy halves in 8 of 8. Smoke test (board A, 3 min): slowest seeds measured at
+193 kHz, 32 confirmed, health PASS. **Arm D started 2026-12-26 12:56** on A–F (`runs/fullfab/run_d.sh`: the 10-hour
+run, then every elite re-measured); ends ≈ 23:40. Status of item 22: `running`.
 
 ### Item 21 — Pulse-decay test (Phase 0 of the mortal-computing project) — `review`
 **Request (2026-12-22, verbatim):** "Please adjust this prompt to be more appropriate for you to.complete (inwill review

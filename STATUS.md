@@ -10,8 +10,9 @@ The old checklist is archived (read-only) in [`docs/history/TODO_ARCHIVE_2026-12
   option, disarmed twins for interlock tests; journal 31): states and firmware **timed-analog-measurement** (analog tone, frequency, variance tasks; formerly
   tone), **clocked-digital-stream** (digital tasks; formerly stream), **edge-counter-10ch** (formerly pulsecount_v2) —
   all with the USB hang fix — plus the observation-only raw-line log. Default override of `lab/yatima/icefarm_up.sh`.
-- **Nothing running.** Item 22 finished 2026-12-26 (journal 38): all 8 boards idle. Safety masks are version 4 (all
-  rebuilt and validated on 2026-12-26).
+- **Running (2026-12-26 12:56 → ≈ 23:40):** item 22 arm D on boards A–F (`configs/fullfab/d.yaml`: 20 % gate with
+  consistency scoring, stage duplication, wide-ring seeds); arms A–C done (journal 38). Boards G and I idle. Safety
+  masks are version 4 (all rebuilt and validated on 2026-12-26).
 - **Board H was taken out of the lab on 2026-12-18** (user): marked `removed` in `lab/yatima/boards.yaml` (entry kept for
   old results); `all` in configs/tools now means the 8 boards A–G and I; iCEFARM sees 8 boards; health 8/8 PASS.
   Comparisons with earlier nine-board studies use the boards both share.
