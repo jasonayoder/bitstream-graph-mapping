@@ -653,7 +653,7 @@ Production check: 48 circuits, patch and full both 44/48 equal to the simulator;
 every run either way). Parallel compiling 36.8 → 9.9 ms per circuit. Found and fixed: a USB receive hang for uploads
 whose length is a multiple of 64 bytes (bgm pads the header by one space). Health PASS after every step.
 
-### Item 23 — Pulse decay, Phase 1: balance point, dependence on conditions, the shrinking pulse — `plan awaiting approval`
+### Item 23 — Pulse decay, Phase 1: balance point, dependence on conditions, the shrinking pulse — `review`
 **Request (2026-12-26/27, verbatim):** "I am interested in the pulse decay further exploration. Do you have any next
 suggested steps for that?" → five steps suggested (1 balance point by mixing compact and long-wire stages, 2 dependence
 on conditions, 3 watching the pulse shrink, 4 sustaining a pulse, 5 supply voltage). User: "Make a plan for step 1,2,
@@ -661,8 +661,16 @@ and 3".
 **Plan written (2026-12-27):** `pulse_decay/PLAN_PHASE1.md` — one new design with a run-time-selectable mix (6 detours,
 64 mixes), eight width counters (the lap at which the pulse's width crosses each of eight delays), two aggressor banks;
 step 1 sweep and zoom on board I, step 2 other boards / neighbouring activity / time / a temperature session with the
-user, step 3 width-against-lap curves. Nothing built, no board used: waiting for the user's approval and three
-decisions (boards, the temperature session, the lifetime target).
+user, step 3 width-against-lap curves.
+**User (2026-12-27, verbatim): "1 yes, none need to be free / 2 not an option for now, but maybe eventually / 3 not sure,
+lets get data first"** → built and run the same day (journal 39, `results/2026-12-27_pulse_decay_phase1/`): design
+`p1a` (64 run-time mixes, width counters, aggressors; 3 more simulation tests); board I: calibration, control
+640/640, sweep 11,520 trials, zoom, 125 ms observation, aggressor test; boards A–G: control and a short sweep; every
+health check passed. Results: lifetime 2 laps → ≥ 3 million laps (mixes 54, 55, 62 persist for the whole 125 ms);
+precarious mixes with lifetimes from 30 to 31,096 laps; persisting pulses hold a width; aggressors slow the laps by
+0.2 % and remove the long-lived tail; the persisting band sits at different mixes on every board. Not done: the
+temperature session (postponed by the user); the two-hour drift run and the 500-trial width curves of the plan (the
+sweep and zoom data already answer their questions in outline).
 
 ### Item 22 — Evolving steady sub-100 kHz oscillators on the full fabric — `review`
 **Request (2026-12-23, verbatim):** "Lets do 1 and 2. I want a full size fabric. Analysis can come later. Propose a new

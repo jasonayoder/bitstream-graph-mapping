@@ -20,4 +20,5 @@ backends and the lab rules. Plan approved by the user on 2026-12-22; done the sa
 | `frames.py` | the stream protocol: command frames in, ring level and lap count out; what a trial's readings mean |
 | `sim.py` | event-driven timing simulation of the synthesized netlist (logic check of the whole design, not a model of the chip) |
 | `analyze.py` | turns the logged trials into data.csv, the summary tables and the figure |
+| `design2.py`, `frames2.py`, `trial2.py`, `analyze2.py` | Phase 1: the design with run-time mixes, width counters and aggressors; its protocol; its board runner; its analysis (results: `results/2026-12-27_pulse_decay_phase1`) |
 | `trial.py` | runs the stages on a board through iCEFARM (calibration, control, first look, sweep, long trials) and logs every trial |
