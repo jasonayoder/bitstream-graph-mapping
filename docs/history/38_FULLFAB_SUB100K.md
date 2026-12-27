@@ -1,4 +1,4 @@
-# 38 Steady sub-100 kHz oscillators on the full fabric: by design yes, by evolution not yet (2026-12-23 to 12-26)
+# 38 Steady sub-100 kHz oscillators on the full fabric: by design, and by evolution extending the design (2026-12-23 to 12-27)
 
 WORKLOG item 22, after the 4-day study ([journal 36](36_QD4_STUDY.md)). The user: "Lets do 1 and 2. I want a full size
 fabric … try tonevolve stable sub 100khz oscillators". Results:
@@ -26,6 +26,16 @@ fabric … try tonevolve stable sub 100khz oscillators". Results:
 - The user asked whether 3 % was too strict: only 1–6 live measurements per arm below 100 kHz lay between 3 % and
   20 %; the gap is in generating slow circuits, not in admitting them.
 
+## Arm D (2026-12-26, boards A–F): evolution extends the chains below 100 kHz
+The user's proposal (a 20 % gate, steadier circuits replace looser ones: `confirm_scale`) plus a stage duplication
+(`block_stage`: repeat the block at the output one block to the right, output follows). Found while checking it: the
+tile chains only rightward and the fabric is 22 columns wide, so the seeds of arms B and C (ring left of the tiles)
+could never hold more than three stages; arm D's seeds have a flat ring under the tiles and room for five (no seed
+below 100 kHz; slowest ≈ 193 kHz). Result: 32 elites below 100 kHz, 4–6 on every board, the slowest 47–51 kHz, each
+steady 10 of 10 (spread 0.01–0.02 %) and all 32 confirmed on a neighbouring board; 938 elites in all, 91 % confirmed
+on their own board. [`results/2026-12-27_fullfab_arm_d/`](../../results/2026-12-27_fullfab_arm_d/README.md).
+
 ## What it means
-The honest map and the full fabric work as tools; evolution keeps designed dividers but does not extend them. Open
-(the user decides): a wider gate with consistency-based replacement, a stage-aware duplication, longer seeded chains.
+The honest map and the full fabric work as tools. Evolution keeps designed dividers, and — given a mutation that can
+repeat a stage, room to grow and a tolerant gate — extends them into the sub-100 kHz range on every board; it did not
+invent a divider. Which of arm D's three changes mattered most is not separated.

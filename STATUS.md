@@ -10,9 +10,8 @@ The old checklist is archived (read-only) in [`docs/history/TODO_ARCHIVE_2026-12
   option, disarmed twins for interlock tests; journal 31): states and firmware **timed-analog-measurement** (analog tone, frequency, variance tasks; formerly
   tone), **clocked-digital-stream** (digital tasks; formerly stream), **edge-counter-10ch** (formerly pulsecount_v2) —
   all with the USB hang fix — plus the observation-only raw-line log. Default override of `lab/yatima/icefarm_up.sh`.
-- **Running (2026-12-26 12:56 → ≈ 23:40):** item 22 arm D on boards A–F (`configs/fullfab/d.yaml`: 20 % gate with
-  consistency scoring, stage duplication, wide-ring seeds); arms A–C done (journal 38). Boards G and I idle. Safety
-  masks are version 4 (all rebuilt and validated on 2026-12-26).
+- **Nothing running.** Item 22 arm D finished 2026-12-26 23:52 (journal 38): all 8 boards idle. Safety masks are
+  version 4 (all rebuilt and validated on 2026-12-26).
 - **Board H was taken out of the lab on 2026-12-18** (user): marked `removed` in `lab/yatima/boards.yaml` (entry kept for
   old results); `all` in configs/tools now means the 8 boards A–G and I; iCEFARM sees 8 boards; health 8/8 PASS.
   Comparisons with earlier nine-board studies use the boards both share.
@@ -37,6 +36,7 @@ The old checklist is archived (read-only) in [`docs/history/TODO_ARCHIVE_2026-12
 | 12-12 | Firmware, worker states and backends renamed after what they do (old names still accepted in configs) | [30](docs/history/30_FIRMWARE_AND_STATE_NAMES.md) |
 | 12-15 | Patch uploads (digital default, analog option), BRAM layout and run-time writes, RP2350-only loop, parallel compiling, USB receive fix | [31](docs/history/31_PATCH_UPLOADS_AND_BRAM.md) |
 | 12-15 | Node probe of the VarMax circuits: the signal at each node and what the reading wire changes (≈ 1 % vs up to a third) | [32](docs/history/32_NODE_PROBE_VARMAX.md) |
+| 12-27 | Full fabric arm D (item 22): evolution extended seeded divider chains to 32 confirmed steady oscillators below 100 kHz on six boards (slowest 47 kHz; all also confirmed on another board) | [38](docs/history/38_FULLFAB_SUB100K.md) |
 | 12-26 | Full fabric (item 22): hand-built divider chain steady at 68 kHz and 8.5 kHz on 7 boards; three evolution arms with a confirmed map found nothing steady below 100 kHz (seeded dividers kept at ≈ 560 kHz); confirmed maps are 99–100 % real | [38](docs/history/38_FULLFAB_SUB100K.md) |
 | 12-22 | 4-day QD study finished (item 19): recipe = gate_loops start, 3 flips, crossover (67.8 % of the map after 12 h, reproducible); but only 30 % of a map's elites are confirmed (96 % above 4 MHz, 0 % below 100 kHz) and slow elites do not carry over to another board | [36](docs/history/36_QD4_STUDY.md) |
 | 12-22 | Pulse-decay test (item 21, Phase 0 of the mortal-computing project): every unsustained pulse dies or fills the ring within a few laps; ≈ 0.3 ns per stage, direction set by the placement | [37](docs/history/37_PULSE_DECAY.md) |

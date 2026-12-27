@@ -1,0 +1,7 @@
+=== 2026-12-26 12:51:41 start smoke test (arm d, board A, 3 minutes)
+=== 2026-12-26 12:55:56 end smoke test (exit 0, health ok 1): gen    3: best 0.5896 elites 15 qd 6.58 | 225 s
+=== 2026-12-26 12:55:56 start arm d
+=== 2026-12-26 23:00:10 end arm d (exit 0); health: 6/6 PASS
+=== 2026-12-26 23:00:19 start elites arm d
+=== 2026-12-26 23:52:33 end elites arm d (exit 0); 12 health PASS, 0 FAIL
+=== ARM D DONE
