@@ -653,6 +653,17 @@ Production check: 48 circuits, patch and full both 44/48 equal to the simulator;
 every run either way). Parallel compiling 36.8 → 9.9 ms per circuit. Found and fixed: a USB receive hang for uploads
 whose length is a multiple of 64 bytes (bgm pads the header by one space). Health PASS after every step.
 
+### Item 23 — Pulse decay, Phase 1: balance point, dependence on conditions, the shrinking pulse — `plan awaiting approval`
+**Request (2026-12-26/27, verbatim):** "I am interested in the pulse decay further exploration. Do you have any next
+suggested steps for that?" → five steps suggested (1 balance point by mixing compact and long-wire stages, 2 dependence
+on conditions, 3 watching the pulse shrink, 4 sustaining a pulse, 5 supply voltage). User: "Make a plan for step 1,2,
+and 3".
+**Plan written (2026-12-27):** `pulse_decay/PLAN_PHASE1.md` — one new design with a run-time-selectable mix (6 detours,
+64 mixes), eight width counters (the lap at which the pulse's width crosses each of eight delays), two aggressor banks;
+step 1 sweep and zoom on board I, step 2 other boards / neighbouring activity / time / a temperature session with the
+user, step 3 width-against-lap curves. Nothing built, no board used: waiting for the user's approval and three
+decisions (boards, the temperature session, the lifetime target).
+
 ### Item 22 — Evolving steady sub-100 kHz oscillators on the full fabric — `review`
 **Request (2026-12-23, verbatim):** "Lets do 1 and 2. I want a full size fabric. Analysis can come later. Propose a new
 experimental setup based on what we know to try tonevolve stable sub 100khz oscillators" (1 = several measurements
