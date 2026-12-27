@@ -87,3 +87,45 @@ def test_lap_mode_measures_the_lap_time(built):
     _, _, fate, counts = built.trials("n9c", [{"pol": 0, "wsel": 7, "lap": True}], period=400.0)[0]
     assert fate == "running"
     assert {b - a for a, b in zip(counts, counts[1:])} == {36 * 400 // 18}
+
+
+@pytest.fixture(scope="module")
+def built2(built):
+    """Build the Phase 1 design (its checks raise on failure) and return the simulation module."""
+    r = subprocess.run([sys.executable, os.path.join(PD, "build.py"), "p1a"], capture_output=True, text=True, cwd=ROOT)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "fixed cells in place, S3 ok, S4 ok" in r.stdout
+    return built
+
+
+# compact ring stages: rise slower than fall (high pulses shrink); far buffers of the detours: fall slower (they grow)
+PHYS = {"ring_rise": 1.06, "ring_fall": 1.0, "delays": [(r"f\d", 1.0, 1.5)]}
+
+
+def test_phase1_control_and_modes(built2):
+    """No pulse: 0 laps, ring idle, width counters 0. The three modes make the lap counter count."""
+    r = built2.trials2("p1a", [{"pulse": False}, {"pol": 1, "pulse": False, "mix": 63}])
+    assert all(x["fate"] == "none" and not any(x["widths"]) for x in r)
+    for mode in ("lap", "cal", "cale"):
+        c = built2.trials2("p1a", [{"mode": mode, "wsel": 3, "readings": 3}])[0]["counts"]
+        assert c[0] < c[1] < c[2]
+
+
+def test_phase1_mix_moves_the_ring_from_shrinking_to_growing(built2):
+    """All compact: a high pulse dies quickly; one detour: it lives much longer; three: it grows until the ring is
+    full. Aggressor enables do not change the logic."""
+    res = [built2.trials2("p1a", [{"pol": 0, "wsel": 4, "mix": m}], **PHYS)[0] for m in (0, 1, 7)]
+    assert res[0]["fate"] == "died" and res[1]["fate"] == "died" and res[1]["laps"] > 5 * res[0]["laps"]
+    assert res[2]["fate"] == "saturated"
+    agg = built2.trials2("p1a", [{"pol": 0, "wsel": 4, "mix": 1, "aggn": 1, "aggf": 1}], **PHYS)[0]
+    assert agg["fate"] == "died" and agg["laps"] == res[1]["laps"]
+
+
+def test_phase1_width_counters_follow_the_shrinking_pulse(built2):
+    """Comparator k counts the laps in which the pulse was wider than k stage delays: the counts fall with k, the
+    first is near the lifetime, and their steps give the width lost per lap."""
+    r = built2.trials2("p1a", [{"pol": 0, "wsel": 4, "mix": 1}], **PHYS)[0]
+    w = r["widths"][:4]
+    assert w == sorted(w, reverse=True) and w[0] <= r["laps"] and w[0] > 0.7 * r["laps"]
+    steps = [a - b for a, b in zip(w, w[1:])]
+    assert max(steps) - min(steps) <= 2  # a constant loss per lap gives equal steps

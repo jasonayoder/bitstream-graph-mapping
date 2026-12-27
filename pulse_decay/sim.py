@@ -31,9 +31,10 @@ FF = re.compile(r"^SB_DFF(N?)(E?)(SR|SS|R|S)?$")
 class Netlist:
     """The design's cells and nets, with the simulation state (one value per net bit)."""
 
-    def __init__(self, path: str, ring_rise=1.0, ring_fall=1.0, lut=1.0, tco=0.3):
+    def __init__(self, path: str, ring_rise=1.0, ring_fall=1.0, lut=1.0, tco=0.3, delays=()):
         """Load Yosys's JSON netlist; ``ring_rise`` / ``ring_fall``: delay of the ring stages r0…; ``lut``: of every
-        other lookup table; ``tco``: clock-to-output of the flip-flops (ns)."""
+        other lookup table; ``tco``: clock-to-output of the flip-flops (ns); ``delays``: (name pattern, rise, fall)
+        for other cells, the first matching pattern wins (e.g. the far buffers of Phase 1's detours)."""
         m = json.load(open(path))["modules"]["pulse_ring"]
         self.port = {k: v["bits"][0] for k, v in m["ports"].items()}
         self.val, self.cells, self.readers = {}, [], {}
@@ -43,7 +44,8 @@ class Netlist:
             if c["type"] == "SB_LUT4":
                 cell["init"] = int(c["parameters"]["LUT_INIT"], 2)
                 ring = re.fullmatch(r"r\d+", name) is not None
-                cell["delay"] = (ring_rise, ring_fall) if ring else (lut, lut)
+                special = next(((a, b) for pat, a, b in delays if re.fullmatch(pat, name)), None)
+                cell["delay"] = special or ((ring_rise, ring_fall) if ring else (lut, lut))
             elif c["type"] == "SB_CARRY":
                 cell["delay"] = (0.1, 0.1)
             elif FF.match(c["type"]):
@@ -166,6 +168,15 @@ def trials(variant: str, specs: list[dict], period: float = 400.0, **delays) -> 
         counts = frames.counts(out, at)
         res.append((*frames.outcome(counts, frames.levels(out, at), spec["pol"]), counts))
     return res
+
+
+def trials2(variant: str, specs: list[dict], period: float = 400.0, **delays) -> list[dict]:
+    """Simulate Phase 1 trials (``frames2.trial_bits`` arguments); returns each trial's decoded readings."""
+    import frames2
+
+    bits, where, _ = frames2.stream(specs)
+    out = netlist(variant, **delays).stream(bits, period)
+    return [frames2.decode(out, at, spec.get("pol", 0)) for spec, at in zip(specs, where)]
 
 
 if __name__ == "__main__":

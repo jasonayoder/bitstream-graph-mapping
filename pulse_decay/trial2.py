@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""Run Phase 1 pulse-ring trials (``design2.py``) on a board through iCEFARM and log them.
+
+    .venv312/bin/python pulse_decay/trial2.py calib   <out> [--board I] [--variant p1a]
+    .venv312/bin/python pulse_decay/trial2.py control <out> ...
+    .venv312/bin/python pulse_decay/trial2.py sweep   <out> ... [--repeats 30]
+    .venv312/bin/python pulse_decay/trial2.py zoom    <out> ... --mixes 5,7 [--repeats 200] [--hz 125000] [--wait 12000]
+    .venv312/bin/python pulse_decay/trial2.py agg     <out> ... --mixes 5,7 [--repeats 200]
+
+Stages: ``calib`` = both delay chains and the lap time of every mix; ``control`` = no pulse, every mix; ``sweep`` =
+every mix × both polarities × three widths; ``zoom`` = chosen mixes with many repeats and a long observation;
+``agg`` = chosen mixes with the aggressors off / near / far / both, interleaved.
+
+Why (WORKLOG item 23): Phase 1's data. As ``trial.py`` (the same board handling: only bitstreams of the manifest, one
+full upload per variant, then 1-byte reload patches; health check at the end), with ``frames2.py``'s protocol. One JSON
+line per trial in ``<out>/trials.jsonl``: stage, board, variant, mix, polarity, width step, aggressor enables, mode,
+the readings (times, lap counts, ring levels), the eight width counters, laps and fate."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import random
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import frames2  # noqa: E402
+import trial  # noqa: E402
+
+WIDTHS = (1, 3, 5)  # the pulse-width steps of the sweep (2, 4 and 9 delay stages)
+
+
+class Board(trial.Board):
+    """``trial.Board`` with the Phase 1 protocol."""
+
+    def run(self, stage: str, entry: dict, specs: list[dict], hz: int = trial.HZ) -> list[dict]:
+        """Run ``specs`` (``frames2.trial_bits`` arguments) on one variant; log and return one record per trial."""
+        from bgm.backends.icefarm import stream_decode, stream_header
+        from bgm.chip import bram
+
+        data, v = entry["data"], entry["variant"]
+        if self.loaded != v:
+            full = self.pt.write(self.td, v + ".bin", data)
+            self.pt.send(self.be, [(full, stream_header([0] * 16, trial.HZ))], self.log, f"{v} (full)")
+            self.loaded = v
+        rec = (64).to_bytes(3, "big") + (1).to_bytes(2, "big") + data[64:65]
+        patch = self.pt.write(self.td, "reload.patch", rec)
+        pline = bram.patch_line(data, data, rec)
+        records, i = [], 0
+        while i < len(specs):
+            chunk, n = [], 2
+            while i + len(chunk) < len(specs):
+                length = len(frames2.trial_bits(**specs[i + len(chunk)])[0])
+                if n + length > trial.MAX_CYCLES and chunk:
+                    break
+                chunk.append(specs[i + len(chunk)])
+                n += length
+            bits, where, zero = frames2.stream(chunk)
+            (res,) = self.pt.send(self.be, [(patch, stream_header([int(c) for c in bits], hz) + pline)], self.log,
+                                  f"{v} {stage}")  # fmt: skip
+            if not isinstance(res, dict) or res.get("status") != "ok":
+                raise RuntimeError(f"{v} {stage}: {res}")
+            out = "".join(map(str, stream_decode(str(res["out"]), len(bits))))
+            for spec, at, t0 in zip(chunk, where, zero):
+                d = frames2.decode(out, at, spec.get("pol", 0))
+                records.append({"stage": stage, "board": self.board, "variant": v, "sha256": entry["sha256"][:16],
+                                "hz": hz, "pol": spec.get("pol", 0), "wsel": spec.get("wsel", 0),
+                                "mix": spec.get("mix", 0), "aggn": spec.get("aggn", 0), "aggf": spec.get("aggf", 0),
+                                "pulse": bool(spec.get("pulse", True)), "mode": spec.get("mode"),
+                                "t_us": [(a - t0) * 1e6 / hz for a in at], **d, "time": time.time()})  # fmt: skip
+            i += len(chunk)
+        with open(os.path.join(self.out, "trials.jsonl"), "a") as f:
+            for r in records:
+                f.write(json.dumps(r) + "\n")
+        return records
+
+
+def rate(r: dict) -> float | None:
+    """Counts per microsecond between the first and last reading (None if the readings are not rising)."""
+    return trial.rate_mhz(r)
+
+
+def main() -> int:
+    """Run one stage on the board."""
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("what", choices=("calib", "control", "sweep", "zoom", "agg"))
+    ap.add_argument("out")
+    ap.add_argument("--board", default="I")
+    ap.add_argument("--variant", default="p1a")
+    ap.add_argument("--repeats", type=int, default=30)
+    ap.add_argument("--mixes", default="")
+    ap.add_argument("--hz", type=int, default=trial.HZ)
+    ap.add_argument("--wait", type=int, default=0, help="idle cycles between the trigger and the first reading")
+    a = ap.parse_args()
+    e = trial.manifest()[a.variant]
+    mixes = [int(x) for x in a.mixes.split(",")] if a.mixes else list(range(64))
+    rnd = random.Random(sum(map(ord, a.what + a.variant)))
+    b, ok = Board(a.board, a.out), True
+    try:
+        if a.what == "calib":
+            for mode in ("cal", "cale"):
+                recs = b.run(mode, e, [{"mode": mode, "wsel": k, "readings": 3} for k in range(8) for _ in range(3)])
+                hp = []
+                for k in range(8):
+                    f = [x for x in (rate(r) for r in recs if r["wsel"] == k) if x]
+                    hp.append(f"{500 / (sum(f) / len(f)):.2f}" if f else "—")
+                print(f"{mode:4s} half period per tap (ns): " + "  ".join(hp), flush=True)
+            recs = b.run("lap", e, [{"mode": "lap", "mix": m, "wsel": 7, "readings": 3} for m in range(64)] * 2)
+            laps = {}
+            for m in range(64):
+                f = [x for x in (rate(r) for r in recs if r["mix"] == m) if x]
+                laps[m] = 500 / (sum(f) / len(f)) if f else None
+            print("lap time per mix (ns): " + " ".join(f"{m}:{v:.1f}" if v else f"{m}:—" for m, v in laps.items()),
+                  flush=True)  # fmt: skip
+        elif a.what == "control":
+            recs = b.run("control", e, [{"pol": p, "mix": m, "pulse": False} for m in range(64) for p in (0, 1)] * 5)
+            bad = [r for r in recs if r["fate"] != "none" or any(r["widths"])]
+            print(f"control: {len(recs) - len(bad)}/{len(recs)} trials at 0 laps, ring idle, width counters 0"
+                  + (f"  !! {[(r['mix'], r['pol'], r['counts'], r['widths']) for r in bad[:4]]}" if bad else ""),
+                  flush=True)  # fmt: skip
+            ok = not bad
+        elif a.what == "sweep":
+            specs = [{"pol": p, "wsel": w, "mix": m} for m in mixes for p in (0, 1) for w in WIDTHS
+                     for _ in range(a.repeats)]  # fmt: skip
+            rnd.shuffle(specs)
+            recs = b.run("sweep", e, specs)
+            for p in (0, 1):
+                print(f"{'low ' if p else 'high'} pulse, width step {WIDTHS[1]}: mix:fate+median laps", flush=True)
+                row = []
+                for m in mixes:
+                    rs = [r for r in recs if r["pol"] == p and r["mix"] == m and r["wsel"] == WIDTHS[1]]
+                    laps = sorted(r["laps"] for r in rs)
+                    fates = {r["fate"] for r in rs}
+                    row.append(f"{m}:{'/'.join(sorted(x[0].upper() for x in fates))}{laps[len(laps) // 2]}")
+                print("  " + " ".join(row), flush=True)
+        elif a.what == "zoom":
+            specs = [{"pol": p, "wsel": w, "mix": m, "wait": a.wait} for m in mixes for p in (0, 1) for w in WIDTHS
+                     for _ in range(a.repeats)]  # fmt: skip
+            rnd.shuffle(specs)
+            recs = b.run("zoom", e, specs, hz=a.hz)
+            for m in mixes:
+                for p in (0, 1):
+                    rs = [r for r in recs if r["pol"] == p and r["mix"] == m]
+                    laps = sorted(r["laps"] for r in rs)
+                    fates = {f: sum(r["fate"] == f for r in rs) for f in ("none", "died", "saturated", "running")}
+                    print(f"mix {m:2d} {'low ' if p else 'high'}: laps {laps[0]}..{laps[len(laps) // 2]}..{laps[-1]}  "
+                          + " ".join(f"{f} {n}" for f, n in fates.items() if n), flush=True)  # fmt: skip
+        else:  # agg: the four aggressor conditions interleaved trial by trial
+            specs = [{"pol": p, "wsel": WIDTHS[1], "mix": m, "aggn": n, "aggf": f, "wait": a.wait} for m in mixes
+                     for p in (0, 1) for n in (0, 1) for f in (0, 1) for _ in range(a.repeats)]  # fmt: skip
+            rnd.shuffle(specs)
+            recs = b.run("agg", e, specs, hz=a.hz)
+            for m in mixes:
+                for p in (0, 1):
+                    row = []
+                    for n, f, label in ((0, 0, "off"), (1, 0, "near"), (0, 1, "far"), (1, 1, "near+far")):
+                        key = (p, m, n, f)
+                        laps = sorted(r["laps"] for r in recs if (r["pol"], r["mix"], r["aggn"], r["aggf"]) == key)
+                        row.append(f"{label} {laps[len(laps) // 2]}")
+                    print(f"mix {m:2d} {'low ' if p else 'high'}: median laps  " + "   ".join(row), flush=True)
+    finally:
+        ok = b.close() and ok
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

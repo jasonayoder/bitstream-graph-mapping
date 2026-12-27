@@ -30,6 +30,7 @@ ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(ROOT, "src"))
 import design  # noqa: E402
+import design2  # noqa: E402
 
 OUT = os.path.join(ROOT, "build", "pulse_decay")
 NEXTPNR = os.environ.get("NEXTPNR", os.path.join(ROOT, "ctrnn", "build", "tools", "nextpnr-ice40"))
@@ -38,6 +39,8 @@ SEED = 1
 
 def expected_cells(variant: str) -> dict:
     """{cell name: (logic cell, truth table)} of everything that must survive place-and-route unchanged."""
+    if variant in design2.VARIANTS:  # Phase 1: the design lists its fixed cells itself
+        return {name: (bel, init) for name, (bel, init, _, _) in design2.cells(variant).items()}
     n, placement = design.VARIANTS[variant]
     rb, cb = design.ring_bels(n, placement), design.chain_bels()
     cells = {"r0": (rb[0], 0x724E), "d0": (cb[0], 0x003A), "cclk_lut": ("X10/Y10/lc0", 0xAACA),
@@ -58,11 +61,14 @@ def check_cells(variant: str, routed_json: str) -> int:
         got = c and (c["attributes"].get("NEXTPNR_BEL"), int(c["parameters"]["LUT_INIT"], 2))
         if got != (bel, init):
             raise SystemExit(f"{variant}: cell {name} is not at {bel} with table {init:#06x} after routing: {got}")
-    n = design.VARIANTS[variant][0]
-    for i in range(n):
-        src, dst = cells[f"r{(i - 1) % n}_LC"]["connections"]["O"], cells[f"r{i}_LC"]["connections"]["I0"]
-        if src != dst:
-            raise SystemExit(f"{variant}: ring stage {i} does not read stage {(i - 1) % n} after routing")
+    if variant in design2.VARIANTS:  # the ring must be closed through every detour as well
+        want = design2.links(variant)
+    else:
+        n = design.VARIANTS[variant][0]
+        want = [(f"r{(i - 1) % n}", f"r{i}", "I0") for i in range(n)]
+    for src, dst, port in want:
+        if cells[src + "_LC"]["connections"]["O"] != cells[dst + "_LC"]["connections"][port]:
+            raise SystemExit(f"{variant}: {dst} does not read {src} on {port} after routing")
     return len(expected_cells(variant))
 
 
@@ -72,7 +78,8 @@ def build(variant: str) -> dict:
 
     os.makedirs(OUT, exist_ok=True)
     p = os.path.join(OUT, variant)
-    open(p + ".v", "w").write(design.verilog(variant))
+    phase1 = variant in design2.VARIANTS
+    open(p + ".v", "w").write((design2 if phase1 else design).verilog(variant))
     subprocess.run(["yosys", "-q", "-l", p + ".yosys.log", "-p",
                     f"read_verilog {p}.v; synth_ice40 -top pulse_ring -json {p}.json"], check=True,
                    capture_output=True)  # fmt: skip
@@ -91,7 +98,7 @@ def build(variant: str) -> dict:
     s3, s4 = firmware_check(data), verify_file(p + ".bin")
     if not (s3[0] and s4[0]):
         raise SystemExit(f"{variant}: REFUSED by the safety checks: S3 {s3}, S4 {s4}")
-    n, placement = design.VARIANTS[variant]
+    n, placement = (design2.RING, "detours") if phase1 else design.VARIANTS[variant]
     print(f"{variant:5s} {n:2d} stages {placement:8s} {len(data)} bytes, {n_cells} fixed cells in place, S3 ok, S4 ok")
     return {"variant": variant, "ring_len": n, "placement": placement, "bin": os.path.relpath(p + ".bin", ROOT),
             "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "fixed_cells_checked": n_cells,
@@ -100,7 +107,7 @@ def build(variant: str) -> dict:
 
 def main() -> int:
     """Build the named variants (default: all) and write the manifest."""
-    names = sys.argv[1:] or list(design.VARIANTS)
+    names = sys.argv[1:] or list(design.VARIANTS) + list(design2.VARIANTS)
     entries = [build(v) for v in names]
     mf = os.path.join(OUT, "manifest.json")
     old = {e["variant"]: e for e in json.load(open(mf))} if os.path.exists(mf) else {}
