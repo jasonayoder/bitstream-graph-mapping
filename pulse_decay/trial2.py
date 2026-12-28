@@ -12,7 +12,9 @@ Stages: ``calib`` = both delay chains and the lap time of every mix; ``control``
 every mix × both polarities × three widths; ``zoom`` = chosen mixes with many repeats and a long observation;
 ``agg`` = chosen mixes with the aggressors off / near / far / both, interleaved; ``drift`` = the same block of trials
 (chosen mixes × both polarities, one width, plus the lap time of each mix) repeated every ``--every`` seconds for
-``--minutes``, the board untouched in between — how the balance wanders with time (blocks are told
+``--minutes``, the board untouched in between — how the balance wanders with time; ``--pause-at`` /
+``--pause`` insert minutes without trials and with the ring idle (between blocks it is otherwise left oscillating in
+lap mode), to tell self-heating from the room (blocks are told
 apart by the records' ``time``).
 
 Why (WORKLOG item 23): Phase 1's data. As ``trial.py`` (the same board handling: only bitstreams of the manifest, one
@@ -100,6 +102,8 @@ def main() -> int:
     ap.add_argument("--wait", type=int, default=0, help="idle cycles between the trigger and the first reading")
     ap.add_argument("--minutes", type=float, default=120, help="drift: total duration")
     ap.add_argument("--every", type=float, default=180, help="drift: seconds between the starts of two blocks")
+    ap.add_argument("--pause-at", type=float, default=0, help="drift: start of a pause, minutes into the run")
+    ap.add_argument("--pause", type=float, default=0, help="drift: minutes without trials, the ring held idle")
     a = ap.parse_args()
     e = trial.manifest()[a.variant]
     mixes = [int(x) for x in a.mixes.split(",")] if a.mixes else list(range(64))
@@ -155,7 +159,7 @@ def main() -> int:
                     print(f"mix {m:2d} {'low ' if p else 'high'}: laps {laps[0]}..{laps[len(laps) // 2]}..{laps[-1]}  "
                           + " ".join(f"{f} {n}" for f, n in fates.items() if n), flush=True)  # fmt: skip
         elif a.what == "drift":
-            t0, block = time.time(), 0
+            t0, block, paused = time.time(), 0, False
             while time.time() - t0 < a.minutes * 60:
                 specs = [{"pol": p, "wsel": WIDTHS[1], "mix": m, "wait": a.wait} for m in mixes for p in (0, 1)
                          for _ in range(a.repeats)]  # fmt: skip
@@ -175,6 +179,14 @@ def main() -> int:
                 print(f"block {block} at {(time.time() - t0) / 60:5.1f} min (high pulse: median laps / still running / "
                       f"lap time): " + "  ".join(row), flush=True)  # fmt: skip
                 block += 1
+                if a.pause and not paused and block * a.every >= a.pause_at * 60:
+                    b.run(
+                        "drift-idle", e, [{"pol": 0, "mix": 0, "pulse": False}]
+                    )  # leaves the ring cleared, not oscillating
+                    print(f"pause of {a.pause:g} min from {(time.time() - t0) / 60:.1f} min, ring idle", flush=True)
+                    time.sleep(a.pause * 60)
+                    paused = True
+                    block = int((time.time() - t0) // a.every) + 1
                 time.sleep(max(0.0, t0 + block * a.every - time.time()))
             print("drift done", flush=True)
         else:  # agg: the four aggressor conditions interleaved trial by trial
