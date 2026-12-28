@@ -683,6 +683,11 @@ times changed by at most 0.03 %; cause unknown.
 `runs/pulse_decay/ph1_drift2_{I,A}/`. Finished 02:54, both health checks passed; in the Phase 1 report ("Follow-up")
 and journal 39: board I's drift continued, the pause reversed nothing, board A drifted in the same hours, speed
 unchanged — a cause shared by the boards (room or supply) is likely, not shown.
+**User (2026-12-28, verbatim, on the proposed 24-hour drift run on boards I and A): "Do #1 on all the boards"** →
+started 2026-12-28 05:02 on all eight boards (A–G, I): `trial2.py drift --minutes 1440 --every 600`, per board the
+reference mix 0 and five mixes near its own balance (from its sweep; listed in each folder's `mixes.txt`), both
+polarities × 20 trials per block, 18 ms observation. Data in `runs/pulse_decay/ph1_day_<board>/`. Ends about
+2026-12-29 05:05. Status: running.
 
 ### Item 22 — Evolving steady sub-100 kHz oscillators on the full fabric — `review`
 **Request (2026-12-23, verbatim):** "Lets do 1 and 2. I want a full size fabric. Analysis can come later. Propose a new
