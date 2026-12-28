@@ -671,6 +671,10 @@ precarious mixes with lifetimes from 30 to 31,096 laps; persisting pulses hold a
 0.2 % and remove the long-lived tail; the persisting band sits at different mixes on every board. Not done: the
 temperature session (postponed by the user); the two-hour drift run and the 500-trial width curves of the plan (the
 sweep and zoom data already answer their questions in outline).
+**User (2026-12-27, verbatim, on the four proposed next runs): "Fo 1"** (read as "go 1": the two-hour drift run on
+board I) → started 2026-12-27: `trial2.py drift`, mixes 0 (reference), 39, 47, 53 (precarious), 55, 63 (at balance),
+both polarities × 20 trials plus each mix's lap time, a block every 3 minutes for 2 hours, 18 ms observation; data in
+`runs/pulse_decay/ph1_drift/`. Status: running.
 
 ### Item 22 — Evolving steady sub-100 kHz oscillators on the full fabric — `review`
 **Request (2026-12-23, verbatim):** "Lets do 1 and 2. I want a full size fabric. Analysis can come later. Propose a new

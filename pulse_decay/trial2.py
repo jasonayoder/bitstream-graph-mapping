@@ -6,10 +6,14 @@
     .venv312/bin/python pulse_decay/trial2.py sweep   <out> ... [--repeats 30]
     .venv312/bin/python pulse_decay/trial2.py zoom    <out> ... --mixes 5,7 [--repeats 200] [--hz 125000] [--wait 12000]
     .venv312/bin/python pulse_decay/trial2.py agg     <out> ... --mixes 5,7 [--repeats 200]
+    .venv312/bin/python pulse_decay/trial2.py drift   <out> ... --mixes 0,47 [--minutes 120] [--every 180]
 
 Stages: ``calib`` = both delay chains and the lap time of every mix; ``control`` = no pulse, every mix; ``sweep`` =
 every mix × both polarities × three widths; ``zoom`` = chosen mixes with many repeats and a long observation;
-``agg`` = chosen mixes with the aggressors off / near / far / both, interleaved.
+``agg`` = chosen mixes with the aggressors off / near / far / both, interleaved; ``drift`` = the same block of trials
+(chosen mixes × both polarities, one width, plus the lap time of each mix) repeated every ``--every`` seconds for
+``--minutes``, the board untouched in between — how the balance wanders with time (blocks are told
+apart by the records' ``time``).
 
 Why (WORKLOG item 23): Phase 1's data. As ``trial.py`` (the same board handling: only bitstreams of the manifest, one
 full upload per variant, then 1-byte reload patches; health check at the end), with ``frames2.py``'s protocol. One JSON
@@ -86,7 +90,7 @@ def rate(r: dict) -> float | None:
 def main() -> int:
     """Run one stage on the board."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=("calib", "control", "sweep", "zoom", "agg"))
+    ap.add_argument("what", choices=("calib", "control", "sweep", "zoom", "agg", "drift"))
     ap.add_argument("out")
     ap.add_argument("--board", default="I")
     ap.add_argument("--variant", default="p1a")
@@ -94,6 +98,8 @@ def main() -> int:
     ap.add_argument("--mixes", default="")
     ap.add_argument("--hz", type=int, default=trial.HZ)
     ap.add_argument("--wait", type=int, default=0, help="idle cycles between the trigger and the first reading")
+    ap.add_argument("--minutes", type=float, default=120, help="drift: total duration")
+    ap.add_argument("--every", type=float, default=180, help="drift: seconds between the starts of two blocks")
     a = ap.parse_args()
     e = trial.manifest()[a.variant]
     mixes = [int(x) for x in a.mixes.split(",")] if a.mixes else list(range(64))
@@ -148,6 +154,29 @@ def main() -> int:
                     fates = {f: sum(r["fate"] == f for r in rs) for f in ("none", "died", "saturated", "running")}
                     print(f"mix {m:2d} {'low ' if p else 'high'}: laps {laps[0]}..{laps[len(laps) // 2]}..{laps[-1]}  "
                           + " ".join(f"{f} {n}" for f, n in fates.items() if n), flush=True)  # fmt: skip
+        elif a.what == "drift":
+            t0, block = time.time(), 0
+            while time.time() - t0 < a.minutes * 60:
+                specs = [{"pol": p, "wsel": WIDTHS[1], "mix": m, "wait": a.wait} for m in mixes for p in (0, 1)
+                         for _ in range(a.repeats)]  # fmt: skip
+                rnd.shuffle(specs)
+                recs = b.run("drift", e, specs, hz=a.hz)
+                lap = b.run("drift-lap", e, [{"mode": "lap", "mix": m, "wsel": 7, "readings": 3} for m in mixes] * 2)
+                row = []
+                for m in mixes:
+                    rs = sorted(r["laps"] for r in recs if r["mix"] == m and r["pol"] == 0)
+                    run = sum(r["fate"] == "running" for r in recs if r["mix"] == m and r["pol"] == 0)
+                    f = [x for x in (rate(r) for r in lap if r["mix"] == m) if x]
+                    row.append(
+                        f"{m}:{rs[len(rs) // 2]}/{run}r/{500 / (sum(f) / len(f)):.3f}ns"
+                        if f
+                        else f"{m}:{rs[len(rs) // 2]}/{run}r"
+                    )
+                print(f"block {block} at {(time.time() - t0) / 60:5.1f} min (high pulse: median laps / still running / "
+                      f"lap time): " + "  ".join(row), flush=True)  # fmt: skip
+                block += 1
+                time.sleep(max(0.0, t0 + block * a.every - time.time()))
+            print("drift done", flush=True)
         else:  # agg: the four aggressor conditions interleaved trial by trial
             specs = [{"pol": p, "wsel": WIDTHS[1], "mix": m, "aggn": n, "aggf": f, "wait": a.wait} for m in mixes
                      for p in (0, 1) for n in (0, 1) for f in (0, 1) for _ in range(a.repeats)]  # fmt: skip
