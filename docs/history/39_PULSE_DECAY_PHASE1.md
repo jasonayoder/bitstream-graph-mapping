@@ -24,6 +24,14 @@ is near the lap time catches the next lap's pulse — the eight delays were shor
   tail (11 of 160 trials > 200 laps without it, 0 of 160 with it).
 - Boards A–G: the band of persisting mixes sits elsewhere on every board (C and G earliest, E only at mix 62).
 
+## Drift run (same night, user's go-ahead "Fo 1" for the first of four proposed runs)
+`trial2.py drift` (new stage) and `analyze_drift.py`: board I untouched for two hours, the same block every 3 minutes
+(mixes 0, 39, 47, 53, 55, 63; 9,600 trials). The balance drifted towards high pulses lasting longer: median lifetimes
+below balance rose 2.6- to 6.5-fold (mix 53: 1,070 → 6,987 laps), at balance fewer pulses kept running (mix 55 high:
+19 → 12 of 20, the rest grew until the ring was full). Lap times and lap counts changed by at most 0.03 %, and the
+reference mix 0 not at all. So the lifetime near balance is far more sensitive than the frequency; the cause
+(self-heating, room, supply) is not known. Also seen: lap mode can lock to the third harmonic.
+
 ## What it means
 Balance is a regime, not a knife edge: the fixed loss per lap cancels and a weak width-dependent effect holds the
 pulse. Around it the system is sensitive to the chip, to neighbouring activity and to time — the dependence on

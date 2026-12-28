@@ -674,7 +674,9 @@ sweep and zoom data already answer their questions in outline).
 **User (2026-12-27, verbatim, on the four proposed next runs): "Fo 1"** (read as "go 1": the two-hour drift run on
 board I) → started 2026-12-27: `trial2.py drift`, mixes 0 (reference), 39, 47, 53 (precarious), 55, 63 (at balance),
 both polarities × 20 trials plus each mix's lap time, a block every 3 minutes for 2 hours, 18 ms observation; data in
-`runs/pulse_decay/ph1_drift/`. Status: running.
+`runs/pulse_decay/ph1_drift/`. Finished 2026-12-28 00:07, health check passed; written into the Phase 1 report
+(section "Drift run") and journal 39: the balance drifted (lifetimes below balance up 2.6- to 6.5-fold) while lap
+times changed by at most 0.03 %; cause unknown.
 
 ### Item 22 — Evolving steady sub-100 kHz oscillators on the full fabric — `review`
 **Request (2026-12-23, verbatim):** "Lets do 1 and 2. I want a full size fabric. Analysis can come later. Propose a new

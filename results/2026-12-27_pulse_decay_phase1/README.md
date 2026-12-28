@@ -48,13 +48,46 @@ it can hold a pulse.
 
 All numbers: [`summary.md`](summary.md).
 
+## Drift run (2026-12-27 22:10 to 2026-12-28 00:07): the balance wanders by itself, the speed does not
+The user's go-ahead for the plan's "time" test. Board I, nothing touched: every 3 minutes the same block — six mixes ×
+both polarities × 20 trials (18 ms observation) and each mix's lap time; 40 blocks, 9,600 pulse trials; health check
+passed.
+
+![Three panels against minutes since the start. Left, log scale: the median lifetime of a high pulse in the three mixes just below balance scatters from block to block but rises over the two hours, mix 39 from about 150 to about 400 laps, mixes 47 and 53 from about 1,000 to several thousand. Middle: the share of pulses still running after 18 ms falls in the second hour from above 90 percent to about 60 percent for mix 55 high pulses and mix 63 low pulses; mix 63 high pulses scatter around 30 percent. Right: the laps completed by running pulses change by less than 0.1 percent](drift.png)
+
+| | First half hour | Last half hour |
+|---|---|---|
+| Mix 0 (reference, far from balance) | dies / fills in 2 laps, all 1,600 trials | the same |
+| Mix 39, high pulse: median lifetime | 158 laps | 414 laps |
+| Mix 47, high pulse: median lifetime | 1,010 laps | 3,696 laps |
+| Mix 53, high pulse: median lifetime | 1,070 laps | 6,987 laps |
+| Mix 55, high pulse: still running after 18 ms | 19.0 of 20 | 12.4 of 20 (the others grew until the ring was full) |
+| Mix 63, low pulse: still running after 18 ms | 18.3 of 20 | 11.4 of 20 (the others died) |
+| Lap time of every mix (ring oscillating) | 15.43 … 45.53 ns | unchanged within 0.04 % |
+| Laps completed by a running pulse in 18 ms | 419,617 (mix 55, high) | 419,496 (−0.03 %) |
+
+- **The balance moved, in one direction in all five mixes:** towards high pulses lasting longer / growing — below
+  balance their lifetimes rose 2.6- to 6.5-fold, at balance more of them now grow until the ring is full, and past
+  it more low pulses die. Most of the change came in the second hour. Block-to-block scatter is large (a factor of
+  3 in the medians of 20 trials), so the trend is carried by the whole run, not by single blocks.
+- **The speed did not move:** lap times and lap counts changed by 0.03 % or less. The lifetime near balance is
+  therefore hundreds of times more sensitive to whatever changed than the ring's frequency is — the frequency
+  would not have shown it.
+- **The reference never changed:** far from balance nothing drifts (2 laps in all 1,600 trials).
+- **What changed is not known:** nothing was done to the board; the run did not record room conditions (and the
+  processor's own temperature reading is not used, by lab rule). Self-heating by the trials, the room cooling at
+  night, or the supply are all candidates. Numbers: [`drift.md`](drift.md).
+- A side observation: in lap mode the ring often ran on its third harmonic (three edges circulating, exactly a
+  third of the lap time) when the trial before had left it oscillating; the analysis uses only the fundamental.
+
+
 **Conclusion.** The ring is tunable from "dies in two laps" to "runs for millions", and around the balance point it
 is exactly as sensitive as the project hoped: which mixes hold a pulse differs from chip to chip, shifts with
 activity elsewhere on the chip and over time, and just short of balance the same pulse may live 30 laps or 30,000.
 The surprise is that balance is not a knife edge but a regime in which pulses stabilise their own width. Limits: one
 bitstream (another routing would shift everything); the comparator delays are estimates (±1 ns); the longest
 observation the firmware allows is 125 ms, so "persists" means "at least 3 million laps"; aggressor and time effects
-are from one board; temperature and supply voltage are still untested. Full story:
+are from one board; the cause of the drift is unknown; temperature and supply voltage are still untested. Full story:
 [journal 39](../../docs/history/39_PULSE_DECAY_PHASE1.md).
 
 ## Files
@@ -63,4 +96,6 @@ are from one board; temperature and supply voltage are still untested. Full stor
 | `phase1.png` | the figure: lifetime against mix on board I; fate of a high pulse in every mix on every board |
 | `summary.md` | per mix: lap time, fate and laps; the zoom and long observations; the aggressor test; the boards |
 | `trials_board_<X>.jsonl.gz` | every trial of every stage (readings, lap counts, ring levels, the eight width counters) |
+| `drift.png`, `drift.md` | the drift run: figure and per-mix numbers by quarter of the run (`pulse_decay/analyze_drift.py`) |
+| `trials_drift_board_I.jsonl.gz` | every trial of the drift run |
 | `manifest.json` | the bitstreams built and checked (`p1a` was used) |
