@@ -1,14 +1,16 @@
 #!/usr/bin/env python3
 """Analyse a drift run of the Phase 1 pulse ring: drift.md and drift.png (no board needed).
 
-    .venv312/bin/python pulse_decay/analyze_drift.py <drift run folder> <results folder>
+    .venv312/bin/python pulse_decay/analyze_drift.py <drift run folder> <results folder> [name]
 
 Why (WORKLOG item 23, step 2 "time"): ``trial2.py drift`` repeats the same block of trials every few minutes on an
 untouched board. This script shows whether the ring's balance wanders with time alone: per block and mix, the median
 lifetime of a high pulse, the share of pulses still running at the last reading, the number of laps a running pulse
 completed (its speed), and the ring's lap time. Blocks are told apart by gaps of more than a minute between trials.
 The lap-time trials of a block come in pairs; the ring sometimes oscillates on its third harmonic in lap mode (three
-edges circulating), so only readings within 5 % of the mix's slowest reading (the fundamental) are used."""
+edges circulating), so only readings within 5 % of the mix's slowest reading (the fundamental) are used. A gap of
+more than ten minutes between blocks (``trial2.py drift --pause``) is shaded in the figure. Output files are
+``<name>.md`` and ``<name>.png`` (default name: ``drift``)."""
 
 from __future__ import annotations
 
@@ -37,6 +39,7 @@ def main() -> int:
     import matplotlib.pyplot as plt
 
     src, out = sys.argv[1], sys.argv[2]
+    name = sys.argv[3] if len(sys.argv) > 3 else "drift"
     R = [json.loads(x) for x in open(os.path.join(src, "trials.jsonl"))]
     D, LP = [r for r in R if r["stage"] == "drift"], [r for r in R if r["stage"] == "drift-lap"]
     B, LB = blocks(D), blocks(LP)
@@ -88,41 +91,46 @@ def main() -> int:
     for (m, p), v in run.items():
         L.append(f"- mix {m}, {'low' if p else 'high'} pulse: {v[0]:,.0f} in the first block, {v[-1]:,.0f} in the last "
                  f"({100 * (v[-1] / v[0] - 1):+.3f} %)")  # fmt: skip
-    open(os.path.join(out, "drift.md"), "w").write("\n".join(L) + "\n")
+    open(os.path.join(out, name + ".md"), "w").write("\n".join(L) + "\n")
     print("\n".join(L))
 
     col = ["#2A78D6", "#EB6834", "#1B9E77", "#8E5BD1"]
     fig, ax = plt.subplots(1, 3, figsize=(14, 4.4), dpi=150)
-    near = [m for m in mixes if all(r["fate"] != "running" for r in D if r["mix"] == m and r["pol"] == 0) and m][:3]
+    cut = [i + 1 for i in range(len(tm) - 1) if tm[i + 1] - tm[i] > 10]  # break the lines at a pause
+
+    def draw(a, v, c, label):
+        """One series, broken at pauses, labelled at its right end."""
+        for lo, hi in zip([0, *cut], [*cut, len(tm)]):
+            a.plot(tm[lo:hi], v[lo:hi], "o-", ms=4, lw=1.5, color=c)
+        a.text(tm[-1] + 2, st.mean(v[-5:]), label, color=c, va="center", fontsize=9)
+
+    share = {(m, p): sum(r["fate"] == "running" for r in D if r["mix"] == m and r["pol"] == p) * len(mixes) * 2 / len(D)
+             for m in mixes for p in (0, 1)}  # fmt: skip
+    near = [m for m in mixes if m and share[(m, 0)] < 0.1][:3]
     for c, m in zip(col, near):
-        v = per_block(m, 0, lambda x: st.median(r["laps"] for r in x))
-        ax[0].plot(tm, v, "o-", ms=4, lw=1.5, color=c)
-        ax[0].text(tm[-1] + 2, v[-1], f"mix {m}", color="#333", va="center", fontsize=9)
+        draw(ax[0], per_block(m, 0, lambda x: st.median(r["laps"] for r in x)), c, f"mix {m}")
     ax[0].set_yscale("log")
     ax[0].set_title("Below balance: median lifetime of a high pulse (laps)", loc="left", fontsize=10)
-    shown = [(m, p) for m in mixes for p in (0, 1)
-             if 0 < sum(r["fate"] == "running" for r in D if r["mix"] == m and r["pol"] == p)
-             < sum(1 for r in D if r["mix"] == m and r["pol"] == p)][:4]  # fmt: skip
-    for c, (m, p) in zip(col, shown):
-        v = per_block(m, p, lambda x: 100 * sum(r["fate"] == "running" for r in x) / len(x))
-        ax[1].plot(tm, v, "o-", ms=4, lw=1.5, color=c, label=f"mix {m}, {'low' if p else 'high'} pulse")
+    for c, (m, p) in zip(col, [k for k, v in share.items() if 0.1 <= v <= 0.97][:4]):
+        draw(ax[1], per_block(m, p, lambda x: 100 * sum(r["fate"] == "running" for r in x) / len(x)), c,
+             f"{m} {'low' if p else 'high'}")  # fmt: skip
     ax[1].set_ylim(-3, 103)
-    ax[1].legend(frameon=False, fontsize=9)
-    ax[1].set_title("At balance: pulses still running after 18 ms (%)", loc="left", fontsize=10)
+    ax[1].set_title("At balance: pulses still running after 18 ms (%), mix and pulse", loc="left", fontsize=10)
     for c, ((m, p), v) in zip(col, run.items()):
-        ax[2].plot(tm, [100 * (x / v[0] - 1) for x in v], "o-", ms=4, lw=1.5, color=c,
-                   label=f"mix {m}, {'low' if p else 'high'} pulse")  # fmt: skip
+        draw(ax[2], [100 * (x / v[0] - 1) for x in v], c, f"{m} {'low' if p else 'high'}")
     ax[2].axhline(0, color="#9AA3B2", lw=1)
-    ax[2].legend(frameon=False, fontsize=9)
     ax[2].set_title("Speed: laps completed by a running pulse (% change)", loc="left", fontsize=10)
+    gaps = [(tm[i], tm[i + 1]) for i in range(len(tm) - 1) if tm[i + 1] - tm[i] > 10]
     for a in ax:
+        for g0, g1 in gaps:
+            a.axvspan(g0 + 1, g1 - 1, color="#EEF0F3", lw=0)
         a.set_xlabel("minutes since the start of the run")
         a.set_xlim(-3, tm[-1] + 16)
         a.grid(axis="y", color="#E3E6EB", lw=0.8)
         for sp in ("top", "right"):
             a.spines[sp].set_visible(False)
     fig.tight_layout()
-    fig.savefig(os.path.join(out, "drift.png"))
+    fig.savefig(os.path.join(out, name + ".png"))
     return 0
 
 

@@ -77,6 +77,28 @@ passed.
 - **What changed is not known:** nothing was done to the board; the run did not record room conditions (and the
   processor's own temperature reading is not used, by lab rule). Self-heating by the trials, the room cooling at
   night, or the supply are all candidates. Numbers: [`drift.md`](drift.md).
+- **Follow-up, 2026-12-28 00:24 to 02:54: two boards and a pause** (user's go-ahead). The same blocks on board I and,
+  with its own six mixes, on board A (not used the evening before); after 60 minutes a 30-minute pause without
+  trials and with the ring held idle (between blocks it is otherwise left oscillating in lap mode), then 60 more
+  minutes. Health checks passed. Figures: [board I](drift2_I.png), [board A](drift2_A.png); numbers:
+  [`drift2_I.md`](drift2_I.md), [`drift2_A.md`](drift2_A.md).
+    - **Board I carried on where it had stopped,** 17 minutes after the first run: mix 47's median lifetime went
+      from about 2,400 laps (first half hour) to 5,100 (last), mix 53's from 3,400 to 12,600; of mix 55's high
+      pulses 15 of 20 still ran in the first half hour and 9 to 10 of 20 from the second half hour on, where it
+      stayed. Over both runs (five hours) mix 47 rose about 5-fold and mix 53 about 13-fold.
+    - **The pause reversed nothing.** In the half hour after it, lifetimes and shares were where they had been
+      before it or further along (mix 47 on board I: 3,300 laps before, 5,000 after; mix 51 on board A: 115 before,
+      175 after). So the ring's own activity is not what moves the balance, at least not in a way that half an
+      hour of rest undoes.
+    - **Board A drifted too, less:** mix 51's median lifetime from 135 to 280 laps and its share of pulses over
+      1,000 laps from 6 % to 19 %, mix 52's from about 12,000 to 31,000 laps; of mix 61's low pulses 95 % still
+      ran in the first half hour and 67 % in the last. Its mix 42 (further from balance) stayed at 36–40 laps, the
+      reference at 2–3.
+    - **Speed again unchanged** on both boards (lap times and lap counts within 0.05 %, one mix 0.14 %).
+    - **Reading:** two boards, one of them fresh, moving over the same hours, and no recovery after a rest, point
+      to something the boards share — the room (22:00 to 03:00, presumably cooling) or the common supply — rather
+      than to heating by the experiment itself. That is an inference: nothing outside the chips was measured. A
+      run across a day, or the postponed temperature session with a thermometer, would settle it.
 - A side observation: in lap mode the ring often ran on its third harmonic (three edges circulating, exactly a
   third of the lap time) when the trial before had left it oscillating; the analysis uses only the fundamental.
 
@@ -87,7 +109,7 @@ activity elsewhere on the chip and over time, and just short of balance the same
 The surprise is that balance is not a knife edge but a regime in which pulses stabilise their own width. Limits: one
 bitstream (another routing would shift everything); the comparator delays are estimates (±1 ns); the longest
 observation the firmware allows is 125 ms, so "persists" means "at least 3 million laps"; aggressor and time effects
-are from one board; the cause of the drift is unknown; temperature and supply voltage are still untested. Full story:
+are from one board; the cause of the drift is not established (probably shared by the boards); temperature and supply voltage are still untested. Full story:
 [journal 39](../../docs/history/39_PULSE_DECAY_PHASE1.md).
 
 ## Files
@@ -98,4 +120,5 @@ are from one board; the cause of the drift is unknown; temperature and supply vo
 | `trials_board_<X>.jsonl.gz` | every trial of every stage (readings, lap counts, ring levels, the eight width counters) |
 | `drift.png`, `drift.md` | the drift run: figure and per-mix numbers by quarter of the run (`pulse_decay/analyze_drift.py`) |
 | `trials_drift_board_I.jsonl.gz` | every trial of the drift run |
+| `drift2_I.*`, `drift2_A.*`, `trials_drift2_board_<X>.jsonl.gz` | the follow-up drift run on boards I and A with a 30-minute pause (shaded in the figures) |
 | `manifest.json` | the bitstreams built and checked (`p1a` was used) |

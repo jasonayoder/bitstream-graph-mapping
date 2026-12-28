@@ -32,6 +32,14 @@ below balance rose 2.6- to 6.5-fold (mix 53: 1,070 → 6,987 laps), at balance f
 reference mix 0 not at all. So the lifetime near balance is far more sensitive than the frequency; the cause
 (self-heating, room, supply) is not known. Also seen: lap mode can lock to the third harmonic.
 
+**Follow-up (2026-12-28 00:24–02:54, user: "Yes, do it"):** boards I and A together, with a 30-minute pause (new
+`--pause-at` / `--pause`: no trials, ring idle). Board I continued its drift from the first run (mix 53: about
+13-fold over five hours; mix 55's high pulses settle at about half still running); the pause reversed nothing; board
+A, fresh, drifted in the same hours (mix 51: 135 → 280 laps; mix 61 low pulses 95 % → 67 % running); speed unchanged
+on both. Reading: a cause shared by the boards (room or supply), not heating by the experiment — an inference, since
+nothing outside the chips was measured. A wrong first impression is worth recording: board I's very first block looked
+like a recovery to the earlier start values; one block of 20 trials scatters by a factor of 3 and proved nothing.
+
 ## What it means
 Balance is a regime, not a knife edge: the fixed loss per lap cancels and a weak width-dependent effect holds the
 pulse. Around it the system is sensitive to the chip, to neighbouring activity and to time — the dependence on

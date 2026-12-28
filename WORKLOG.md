@@ -680,7 +680,9 @@ times changed by at most 0.03 %; cause unknown.
 **User (2026-12-28, verbatim, on the proposed repeat on two boards with a pause): "Yes, do it"** → started 2026-12-28
 00:24: `trial2.py drift` with the new `--pause-at 60 --pause 30` on boards I (mixes as before) and A (mixes 0, 42, 51,
 52, 37, 61, chosen from its sweep), 150 minutes; during the pause no trials and the ring idle. Data in
-`runs/pulse_decay/ph1_drift2_{I,A}/`. Status: running.
+`runs/pulse_decay/ph1_drift2_{I,A}/`. Finished 02:54, both health checks passed; in the Phase 1 report ("Follow-up")
+and journal 39: board I's drift continued, the pause reversed nothing, board A drifted in the same hours, speed
+unchanged — a cause shared by the boards (room or supply) is likely, not shown.
 
 ### Item 22 — Evolving steady sub-100 kHz oscillators on the full fabric — `review`
 **Request (2026-12-23, verbatim):** "Lets do 1 and 2. I want a full size fabric. Analysis can come later. Propose a new
