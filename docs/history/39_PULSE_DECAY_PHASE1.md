@@ -40,6 +40,15 @@ on both. Reading: a cause shared by the boards (room or supply), not heating by 
 nothing outside the chips was measured. A wrong first impression is worth recording: board I's very first block looked
 like a recovery to the earlier start values; one block of 20 trials scatters by a factor of 3 and proved nothing.
 
+## 24 hours on all eight boards (2026-12-28 05:02 → 12-29 05:02; user: "Do #1 on all the boards")
+One `trial2.py drift` process per board, a block every 10 minutes, per board mix 0 and five mixes near its own balance;
+all complete, all health checks passed. `analyze_day.py` puts the boards on one scale (balance score per trial,
+balance index per board). Result: no day cycle — seven boards drifted one way all day (48 of 48 sensitive series
+ended higher), in steps they share in time (fast 05:00–09:00, flat 10:00–18:00, rising 18:30–22:00); board I's mix 53
+went from about 1,000 laps (12-27 evening) to mostly still running after 18 ms; board C alone shows no trend and the
+opposite, tiny change of speed. Speed changes below 0.1 %. The shared timing points to the room (cooling in steps over
+the holidays?), not shown; ageing under use not excluded.
+
 ## What it means
 Balance is a regime, not a knife edge: the fixed loss per lap cancels and a weak width-dependent effect holds the
 pulse. Around it the system is sensitive to the chip, to neighbouring activity and to time — the dependence on

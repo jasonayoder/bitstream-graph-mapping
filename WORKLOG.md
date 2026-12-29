@@ -687,7 +687,9 @@ unchanged — a cause shared by the boards (room or supply) is likely, not shown
 started 2026-12-28 05:02 on all eight boards (A–G, I): `trial2.py drift --minutes 1440 --every 600`, per board the
 reference mix 0 and five mixes near its own balance (from its sweep; listed in each folder's `mixes.txt`), both
 polarities × 20 trials per block, 18 ms observation. Data in `runs/pulse_decay/ph1_day_<board>/`. Ends about
-2026-12-29 05:05. Status: running.
+2026-12-29 05:05. Finished: 144 of 144 blocks on every board, eight health checks passed. In the Phase 1 report
+("24 hours on all eight boards") and journal 39: no day cycle; a one-way drift on seven boards with shared timing of
+its steps (flat during the day, rising evening and early morning), board C without trend; speed changes below 0.1 %.
 
 ### Item 22 — Evolving steady sub-100 kHz oscillators on the full fabric — `review`
 **Request (2026-12-23, verbatim):** "Lets do 1 and 2. I want a full size fabric. Analysis can come later. Propose a new

@@ -103,13 +103,48 @@ passed.
   third of the lap time) when the trial before had left it oscillating; the analysis uses only the fundamental.
 
 
+## 24 hours on all eight boards (2026-12-28 05:02 to 2026-12-29 05:02): a one-way drift, not a day cycle
+The user's go-ahead ("Do #1 on all the boards"). Every board: the reference mix 0 and five mixes near its own
+balance, both polarities × 20 trials every 10 minutes (144 blocks, 34,560 trials per board; 18 ms observation); all
+runs complete, all eight health checks passed. To compare boards with different mixes, each trial gets a **balance
+score** (how far its outcome is towards "high pulses win": a high pulse that dies early scores low, one that still
+runs scores 6, one that fills the ring scores high; low pulses mirrored) and each board a **balance index** (the mean
+of its sensitive series, each standardised over the run) — definitions in `pulse_decay/analyze_day.py`.
+
+![Nine panels. Eight show one board's balance index against clock time over the 24 hours, as blocks and hourly means: on boards A, B, D, E, F, G and I it climbs from about minus 1.5 to about plus 1, fastest in the first four hours after the start at 05:02, nearly flat from about 10:00 to 18:00, rising again in the evening between about 18:30 and 22:00, then roughly flat; board C wanders around zero without a trend. The ninth panel shows board I's median lifetime of a high pulse in mixes 47 and 53 over all three drift runs, log scale: from about 1,000 laps on the evening of December 27 to the ceiling of the 18-millisecond observation, about 430,000 laps, a day and a half later](day.png)
+
+- **No day cycle and no return.** On seven of the eight boards the balance moved one way for the whole 24 hours,
+  towards high pulses lasting longer; every one of their 48 sensitive series ended higher than it started
+  ([`day.md`](day.md)). After 24 hours no board was back where it began.
+- **It is large.** Board I, high pulses, first four hours → last four hours: mix 39 median lifetime 1,700 → 27,000
+  laps; mix 47 from 2 % still running after 18 ms to 53 %; mix 53 from 14 % to 64 %; mix 55 from 42 % running to
+  25 % (the rest fill the ring). Together with the two earlier runs, mix 53 went from about 1,000 laps on the
+  evening of 12-27 to "mostly still running" (more than 430,000 laps) 31 hours later: the balance point moved by
+  about one mix step — mix 53 now behaves as mix 55 did, mix 39 as mix 47 did.
+- **The boards move together in time.** The seven boards share the shape: a fast rise in the first hours (05:00
+  to 09:00), a plateau through the working day (about 10:00 to 18:00), another rise in the evening (about 18:30 to
+  22:00), then little change. With each board's straight-line trend removed, the hourly values of those seven
+  boards still correlate positively in 20 of 21 pairs (0.03 to 0.69). Boards that share the times of their steps
+  share a cause outside the chip.
+- **Board C does not take part:** no trend (3 of its 6 sensitive series up, 3 down), and its pulses became 0.05 %
+  slower while those of the other boards became 0.04–0.09 % faster (board I: unchanged). C is the board that is
+  also abnormal in small loops.
+- **Far from balance nothing moves:** the reference mix gave the same 2–3 laps in all 5,760 trials per board
+  (at most a one-lap difference on boards A and C).
+- **Reading.** The day-cycle idea is not confirmed in its simple form — nothing swings back — but the drift
+  proceeds in steps at times of day that the boards share, during the night and evening and not during the day.
+  That fits a room that got colder step by step over these days (the building over the holidays) better than
+  anything inside the chips; ageing of the chips under use is not excluded for the steady part. Still an
+  inference: no thermometer was read. The speed changed by less than 0.1 % throughout, so a ring oscillator's
+  frequency would have shown almost nothing of this.
+
 **Conclusion.** The ring is tunable from "dies in two laps" to "runs for millions", and around the balance point it
 is exactly as sensitive as the project hoped: which mixes hold a pulse differs from chip to chip, shifts with
 activity elsewhere on the chip and over time, and just short of balance the same pulse may live 30 laps or 30,000.
 The surprise is that balance is not a knife edge but a regime in which pulses stabilise their own width. Limits: one
 bitstream (another routing would shift everything); the comparator delays are estimates (±1 ns); the longest
 observation the firmware allows is 125 ms, so "persists" means "at least 3 million laps"; aggressor and time effects
-are from one board; the cause of the drift is not established (probably shared by the boards); temperature and supply voltage are still untested. Full story:
+are from one board; the cause of the drift is not established (shared by seven boards in its timing; no room measurement); temperature and supply voltage are still untested. Full story:
 [journal 39](../../docs/history/39_PULSE_DECAY_PHASE1.md).
 
 ## Files
@@ -121,4 +156,5 @@ are from one board; the cause of the drift is not established (probably shared b
 | `drift.png`, `drift.md` | the drift run: figure and per-mix numbers by quarter of the run (`pulse_decay/analyze_drift.py`) |
 | `trials_drift_board_I.jsonl.gz` | every trial of the drift run |
 | `drift2_I.*`, `drift2_A.*`, `trials_drift2_board_<X>.jsonl.gz` | the follow-up drift run on boards I and A with a 30-minute pause (shaded in the figures) |
+| `day.png`, `day.md`, `trials_day_board_<X>.jsonl.gz` | the 24-hour drift run on all eight boards (`pulse_decay/analyze_day.py`) |
 | `manifest.json` | the bitstreams built and checked (`p1a` was used) |
