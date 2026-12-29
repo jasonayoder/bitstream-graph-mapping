@@ -124,7 +124,7 @@ of its sensitive series, each standardised over the run) — definitions in `pul
 - **The boards move together in time.** The seven boards share the shape: a fast rise in the first hours (05:00
   to 09:00), a plateau through the working day (about 10:00 to 18:00), another rise in the evening (about 18:30 to
   22:00), then little change. With each board's straight-line trend removed, the hourly values of those seven
-  boards still correlate positively in 20 of 21 pairs (0.03 to 0.69). Boards that share the times of their steps
+  boards still correlate positively in all 21 pairs (0.03 to 0.69). Boards that share the times of their steps
   share a cause outside the chip.
 - **Board C does not take part:** no trend (3 of its 6 sensitive series up, 3 down), and its pulses became 0.05 %
   slower while those of the other boards became 0.04–0.09 % faster (board I: unchanged). C is the board that is
