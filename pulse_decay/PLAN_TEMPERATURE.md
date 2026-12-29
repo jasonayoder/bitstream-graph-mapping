@@ -1,6 +1,6 @@
 # Plan: does the pulse ring's balance drift because the boards warm up with use? (WORKLOG item 24)
 
-**Status: plan, waiting for the user's approval. Nothing built, no board used.**
+**Status: approved by the user on 2026-12-29 ("1 yes / 2 yes / 3 run directly after, GO!"); progress in WORKLOG item 24.**
 
 ## The question and the user's hypothesis
 The 24-hour run ([results](../results/2026-12-27_pulse_decay_phase1/README.md), section "24 hours on all eight

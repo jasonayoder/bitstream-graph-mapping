@@ -153,6 +153,15 @@ class Netlist:
         return "".join(out)
 
 
+def settles(variant: str, bits: str, period: float = 400.0, after: float = 2000.0) -> bool:
+    """Whether the design is static after the stream ``bits``: no event left ``after`` ns after its last cycle (a
+    free-running oscillation always has one pending). Used to check Phase 1's quiet state (``frames2.state_bits``)."""
+    n = netlist(variant)
+    n.stream(bits, period)
+    n.run(n.t + after)
+    return not n.heap
+
+
 def netlist(variant: str, **kw) -> Netlist:
     """The simulated design of a built variant."""
     return Netlist(os.path.join(ROOT, "build", "pulse_decay", variant + ".json"), **kw)

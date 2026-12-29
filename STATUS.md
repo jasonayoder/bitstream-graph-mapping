@@ -10,7 +10,7 @@ The old checklist is archived (read-only) in [`docs/history/TODO_ARCHIVE_2026-12
   option, disarmed twins for interlock tests; journal 31): states and firmware **timed-analog-measurement** (analog tone, frequency, variance tasks; formerly
   tone), **clocked-digital-stream** (digital tasks; formerly stream), **edge-counter-10ch** (formerly pulsecount_v2) —
   all with the USB hang fix — plus the observation-only raw-line log. Default override of `lab/yatima/icefarm_up.sh`.
-- **Waiting for the user:** item 24's plan (`pulse_decay/PLAN_TEMPERATURE.md`: warm-up hypothesis, quiet temperature reads; includes an exception to the die-temperature rule that needs approval).
+- **Running (2026-12-29):** item 24 (`pulse_decay/PLAN_TEMPERATURE.md`, approved): stage 0 on boards I and A, then stage 1 on all 8 boards for 60 hours. Boards busy.
 - **Nothing running.** Item 23's 24-hour drift run of the pulse ring on all 8 boards finished 2026-12-29 05:02 (journal 39; health 8/8 PASS); all boards idle. Item 22 arm D finished 2026-12-26 23:52 (journal 38): all 8 boards idle. Safety masks are
   version 4 (all rebuilt and validated on 2026-12-26).
 - **Board H was taken out of the lab on 2026-12-18** (user): marked `removed` in `lab/yatima/boards.yaml` (entry kept for

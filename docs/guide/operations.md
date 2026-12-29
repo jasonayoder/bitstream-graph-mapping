@@ -47,6 +47,15 @@ drops the fields: `src/bgm/backends/icefarm.py` module docstring; the firmware s
 proxy, not thermal effects. A valid reading needs the sensor sampled with the FPGA unconfigured/in reset (new firmware)
 or an external sensor.
 
+**One exception (user, 2026-12-29: approved as worded in `pulse_decay/PLAN_TEMPERATURE.md`; it takes effect only if
+that plan's validation, "stage 0", passes — result in WORKLOG item 24):** the *quiet read* of the pulse-ring design.
+`pulse_decay/trial2.py` sends a stream that ends with the design cleared and everything switched off (no pulse, no
+oscillating mode, aggressors off; checked in simulation: nothing toggles); the stream's end stops the stepped clock,
+and the firmware then samples the sensor. Only these readings are recorded, as `quiet_temp_c`. Readings taken in any
+other state are logged as `contaminated_temp_c` solely to validate the quiet read, and are never interpreted as
+temperatures. Everything else (evolved circuits, every other tool, the general backend) is unchanged: not recorded.
+The value is the RP2350's own temperature, uncalibrated in absolute terms: use changes, not absolute values.
+
 ## Running on hardware with bgm
 - Configs name boards by letter (`boards: {serials: [I]}`); the letters resolve through the lab's `boards.yaml`.
 - Start a run in the background and keep its log: `nohup bgm run <config> > run.log 2>&1 &`. The run

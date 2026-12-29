@@ -29,7 +29,8 @@ circuit loaded the reading moved by up to 25 C between bitstreams on the same bo
 oscillator ~4 C). Such values are not a temperature and must never be logged or correlated with behaviour. The
 firmware still prints ``temp_c=`` (clocked-digital-stream) / ``temp0=``/``temp1=`` (timed-analog-measurement) on the
 result line; this module drops those fields. A valid reading needs the sensor sampled while the FPGA is unconfigured
-or in reset (a firmware change) or an external sensor."""
+or in reset (a firmware change) or an external sensor. (The one documented exception lives outside this module:
+the quiet read of the pulse-ring design, ``pulse_decay/trial2.py``; rule in ``docs/guide/operations.md``.)"""
 
 from __future__ import annotations
 

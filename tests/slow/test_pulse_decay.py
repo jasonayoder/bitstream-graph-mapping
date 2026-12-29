@@ -129,3 +129,15 @@ def test_phase1_width_counters_follow_the_shrinking_pulse(built2):
     assert w == sorted(w, reverse=True) and w[0] <= r["laps"] and w[0] > 0.7 * r["laps"]
     steps = [a - b for a, b in zip(w, w[1:])]
     assert max(steps) - min(steps) <= 2  # a constant loss per lap gives equal steps
+
+
+def test_phase1_quiet_state_is_static_and_the_others_are_not(built2):
+    """The quiet state (in which the board's temperature sensor may be read, WORKLOG item 24) leaves nothing
+    toggling, also right after a trial with a circulating pulse; the oscillating states keep toggling."""
+    import frames2
+
+    assert built2.settles("p1a", frames2.state_bits("quiet"))
+    busy = frames2.stream([{"pol": 0, "wsel": 3, "mix": 0}, {"mode": "lap", "wsel": 7}])[0]
+    assert built2.settles("p1a", busy + frames2.state_bits("quiet"))
+    for kind in ("lap", "agg", "heavy"):
+        assert not built2.settles("p1a", frames2.state_bits(kind))

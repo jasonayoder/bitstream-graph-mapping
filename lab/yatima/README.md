@@ -95,7 +95,8 @@ A, B, D carried the legacy runs. Analog wiring (channels, parts, procedure, diag
 - **Do not use iCEFARM's own `variance` (VarMax) state:** it hung after one bitstream and left the board stuck.
 - **Health check** of one board: `tools/hardware_checks/health_check_serial.sh <serial>` → `1/1 evaluations passed` (ring16,
   1.5 MHz ± band). All boards: `lab/yatima/icefarm_up.sh --health` or loop over `boards.yaml`.
-- **Die-temperature fields** printed by the firmware are contaminated by FPGA activity and are not recorded
+- **Die-temperature fields** printed by the firmware are contaminated by FPGA activity and are not recorded (one
+  exception since 2026-12-29: the quiet read of the pulse-ring design, see the linked rule)
   ([operations](../../docs/guide/operations.md#die-temperature-is-not-recorded-2026-12-10-binding)).
 
 ## Working agreements with the user (this lab)
