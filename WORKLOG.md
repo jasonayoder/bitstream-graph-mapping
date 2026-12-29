@@ -653,6 +653,22 @@ Production check: 48 circuits, patch and full both 44/48 equal to the simulator;
 every run either way). Parallel compiling 36.8 → 9.9 ms per circuit. Found and fixed: a USB receive hang for uploads
 whose length is a multiple of 64 bytes (bgm pads the header by one space). Health PASS after every step.
 
+### Item 24 — Pulse ring: does the balance drift because the boards warm up with use? Quiet temperature reads — `plan awaiting approval`
+
+**User (2026-12-29, verbatim):** "There is a thermometer on board I believe. You can use that between runs when the
+evolved circuits are not running in a way that would interfere, right? My strong hypothesis is that they warm up with
+use, so we could combine that hypothesis with a check on the temperature periodically (in the dosage way that
+guarantees correct temps) / Does that all make sense? If so create a plan for us to kick off once I approve"
+
+**Paraphrase:** test the hypothesis that the drift of the pulse ring's balance (item 23) is a warm-up with use, using
+the RP2350's temperature sensor only at moments when the FPGA is quiet, so that the reading is valid.
+**Plan:** `pulse_decay/PLAN_TEMPERATURE.md` — a narrow, documented exception to the binding rule "die temperature is
+not recorded" (quiet reads of the pulse-ring design only; no firmware change); stage 0 validates the quiet read on
+boards I and A (40 minutes); stage 1 runs all eight boards for 60 hours with two start times (12 hours apart) and two
+doses of use between blocks, with a table of what warm-up, the room and ageing each predict. Nothing built, no board
+used: waiting for the user's approval and three decisions (the rule's exception, the dose arms, start without a stop
+after stage 0).
+
 ### Item 23 — Pulse decay, Phase 1: balance point, dependence on conditions, the shrinking pulse — `review`
 **Request (2026-12-26/27, verbatim):** "I am interested in the pulse decay further exploration. Do you have any next
 suggested steps for that?" → five steps suggested (1 balance point by mixing compact and long-wire stages, 2 dependence

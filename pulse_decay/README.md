@@ -12,6 +12,7 @@ backends and the lab rules. Plan approved by the user on 2026-12-22; done the sa
 | File | What |
 |---|---|
 | `TASK.md` | the task as agreed with the user (the original request adapted to this lab; the user's decisions applied) |
+| `PLAN_TEMPERATURE.md` | plan (WORKLOG item 24, awaiting approval): is the drift of the balance a warm-up with use? Quiet temperature reads, two start times, two doses of use |
 | `PLAN_PHASE1.md` | the plan for Phase 1 (balance point, dependence on conditions, the shrinking pulse): awaiting approval |
 | `PLAN.md` | the plan to approve: design, checks before hardware, trials, analysis, stop conditions |
 | `design.py` | writes each ring variant's Verilog, every ring, delay and pulse cell fixed to a logic cell; documents the design |
