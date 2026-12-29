@@ -671,6 +671,16 @@ doses of use between blocks, with a table of what warm-up, the room and ageing e
 `lab/yatima/README.md` and the backend's docstring); `frames2.state_bits`, `trial2.py` (`Board.state`, stage `temp0`,
 `--temps`, `--dose`, `--delay-h`), `sim.settles` and one more simulation test (the quiet state is static, the others
 are not). Stage 0 started 2026-12-29 on boards I and A (`runs/pulse_decay/temp0_{I,A}/`).
+**Stage 0 passed on both boards (2026-12-29 08:32, health checks passed):** 100 quiet reads: spread 0.14 °C (I) and
+0.10 °C (A); quiet read after 5 s of heavy use against after 5 s of quiet: +0.01 and −0.02 °C. Unexpected: readings
+taken *while* the ring oscillated, a pulse circulated or the aggressors ran did not differ from quiet ones either
+(within 0.03 °C) — this design's internal activity does not disturb the sensor as the earlier pin-driving oscillators
+did; the quiet read stays the rule. Also seen: both boards read 0.4–0.7 °C higher at the end of the 20 minutes than at
+the start. So the exception to the rule is in effect.
+**Stage 1 started 2026-12-29 08:33** (`runs/pulse_decay/warm_<board>/`, each with `arm.txt`): group 1 = A, D (light),
+I, F (heavy), running 48 h; group 2 = B, E (light), G, C (heavy), waiting unused for 12 h, then 48 h (ends about
+2026-12-31 20:35). Note: I and A had just been used for stage 0 (25 minutes), the other boards had rested since
+05:05. Status: running.
 
 ### Item 23 — Pulse decay, Phase 1: balance point, dependence on conditions, the shrinking pulse — `review`
 **Request (2026-12-26/27, verbatim):** "I am interested in the pulse decay further exploration. Do you have any next
