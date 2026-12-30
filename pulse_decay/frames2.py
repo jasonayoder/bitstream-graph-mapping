@@ -49,23 +49,26 @@ def trial_bits(pol=0, wsel=0, mix=0, pulse=True, readings=2, wait=0, mode=None, 
     return bits, at, t0
 
 
-STATES = ("quiet", "lap", "agg", "heavy", "pulse")
+STATES = ("quiet", "park1", "lap", "agg", "far", "heavy", "pulse")
 
 
 def state_bits(kind: str, mix: int = 0, pol: int = 0, lead: int = 2) -> str:
     """Input bits of a stream that leaves the design in a chosen state when the stream (and with it the stepped
     clock) ends. Why: the firmware samples the RP2350's temperature sensor right after a stream, and that reading is
     only valid if nothing in the FPGA toggles (WORKLOG item 24, ``docs/guide/operations.md``). ``quiet``: ring
-    cleared, counters reset, no mode, aggressors off — nothing toggles; ``lap``: the ring oscillates; ``agg``: both
+    cleared (parked at level 0), counters reset, no mode, aggressors off — nothing toggles; ``park1``: the same with
+    the ring parked at level 1 (also static; WORKLOG item 25: static stress of the other polarity); ``far``: only the
+    far aggressor bank on (activity away from the ring); ``lap``: the ring oscillates; ``agg``: both
     aggressor banks on; ``heavy``: ring oscillating and both banks on (the "heavy use" between blocks); ``pulse``: a
     pulse of polarity ``pol`` injected in ``mix`` and left circulating."""
     if kind == "pulse":
         return "0" * lead + trial_bits(pol=pol, wsel=3, mix=mix, readings=1)[0]
-    osc = int(kind in ("lap", "heavy"))
-    agg = int(kind in ("agg", "heavy"))
     if kind not in STATES:
         raise ValueError(kind)
-    return "0" * lead + frame(clear=1, crst=1, cal=osc, trig=osc, mix=mix, aggn=agg, aggf=agg) + "0" * 16
+    osc = int(kind in ("lap", "heavy"))
+    near, far = int(kind in ("agg", "heavy")), int(kind in ("agg", "far", "heavy"))
+    return ("0" * lead + frame(clear=1, crst=1, cal=osc, trig=osc, pol=int(kind == "park1"), mix=mix, aggn=near,
+                               aggf=far) + "0" * 16)  # fmt: skip
 
 
 def stream(trials: list[dict], lead: int = 2) -> tuple[str, list[list[int]], list[int]]:

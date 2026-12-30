@@ -653,6 +653,22 @@ Production check: 48 circuits, patch and full both 44/48 equal to the simulator;
 every run either way). Parallel compiling 36.8 → 9.9 ms per circuit. Found and fixed: a USB receive hang for uploads
 whose length is a multiple of 64 bytes (bgm pads the header by one space). Health PASS after every step.
 
+### Item 25 — Pulse ring: which effect moves the balance (heat, trapped charge, wear, supply)? — `in progress`
+
+**User (2026-12-29, verbatim):** "What other effects could be at play? Capacitance build up? Parasitic effects? Can we
+devise tests to rule any of these or other effects out?" — and, on the proposed 48-hour run with four tests: **"Yes,
+write up plan and start it once the current set of planned experiments end"**.
+
+**Paraphrase:** list the effects besides warming that could move the pulse ring's balance with use, and run tests on
+all eight boards that tell them apart, starting when item 24's runs end.
+**Plan:** `pulse_decay/PLAN_MECHANISMS.md` — 48 hours per board directly after its item 24 run, only the use between
+blocks changes: the four lightly used boards get park-at-1, far-bank-only, ring-only fast and ring-only slow (24 h
+each, then a second use); the four heavily used boards go to light use (recovery). A table of what each effect
+predicts. Prepared 2026-12-29 (no board used): new states and doses in `frames2.py` / `trial2.py`, the simulation
+test extended, `pulse_decay/start_item25.sh` waiting per board for its item 24 run to end with "health PASS"
+(group 1 about 2026-12-31 08:40, group 2 about 20:40; ends about 2027-01-02 20:45). Bench tests (external heat, core
+voltage) are listed for later. Status: waiting for item 24's runs.
+
 ### Item 24 — Pulse ring: does the balance drift because the boards warm up with use? Quiet temperature reads — `in progress`
 
 **User (2026-12-29, verbatim):** "There is a thermometer on board I believe. You can use that between runs when the

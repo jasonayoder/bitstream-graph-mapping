@@ -12,13 +12,13 @@ Stages: ``calib`` = both delay chains and the lap time of every mix; ``control``
 every mix × both polarities × three widths; ``zoom`` = chosen mixes with many repeats and a long observation;
 ``agg`` = chosen mixes with the aggressors off / near / far / both, interleaved; ``drift`` = the same block of trials
 (chosen mixes × both polarities, one width, plus the lap time of each mix) repeated every ``--every`` seconds for
-``--minutes``, the board untouched in between — how the balance wanders with time; ``--pause-at`` /
-``--pause`` insert minutes without trials and with the ring idle (between blocks it is otherwise left oscillating in
-lap mode), to tell self-heating from the room; ``--temps`` adds quiet temperature reads at the start and end of
-every block and in the middle of every gap, ``--dose`` sets the use between blocks (light: everything quiet; heavy:
-ring oscillating and both aggressor banks on) and ``--delay-h`` a late start (WORKLOG item 24); ``temp0`` validates
-the quiet temperature read (blocks are told
-apart by the records' ``time``).
+``--minutes``, the board untouched in between — how the balance wanders with time (blocks are told apart by the
+records' ``time``). Options of ``drift``: ``--pause-at`` / ``--pause`` insert minutes without trials and with the ring
+idle; ``--temps`` adds quiet temperature reads at the start and end of every block and in the middle of every gap;
+``--dose`` sets the use between blocks (``DOSES``: light = everything quiet, ring parked at 0; park1 = quiet with the
+ring parked at 1; far = only the far aggressor bank; ring0 / ring63 = only the ring oscillating, in its fastest /
+slowest mix; heavy = ring and both banks), ``--dose2`` replaces it from ``--switch-h`` hours on; ``--delay-h`` is a
+late start (WORKLOG items 24 and 25). ``temp0`` validates the quiet temperature read.
 
 Why (WORKLOG item 23): Phase 1's data. As ``trial.py`` (the same board handling: only bitstreams of the manifest, one
 full upload per variant, then 1-byte reload patches; health check at the end), with ``frames2.py``'s protocol. One JSON
@@ -39,6 +39,9 @@ sys.path.insert(0, HERE)
 import frames2  # noqa: E402
 import trial  # noqa: E402
 
+# use between the blocks of a drift run (--dose): name -> (state of frames2.state_bits, mix), None = left quiet
+DOSES = {"light": None, "park1": ("park1", 0), "far": ("far", 0), "ring0": ("lap", 0), "ring63": ("lap", 63),
+         "heavy": ("heavy", 0)}  # fmt: skip
 WIDTHS = (1, 3, 5)  # the pulse-width steps of the sweep (2, 4 and 9 delay stages)
 
 
@@ -134,7 +137,9 @@ def main() -> int:
     ap.add_argument("--pause-at", type=float, default=0, help="drift: start of a pause, minutes into the run")
     ap.add_argument("--pause", type=float, default=0, help="drift: minutes without trials, the ring held idle")
     ap.add_argument("--temps", action="store_true", help="drift: quiet temperature reads around every block")
-    ap.add_argument("--dose", choices=("light", "heavy"), default="", help="drift with --temps: use between blocks")
+    ap.add_argument("--dose", choices=tuple(DOSES), default="light", help="drift with --temps: use between blocks")
+    ap.add_argument("--dose2", choices=tuple(DOSES), default="", help="drift: the dose after --switch-h hours")
+    ap.add_argument("--switch-h", type=float, default=0, help="drift: hours into the run at which --dose2 starts")
     ap.add_argument("--delay-h", type=float, default=0, help="hours to wait, board unused, before starting")
     ap.add_argument("--pulse", default="55,1", help="temp0: mix,polarity of a pulse that keeps running on this board")
     a = ap.parse_args()
@@ -229,6 +234,13 @@ def main() -> int:
             print(f"stage 0 {'PASS' if ok else 'FAIL'} (criteria: sd <= 0.3 C, after-effect <= 0.2 C)", flush=True)
         elif a.what == "drift":
             t0, block, paused = time.time(), 0, False
+
+            def dose():
+                """Put the design into the current between-blocks state (after a quiet read left it quiet)."""
+                name = a.dose2 if a.dose2 and time.time() - t0 >= a.switch_h * 3600 else a.dose
+                if DOSES[name]:
+                    b.state("drift-dose", e, *DOSES[name])
+
             while time.time() - t0 < a.minutes * 60:
                 specs = [{"pol": p, "wsel": WIDTHS[1], "mix": m, "wait": a.wait} for m in mixes for p in (0, 1)
                          for _ in range(a.repeats)]  # fmt: skip
@@ -248,16 +260,14 @@ def main() -> int:
                     )
                 if a.temps:
                     tq.append(b.state("drift-temp-end", e, "quiet"))
-                    if a.dose == "heavy":
-                        b.state("drift-dose", e, "heavy")
+                    dose()
                 print(f"block {block} at {(time.time() - t0) / 60:5.1f} min (high pulse: median laps / still running / "
                       f"lap time): " + "  ".join(row) + (f"  quiet temp {tq[0]:.1f}/{tq[1]:.1f} C" if a.temps else ""),
                       flush=True)  # fmt: skip
                 if a.temps:  # one more quiet read in the middle of the gap
                     time.sleep(max(0.0, t0 + (block + 0.5) * a.every - time.time()))
                     b.state("drift-temp-gap", e, "quiet")
-                    if a.dose == "heavy":
-                        b.state("drift-dose", e, "heavy")
+                    dose()
                 block += 1
                 if a.pause and not paused and block * a.every >= a.pause_at * 60:
                     b.run(

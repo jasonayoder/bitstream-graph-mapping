@@ -139,5 +139,6 @@ def test_phase1_quiet_state_is_static_and_the_others_are_not(built2):
     assert built2.settles("p1a", frames2.state_bits("quiet"))
     busy = frames2.stream([{"pol": 0, "wsel": 3, "mix": 0}, {"mode": "lap", "wsel": 7}])[0]
     assert built2.settles("p1a", busy + frames2.state_bits("quiet"))
-    for kind in ("lap", "agg", "heavy"):
-        assert not built2.settles("p1a", frames2.state_bits(kind))
+    assert built2.settles("p1a", busy + frames2.state_bits("park1"))  # ring parked at level 1: static too
+    for kind, mix in (("lap", 0), ("lap", 63), ("agg", 0), ("far", 0), ("heavy", 0)):
+        assert not built2.settles("p1a", frames2.state_bits(kind, mix))
