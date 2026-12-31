@@ -32,15 +32,22 @@ import rdesign  # noqa: E402
 from frames4 import T_SAMPLE_NS  # noqa: E402
 
 TAU, CONVERGED, W, RIDGE = 5, 0.9, 24, 1e-2
-WORD_END = 5  # sample index after which the input is 0 again (data bits at samples 2…, header after them)
+
+
+def word_end(bits: int) -> int:
+    """The sample index from which the input is 0 again (data bits at samples 2 …, then the header bit)."""
+    return bits + 3
 
 
 def distances(X: dict) -> tuple[np.ndarray, np.ndarray]:
-    """(d_same, d_diff) per window start, from {word: trials × samples}. Exact means over all pairs of trials."""
+    """(d_same, d_diff) per window start, from {word: trials × samples [× signals]} (signals are averaged). Exact
+    means over all pairs of trials."""
+    X = {w: x.reshape(x.shape[0], x.shape[1], -1) for w, x in X.items()}
+    avg = lambda a: a.mean(axis=1)  # noqa: E731  (over the signals)
     p = {w: x.mean(0) for w, x in X.items()}
     n = {w: len(x) for w, x in X.items()}
-    same = np.mean([2 * p[w] * (1 - p[w]) * n[w] / (n[w] - 1) for w in X], axis=0)
-    diff = np.mean([p[a] * (1 - p[b]) + p[b] * (1 - p[a]) for a, b in itertools.combinations(X, 2)], axis=0)
+    same = avg(np.mean([2 * p[w] * (1 - p[w]) * n[w] / (n[w] - 1) for w in X], axis=0))
+    diff = avg(np.mean([p[a] * (1 - p[b]) + p[b] * (1 - p[a]) for a, b in itertools.combinations(X, 2)], axis=0))
     k = np.ones(TAU) / TAU
     return np.convolve(same, k, mode="valid"), np.convolve(diff, k, mode="valid")
 
@@ -78,29 +85,33 @@ def main() -> int:
     sig = rdesign.signals(v)
     words = sorted({r["word"] for r in R})
     chance = 1 - 1 / len(words)
+    wend = word_end(R[0]["bits"])
     ns = lambda i: (i - 1) * T_SAMPLE_NS  # noqa: E731  (sample index -> ns after the first word bit)
     L = [f"# XOR time-delay reservoirs, variant {v}, board {R[0]['board']}: {len(words)} words of {R[0]['bits']} bits, "
          f"{len(R) // len(words)} trials each", "",
-         f"One sample = {T_SAMPLE_NS:.1f} ns. The word (with its header bit) ends at sample {WORD_END} "
-         f"({ns(WORD_END):.0f} ns). Distance window {TAU} samples; classifier window {W} samples "
+         f"One sample = {T_SAMPLE_NS:.1f} ns. The word (with its header bit) ends at sample {wend} "
+         f"({ns(wend):.0f} ns). Distance window {TAU} samples; classifier window {W} samples "
          f"({W * T_SAMPLE_NS:.0f} ns); chance error {chance:.0%}.", "",
          "| Reservoir (elements line 1, line 2; buffer pairs) | Share of 1s | d_same in the first window | "
          "Consistency window | Error < 10 % until (node only) | (all signals) | Lowest error late: at 1 µs, 2 µs |",
          "|---|---|---|---|---|---|---|"]  # fmt: skip
-    fig, ax = plt.subplots(2, len(res), figsize=(4.4 * len(res), 7.6), dpi=150, squeeze=False)
-    for r, cfg in enumerate(res):
-        idx = [i for i, (rr, _, _) in enumerate(sig) if rr == r]
+    ncol = len(res) if len(res) <= 4 else 1
+    fig, ax = plt.subplots(2, ncol, figsize=(max(6.5, 4.4 * ncol), 7.6), dpi=150, squeeze=False)
+    groups = [(cfg, [i for i, (rr, _, _) in enumerate(sig) if rr == r]) for r, cfg in enumerate(res)]
+    if len(res) > 4:  # a network: one group of all its signals (its first signal is the input node's output)
+        groups = [(f"all {len(res)} nodes of the network", list(range(len(sig))))]
+    for r, (cfg, idx) in enumerate(groups):
         full = {w: np.array([[[int(t["x"][i][j]) for i in idx] for j in range(s)] for t in R if t["word"] == w])
                 for w in words}  # fmt: skip
         node = {w: x[:, :, 0] for w, x in full.items()}
-        same, diff = distances(node)
-        conv = next((i for i in range(WORD_END, len(same)) if same[i] >= CONVERGED * diff[i]), None)
+        same, diff = distances(node if len(res) <= 4 else full)
+        conv = next((i for i in range(wend, len(same)) if same[i] >= CONVERGED * diff[i]), None)
         e1, e4 = classify({w: x[:, :, :1] for w, x in full.items()}), classify(full)
 
         def until(e):
             """ns after the word's end up to which the error of classifiers starting there stays below 10 %."""
-            bad = next((i for i in range(WORD_END, len(e)) if e[i] >= 0.1), len(e))
-            return (bad - WORD_END) * T_SAMPLE_NS
+            bad = next((i for i in range(wend, len(e)) if e[i] >= 0.1), len(e))
+            return (bad - wend) * T_SAMPLE_NS
 
         at = lambda e, t_ns: e[min(len(e) - 1, int(round(t_ns / T_SAMPLE_NS)) + 1)]  # noqa: E731
         ones = np.mean([x.mean() for x in node.values()])
@@ -122,7 +133,7 @@ def main() -> int:
         b.plot(te, 100 * e1, color="#2A78D6", lw=1.8, label="node only")
         b.plot(te, 100 * e4, color="#1B9E77", lw=1.5, label=f"all {len(idx)} signals")
         b.axhline(100 * chance, color="#9AA3B2", lw=1, ls="--")
-        b.axvline(ns(WORD_END), color="#9AA3B2", lw=1)
+        b.axvline(ns(wend), color="#9AA3B2", lw=1)
         b.set_ylim(-2, 100)
         b.set_title("Word error rate (%) of classifiers starting at this time", loc="left", fontsize=10)
         b.set_xlabel("ns after the first word bit")

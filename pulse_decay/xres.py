@@ -4,6 +4,7 @@
     .venv312/bin/python pulse_decay/xres.py words  <out> --variant x1 [--board C] [--bits 2] [--repeats 60]
     .venv312/bin/python pulse_decay/xres.py stream <out> --variant y1 [--board C] [--trials 2000]
     .venv312/bin/python pulse_decay/xres.py esp    <out> --variant y4 [--board C] [--trials 300]
+    .venv312/bin/python pulse_decay/xres.py kernel <out> --variant n9 [--board C] [--trials 4] [--repeats 48]
 
 Why (WORKLOG item 26, ``RESERVOIR_NOTES.md``): the experiments of Haynes et al. 2015 on this chip. Stage ``words``:
 every input word of ``--bits`` data bits (played first bit first, followed by the header bit 1, as in the paper),
@@ -11,7 +12,10 @@ every input word of ``--bits`` data bits (played first bit first, followed by th
 Stage ``stream`` (variants with a long word): ``--trials`` random input sequences, each as long as the variant's
 word, no header; every 20th sequence is run five times (repeatability). Stage ``esp`` (the echo state property):
 ``--trials`` pairs of sequences whose first halves differ and whose second halves are the same; the first of a pair
-is run twice (records carry ``pair`` and ``role`` a / a2 / b). One
+is run twice (records carry ``pair`` and ``role`` a / a2 / b). Stage ``kernel`` (the paper's kernel quality and
+generalisation): ``--trials`` draws; per draw ``--repeats`` sequences that share their first half and differ in the
+second (kind ``kernel``) and as many that differ in the first half and share the second (kind ``general``), each run
+three times. One
 JSON line per trial in ``<out>/trials.jsonl``: variant, the word (data bits in play order), and per captured signal
 (``rdesign.signals``) its samples as a string of bits. Board handling as ``trial.py`` (only bitstreams of the checked
 manifest; health check at the end)."""
@@ -78,7 +82,7 @@ class Board(trial.Board):
 def main() -> int:
     """Run one stage on the board."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=("words", "stream", "esp"))
+    ap.add_argument("what", choices=("words", "stream", "esp", "kernel"))
     ap.add_argument("--trials", type=int, default=2000, help="stream: number of random input sequences")
     ap.add_argument("out")
     ap.add_argument("--variant", default="x1")
@@ -103,9 +107,23 @@ def main() -> int:
         order = list(range(len(words)))
         rnd.shuffle(order)
         words, each = [words[i] for i in order], [each[i] for i in order]
+    elif a.what == "kernel":  # the paper's kernel quality and generalisation: sets of M sequences, each run 3 times
+        half, words, each = rdesign.steps(a.variant) // 2, [], []
+        bits = lambda n: "".join(rnd.choice("01") for _ in range(n))  # noqa: E731
+        for draw in range(a.trials):
+            fixed_start, fixed_end = bits(half), bits(half)
+            for kind in ("kernel", "general"):
+                for m in range(a.repeats):
+                    w = fixed_start + bits(half) if kind == "kernel" else bits(half) + fixed_end
+                    for rep_ in range(3):
+                        words.append(w)
+                        each.append({"draw": draw, "kind": kind, "m": m, "rep": rep_})
+        order = list(range(len(words)))
+        rnd.shuffle(order)
+        words, each = [words[i] for i in order], [each[i] for i in order]
     else:
         words = [f"{i:0{a.bits}b}" for i in range(2**a.bits)] * a.repeats
-    if a.what != "esp":
+    if a.what not in ("esp", "kernel"):
         rnd.shuffle(words)
         each = None
     b, ok = Board(a.board, a.out), True

@@ -37,7 +37,7 @@ word (experiments 2 and 4; `x1_2bit_100.md`, `x1_3bit.md`, `x1_4bit.md`):
 | Transient after a word | long, complex | long, complex: ones in 46–54 % of the samples for the whole 2.7 µs record |
 | Consistency window (repeats of a word agree) | 30–300 ns (51–508 delay elements) | 646–1,458 ns (about 125–280 delay elements) |
 | 2-bit words: error below 10 % after the word's end | about 70 ns (word: 7.5 ns) | 333–729 ns (word: 83 ns) |
-| 3-bit and 4-bit words | similar trend, worse | 250–625 ns and 146–562 ns (8 and 16 classes) |
+| 3-bit and 4-bit words | similar trend, worse | 229–604 ns and 104–521 ns (8 and 16 classes) |
 | Late classifiers | chance | chance |
 
 Each word starts its own transient (responses to different words differ in half of the samples from the first

@@ -86,8 +86,10 @@ pairs in 0 / 25 / 50 / 100 % of the elements.
 | Word | Classes | Chance error | Error < 10 % until, node only (reservoirs 0–3) | all four signals |
 |---|---|---|---|---|
 | 2 bits | 4 | 75 % | 562 / 333 / 729 / 667 ns | 625 / 375 / 938 / 688 ns |
-| 3 bits | 8 | 88 % | 375 / 250 / 625 / 625 ns | 500 / 354 / 854 / 688 ns |
-| 4 bits | 16 | 94 % | 312 / 146 / 438 / 562 ns | 458 / 292 / 667 / 646 ns |
+| 3 bits | 8 | 88 % | 354 / 229 / 604 / 604 ns | 479 / 333 / 833 / 667 ns |
+| 4 bits | 16 | 94 % | 271 / 104 / 396 / 521 ns | 417 / 250 / 625 / 604 ns |
+- (Corrected 2026-12-31: these times count from the end of the word, which is one and two samples later for 3 and
+  4 bits; the first version counted all from the 2-bit word's end and was 21 and 42 ns too long.)
 - As in the paper, more bits are harder and held for a shorter time; unlike the paper's 5-bit limit, 16 classes are
   still separated here for about half a microsecond. Figures `x1_3bit.png`, `x1_4bit.png`.
 
@@ -251,3 +253,72 @@ own table eight lookup tables); every XOR node reads chain nodes by direct wires
   memory, capacity bought node by node. The recurrent part (damped feedback) adds memory beyond the chain but
   little nonlinear capacity so far. Getting both from recurrence is the open problem (and the natural target for
   evolving the wiring).
+
+## Experiment 15 — the paper's figure of merit: kernel quality and generalisation (`xres.py kernel`, `analyze_xkernel.py`)
+2026-12-31 02:19–02:22. Per design 4 draws of 48 sequences that differ in their last 32 bits (kernel quality K) and
+48 that differ only in their first 32 bits (generalisation G), each run three times (majority); state = all captured
+signals at the last three samples; rank / 48.
+| Design | K | G | Δ = K − G (plain rank) | Δ (effective rank) |
+|---|---|---|---|---|
+| `n1`: two damped feedback nodes | 1.00 | 0.82 | +0.18 | +0.31 |
+| `n4`: random 12-node XOR network | 1.00 | 1.00 | 0.00 | +0.14 |
+| `n9`: aligned network | 1.00 | 0.33 | +0.67 | +0.65 |
+- All separate recent inputs completely; they differ in how much of the distant past is still in the state. The
+  aligned network's remaining 0.33 is its one feedback node. (The paper's best: its effective dimensionality of about
+  90 ns in a consistency window of 215 ns corresponds to Δ ≈ 0.4.)
+
+## Experiment 16 — longer words (variants `n1`, `n9`; 60 trials per word, 8 bits: 30)
+2026-12-31 02:23–02:31. Error below 10 % after the word's end, all captured signals:
+| Words | Classes | `n1` (two damped feedback nodes) | `n9` (aligned network) |
+|---|---|---|---|
+| 4 bits | 16 | 125 / 271 ns (node 0 / node 1) | 125 ns |
+| 5 bits | 32 | 104 / 250 ns | — |
+| 6 bits | 64 | 0 / 0 ns | 104 ns |
+| 8 bits | 256 | — | 42 ns |
+- The damped designs trade the first night's long chaotic transient (4-bit words for 104–521 ns) for repeatability:
+  an isolated word fades fast. `n9` still tells 256 words apart for two samples after the word, as long as the
+  word is inside its 10-bit chain. The paper's reservoir could not classify 5-bit words at all.
+- An accident on the way: a design file was edited while a background chain of runs was importing it; the chain
+  broke after its first run and was restarted as one script. Rule: no edits to imported files while runs are queued.
+
+## Experiment 17 — recurrence with nodes that lose information: random Boolean networks (variants `b1`–`b5`)
+2026-12-31 02:31–02:39. 24 nodes, each a random two-input function of two random nodes one or two bits earlier
+(delays aligned to the input bit: 8 or 16 lookup tables including the node), the first four XOR the input on;
+functions drawn from the seven that keep the all-zero state fixed (AND, OR, the two "a and not b", the two copies,
+XOR). 2,000 sequences each.
+| Variant | Functions | Repeats differ (median over the nodes; range) | Capacity order 1 / 2 / 3 / 4 | Total |
+|---|---|---|---|---|
+| `b1` | all seven (draw 1) | 17.5 % (1.4–26.9) | 3.6 / 1.0 / 0.2 / 0.0 | 4.8 |
+| `b2` | all seven (draw 2) | 1.3 % (0.0–5.9) | 8.0 / 0.6 / 0.0 / 0.0 | 8.6 |
+| `b3` | all seven (draw 3) | 0.00 % (0.00–0.19) | 8.0 / 3.0 / 0.0 / 0.0 | 11.0 |
+| `b4` | XOR only (wiring of draw 1) | 36.3 % (32.9–38.7) | 0 / 0 / 0 / 0 | 0.0 |
+| `b5` | no XOR, no copies (wiring of draw 1) | 2.3 % (0.2–4.7) | 7.7 / 9.6 / 1.0 / 0.0 | 18.3 |
+- **Recurrence can be repeatable:** with functions that lose information (AND, OR) a recurrent network follows its
+  input — `b3` repeats exactly — while the same wiring with XOR only (`b4`) is fully chaotic. The node function
+  decides, as the theory of random Boolean networks says (order for biased functions, chaos for sensitive ones).
+- **But random recurrence is not rich:** capacities of 5–18 against 62 for the wired dictionary `n9`; nothing above
+  order 2. These random networks are the baseline that a search over wirings has to beat.
+
+**The scan (variants `s10a`–`s17b`, 2026-12-31 02:41–02:58, 1,200 sequences each):** sixteen more random Boolean
+networks — eight with all seven functions ("a"), eight with AND/OR types only ("b").
+| | Repeatable (repeats differ in < 3 % of samples) | Capacity: lowest / median / highest |
+|---|---|---|
+| all seven functions | 6 of 8 | 6.7 / 11.8 / 15.5 |
+| AND/OR types only | 8 of 8 | 7.6 / 13.7 / 25.5 (`s14b`: 8.0 / 12.7 / 4.4 / 0.4 by order) |
+So random wiring gives a repeatable recurrent network most of the time, with a capacity of 7–25 (windowed readout).
+
+## A caveat on every capacity so far: the readout's window (found 2026-12-31 03:00)
+The capacities above come from a readout that sees the last 6 samples of every signal (the standard tables: 3), as
+the paper's classifiers see 50. A window supplies memory by itself: a signal that shows some combination of bits
+shows the same combination of earlier bits one sample earlier. The usual definition lets the readout see only the
+present state. `analyze_xwalsh.py` now gives both:
+| Design | Strict (present sample): order 1 / 2 / 3 / 4, total | Windowed (6 samples): total |
+|---|---|---|
+| `y12`: two damped feedback nodes | 5.6 / 1.4 / 0.2 / 0.0 = 7.2 | 12.0 |
+| `n4`: random XOR network | 0.8 / 1.1 / 1.1 / 0.5 = 3.5 | 11.3 |
+| `n6`: delay line + random XOR nodes | 7.1 / 4.6 / 3.5 / 0.7 = 15.8 | 26.5 |
+| `n8`: systematic, separate lines | 8.0 / 5.2 / 6.6 / 3.2 = 23.0 | 48.6 |
+| `n9`: systematic, aligned chain | 8.0 / 5.3 / 10.1 / 1.0 = 24.4 | 62.2 |
+| `b3`, `b5`: random Boolean networks | 5.0, 5.7 | 11.0, 18.3 |
+| `s14b`: best of the scan | 5.3 / 4.0 / 1.0 / 0.1 = 10.4 | 25.5 |
+The order of the designs is the same either way; the numbers to quote for "the reservoir alone" are the strict ones.

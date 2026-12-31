@@ -671,6 +671,12 @@ networks are poor; a complete yardstick (processing capacity by order, `analyze_
 (`n9`) reaches 62 of 162 against 12 for the first night's best and does parity of three, four and five bits at 100 %
 (the step's target). Next: step 3 (channel equalisation, needs multi-level input), the paper's kernel measures,
 recurrence that is repeatable and rich; other boards after 2027-01-02.
+**2026-12-31 02:18–03:00 (experiments 15–17, same results folder):** the paper's kernel quality and generalisation
+(K − G = +0.18 for the damped feedback nodes, 0.00 for a random XOR network, +0.67 for `n9`); words of 6 and 8 bits
+classified by `n9` for 104 and 42 ns after the word; recurrent random Boolean networks (AND, OR, … instead of XOR
+only) are repeatable in 17 of 20 draws but modest in capacity (7–25 windowed) — the baseline for a search over
+wirings. Two corrections made: capacities are now given for a strict readout too (`n9`: 24 strict, 62 with a 6-sample
+window), and the first night's 3- and 4-bit word durations were 21 and 42 ns too long. Next: channel equalisation.
 
 ### Item 26 — Reservoir computing with the pulse ring: a feasibility probe on one board, then a reservoir after Haynes et al. 2015 — `review`
 

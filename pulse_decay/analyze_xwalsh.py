@@ -12,8 +12,11 @@ read out, summed over the subsets, is the reservoir's **information processing c
 processing capacity of dynamical systems", Sci. Rep. 2, 514, 2012, specialised to binary input). Order 1 (single
 bits) is the usual memory capacity; orders 2, 3, 4 measure nonlinear processing.
 
-Per trials folder (``xres.py stream``): a ridge readout of the last ``WIN`` samples of all captured signals, fitted
-on 60 % of the sequences, tested on the other 40 %; all subsets of up to ``MAXDEG`` of the last ``SPAN`` bits. A
+Per trials folder (``xres.py stream``): a ridge readout of all captured signals, fitted on 60 % of the sequences,
+tested on the other 40 %; all subsets of up to ``MAXDEG`` of the last ``SPAN`` bits. Two readouts: **strict** — the
+present sample only, as in the usual definition (all memory must be in the reservoir) — and **windowed** — the last
+``WIN`` samples, as Haynes et al. read their reservoir (the window itself then supplies some memory: a signal that
+shows one combination of bits shows the same combination of earlier bits one sample earlier). A
 subset's capacity is counted only above ``FLOOR`` (r² of a useless readout is not exactly 0). Writes ``<name>.md``
 and ``<name>.png`` (capacity by order, one group of bars per trials folder)."""
 
@@ -33,7 +36,7 @@ import rdesign  # noqa: E402
 SPAN, MAXDEG, WIN, RIDGE, FLOOR = 8, 4, 6, 1e-1, 0.02
 
 
-def capacity(src: str) -> tuple[str, dict, dict]:
+def capacity(src: str, win: int | None = None) -> tuple[str, dict, dict]:
     """(variant, {order: (subsets, capacity, subsets read out with at least 90 % correct)}, {subset: r²})."""
     R = [json.loads(x) for x in open(os.path.join(src, "trials.jsonl")) if '"stream"' in x]
     v = R[0]["variant"]
@@ -45,7 +48,7 @@ def capacity(src: str) -> tuple[str, dict, dict]:
     u = np.array([[int(c) for c in w] for w in words])
     X = np.array([[[int(c) for c in first[w]["x"][j]] for j in range(len(first[w]["x"]))] for w in words])
     pos = np.arange(SPAN, u.shape[1])
-    f = np.concatenate([X[:, :, pos + lag - d] for d in range(WIN)], axis=1).transpose(0, 2, 1)
+    f = np.concatenate([X[:, :, pos + lag - d] for d in range(win or WIN)], axis=1).transpose(0, 2, 1)
     ntr = int(0.6 * len(words))
     tr, te = f[:ntr].reshape(-1, f.shape[2]), f[ntr:].reshape(-1, f.shape[2])
     subsets = [c for k in range(1, MAXDEG + 1) for c in itertools.combinations(range(SPAN), k)]
@@ -75,35 +78,40 @@ def main() -> int:
     out, name, folders = sys.argv[1], sys.argv[2], sys.argv[3:]
     os.makedirs(out, exist_ok=True)
     L = ["# Processing capacity by order (parities of subsets of the last 8 input bits)", "",
-         f"Linear readout of the last {WIN} samples of all captured signals, tested on unseen sequences. Per order: "
-         "capacity = sum of r² over the subsets (maximum: the number of subsets), and how many subsets are read out "
-         "with at least 90 % correct.", "",
-         "| Variant | Signals | Order 1 (8 single bits) | Order 2 (28 pairs) | Order 3 (56 triples) | "
-         "Order 4 (70 quadruples) | Total (of 162) |", "|---|---|---|---|---|---|---|"]  # fmt: skip
+         "Linear readout of all captured signals, tested on unseen sequences. Per order: capacity = sum of r² over "
+         "the subsets (maximum: the number of subsets; in brackets how many subsets are read out with at least 90 % "
+         f"correct). Strict = the present sample only; windowed = the last {WIN} samples.", ""]  # fmt: skip
+    head = ["| Variant | Signals | Order 1 (of 8) | Order 2 (of 28) | Order 3 (of 56) | Order 4 (of 70) | "
+            "Total (of 162) |", "|---|---|---|---|---|---|---|"]  # fmt: skip
     col = ["#2A78D6", "#EB6834", "#1B9E77", "#8E5BD1"]
-    fig, ax = plt.subplots(figsize=(1.6 + 1.5 * len(folders), 4.6), dpi=150)
-    for i, src in enumerate(folders):
-        v, by, _ = capacity(src)
-        L.append(f"| {v} ({os.path.basename(src.rstrip('/'))}) | {len(rdesign.signals(v))} | "
-                 + " | ".join(f"{by[k][1]:.1f} ({by[k][2]} of {by[k][0]})" for k in by)
-                 + f" | {sum(b[1] for b in by.values()):.1f} |")  # fmt: skip
-        bottom = 0.0
-        for k in by:
-            ax.bar(i, by[k][1], bottom=bottom, color=col[k - 1], width=0.7, edgecolor="white", linewidth=2,
-                   label=f"order {k}" if i == 0 else None)  # fmt: skip
-            if by[k][1] > 1.5:
-                ax.text(
-                    i, bottom + by[k][1] / 2, f"{by[k][1]:.0f}", ha="center", va="center", color="white", fontsize=9
-                )
-            bottom += by[k][1]
-        ax.text(i, bottom + 0.5, f"{bottom:.0f}", ha="center", fontsize=9)
-    ax.set_xticks(range(len(folders)), [capacity_label(s) for s in folders], fontsize=9)
-    ax.set_ylabel("capacity (sum of r² over subset parities)")
-    ax.set_title("Processing capacity by order, last 8 input bits", loc="left", fontsize=10)
-    ax.legend(frameon=False, fontsize=9)
-    ax.grid(axis="y", color="#E3E6EB", lw=0.8)
-    for sp in ("top", "right"):
-        ax.spines[sp].set_visible(False)
+    fig, axes = plt.subplots(1, 2, figsize=(3 + 1.5 * len(folders), 4.6), dpi=150, sharey=True)
+    for ax, (title, win) in zip(
+        axes, (("strict readout (present sample)", 1), (f"windowed readout ({WIN} samples)", WIN))
+    ):
+        L += [f"## {title.capitalize()}", "", *head]
+        for i, src in enumerate(folders):
+            v, by, _ = capacity(src, win)
+            L.append(f"| {v} ({os.path.basename(src.rstrip('/'))}) | {len(rdesign.signals(v))} | "
+                     + " | ".join(f"{by[k][1]:.1f} ({by[k][2]})" for k in by)
+                     + f" | {sum(b[1] for b in by.values()):.1f} |")  # fmt: skip
+            bottom = 0.0
+            for k in by:
+                ax.bar(i, by[k][1], bottom=bottom, color=col[k - 1], width=0.7, edgecolor="white", linewidth=2,
+                       label=f"order {k}" if i == 0 else None)  # fmt: skip
+                if by[k][1] > 2.5:
+                    ax.text(i, bottom + by[k][1] / 2, f"{by[k][1]:.0f}", ha="center", va="center", color="white",
+                            fontsize=9)  # fmt: skip
+                bottom += by[k][1]
+            ax.text(i, bottom + 0.5, f"{bottom:.0f}", ha="center", fontsize=9)
+        L.append("")
+        ax.set_xticks(range(len(folders)), [capacity_label(s) for s in folders], fontsize=9)
+        ax.set_title(f"Processing capacity by order: {title}", loc="left", fontsize=10)
+        ax.set_axisbelow(True)
+        ax.grid(axis="y", color="#E3E6EB", lw=0.8)
+        for sp in ("top", "right"):
+            ax.spines[sp].set_visible(False)
+    axes[0].set_ylabel("capacity (sum of r² over subset parities)")
+    axes[0].legend(frameon=False, fontsize=9)
     fig.tight_layout()
     fig.savefig(os.path.join(out, name + ".png"))
     open(os.path.join(out, name + ".md"), "w").write("\n".join(L) + "\n")

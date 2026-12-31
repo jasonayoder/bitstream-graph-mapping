@@ -43,6 +43,8 @@ from design4 import kinds
 
 COLUMNS = (1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 21, 22, 23, 24)
 ROWS = range(3, 29)
+FUNCTIONS = {"and": 0b1000, "a&~b": 0b0010, "a": 0b1010, "~a&b": 0b0100, "b": 0b1100, "xor": 0b0110, "or": 0b1110}
+# the two-input functions that give 0 for (0, 0): with them the all-zero state stays a fixed point
 
 
 def haynes(n1: int, n2: int, b1: int = 0, b2: int = 0, i: int = 0, ch: int = 0) -> dict:
@@ -147,6 +149,24 @@ def aligned_net(span: int = 5, memory_bits: int = 10) -> list:
     return nodes
 
 
+def boolean_net(seed: int, n: int = 24, n_in: int = 4, functions=tuple(FUNCTIONS), two_bit: float = 0.3) -> list:
+    """A random Boolean network in unclocked logic (the same for the same ``seed``): every node computes a random
+    two-input function (from ``functions``) of two random nodes, each arriving one input bit later (three inverter
+    pairs, a buffer and the node's own table = 8 lookup tables) or, with probability ``two_bit``, two bits later;
+    the first ``n_in`` nodes XOR the input onto their function. Why: XOR passes every change on (maximal
+    sensitivity: the random XOR networks were chaotic); AND and OR lose changes, and random Boolean networks with
+    two inputs per node sit near the border between order and chaos (cf. Snyder, Goudarzi and Teuscher 2012, 2013,
+    cited by Haynes et al.). Nothing re-times the signals: they stay aligned to the input only as far as the delays
+    are exact."""
+    import random
+
+    rnd, nodes = random.Random(f"boolean {seed}"), []
+    for i in range(n):
+        lks = [(rnd.randrange(n), 7 if rnd.random() < two_bit else 3, 0, 0, 1) for _ in range(2)]
+        nodes.append({"in": 0 if i < n_in else None, "links": lks, "fn": rnd.choice(functions)})
+    return nodes
+
+
 # name -> nodes [{"in": input channel or None, "links": [link, …]}] (``link()`` explains a link), samples S, input
 # bits per step B, input steps L, captured points per delay line unless the link says otherwise
 VARIANTS = {
@@ -163,7 +183,21 @@ VARIANTS = {
     "n7": {"nodes": layered_net(7), "S": 80, "B": 1, "L": 64, "taps": 1},
     "n8": {"nodes": systematic_net(), "S": 80, "B": 1, "L": 64, "taps": 0},  # every parity of 2 and 3 bits in 6
     "n9": {"nodes": aligned_net(), "S": 80, "B": 1, "L": 64, "taps": 0},  # the same with one shared, aligned chain
+    # random Boolean networks of 24 nodes with bit-aligned delays: mixed functions (three draws), XOR only, no XOR
+    "b1": {"nodes": boolean_net(1), "S": 80, "B": 1, "L": 64, "taps": 0},
+    "b2": {"nodes": boolean_net(2), "S": 80, "B": 1, "L": 64, "taps": 0},
+    "b3": {"nodes": boolean_net(3), "S": 80, "B": 1, "L": 64, "taps": 0},
+    "b4": {"nodes": boolean_net(1, functions=("xor",)), "S": 80, "B": 1, "L": 64, "taps": 0},
+    "b5": {"nodes": boolean_net(1, functions=("and", "or", "a&~b", "~a&b")), "S": 80, "B": 1, "L": 64, "taps": 0},
 }
+
+
+# a scan of random Boolean networks (experiment 17): sixteen draws, eight with all seven functions ("s<seed>a") and
+# eight without XOR and without the two copy functions ("s<seed>b")
+for _seed in range(10, 18):
+    VARIANTS[f"s{_seed}a"] = {"nodes": boolean_net(_seed), "S": 80, "B": 1, "L": 64, "taps": 0}
+    VARIANTS[f"s{_seed}b"] = {"nodes": boolean_net(_seed, functions=("and", "or", "a&~b", "~a&b")), "S": 80, "B": 1,
+                              "L": 64, "taps": 0}  # fmt: skip
 
 
 def spec(variant: str) -> dict:
@@ -192,6 +226,20 @@ def line_kinds(lk: tuple) -> list[str]:
     return [k for k in kinds(n, nbuf) for _ in (0, 1)] + ["b"] * extra
 
 
+def node_table(node: dict) -> int:
+    """The node's 16-entry truth table (inputs: its sources in order, padded with 0, then clear; clear = 1 → 0).
+    Default: XOR of all sources. With ``"fn": name`` (a name in ``FUNCTIONS``) the node computes that function of
+    its two links, XORed with the input if it reads one — a node of a random Boolean network."""
+    if "fn" not in node:
+        return 0x0096
+    f, has_in, table = FUNCTIONS[node["fn"]], node["in"] is not None, 0
+    for idx in range(8):
+        bits = [idx >> j & 1 for j in range(3)]
+        a, b = bits[has_in], bits[has_in + 1]
+        table |= ((f >> (a | b << 1) & 1) ^ (bits[0] if has_in else 0)) << idx
+    return table
+
+
 def layout(variant: str) -> tuple[dict, list]:
     """({cell name: (logic cell, truth table, inputs, output)}, [(source cell, reading cell, port)]) of every fixed
     lookup table and of the connections that close the network. Names: node ``x<i>``; line cell ``l<i>_<k>_<c>`` =
@@ -206,7 +254,7 @@ def layout(variant: str) -> tuple[dict, list]:
             ins.append(f"l{i}_{k}[{m - 1}]" if m else f"xo{lk[0]}")
         if len(ins) > 3:
             raise ValueError(f"node {i}: more than three sources")
-        cells[f"x{i}"] = (next(sites), 0x0096, ins + ["1'b0"] * (3 - len(ins)) + ["clear"], f"xo{i}")
+        cells[f"x{i}"] = (next(sites), node_table(node), ins + ["1'b0"] * (3 - len(ins)) + ["clear"], f"xo{i}")
         for k, lk in enumerate(node["links"]):
             src, kd = lk[0], line_kinds(lk)
             for c, kind in enumerate(kd):
@@ -252,7 +300,8 @@ def labels(variant: str) -> list[str]:
             src = "input" + (f" {node['in']}" if spec(variant)["B"] > 1 else "") + " + "
         parts = [("own" if q == i else f"node {q}") + (f" after {n} el. ({nb} buf.)" if n else " directly")
                  for q, n, nb, *_ in node["links"]]  # fmt: skip
-        out.append(f"node {i}: " + src + ", ".join(parts))
+        out.append(f"node {i}: " + src + (f"{node['fn']}(" if "fn" in node else "") + ", ".join(parts)
+                   + (")" if "fn" in node else ""))  # fmt: skip
     return out
 
 

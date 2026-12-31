@@ -20,7 +20,7 @@ of the night, with the paper's summary: `pulse_decay/RESERVOIR_NOTES.md`.
 ## What came out (board C, all health checks passed)
 1. The ring at the 1 µs step: repeatable, no memory (negative).
 2. The paper's delay pairs: word-specific complex transients; consistency windows 646–1,458 ns; 2-bit words classified
-   with less than 10 % error for 333–729 ns after an 83 ns word; 3- and 4-bit words for 250–625 and 146–562 ns.
+   with less than 10 % error for 333–729 ns after an 83 ns word; 3- and 4-bit words for 229–604 and 104–521 ns.
 3. Buffer pairs instead of inverter pairs make the transient fade (ones 51 → 4 % of samples; all trials return to
    the fixed point): the project's rise/fall asymmetry as a fading knob.
 4. A running 48 Mbit/s input: lightly damped reservoirs are chaotic (no echo state property); with about half
