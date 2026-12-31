@@ -28,7 +28,7 @@ connections, firmware interlock rules, full pin check, shell speed, capture chec
 | **Four final parents**, each rebuilt and measured 5 more times | **19.4–19.6** (all 20 measurements: 19.26–19.71) | 6.1 / 7.5–7.9 / 4.2–4.4 / 1.4–1.5 | 42–43 | 0.4–0.5 % |
 
 - **The search worked, quickly:** 687 measurements of 645 networks in three hours; the best so far passed the best
-  random network after 13 measurements and reached 12 after 50, 17 after 200, 19.2 after 400 and 19.65 at the end —
+  random network at the 14th measurement and reached 12 after 50, 17 after 200, 19.2 after 400 and 19.65 at the end —
   2.7 times the best of twelve random networks, 82 % of the limit. 94 % of all mutated networks scored above the
   best random one.
 - **It is real, not a lucky measurement:** rebuilt from their descriptions and measured five more times with fresh

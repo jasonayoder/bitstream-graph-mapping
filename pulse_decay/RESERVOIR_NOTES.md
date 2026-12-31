@@ -368,3 +368,16 @@ best is measured again every eight measurements; twelve random networks as the s
   slip dropped bitstreams waiting to be measured; a build worker read the list of networks while it was being
   written). About 12 s per measurement.
 - First half hour: the twelve random networks score 1.6–7.3 (strict); after 34 measurements the best are at 8.0.
+- **Ended 14:17 after 687 measurements of 645 networks** (12 health checks, all passed). Best so far: 8.0 after 25
+  measurements, 12.2 after 50, 14.0 after 100, 17.2 after 200, 19.2 after 400, 19.65 at the end; 94 % of the mutated
+  networks beat the best random one (7.3).
+- **Confirmed 14:27–14:33** on rebuilt bitstreams with fresh sequences: the four final parents 19.26–19.71 in 20
+  measurements (windowed 42–43, repeats differ 0.4–0.5 %); three random start networks 6.5–7.3.
+- **Composition, random start → final parents:** input nodes 4 → 8 (the allowed maximum), copy functions 3.4 → 7.5,
+  XOR 1.7 → 2.5, nodes in feedback loops 19.6 → 11 of 24, two-bit delays 14.5 → 20 of 48. Line of descent of the
+  best: 33 steps from the best random network (21 source changes, 16 function changes, 13 input changes).
+- **The best network on 2,000 sequences:** recall of the last seven bits 99.8–100 %, XOR of bits 1, 2 back 98.9 %,
+  of bits 3, 4 back 90.6 %, parity of three 62 %.
+- **Next candidates:** a second seed and a longer run (it was still creeping up); a larger network or more captured
+  signals (the limit is the number of signals); other scores (windowed, a task such as equalisation); the other
+  boards after 2027-01-02 (does a network evolved on C work on A?); mutating the bitstream directly.
