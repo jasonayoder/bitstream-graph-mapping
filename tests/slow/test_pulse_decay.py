@@ -142,3 +142,40 @@ def test_phase1_quiet_state_is_static_and_the_others_are_not(built2):
     assert built2.settles("p1a", busy + frames2.state_bits("park1"))  # ring parked at level 1: static too
     for kind, mix in (("lap", 0), ("lap", 63), ("agg", 0), ("far", 0), ("heavy", 0)):
         assert not built2.settles("p1a", frames2.state_bits(kind, mix))
+
+
+@pytest.fixture(scope="module")
+def built3(built):
+    """Build the reservoir probe (its checks raise on failure) and return the simulation module."""
+    r = subprocess.run([sys.executable, os.path.join(PD, "build.py"), "r1"], capture_output=True, text=True, cwd=ROOT)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "fixed cells in place, S3 ok, S4 ok" in r.stdout
+    return built
+
+
+def test_reservoir_probe_input_and_feature_timing(built3):
+    """A 1 injects one pulse (on either change of the toggle), a 0 nothing; the feature of a step is that step's
+    events; without input nothing happens. Fast-shrinking ring: every pulse is gone within its own step."""
+    assert set(built3.run3("r1", "0" * 12, features=("alive", "level", "w0"))["alive"]) == {"0"}
+    u = "0001000110100000"
+    r = built3.run3("r1", u, features=("alive", "w0", "level"), ring_rise=1.06)
+    assert r["alive"] == u and r["w0"] == u and set(r["level"]) == {"0"}
+
+
+def test_reservoir_probe_memory_follows_the_ring(built3):
+    """The memory of an input is the pulse's lifetime: a slowly shrinking pulse is seen for more steps than a fast
+    one and then forgotten; with a detour that grows it, the ring fills and the level feature reports it."""
+    u = "0001" + "0" * 16
+    slow = built3.run3("r1", u, ring_rise=1.004)["alive"]
+    assert slow.count("1") >= 2 and slow.rstrip("0") == "0001" + "1" * (slow.count("1") - 1)
+    full = built3.run3("r1", u, features=("level",), mix=7, **dict(PHYS, ring_rise=1.004))["level"]
+    assert full.startswith("000") and full.endswith("1" * 10)
+
+
+def test_reservoir_probe_does_not_latch_under_a_stream_of_inputs(built3):
+    """Many inputs in a row must not leave the ring stuck full (XOR injection: an input onto a full ring cuts a gap,
+    and where high pulses shrink the gap grows until the ring is idle again): after the inputs stop, the events stop
+    and the level is back at idle."""
+    u = "1101110111" * 4 + "0" * 40
+    r = built3.run3("r1", u, features=("alive", "level"), ring_rise=1.004)
+    assert "1" in r["alive"][:40] and set(r["alive"][-10:]) == {"0"} and set(r["level"][-10:]) == {"0"}

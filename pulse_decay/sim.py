@@ -153,6 +153,18 @@ class Netlist:
         return "".join(out)
 
 
+def run3(variant: str, u: str, features=("alive",), period: float = 400.0, pol=0, wsel=3, mix=0, **delays) -> dict:
+    """Simulate the reservoir probe (``design3.py``) on input sequence ``u``; returns {feature: its bit per input
+    step}. As on the board, every feature is a separate run of the same input (a fresh netlist)."""
+    import frames3
+
+    out = {}
+    for f in features:
+        bits, t0 = frames3.run_bits(u, f, pol=pol, wsel=wsel, mix=mix)
+        out[f] = frames3.decode(netlist(variant, **delays).stream(bits, period), t0, len(u))
+    return out
+
+
 def settles(variant: str, bits: str, period: float = 400.0, after: float = 2000.0) -> bool:
     """Whether the design is static after the stream ``bits``: no event left ``after`` ns after its last cycle (a
     free-running oscillation always has one pending). Used to check Phase 1's quiet state (``frames2.state_bits``)."""

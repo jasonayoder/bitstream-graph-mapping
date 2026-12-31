@@ -653,6 +653,24 @@ Production check: 48 circuits, patch and full both 44/48 equal to the simulator;
 every run either way). Parallel compiling 36.8 → 9.9 ms per circuit. Found and fixed: a USB receive hang for uploads
 whose length is a multiple of 64 bytes (bgm pads the header by one space). Health PASS after every step.
 
+### Item 26 — Reservoir computing with the pulse ring: a feasibility probe on one board — `plan and code ready, awaiting go-ahead`
+
+**User (2026-12-30, verbatim):** "I was just thinking about the possibility of using the fabric in this way for
+reservoir computing. Now there are lots of ways we could do it for sure, but is the possibility of build networks
+exhibiting the proper echo state property and doing readouts even remotely feasible." — and, on the proposed first
+test: **"Yes, write to the plan and the code to execute and analyze the results.  Could we do this on one board with
+disrupting the current experiments too much?"**
+
+**Paraphrase:** write the plan and the complete code (run and analysis) for a first test of whether the pulse ring has
+the echo state property and can be read out, and say whether it can run on one board without disturbing items 24 and
+25 much.
+**Done 2026-12-30 (no board used):** `pulse_decay/PLAN_RESERVOIR.md`; `design3.py` (variant `r1`: the Phase 1 ring,
+one input bit per stream cycle, ten one-bit features per cycle; built, loop check / firmware interlock rules / full
+pin check passed), `frames3.py`, `sim.run3`, `reservoir.py` (stages impulse and drive; `--sim` runs it on the timing
+simulation), `analyze_reservoir.py`; four simulation tests. Found in simulation: OR injection lets a driven ring fill
+and latch — replaced by XOR injection. Board: C costs least (recommended from 2026-12-31 20:40, when its item 24 run
+ends). Waiting for the user's go-ahead and choice.
+
 ### Item 25 — Pulse ring: which effect moves the balance (heat, trapped charge, wear, supply)? — `in progress`
 
 **User (2026-12-29, verbatim):** "What other effects could be at play? Capacitance build up? Parasitic effects? Can we

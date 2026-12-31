@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build the pulse-ring bitstreams and check them (no board needed).
 
-    .venv312/bin/python pulse_decay/build.py [variant ...]      # default: every variant of design.py
+    .venv312/bin/python pulse_decay/build.py [variant ...]      # default: every variant of design*.py
 
 Per variant (``build/pulse_decay/<variant>.*``): the generated Verilog → Yosys (``synth_ice40``) → nextpnr (fixed
 seed; the ring and the calibration chain are combinational loops, allowed for timing analysis only with
@@ -31,6 +31,10 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(ROOT, "src"))
 import design  # noqa: E402
 import design2  # noqa: E402
+import design3  # noqa: E402
+
+LISTED = {**dict.fromkeys(design2.VARIANTS, design2), **dict.fromkeys(design3.VARIANTS, design3)}  # designs that
+# list their fixed cells themselves (Phase 1, the reservoir probe)
 
 OUT = os.path.join(ROOT, "build", "pulse_decay")
 NEXTPNR = os.environ.get("NEXTPNR", os.path.join(ROOT, "ctrnn", "build", "tools", "nextpnr-ice40"))
@@ -39,8 +43,8 @@ SEED = 1
 
 def expected_cells(variant: str) -> dict:
     """{cell name: (logic cell, truth table)} of everything that must survive place-and-route unchanged."""
-    if variant in design2.VARIANTS:  # Phase 1: the design lists its fixed cells itself
-        return {name: (bel, init) for name, (bel, init, _, _) in design2.cells(variant).items()}
+    if variant in LISTED:  # Phase 1, reservoir probe: the design lists its fixed cells itself
+        return {name: (bel, init) for name, (bel, init, _, _) in LISTED[variant].cells(variant).items()}
     n, placement = design.VARIANTS[variant]
     rb, cb = design.ring_bels(n, placement), design.chain_bels()
     cells = {"r0": (rb[0], 0x724E), "d0": (cb[0], 0x003A), "cclk_lut": ("X10/Y10/lc0", 0xAACA),
@@ -61,8 +65,8 @@ def check_cells(variant: str, routed_json: str) -> int:
         got = c and (c["attributes"].get("NEXTPNR_BEL"), int(c["parameters"]["LUT_INIT"], 2))
         if got != (bel, init):
             raise SystemExit(f"{variant}: cell {name} is not at {bel} with table {init:#06x} after routing: {got}")
-    if variant in design2.VARIANTS:  # the ring must be closed through every detour as well
-        want = design2.links(variant)
+    if variant in LISTED:  # the ring must be closed through every detour as well
+        want = LISTED[variant].links(variant)
     else:
         n = design.VARIANTS[variant][0]
         want = [(f"r{(i - 1) % n}", f"r{i}", "I0") for i in range(n)]
@@ -78,8 +82,8 @@ def build(variant: str) -> dict:
 
     os.makedirs(OUT, exist_ok=True)
     p = os.path.join(OUT, variant)
-    phase1 = variant in design2.VARIANTS
-    open(p + ".v", "w").write((design2 if phase1 else design).verilog(variant))
+    phase1 = variant in LISTED
+    open(p + ".v", "w").write(LISTED.get(variant, design).verilog(variant))
     subprocess.run(["yosys", "-q", "-l", p + ".yosys.log", "-p",
                     f"read_verilog {p}.v; synth_ice40 -top pulse_ring -json {p}.json"], check=True,
                    capture_output=True)  # fmt: skip
@@ -107,7 +111,7 @@ def build(variant: str) -> dict:
 
 def main() -> int:
     """Build the named variants (default: all) and write the manifest."""
-    names = sys.argv[1:] or list(design.VARIANTS) + list(design2.VARIANTS)
+    names = sys.argv[1:] or list(design.VARIANTS) + list(LISTED)
     entries = [build(v) for v in names]
     mf = os.path.join(OUT, "manifest.json")
     old = {e["variant"]: e for e in json.load(open(mf))} if os.path.exists(mf) else {}

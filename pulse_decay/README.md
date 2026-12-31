@@ -12,6 +12,8 @@ backends and the lab rules. Plan approved by the user on 2026-12-22; done the sa
 | File | What |
 |---|---|
 | `TASK.md` | the task as agreed with the user (the original request adapted to this lab; the user's decisions applied) |
+| `PLAN_RESERVOIR.md` | plan (WORKLOG item 26): can the pulse ring work as a reservoir? A feasibility probe on one board |
+| `design3.py`, `frames3.py`, `reservoir.py`, `analyze_reservoir.py` | the reservoir probe: its design (input stream, per-step features), stream protocol, board runner (`--sim`: on the timing simulation) and analysis |
 | `PLAN_MECHANISMS.md`, `start_item25.sh` | plan (WORKLOG item 25, approved): which effect moves the balance — heat, trapped charge, wear or supply; and the script that starts each board's run when its item 24 run has ended cleanly |
 | `PLAN_TEMPERATURE.md` | plan (WORKLOG item 24, awaiting approval): is the drift of the balance a warm-up with use? Quiet temperature reads, two start times, two doses of use |
 | `PLAN_PHASE1.md` | the plan for Phase 1 (balance point, dependence on conditions, the shrinking pulse): awaiting approval |
