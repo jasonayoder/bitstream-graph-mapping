@@ -1,0 +1,115 @@
+#!/usr/bin/env python3
+"""Run the XOR time-delay reservoirs (``design4.py``) on a board through iCEFARM and log every trial.
+
+    .venv312/bin/python pulse_decay/xres.py words  <out> --variant x1 [--board C] [--bits 2] [--repeats 60]
+    .venv312/bin/python pulse_decay/xres.py stream <out> --variant y1 [--board C] [--trials 2000]
+
+Why (WORKLOG item 26, ``RESERVOIR_NOTES.md``): the experiments of Haynes et al. 2015 on this chip. Stage ``words``:
+every input word of ``--bits`` data bits (played first bit first, followed by the header bit 1, as in the paper),
+``--repeats`` times each, in random order; before every trial the reservoirs are forced into their fixed point.
+Stage ``stream`` (variants with a long word): ``--trials`` random input sequences, each as long as the variant's
+word, no header; every 20th sequence is run five times (repeatability). One
+JSON line per trial in ``<out>/trials.jsonl``: variant, the word (data bits in play order), and per captured signal
+(``design4.signals``) its samples as a string of bits. Board handling as ``trial.py`` (only bitstreams of the checked
+manifest; health check at the end)."""
+
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import random
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import design4  # noqa: E402
+import frames4  # noqa: E402
+import trial  # noqa: E402
+
+BATCH = 6  # streams per upload batch
+
+
+class Board(trial.Board):
+    """``trial.Board`` with the XOR reservoirs' protocol."""
+
+    def trials(self, stage: str, entry: dict, words: list[str], meta: dict | None = None, header="1") -> list[dict]:
+        """Run one trial per word (data bits; ``header`` is appended here); log and return the records."""
+        from bgm.backends.icefarm import stream_decode, stream_header
+        from bgm.chip import bram
+
+        data, v = entry["data"], entry["variant"]
+        if self.loaded != v:  # the full, checked bitstream once; it becomes the board's base
+            full = self.pt.write(self.td, v + ".bin", data)
+            self.pt.send(self.be, [(full, stream_header([0] * 16, trial.HZ))], self.log, f"{v} (full)")
+            self.loaded = v
+        rec = (64).to_bytes(3, "big") + (1).to_bytes(2, "big") + data[64:65]  # rewrite one byte: reloads the FPGA
+        patch = self.pt.write(self.td, "reload.patch", rec)
+        pline = bram.patch_line(data, data, rec)
+        per = (trial.MAX_CYCLES - 2) // len(frames4.trial_bits(v, "1")[0])
+        chunks = [words[i : i + per] for i in range(0, len(words), per)]
+        out = []
+        for i in range(0, len(chunks), BATCH):
+            built = [frames4.stream(v, [w + header for w in c]) for c in chunks[i : i + BATCH]]
+            res = self.pt.send(self.be, [(patch, stream_header([int(c) for c in bits], trial.HZ) + pline)
+                                         for bits, _ in built], self.log, f"{v} {stage}")  # fmt: skip
+            self.log.clear()
+            for c, (bits, at), r in zip(chunks[i : i + BATCH], built, res):
+                if not isinstance(r, dict) or r.get("status") != "ok":
+                    raise RuntimeError(f"{v} {stage}: {r}")
+                sampled = "".join(map(str, stream_decode(str(r["out"]), len(bits))))
+                for w, a in zip(c, at):
+                    out.append(dict(meta or {}, stage=stage, board=self.board, variant=v, sha256=entry["sha256"][:16],
+                                    word=w, x=frames4.decode(v, sampled, a), time=time.time()))  # fmt: skip
+        with open(os.path.join(self.out, "trials.jsonl"), "a") as f:
+            for r in out:
+                f.write(json.dumps(r) + "\n")
+        return out
+
+
+def main() -> int:
+    """Run one stage on the board."""
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("what", choices=("words", "stream"))
+    ap.add_argument("--trials", type=int, default=2000, help="stream: number of random input sequences")
+    ap.add_argument("out")
+    ap.add_argument("--variant", default="x1")
+    ap.add_argument("--board", default="C")
+    ap.add_argument("--bits", type=int, default=2)
+    ap.add_argument("--repeats", type=int, default=60)
+    a = ap.parse_args()
+    e = trial.manifest()[a.variant]
+    rnd = random.Random(f"{a.variant} {a.bits} {a.what}")
+    if a.what == "stream":  # random sequences as long as the variant's word; every 20th is repeated five times
+        wb = design4.word_bits(a.variant)
+        words = ["".join(rnd.choice("01") for _ in range(wb)) for _ in range(a.trials)]
+        words += [w for w in words[::20] for _ in range(4)]
+    else:
+        words = [f"{i:0{a.bits}b}" for i in range(2**a.bits)] * a.repeats
+    rnd.shuffle(words)
+    b, ok = Board(a.board, a.out), True
+    try:
+        t0 = time.time()
+        recs = b.trials(a.what, e, words, {"bits": a.bits}, header="" if a.what == "stream" else "1")
+        sig = design4.signals(a.variant)
+        print(f"{len(recs)} trials in {time.time() - t0:.0f} s; per reservoir: share of 1s in the node's samples, and "
+              "of trials that end at 0 / at 1 / still changing in the last 16 samples", flush=True)  # fmt: skip
+        for j, (r, name, _) in enumerate(sig):
+            if name != "x":
+                continue
+            xs = [t["x"][j] for t in recs if "1" in t["word"] or True]
+            ones = sum(x.count("1") for x in xs) / sum(map(len, xs))
+            end0 = sum(set(x[-16:]) == {"0"} for x in xs) / len(xs)
+            end1 = sum(set(x[-16:]) == {"1"} for x in xs) / len(xs)
+            echo = sum(t["x"][j][:3] == "00" + (t["word"] + "1")[0] for t in recs) / len(recs)
+            print(f"  reservoir {r} {design4.VARIANTS[a.variant][0][r]}: ones {ones:.0%}; end at 0 {end0:.0%}, at 1 "
+                  f"{end1:.0%}, changing {1 - end0 - end1:.0%}; capture sane (starts 0, 0, first input bit) in "
+                  f"{echo:.1%} of the trials", flush=True)  # fmt: skip
+    finally:
+        ok = b.close() and ok
+    return 0 if ok else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())

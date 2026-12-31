@@ -1,0 +1,126 @@
+# Reservoir computing on the fabric: lab notes of the night of 2026-12-30/31 (WORKLOG item 26)
+
+What this file is: the running record the user asked for ("give incremental reports on each experiment … research
+more papers … be sure to record them"). Every experiment on board C, in order, with what was run, what came out and
+what was decided next; and the papers read. Results with figures: `results/2026-12-31_pulse_ring_reservoir/`.
+
+## The target: Haynes et al. 2015
+N. D. Haynes, M. C. Soriano, D. P. Rosin, I. Fischer, D. J. Gauthier, "Reservoir computing with a single time-delay
+autonomous Boolean node", Phys. Rev. E 91, 020801 (2015), arXiv 1411.1398 (read in full; the arXiv copy — no uploaded
+file was found on yatima).
+- **Circuit:** one unclocked logic element computing XOR of the input and of its own output fed back through two
+  delay lines (T1, T2), on an Altera Cyclone IV. A delay line is a chain of "delay elements" = pairs of inverters
+  (a pair, "to correct for an observed asymmetry between the rise and fall times"), 0.59 ns per element, 7–20
+  elements (3.75–11.4 ns), fixed by hand to neighbouring logic elements.
+- **Protocol:** the node is forced into its fixed point 0; an n-bit word plus a header bit 1 is played at 400 MHz
+  (2.5 ns per bit); then the input is 0. The output is sampled at 400 MHz into on-chip memory.
+- **Results:** (1) a word starts a long chaotic transient; (2) repeats of the same word agree for a **consistency
+  window** of 30–300 ns (Boolean distance over 100 ns windows: same-word distance starts small, rises
+  exponentially to the different-word distance; 145 ns for 8 and 11 elements, 215 ns for 20 and 7);
+  (3) linear classifiers on 50 consecutive samples (trained by regression, one per word, highest score wins)
+  recognise 2-bit words with less than 10 % error for about 70 ns although the word lasts 7.5 ns; error then
+  rises to chance (75 %); 3- and 4-bit words similar but worse; 5-bit words not classifiable; (4) the best delays
+  (by "effective computational dimensionality" from kernel quality and generalisation rank) were 20 and 7 elements,
+  and performance depends strongly on the ratio of the delays.
+- **Their reasons for XOR:** flipping any input flips the output (maximal sensitivity); balanced output (no drift
+  to all 0 or all 1).
+
+Other papers consulted (abstracts and summaries only):
+- D. Canaday, A. Griffith, D. J. Gauthier, "Rapid time series prediction with a hardware-based reservoir computer",
+  Chaos 28, 123119 (2018), arXiv 1807.07627: a network of such nodes, readout in clocked logic on the same FPGA,
+  prediction of a chaotic series at up to 160 MHz; fading memory tested explicitly. Idea taken: several nodes in
+  parallel; the clocked shell around an unclocked reservoir.
+
+## Experiment 1 — the Phase 1 ring as a reservoir at the stream's 1 µs step (design `r1`, `reservoir.py`)
+2026-12-31 00:02–00:25, board C, three health checks passed. Impulse stage (64 mixes × 2 polarities × 3 repeats),
+drive stage at input densities 0.5 and 0.2.
+- **Result: negative.** Perfectly repeatable (repeats disagree in 0.0 % of 2,000 steps) but no memory: on this board
+  and bitstream a pulse dies within one step, fills the ring at once, or runs for ever (mixes 15, 29, 30, 40) —
+  nothing in between; only one usable state was found (mix 0), memory capacity 1.0 (the present input), XOR and
+  parity at chance. Numbers: `results/2026-12-31_pulse_ring_reservoir/summary.md`, figure `reservoir.png`.
+- **Why:** the ring forgets within about a microsecond (some tens of laps), the stream firmware feeds one bit per
+  microsecond. The reservoir must be driven and sampled on the chip, at its own speed.
+- **Decision:** build the paper's circuit with a clocked shell on the chip's 48 MHz oscillator.
+
+## The design for experiments 2 onward (`design4.py`, `frames4.py`, `xres.py`, `analyze_xres.py`)
+Per reservoir: node `x = clear ? 0 : in xor a xor b` (one lookup table) and two delay lines of delay elements (two
+lookup tables in consecutive logic cells each: inverter pair, or buffer pair). Several reservoirs side by side get
+the same input. A shell on the chip's 48 MHz oscillator plays the word (20.8 ns per bit: the paper's 2.5 ns scaled by
+the ratio of the gate delays, about 6) and captures per reservoir the node's output and three earlier points of
+delay line 1 (about 5, 10, 15 ns earlier) for 128 cycles (2.7 µs); the stream firmware only delivers commands and
+fetches the captured bits. Checks: fixed cells and both feedback loops in place, firmware interlock rules, full pin
+check. Two things had to be designed around the pin check, without touching it: pin 35 is used only as a clock (of
+one toggling register whose toggles mark the stream cycles), and the oscillator's output is taken through ordinary
+routing and an in-fabric global buffer (its dedicated route appears to the check as an input at an IO site).
+nextpnr's "25 MHz" warning for the 48 MHz clock is the path through the unclocked delay lines themselves, not the
+shell. Simulated first (small variant `x0`): no input → nothing; each word → its own transient; repeatable.
+
+## Experiment 2 — the paper's delay pairs, 2-bit words (variant `x1`)
+2026-12-31 00:50, 60 trials per word; repeated 01:15 with 100 per word (numbers below). Reservoirs (elements in line
+1, line 2): (20, 7) — the paper's best —, (8, 11) — its Fig. 3 —, (17, 18) — its Fig. 2 —, (13, 9).
+- All four are active (ones in 46–54 % of the samples) for the whole record: a sustained complex transient.
+- **Consistency window:** same-word distance 0.000 at first, converging to the different-word distance (about 0.5)
+  after 1,000 / 646 / 1,458 / 1,021 ns. The paper: 30–300 ns — in units of the delay element (0.59 ns there, about
+  3.4 ns here) the same range.
+- **Classification (node only, 24-sample windows, half of the trials for training):** error below 10 % for classifiers
+  starting up to 562 / 333 / 729 / 667 ns after the word's end (the word lasts 83 ns); then rising to chance.
+  Figures: `x1_2bit.png` (60 trials), `x1_2bit_100.png`.
+- **Verdict:** the paper's two results (its Figs. 3 and 5) are reproduced on the iCE40.
+
+## Experiment 3 — the rise/fall asymmetry as a knob (variant `x2`)
+2026-12-31 01:14, 100 trials per 2-bit word. Four reservoirs with (20, 7) elements; buffer pairs instead of inverter
+pairs in 0 / 25 / 50 / 100 % of the elements.
+| Buffer pairs | Ones | Trials back at the fixed point at the end | Consistency window | Error < 10 % until (node; all signals) |
+|---|---|---|---|---|
+| 0 % | 51 % | 0 % | 833 ns | 438; 562 ns |
+| 25 % | 12 % | 100 % | 896 ns | 417; 583 ns |
+| 50 % | 7 % | 100 % | 479 ns | 188; 375 ns |
+| 100 % | 4 % | 100 % | 312 ns | 125; 146 ns |
+- The paper cancels the asymmetry (inverter pairs); here it is put back in doses. It makes the transient fade and
+  the reservoir return to its fixed point by itself; a quarter of buffer pairs costs no window. Figure `x2_2bit.png`.
+
+## Experiment 4 — longer words (variant `x1`, 100 trials per word)
+| Word | Classes | Chance error | Error < 10 % until, node only (reservoirs 0–3) | all four signals |
+|---|---|---|---|---|
+| 2 bits | 4 | 75 % | 562 / 333 / 729 / 667 ns | 625 / 375 / 938 / 688 ns |
+| 3 bits | 8 | 88 % | 375 / 250 / 625 / 625 ns | 500 / 354 / 854 / 688 ns |
+| 4 bits | 16 | 94 % | 312 / 146 / 438 / 562 ns | 458 / 292 / 667 / 646 ns |
+- As in the paper, more bits are harder and held for a shorter time; unlike the paper's 5-bit limit, 16 classes are
+  still separated here for about half a microsecond. Figures `x1_3bit.png`, `x1_4bit.png`.
+
+## Experiment 5 — a running input (variant `y1`, `xres.py stream`, `analyze_xstream.py`)
+2026-12-31 02:05. The design was extended: a go frame can carry a whole input sequence (64 bits, played at 48 Mbit/s),
+no header. 2,000 random sequences, 100 of them five times; reservoirs (20, 7; 5, 2 buffer pairs), (17, 18; 4, 4),
+(13, 9; 3, 2), (17, 18; none). Linear readout of the last three samples of the captured signals, fitted on 1,200
+sequences, tested on the other 800.
+- **Result: mostly negative.** Under a dense running input these lightly damped reservoirs are chaotic: repeats of
+  the same sequence differ in 25–27 % of the samples while the input runs (growing with the time since the reset —
+  no echo state property); recall of the last three bits about 57 % correct, XOR and parity at chance. The exception:
+  (17, 18; 4, 4): 9 % of samples differ, recall 82–86 %, settles after the input. Figure `y1_stream.png`.
+- **Decision:** more damping (more buffer pairs), and let the readout see points all along both delay lines.
+
+## A failed measurement — variants `y2`, `y3` (4 reservoirs × 12 signals × 80 samples = 3,840 captured bits)
+2026-12-31 02:30. The captures came back corrupted (whole signals zero, long runs of equal bits). Found with a new
+sanity check in `xres.py`: the node's first three samples must be 0, 0 and the first input bit — true in 100 % of the
+trials of every earlier experiment (re-checked), in 30–50 % for `y2`. Cause not established (the capture memory is
+the only difference in size: 2,048 bits and 1,536 bits work, 3,840 do not; the chip is 81 % full). The data are
+discarded; the variants are split in halves (`y4`, `y5`: 1,920 bits), which pass the check in 100 % of the trials.
+
+## Experiment 6 — a running input, stronger fading, 12 signals per reservoir (variants `y4`, `y5`)
+2026-12-31 02:50. Captured per reservoir: the node, 7 points along line 1, 4 along line 2. Same protocol as
+experiment 5.
+| Reservoir (elements; buffer pairs) | Repeats differ (input running) | Memory capacity | Recall 0 / 2 / 4 / 6 / 8 back | XOR of bits 1, 2 back | XOR of bits 3, 4 back | Parity of 3 |
+|---|---|---|---|---|---|---|
+| 17, 18; 4, 4 (24 %) | 17.8 % | 0.96 | 64 / 65 / 68 / 65 / 53 % | 51 % | 52 % | 50 % |
+| 17, 18; 6, 6 (35 %) | 4.7 % | 5.74 | 90 / 95 / 93 / 87 / 66 % | 69 % | 84 % | 50 % |
+| 17, 18; 9, 9 (50 %) | 2.0 % | 5.96 | 96 / 96 / 96 / 86 / 70 % | 85 % | 88 % | 46 % |
+| 20, 7; 10, 4 (50 %) | 11.7 % | 1.02 | 68 / 68 / 65 / 60 / 54 % | 62 % | 53 % | 53 % |
+| perfect linear memory of the inputs | — | 13 | 100 % | 50 % | 50 % | 50 % |
+- **A working reservoir on a running input:** with half of the elements as buffer pairs the (17, 18) reservoir is
+  driven by its input (2 % of samples differ between repeats), a linear readout tested on unseen sequences recalls
+  the last five bits at 96 % and computes XOR of two earlier bits at 85–88 %, which no linear function of the inputs
+  can (50 %). The fading knob moves the reservoir from chaos (24 % buffers) to input-driven (35–50 %).
+- Parity of three bits is at chance: the node is XOR, so sums modulo 2 of two delayed inputs appear as signals, but
+  the particular triple asked for does not within the three-sample window.
+- The delay pair matters as in the paper: (20, 7) with the same share of buffers is much worse than (17, 18).
+- Figures `y4_stream.png`, `y5_stream.png`.

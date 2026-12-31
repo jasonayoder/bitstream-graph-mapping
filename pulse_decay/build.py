@@ -32,8 +32,13 @@ sys.path.insert(0, os.path.join(ROOT, "src"))
 import design  # noqa: E402
 import design2  # noqa: E402
 import design3  # noqa: E402
+import design4  # noqa: E402
 
-LISTED = {**dict.fromkeys(design2.VARIANTS, design2), **dict.fromkeys(design3.VARIANTS, design3)}  # designs that
+LISTED = {
+    **dict.fromkeys(design2.VARIANTS, design2),
+    **dict.fromkeys(design3.VARIANTS, design3),
+    **dict.fromkeys(design4.VARIANTS, design4),
+}  # designs that
 # list their fixed cells themselves (Phase 1, the reservoir probe)
 
 OUT = os.path.join(ROOT, "build", "pulse_decay")
@@ -89,7 +94,8 @@ def build(variant: str) -> dict:
                    capture_output=True)  # fmt: skip
     r = subprocess.run([NEXTPNR, "--up5k", "--package", "sg48", "--json", p + ".json", "--pcf",
                         os.path.join(HERE, "pulse_ring.pcf"), "--asc", p + ".asc", "--write", p + ".routed.json",
-                        "--freq", "12", "--seed", str(SEED), "--ignore-loops", "--timing-allow-fail",
+                        "--freq", "48" if variant in design4.VARIANTS else "12", "--seed", str(SEED),
+                        "--ignore-loops", "--timing-allow-fail",
                         "--report", p + ".report.json", "-q", "-l", p + ".nextpnr.log"],
                        capture_output=True, text=True)  # fmt: skip
     if r.returncode != 0:
@@ -102,7 +108,8 @@ def build(variant: str) -> dict:
     s3, s4 = firmware_check(data), verify_file(p + ".bin")
     if not (s3[0] and s4[0]):
         raise SystemExit(f"{variant}: REFUSED by the safety checks: S3 {s3}, S4 {s4}")
-    n, placement = (design2.RING, "detours") if phase1 else design.VARIANTS[variant]
+    n, placement = ((design2.RING, "detours") if phase1 and variant not in design4.VARIANTS else
+                    (len(design4.VARIANTS[variant][0]), "xor-delay") if phase1 else design.VARIANTS[variant])  # fmt: skip
     print(f"{variant:5s} {n:2d} stages {placement:8s} {len(data)} bytes, {n_cells} fixed cells in place, S3 ok, S4 ok")
     return {"variant": variant, "ring_len": n, "placement": placement, "bin": os.path.relpath(p + ".bin", ROOT),
             "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "fixed_cells_checked": n_cells,

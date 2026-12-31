@@ -12,7 +12,9 @@ backends and the lab rules. Plan approved by the user on 2026-12-22; done the sa
 | File | What |
 |---|---|
 | `TASK.md` | the task as agreed with the user (the original request adapted to this lab; the user's decisions applied) |
-| `PLAN_RESERVOIR.md`, `start_item26.sh` | plan (WORKLOG item 26): can the pulse ring work as a reservoir? A feasibility probe on one board; and the script that runs it on board C when C's item 24 run has ended |
+| `PLAN_RESERVOIR.md` | plan (WORKLOG item 26): can the pulse ring work as a reservoir? A feasibility probe on one board |
+| `RESERVOIR_NOTES.md` | lab notes of the reservoir experiments on board C (night of 2026-12-30/31): the target paper, every experiment and its result, papers consulted |
+| `design4.py`, `frames4.py`, `xres.py`, `analyze_xres.py`, `analyze_xstream.py` | a reservoir after Haynes et al. 2015 — XOR nodes with two delay lines each, played and sampled by the chip's 48 MHz oscillator: design, stream protocol, board runner, analysis of isolated words (consistency window, word classification) and of running input sequences (memory curve, XOR and parity tasks, repeatability) |
 | `design3.py`, `frames3.py`, `reservoir.py`, `analyze_reservoir.py` | the reservoir probe: its design (input stream, per-step features), stream protocol, board runner (`--sim`: on the timing simulation) and analysis |
 | `PLAN_MECHANISMS.md`, `start_item25.sh` | plan (WORKLOG item 25, approved): which effect moves the balance — heat, trapped charge, wear or supply; and the script that starts each board's run when its item 24 run has ended cleanly |
 | `PLAN_TEMPERATURE.md` | plan (WORKLOG item 24, awaiting approval): is the drift of the balance a warm-up with use? Quiet temperature reads, two start times, two doses of use |

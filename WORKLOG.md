@@ -653,7 +653,7 @@ Production check: 48 circuits, patch and full both 44/48 equal to the simulator;
 every run either way). Parallel compiling 36.8 → 9.9 ms per circuit. Found and fixed: a USB receive hang for uploads
 whose length is a multiple of 64 bytes (bgm pads the header by one space). Health PASS after every step.
 
-### Item 26 — Reservoir computing with the pulse ring: a feasibility probe on one board — `approved (option A), starts 2026-12-31 20:40`
+### Item 26 — Reservoir computing with the pulse ring: a feasibility probe on one board, then a reservoir after Haynes et al. 2015 — `in progress (board C, night of 2026-12-30)`
 
 **User (2026-12-30, verbatim):** "I was just thinking about the possibility of using the fabric in this way for
 reservoir computing. Now there are lots of ways we could do it for sure, but is the possibility of build networks
@@ -674,7 +674,18 @@ difference falls to zero, XOR 83 % correct against 54 % for a linear memory of t
 **User (2026-12-30, verbatim): "Option A."** → `pulse_decay/start_item26.sh` is waiting: when board C's item 24 run
 ends with a passed health check (about 2026-12-31 20:40) it runs the impulse stage and the drive stage at both
 densities (`runs/pulse_decay/reservoir_C/`), then hands C to item 25's recovery arm (C's own item 25 launcher was
-replaced by this). Status: waiting for C's item 24 run.
+replaced by this).
+**User (2026-12-30 23:50, verbatim):** "I changes my mind. I want to move to plan B and use board C now. I want you to
+use full efforts and your own judgement to see if you can produce a reservoir capable of performing that same type of
+functionality as the first autonomous boolean network paper. I am uploading it for you to read. / You have all night
+to work on it and use board C to test it. Give incremental reports on each experiment you do, but doni autonomously
+and feel.free to research more papers for ideas, just be sure to record them. I hope to see a result in the more
+establishing viability of this approach."
+→ Board C taken out of item 24 at 23:54 (its run interrupted cleanly after 164 of 288 blocks: board released, health
+check passed; C's item 25 arm dropped). The paper (Haynes, Soriano, Rosin, Fischer, Gauthier, "Reservoir computing
+with a single time-delay autonomous Boolean node", Phys. Rev. E 91, 020801, 2015; arXiv 1411.1398 — no uploaded file
+was found on yatima, so the arXiv copy was read) is summarised in `pulse_decay/RESERVOIR_NOTES.md`, which also keeps
+the log of every experiment of this night and of the papers consulted.
 
 ### Item 25 — Pulse ring: which effect moves the balance (heat, trapped charge, wear, supply)? — `in progress`
 

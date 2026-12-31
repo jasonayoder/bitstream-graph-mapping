@@ -31,7 +31,7 @@ FF = re.compile(r"^SB_DFF(N?)(E?)(SR|SS|R|S)?$")
 class Netlist:
     """The design's cells and nets, with the simulation state (one value per net bit)."""
 
-    def __init__(self, path: str, ring_rise=1.0, ring_fall=1.0, lut=1.0, tco=0.3, delays=()):
+    def __init__(self, path: str, ring_rise=1.0, ring_fall=1.0, lut=1.0, tco=0.3, delays=(), osc_period=1000 / 48):
         """Load Yosys's JSON netlist; ``ring_rise`` / ``ring_fall``: delay of the ring stages r0…; ``lut``: of every
         other lookup table; ``tco``: clock-to-output of the flip-flops (ns); ``delays``: (name pattern, rise, fall)
         for other cells, the first matching pattern wins (e.g. the far buffers of Phase 1's detours)."""
@@ -46,8 +46,10 @@ class Netlist:
                 ring = re.fullmatch(r"r\d+", name) is not None
                 special = next(((a, b) for pat, a, b in delays if re.fullmatch(pat, name)), None)
                 cell["delay"] = special or ((ring_rise, ring_fall) if ring else (lut, lut))
-            elif c["type"] == "SB_CARRY":
+            elif c["type"] in ("SB_CARRY", "SB_GB"):
                 cell["delay"] = (0.1, 0.1)
+            elif c["type"] == "SB_HFOSC":
+                cell["osc"] = osc_period / 2
             elif FF.match(c["type"]):
                 neg, en, rs = FF.match(c["type"]).groups()
                 cell.update(neg=bool(neg), en=bool(en), rs=rs or "", tco=tco)
@@ -55,10 +57,11 @@ class Netlist:
                 raise ValueError(f"cell type {c['type']} is not modelled")
             i = len(self.cells)
             self.cells.append(cell)
-            out = con["O" if c["type"] == "SB_LUT4" else "CO" if c["type"] == "SB_CARRY" else "Q"]
+            out = con[{"SB_LUT4": "O", "SB_CARRY": "CO", "SB_GB": "GLOBAL_BUFFER_OUTPUT",
+                       "SB_HFOSC": "CLKHF"}.get(c["type"], "Q")]  # fmt: skip
             cell["out"] = out
             for k, b in con.items():
-                if b != out or k not in ("O", "CO", "Q"):
+                if b != out or k not in ("O", "CO", "Q", "GLOBAL_BUFFER_OUTPUT", "CLKHF"):
                     if isinstance(b, int):
                         self.readers.setdefault(b, []).append(i)
                         self.val.setdefault(b, 0)
@@ -67,6 +70,9 @@ class Netlist:
         for i, c in enumerate(self.cells):  # let every combinational cell settle from the all-zero start
             if "delay" in c:
                 self._schedule(i)
+            if "osc" in c:  # the chip's own oscillator: toggles for ever
+                self.seq += 1
+                heapq.heappush(self.heap, (c["osc"], self.seq, i, 1))
         self.run(50.0)
 
     def v(self, b) -> int:
@@ -79,6 +85,8 @@ class Netlist:
         if c["type"] == "SB_LUT4":
             k = self.v(g["I0"]) | self.v(g["I1"]) << 1 | self.v(g["I2"]) << 2 | self.v(g["I3"]) << 3
             return c["init"] >> k & 1
+        if c["type"] == "SB_GB":
+            return self.v(g["USER_SIGNAL_TO_GLOBAL_BUFFER"])
         a, b, ci = self.v(g["I0"]), self.v(g["I1"]), self.v(g["CI"])
         return (a & b) | ((a | b) & ci)
 
@@ -135,6 +143,9 @@ class Netlist:
                     continue
                 del self.pending[i]
                 value = self._target(c)
+            elif "osc" in c:
+                self.seq += 1
+                heapq.heappush(self.heap, (self.t + c["osc"], self.seq, i, 1 - value))
             self._set(c["out"], value)
         self.t = until
 
@@ -163,6 +174,16 @@ def run3(variant: str, u: str, features=("alive",), period: float = 400.0, pol=0
         bits, t0 = frames3.run_bits(u, f, pol=pol, wsel=wsel, mix=mix)
         out[f] = frames3.decode(netlist(variant, **delays).stream(bits, period), t0, len(u))
     return out
+
+
+def run4(variant: str, words: list[str], period: float = 1000.0, **delays) -> list[list[str]]:
+    """Simulate trials of the XOR time-delay reservoirs (``design4.py``): per trial, per captured signal, its
+    samples. ``period``: the stream cycle in ns (the board: 1000); the oscillator runs at 48 MHz."""
+    import frames4
+
+    bits, at = frames4.stream(variant, words)
+    out = netlist(variant, **delays).stream(bits, period)
+    return [frames4.decode(variant, out, a) for a in at]
 
 
 def settles(variant: str, bits: str, period: float = 400.0, after: float = 2000.0) -> bool:
