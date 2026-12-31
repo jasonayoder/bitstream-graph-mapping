@@ -1,7 +1,7 @@
 # Plan: can the pulse ring work as a reservoir? A feasibility probe on one board (WORKLOG item 26)
 
-**Status: plan and code ready, checked in simulation; no board used. Waiting for the user's go-ahead and the choice of
-when to take the board (see "Which board, and what it costs").**
+**Status: approved by the user on 2026-12-30 ("Option A."): runs on board C from about 2026-12-31 20:40, started by
+`start_item26.sh`; progress in WORKLOG item 26.**
 
 ## Question
 The user's idea (2026-12-30): use the fabric for reservoir computing. Is it "even remotely feasible" to build

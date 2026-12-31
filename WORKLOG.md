@@ -653,7 +653,7 @@ Production check: 48 circuits, patch and full both 44/48 equal to the simulator;
 every run either way). Parallel compiling 36.8 → 9.9 ms per circuit. Found and fixed: a USB receive hang for uploads
 whose length is a multiple of 64 bytes (bgm pads the header by one space). Health PASS after every step.
 
-### Item 26 — Reservoir computing with the pulse ring: a feasibility probe on one board — `plan and code ready, awaiting go-ahead`
+### Item 26 — Reservoir computing with the pulse ring: a feasibility probe on one board — `approved (option A), starts 2026-12-31 20:40`
 
 **User (2026-12-30, verbatim):** "I was just thinking about the possibility of using the fabric in this way for
 reservoir computing. Now there are lots of ways we could do it for sure, but is the possibility of build networks
@@ -669,7 +669,12 @@ one input bit per stream cycle, ten one-bit features per cycle; built, loop chec
 pin check passed), `frames3.py`, `sim.run3`, `reservoir.py` (stages impulse and drive; `--sim` runs it on the timing
 simulation), `analyze_reservoir.py`; four simulation tests. Found in simulation: OR injection lets a driven ring fill
 and latch — replaced by XOR injection. Board: C costs least (recommended from 2026-12-31 20:40, when its item 24 run
-ends). Waiting for the user's go-ahead and choice.
+ends). The analysis script was then run end to end on simulated data (4 toy states: repeats identical, the two-input
+difference falls to zero, XOR 83 % correct against 54 % for a linear memory of the inputs).
+**User (2026-12-30, verbatim): "Option A."** → `pulse_decay/start_item26.sh` is waiting: when board C's item 24 run
+ends with a passed health check (about 2026-12-31 20:40) it runs the impulse stage and the drive stage at both
+densities (`runs/pulse_decay/reservoir_C/`), then hands C to item 25's recovery arm (C's own item 25 launcher was
+replaced by this). Status: waiting for C's item 24 run.
 
 ### Item 25 — Pulse ring: which effect moves the balance (heat, trapped charge, wear, supply)? — `in progress`
 
