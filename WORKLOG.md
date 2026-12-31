@@ -742,7 +742,11 @@ each, then a second use); the four heavily used boards go to light use (recovery
 predicts. Prepared 2026-12-29 (no board used): new states and doses in `frames2.py` / `trial2.py`, the simulation
 test extended, `pulse_decay/start_item25.sh` waiting per board for its item 24 run to end with "health PASS"
 (group 1 about 2026-12-31 08:40, group 2 about 20:40; ends about 2027-01-02 20:45). Bench tests (external heat, core
-voltage) are listed for later. Status: waiting for item 24's runs.
+voltage) are listed for later.
+**2026-12-31 09:00:** group 1's item 24 runs ended complete (288 of 288 blocks, health passed) on A, D, I, F and
+their item 25 runs started by themselves (A: parked at 1 → ring slow; D: far bank → ring fast; I, F: recovery); three
+blocks each so far. Group 2 (B, E, G) is at block 219 of item 24 and hands over about 20:40. Board C is not part of
+item 25 (taken for the reservoir work, items 26 and 27). Status: running.
 
 ### Item 24 — Pulse ring: does the balance drift because the boards warm up with use? Quiet temperature reads — `in progress`
 
