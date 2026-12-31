@@ -37,6 +37,7 @@ The old checklist is archived (read-only) in [`docs/history/TODO_ARCHIVE_2026-12
 | 12-12 | Firmware, worker states and backends renamed after what they do (old names still accepted in configs) | [30](docs/history/30_FIRMWARE_AND_STATE_NAMES.md) |
 | 12-15 | Patch uploads (digital default, analog option), BRAM layout and run-time writes, RP2350-only loop, parallel compiling, USB receive fix | [31](docs/history/31_PATCH_UPLOADS_AND_BRAM.md) |
 | 12-15 | Node probe of the VarMax circuits: the signal at each node and what the reading wire changes (≈ 1 % vs up to a third) | [32](docs/history/32_NODE_PROBE_VARMAX.md) |
+| 12-31 | Reservoir search (item 28): mutation and selection on the chip raise a 24-node Boolean network's processing capacity from 7.3 (best random) to 19.6 of 24 | [42](docs/history/42_RESERVOIR_SEARCH.md) |
 | 12-31 | Reservoir benchmarks (item 27): capture fault fixed; processing capacity by order; aligned XOR network 62 of 162, parity of 3–5 bits at 100 % | [41](docs/history/41_RESERVOIR_BENCHMARKS.md) |
 | 12-31 | Reservoir computing (item 26): the XOR time-delay node of Haynes et al. 2015 reproduced on board C; buffer pairs as a fading knob; echo state property measured; memory capacity 9.4 and XOR of earlier bits at 48 Mbit/s | [40](docs/history/40_RESERVOIR_XOR_DELAY.md) |
 | 12-27 | Pulse decay Phase 1 (item 23): lifetime tunable from 2 laps to ≥ 3 million by switching in long-wire detours; pulses hold a width near balance; balance depends on chip, neighbouring activity and time | [39](docs/history/39_PULSE_DECAY_PHASE1.md) |

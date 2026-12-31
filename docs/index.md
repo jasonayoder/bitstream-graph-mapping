@@ -48,6 +48,7 @@ quoted in entries before 2026-12-11 refer to the old layout (research code at th
 | 39 | pulse decay, Phase 1: a ring with switchable long-wire detours tunes a pulse's lifetime from 2 laps to millions; near balance pulses hold their width, and the balance depends on the chip and on neighbouring activity |
 | 40 | reservoir computing in unclocked logic: the XOR time-delay node of Haynes et al. 2015 reproduced on the iCE40 (consistency window, word classification), the rise/fall asymmetry as a fading knob, and a reservoir with the echo state property that remembers nine bits of a 48 Mbit/s input and computes XOR of earlier bits |
 | 41 | reservoir benchmarks on board C: the capture fault found (a timing failure the place-and-route tool hid) and fixed; random recurrent XOR networks are poor; processing capacity by order as the yardstick; an aligned 197-table network reaches 62 of 162 and does parity of three to five bits |
+| 42 | searching over the wiring of a reservoir, judged on the chip: mutation and selection take 24-node Boolean networks from a processing capacity of 1.6–7.3 (random) to 19.6 of 24 in three hours on board C |
 
 The planning checklist used until 2026-12-11 is archived as [TODO_ARCHIVE_2026-12-11](history/TODO_ARCHIVE_2026-12-11.md).
 

@@ -1,0 +1,147 @@
+#!/usr/bin/env python3
+"""Analyse a search over reservoir wirings (``evolve_res.py``): search.md and search.png (no board needed).
+
+    .venv312/bin/python pulse_decay/analyze_evolve.py <search folder> <results folder>
+
+Why (WORKLOG item 28): shows whether mutation and selection found better reservoirs than random wiring. From
+``log.jsonl`` and ``genomes.json``: every measurement's score (strict processing capacity) in the order of
+measurement, the best network so far (by the mean of its measurements), the random start networks as the baseline;
+the best network's line of descent; and how the final parents differ from the random start in what they are made
+of — functions, input nodes, how many nodes sit in feedback loops (a copy function counts only the source it
+copies). If ``<search folder>/confirm/confirm.json`` exists (repeat measurements of rebuilt networks), it is
+tabulated too."""
+
+from __future__ import annotations
+
+import collections
+import json
+import os
+import sys
+
+import numpy as np
+
+MU = 4
+
+
+def in_loops(nodes: list) -> int:
+    """How many nodes lie on a feedback loop (edges: a node's effective sources -> the node)."""
+    eff = {i: [lk[0] for k, lk in enumerate(x["links"]) if (x["fn"], k) not in (("a", 1), ("b", 0))]
+           for i, x in enumerate(nodes)}  # fmt: skip
+    reach = {i: set(s) for i, s in eff.items()}  # sources of sources, to a fixed point
+    changed = True
+    while changed:
+        changed = False
+        for i in reach:
+            new = set().union(*(reach[s] for s in reach[i])) - reach[i]
+            if new:
+                reach[i] |= new
+                changed = True
+    return sum(i in reach[i] for i in reach)
+
+
+def main() -> int:
+    """Read the log, write search.md and search.png."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    src, out = sys.argv[1], sys.argv[2]
+    os.makedirs(out, exist_ok=True)
+    L = [json.loads(x) for x in open(os.path.join(src, "log.jsonl"))]
+    G = json.load(open(os.path.join(src, "genomes.json")))
+    start = sorted({r["name"] for r in L if r["parent"] is None})
+    sc, run, ys = collections.defaultdict(list), [], []
+    for r in L:
+        sc[r["name"]].append(sum(r["strict"]))
+        ys.append(sum(r["strict"]))
+        run.append(max(np.mean(v) for v in sc.values()))
+    mean = {n: float(np.mean(v)) for n, v in sc.items()}
+    parents = sorted(mean, key=mean.get, reverse=True)[:MU]
+    rand = [mean[n] for n in start]
+    hours = (L[-1]["time"] - L[0]["time"]) / 3600
+    by = lambda n, key: np.mean([r[key] for r in L if r["name"] == n], axis=0)  # noqa: E731
+    T = ["# Search over reservoir wirings: summary", "",
+         f"{len(L)} measurements of {len(sc)} networks in {hours:.1f} hours. Score: strict processing capacity (at "
+         f"most {len(G[parents[0]]['nodes'])}).", "",
+         f"- Random start ({len(rand)} networks): lowest {min(rand):.2f}, median {np.median(rand):.2f}, highest "
+         f"{max(rand):.2f}.",
+         "- Best so far (mean of a network's measurements) after "
+         + ", ".join(f"{k}: {run[k - 1]:.1f}" for k in (25, 50, 100, 200, 400) if k <= len(run))
+         + f", at the end: {run[-1]:.2f}.",
+         f"- Mutated networks scoring above the best random one: {np.mean(np.array(ys[len(start):]) > max(rand)):.0%}.",
+         "", "| Final parent | Measurements | Strict capacity (mean; range) | By order 1 / 2 / 3 / 4 | Windowed | "
+         "Repeats differ |", "|---|---|---|---|---|---|"]  # fmt: skip
+    for n in parents:
+        o = by(n, "strict")
+        T.append(f"| {n} | {len(sc[n])} | {mean[n]:.2f} ({min(sc[n]):.2f}–{max(sc[n]):.2f}) | "
+                 + " / ".join(f"{x:.1f}" for x in o) + f" | {by(n, 'windowed').sum():.1f} | "
+                 f"{100 * np.mean([r['differ'] for r in L if r['name'] == n]):.2f} % |")  # fmt: skip
+    chain, x = [], parents[0]
+    par = {r["name"]: (r["parent"], r["mutations"]) for r in L}
+    while x:
+        chain.append(x)
+        x = par[x][0]
+    kinds = collections.Counter(m.split()[2] for c in chain[:-1] for m in par[c][1])
+    T += ["", f"## Line of descent of {parents[0]}", "",
+          f"{len(chain) - 1} steps from the random network {chain[-1]} ({mean[chain[-1]]:.2f}): "
+          + " → ".join(f"{mean[c]:.1f}" for c in chain[::-1]) + ".",
+          "Mutations on the way: " + ", ".join(f"{v} × {k}" for k, v in kinds.most_common()) + ".", "",
+          "## What the networks are made of", "",
+          "| | Input nodes | Copy functions | AND / OR types | XOR | Nodes in feedback loops | "
+          "Two-bit delays (of 48) |",
+          "|---|---|---|---|---|---|---|"]  # fmt: skip
+
+    def made(names):
+        rows = []
+        for n in names:
+            nd = G[n]["nodes"]
+            f = collections.Counter(q["fn"] for q in nd)
+            rows.append([sum(q["in"] is not None for q in nd), f["a"] + f["b"],
+                         f["and"] + f["or"] + f["a&~b"] + f["~a&b"], f["xor"], in_loops(nd),
+                         sum(lk[1] == 7 for q in nd for lk in q["links"])])  # fmt: skip
+        return " | ".join(f"{a:.1f}" for a in np.mean(rows, axis=0))
+
+    T += [
+        f"| random start (mean of {len(start)}) | {made(start)} |",
+        f"| final parents (mean of {MU}) | {made(parents)} |",
+    ]
+    cpath = os.path.join(src, "confirm", "confirm.json")
+    if os.path.exists(cpath):
+        C = json.load(open(cpath))
+        T += ["", "## Repeat measurements of rebuilt networks (fresh sequences)", "",
+              "| Network | Kind | Measurements | Strict capacity: mean (range) | Windowed | Repeats differ |",
+              "|---|---|---|---|---|---|"]  # fmt: skip
+        for n, ms in C.items():
+            v = [sum(m["strict"]) for m in ms]
+            T.append(f"| {n} | {'random start' if n in start else 'final parent'} | {len(v)} | {np.mean(v):.2f} "
+                     f"({min(v):.2f}–{max(v):.2f}) | {np.mean([sum(m['windowed']) for m in ms]):.1f} | "
+                     f"{100 * np.mean([m['differ'] for m in ms]):.2f} % |")  # fmt: skip
+    open(os.path.join(out, "search.md"), "w").write("\n".join(T) + "\n")
+    print("\n".join(T))
+
+    fig, ax = plt.subplots(figsize=(9.5, 4.8), dpi=150)
+    k = np.arange(1, len(ys) + 1)
+    ax.axhspan(min(rand), max(rand), color="#EEF0F3", lw=0)
+    ax.text(len(ys) * 0.99, max(rand) + 0.25, "range of the random start networks", ha="right", fontsize=8.5,
+            color="#5F6878")  # fmt: skip
+    ax.plot(k, ys, ".", ms=3.5, color="#9AA3B2", label="every measurement")
+    ax.plot(k, run, "-", lw=2.2, color="#2A78D6", label="best network so far (mean of its measurements)")
+    ax.set_ylim(0, len(G[parents[0]]["nodes"]) + 0.5)
+    ax.axhline(len(G[parents[0]]["nodes"]), color="#14213D", lw=1, ls="--")
+    ax.text(2, len(G[parents[0]]["nodes"]) - 0.9, "the most a readout of 24 signals can have", fontsize=8.5,
+            color="#14213D")  # fmt: skip
+    ax.set_xlabel("measurements on the chip")
+    ax.set_ylabel("strict processing capacity")
+    ax.set_title("Search over the wiring of a 24-node Boolean-network reservoir", loc="left", fontsize=10)
+    ax.legend(frameon=False, fontsize=9, loc="lower right")
+    ax.grid(axis="y", color="#E3E6EB", lw=0.8)
+    for sp in ("top", "right"):
+        ax.spines[sp].set_visible(False)
+    fig.tight_layout()
+    fig.savefig(os.path.join(out, "search.png"))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

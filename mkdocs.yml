@@ -112,6 +112,7 @@ nav:
       - "39 Pulse decay, Phase 1": history/39_PULSE_DECAY_PHASE1.md
       - "40 Reservoir computing, XOR delay node": history/40_RESERVOIR_XOR_DELAY.md
       - "41 Reservoir benchmarks": history/41_RESERVOIR_BENCHMARKS.md
+      - "42 Reservoir search on the chip": history/42_RESERVOIR_SEARCH.md
       - "Checklist archive (to 2026-12-11)": history/TODO_ARCHIVE_2026-12-11.md
       - "References index": history/REFERENCES_INDEX.md
       - "User task suite": references/user/BENCHMARKS_task_suite_2026-12-01.md
