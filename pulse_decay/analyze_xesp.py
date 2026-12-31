@@ -25,7 +25,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import design4  # noqa: E402
+import rdesign  # noqa: E402
 from analyze_xstream import LAG  # noqa: E402
 from frames4 import T_SAMPLE_NS  # noqa: E402
 
@@ -41,9 +41,9 @@ def main() -> int:
     os.makedirs(out, exist_ok=True)
     R = [json.loads(x) for x in open(os.path.join(src, "trials.jsonl")) if '"esp"' in x]
     v = R[0]["variant"]
-    res, s, _ = design4.VARIANTS[v]
-    sig = design4.signals(v)
-    half = design4.word_bits(v) // 2
+    res, s = rdesign.labels(v), rdesign.samples(v)
+    sig = rdesign.signals(v)
+    half = rdesign.steps(v) // 2
     runs = {(r["pair"], r["role"]): np.array([[int(c) for c in x] for x in r["x"]]) for r in R}
     pairs = sorted({p for p, _ in runs})
     same_from = half + LAG  # the first sample that carries the first common input bit
@@ -63,7 +63,7 @@ def main() -> int:
         win = lambda x, lo, hi: x[(t >= lo) & (t < hi)].mean()  # noqa: E731
         sm = lambda x: np.convolve(x, np.ones(4) / 4, mode="same")  # noqa: E731
         back = next((t[i] for i in range(same_from, s - 2) if sm(diff)[i] <= sm(floor)[i] + 0.02), None)
-        L.append(f"| {r}: {c[0]}, {c[1]}; {c[2]}, {c[3]} | {win(diff, -400, 0):.1%} | {win(diff, 0, 100):.1%} | "
+        L.append(f"| {c} | {win(diff, -400, 0):.1%} | {win(diff, 0, 100):.1%} | "
                  f"{win(diff, 100, 300):.1%} | {win(diff, 300, 600):.1%} | {win(floor, 300, 600):.1%} | "
                  + (f"{back:.0f} ns" if back is not None else "never (within the record)") + " |")  # fmt: skip
         a = ax[0, r]
@@ -72,7 +72,7 @@ def main() -> int:
         a.axvline(0, color="#9AA3B2", lw=1)
         a.axvline(half * T_SAMPLE_NS, color="#9AA3B2", lw=1, ls="--")
         a.set_ylim(-2, 60)
-        a.set_title(f"Reservoir {r} ({c[0]}, {c[1]} elements; {c[2]}, {c[3]} buffer pairs)\n"
+        a.set_title(f"{c}\n"
                     "signal values that differ (%)",
                     loc="left", fontsize=10)  # fmt: skip
         a.set_xlabel("ns since the inputs became the same (dashed: the input ends)")

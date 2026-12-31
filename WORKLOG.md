@@ -653,6 +653,25 @@ Production check: 48 circuits, patch and full both 44/48 equal to the simulator;
 every run either way). Parallel compiling 36.8 → 9.9 ms per circuit. Found and fixed: a USB receive hang for uploads
 whose length is a multiple of 64 bytes (bgm pads the header by one space). Health PASS after every step.
 
+### Item 27 — Reservoir computing: foundations and a ladder of benchmarks, on board C first — `in progress`
+
+**User (2026-12-31, verbatim):** "What could we do to further push forward the reservoir work now. What is a set of
+benchmarks we could build towards achieving?" — and, on the proposed order (find the capture-shell fault and repeat on
+normal boards; complete the binary benchmarks with a coupled network, target temporal parity of 3; then channel
+equalisation): **"Continue on C and we can add the others after 01-02"**.
+
+**Paraphrase:** carry the reservoir work forward on board C now — make the capture reliable, build a coupled network
+and work up the benchmark ladder (memory capacity, temporal parity, the paper's kernel measures, longer words, then
+channel equalisation and the standard analog benchmarks) — and bring in the other boards after item 25 ends on
+2027-01-02. Log: `pulse_decay/RESERVOIR_NOTES.md` (continued).
+**Steps 1 and 2 done 2026-12-31 01:00–02:15 (journal 41, `results/2026-12-31_reservoir_benchmarks/`):** the capture
+fault was a timing failure of the 48 MHz shell hidden by the place-and-route tool — fixed in `design5.py` (second
+clock buffer, block-RAM capture, build requires the shell's speed), six placement seeds pass; random recurrent XOR
+networks are poor; a complete yardstick (processing capacity by order, `analyze_xwalsh.py`); an aligned network
+(`n9`) reaches 62 of 162 against 12 for the first night's best and does parity of three, four and five bits at 100 %
+(the step's target). Next: step 3 (channel equalisation, needs multi-level input), the paper's kernel measures,
+recurrence that is repeatable and rich; other boards after 2027-01-02.
+
 ### Item 26 — Reservoir computing with the pulse ring: a feasibility probe on one board, then a reservoir after Haynes et al. 2015 — `review`
 
 **User (2026-12-30, verbatim):** "I was just thinking about the possibility of using the fabric in this way for
@@ -686,7 +705,7 @@ check passed; C's item 25 arm dropped). The paper (Haynes, Soriano, Rosin, Fisch
 with a single time-delay autonomous Boolean node", Phys. Rev. E 91, 020801, 2015; arXiv 1411.1398 — no uploaded file
 was found on yatima, so the arXiv copy was read) is summarised in `pulse_decay/RESERVOIR_NOTES.md`, which also keeps
 the log of every experiment of this night and of the papers consulted.
-**Done in the night (2026-12-31 00:00–04:30, board C, nine experiments, every health check passed; journal 40,
+**Done in the night (2026-12-30 23:55 to 2026-12-31 00:40, board C, nine experiments, every health check passed; journal 40,
 `results/2026-12-31_pulse_ring_reservoir/`):** (1) the pulse ring at the 1 µs step: repeatable but memoryless;
 (2) the paper's circuit rebuilt (`design4.py`: XOR node, two delay lines, 48 MHz shell): word-specific transients,
 consistency windows 646–1,458 ns, 2-bit words classified below 10 % error for 333–729 ns after the word, 3- and 4-bit

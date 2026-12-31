@@ -50,6 +50,19 @@ class Netlist:
                 cell["delay"] = (0.1, 0.1)
             elif c["type"] == "SB_HFOSC":
                 cell["osc"] = osc_period / 2
+            elif c["type"] == "SB_RAM40_4K":  # block RAM, both ports clocked. Modelled as: the 16 data lines of
+                # the addressed word are stored and returned as they are — right for every width mode as long as
+                # the read and the write port use the same mode (they do: Yosys infers both from one memory)
+                cell.update(ram=dict(c["connections"]), mem={}, tco=tco)
+                i = len(self.cells)
+                self.cells.append(cell)
+                for port in ("RCLK", "WCLK"):
+                    self.readers.setdefault(cell["ram"][port][0], []).append(i)
+                for nets in cell["ram"].values():
+                    for b in nets:
+                        if isinstance(b, int):
+                            self.val.setdefault(b, 0)
+                continue
             elif FF.match(c["type"]):
                 neg, en, rs = FF.match(c["type"]).groups()
                 cell.update(neg=bool(neg), en=bool(en), rs=rs or "", tco=tco)
@@ -109,6 +122,10 @@ class Netlist:
         self.val[b] = value
         for i in self.readers.get(b, ()):
             c = self.cells[i]
+            if "ram" in c:
+                if value == 1:
+                    self._ram_edge(c, b)
+                continue
             if "delay" in c:
                 self._schedule(i)
                 continue
@@ -128,6 +145,19 @@ class Netlist:
                     d = 1
                 self._ff_out(i, d)
 
+    def _ram_edge(self, c, clock_net):
+        """A rising clock edge at a block RAM: write the addressed word, or put the addressed word on the outputs."""
+        g = c["ram"]
+        num = lambda nets: sum(self.v(x) << n for n, x in enumerate(nets))  # noqa: E731
+        if g["WCLK"][0] == clock_net and self.v(g["WE"][0]) and self.v(g["WCLKE"][0]):
+            c["mem"][num(g["WADDR"])] = num(g["WDATA"])
+        if g["RCLK"][0] == clock_net and self.v(g["RE"][0]) and self.v(g["RCLKE"][0]):
+            word = c["mem"].get(num(g["RADDR"]), 0)
+            for n, net in enumerate(g["RDATA"]):
+                if isinstance(net, int):
+                    self.seq += 1
+                    heapq.heappush(self.heap, (self.t + c["tco"], self.seq, ("net", net), word >> n & 1))
+
     def _ff_out(self, i, value):
         """A flip-flop's output takes ``value`` after its clock-to-output delay."""
         self.seq += 1
@@ -137,6 +167,9 @@ class Netlist:
         """Process events up to time ``until``."""
         while self.heap and self.heap[0][0] <= until:
             self.t, sq, i, value = heapq.heappop(self.heap)
+            if isinstance(i, tuple):  # a block RAM output bit
+                self._set(i[1], value)
+                continue
             c = self.cells[i]
             if value is None:  # a combinational cell
                 if self.pending.get(i) != sq:
@@ -179,11 +212,12 @@ def run3(variant: str, u: str, features=("alive",), period: float = 400.0, pol=0
 def run4(variant: str, words: list[str], period: float = 1000.0, **delays) -> list[list[str]]:
     """Simulate trials of the XOR time-delay reservoirs (``design4.py``): per trial, per captured signal, its
     samples. ``period``: the stream cycle in ns (the board: 1000); the oscillator runs at 48 MHz."""
-    import frames4
+    import rdesign
 
-    bits, at = frames4.stream(variant, words)
+    fr = rdesign.get(variant)[1]
+    bits, at = fr.stream(variant, words)
     out = netlist(variant, **delays).stream(bits, period)
-    return [frames4.decode(variant, out, a) for a in at]
+    return [fr.decode(variant, out, a) for a in at]
 
 
 def settles(variant: str, bits: str, period: float = 400.0, after: float = 2000.0) -> bool:

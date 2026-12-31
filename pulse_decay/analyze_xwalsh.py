@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""Processing capacity by order for a binary-input reservoir: which parities of recent input bits can a linear
+readout compute? (no board needed)
+
+    .venv312/bin/python pulse_decay/analyze_xwalsh.py <results folder> <name> <trials folder> [<trials folder> ...]
+
+Why (WORKLOG item 27): single tasks (XOR of these two bits, parity of those three) depend on luck — whether the
+reservoir happens to contain that combination. For a binary input there is a complete yardstick: every function of
+the last ``SPAN`` bits is a weighted sum of the parities of the subsets of those bits (the Walsh functions), and
+these are uncorrelated for a random input. So the squared correlation r² with which each subset's parity can be
+read out, summed over the subsets, is the reservoir's **information processing capacity** (Dambre et al., "Information
+processing capacity of dynamical systems", Sci. Rep. 2, 514, 2012, specialised to binary input). Order 1 (single
+bits) is the usual memory capacity; orders 2, 3, 4 measure nonlinear processing.
+
+Per trials folder (``xres.py stream``): a ridge readout of the last ``WIN`` samples of all captured signals, fitted
+on 60 % of the sequences, tested on the other 40 %; all subsets of up to ``MAXDEG`` of the last ``SPAN`` bits. A
+subset's capacity is counted only above ``FLOOR`` (r² of a useless readout is not exactly 0). Writes ``<name>.md``
+and ``<name>.png`` (capacity by order, one group of bars per trials folder)."""
+
+from __future__ import annotations
+
+import itertools
+import json
+import os
+import sys
+
+import numpy as np
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+import rdesign  # noqa: E402
+
+SPAN, MAXDEG, WIN, RIDGE, FLOOR = 8, 4, 6, 1e-1, 0.02
+
+
+def capacity(src: str) -> tuple[str, dict, dict]:
+    """(variant, {order: (subsets, capacity, subsets read out with at least 90 % correct)}, {subset: r²})."""
+    R = [json.loads(x) for x in open(os.path.join(src, "trials.jsonl")) if '"stream"' in x]
+    v = R[0]["variant"]
+    lag = 2  # the node's sample that shows input step 0 (both designs)
+    first = {}
+    for r in R:
+        first.setdefault(r["word"], r)
+    words = list(first)
+    u = np.array([[int(c) for c in w] for w in words])
+    X = np.array([[[int(c) for c in first[w]["x"][j]] for j in range(len(first[w]["x"]))] for w in words])
+    pos = np.arange(SPAN, u.shape[1])
+    f = np.concatenate([X[:, :, pos + lag - d] for d in range(WIN)], axis=1).transpose(0, 2, 1)
+    ntr = int(0.6 * len(words))
+    tr, te = f[:ntr].reshape(-1, f.shape[2]), f[ntr:].reshape(-1, f.shape[2])
+    subsets = [c for k in range(1, MAXDEG + 1) for c in itertools.combinations(range(SPAN), k)]
+    back = [np.roll(u, k, axis=1)[:, pos] for k in range(SPAN)]
+    Y = np.stack([np.bitwise_xor.reduce([back[k] for k in c]) for c in subsets], axis=2).astype(float)
+    ytr, yte = Y[:ntr].reshape(-1, len(subsets)), Y[ntr:].reshape(-1, len(subsets))
+    a = np.hstack([tr, np.ones((len(tr), 1))])
+    w = np.linalg.solve(a.T @ a + RIDGE * np.eye(a.shape[1]), a.T @ ytr)
+    p = np.hstack([te, np.ones((len(te), 1))]) @ w
+    r2, acc = {}, {}
+    for i, c in enumerate(subsets):
+        sd = p[:, i].std()
+        r2[c] = 0.0 if sd == 0 else float(np.corrcoef(p[:, i], yte[:, i])[0, 1] ** 2)
+        acc[c] = float(np.mean((p[:, i] > 0.5) == (yte[:, i] > 0.5)))
+    by = {k: (sum(len(c) == k for c in subsets), sum(r2[c] for c in subsets if len(c) == k and r2[c] > FLOOR),
+              sum(acc[c] >= 0.9 for c in subsets if len(c) == k)) for k in range(1, MAXDEG + 1)}  # fmt: skip
+    return v, by, r2
+
+
+def main() -> int:
+    """Analyse every trials folder, write <name>.md and <name>.png."""
+    import matplotlib
+
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    out, name, folders = sys.argv[1], sys.argv[2], sys.argv[3:]
+    os.makedirs(out, exist_ok=True)
+    L = ["# Processing capacity by order (parities of subsets of the last 8 input bits)", "",
+         f"Linear readout of the last {WIN} samples of all captured signals, tested on unseen sequences. Per order: "
+         "capacity = sum of r² over the subsets (maximum: the number of subsets), and how many subsets are read out "
+         "with at least 90 % correct.", "",
+         "| Variant | Signals | Order 1 (8 single bits) | Order 2 (28 pairs) | Order 3 (56 triples) | "
+         "Order 4 (70 quadruples) | Total (of 162) |", "|---|---|---|---|---|---|---|"]  # fmt: skip
+    col = ["#2A78D6", "#EB6834", "#1B9E77", "#8E5BD1"]
+    fig, ax = plt.subplots(figsize=(1.6 + 1.5 * len(folders), 4.6), dpi=150)
+    for i, src in enumerate(folders):
+        v, by, _ = capacity(src)
+        L.append(f"| {v} ({os.path.basename(src.rstrip('/'))}) | {len(rdesign.signals(v))} | "
+                 + " | ".join(f"{by[k][1]:.1f} ({by[k][2]} of {by[k][0]})" for k in by)
+                 + f" | {sum(b[1] for b in by.values()):.1f} |")  # fmt: skip
+        bottom = 0.0
+        for k in by:
+            ax.bar(i, by[k][1], bottom=bottom, color=col[k - 1], width=0.7, edgecolor="white", linewidth=2,
+                   label=f"order {k}" if i == 0 else None)  # fmt: skip
+            if by[k][1] > 1.5:
+                ax.text(
+                    i, bottom + by[k][1] / 2, f"{by[k][1]:.0f}", ha="center", va="center", color="white", fontsize=9
+                )
+            bottom += by[k][1]
+        ax.text(i, bottom + 0.5, f"{bottom:.0f}", ha="center", fontsize=9)
+    ax.set_xticks(range(len(folders)), [capacity_label(s) for s in folders], fontsize=9)
+    ax.set_ylabel("capacity (sum of r² over subset parities)")
+    ax.set_title("Processing capacity by order, last 8 input bits", loc="left", fontsize=10)
+    ax.legend(frameon=False, fontsize=9)
+    ax.grid(axis="y", color="#E3E6EB", lw=0.8)
+    for sp in ("top", "right"):
+        ax.spines[sp].set_visible(False)
+    fig.tight_layout()
+    fig.savefig(os.path.join(out, name + ".png"))
+    open(os.path.join(out, name + ".md"), "w").write("\n".join(L) + "\n")
+    print("\n".join(L))
+    return 0
+
+
+def capacity_label(src: str) -> str:
+    """The variant name of a trials folder (its folder name up to the first underscore)."""
+    return os.path.basename(src.rstrip("/")).split("_")[0]
+
+
+if __name__ == "__main__":
+    sys.exit(main())

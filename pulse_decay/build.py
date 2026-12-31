@@ -22,6 +22,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import re
 import subprocess
 import sys
 
@@ -33,13 +34,15 @@ import design  # noqa: E402
 import design2  # noqa: E402
 import design3  # noqa: E402
 import design4  # noqa: E402
+import design5  # noqa: E402
 
 LISTED = {
     **dict.fromkeys(design2.VARIANTS, design2),
     **dict.fromkeys(design3.VARIANTS, design3),
     **dict.fromkeys(design4.VARIANTS, design4),
-}  # designs that
-# list their fixed cells themselves (Phase 1, the reservoir probe)
+    **dict.fromkeys(design5.VARIANTS, design5),
+}  # designs that list their fixed cells themselves (Phase 1, the reservoir probe, the XOR reservoirs)
+XOR = {**dict.fromkeys(design4.VARIANTS, design4), **dict.fromkeys(design5.VARIANTS, design5)}  # the XOR reservoirs
 
 OUT = os.path.join(ROOT, "build", "pulse_decay")
 NEXTPNR = os.environ.get("NEXTPNR", os.path.join(ROOT, "ctrnn", "build", "tools", "nextpnr-ice40"))
@@ -94,12 +97,17 @@ def build(variant: str) -> dict:
                    capture_output=True)  # fmt: skip
     r = subprocess.run([NEXTPNR, "--up5k", "--package", "sg48", "--json", p + ".json", "--pcf",
                         os.path.join(HERE, "pulse_ring.pcf"), "--asc", p + ".asc", "--write", p + ".routed.json",
-                        "--freq", "48" if variant in design4.VARIANTS else "12", "--seed", str(SEED),
+                        "--freq", "48" if variant in XOR else "12", "--seed", str(SEED),
                         "--ignore-loops", "--timing-allow-fail",
                         "--report", p + ".report.json", "-q", "-l", p + ".nextpnr.log"],
                        capture_output=True, text=True)  # fmt: skip
     if r.returncode != 0:
         raise SystemExit(f"{variant}: nextpnr failed, see {p}.nextpnr.log\n{r.stderr[-800:]}")
+    if variant in design5.VARIANTS:  # the clocked shell must meet its 48 MHz (design5 makes the report meaningful)
+        fmax = re.findall(r"Max frequency for clock\s+'clk48': ([0-9.]+) MHz", open(p + ".nextpnr.log").read())
+        if not fmax or float(fmax[-1]) < 1.1 * 48:
+            raise SystemExit(f"{variant}: the 48 MHz shell reaches only {fmax[-1:]} MHz (needs 10 % margin) — "
+                             "try another PULSE_SEED")  # fmt: skip
     subprocess.run(["icepack", p + ".asc", p + ".bin"], check=True)
     with open(p + ".icetime.txt", "w") as f:
         subprocess.run(["icetime", "-d", "up5k", "-P", "sg48", "-t", p + ".asc"], stdout=f, stderr=subprocess.STDOUT)
@@ -108,8 +116,8 @@ def build(variant: str) -> dict:
     s3, s4 = firmware_check(data), verify_file(p + ".bin")
     if not (s3[0] and s4[0]):
         raise SystemExit(f"{variant}: REFUSED by the safety checks: S3 {s3}, S4 {s4}")
-    if variant in design4.VARIANTS:
-        n, placement = len(design4.VARIANTS[variant][0]), "xor-delay"
+    if variant in XOR:
+        n, placement = len(XOR[variant].labels(variant)), "xor-delay"
     else:
         n, placement = (design2.RING, "detours") if phase1 else design.VARIANTS[variant]
     print(f"{variant:5s} {n:2d} stages {placement:8s} {len(data)} bytes, {n_cells} fixed cells in place, S3 ok, S4 ok")

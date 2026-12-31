@@ -30,11 +30,11 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import design4  # noqa: E402
+import rdesign  # noqa: E402
 from frames4 import T_SAMPLE_NS  # noqa: E402
 
 LAG, WIN, KMAX, RIDGE = 2, 3, 12, 1e-1
-TASKS = ("xor 1,2", "xor 3,4", "parity 1-3", "parity 1-5")
+TASKS = ("xor 1,2", "xor 3,4", "parity 1-3", "parity 1-4", "parity 1-5")
 
 
 def targets(u: np.ndarray) -> dict:
@@ -44,6 +44,7 @@ def targets(u: np.ndarray) -> dict:
     t["xor 1,2"] = back(1) ^ back(2)
     t["xor 3,4"] = back(3) ^ back(4)
     t["parity 1-3"] = back(1) ^ back(2) ^ back(3)
+    t["parity 1-4"] = back(1) ^ back(2) ^ back(3) ^ back(4)
     t["parity 1-5"] = back(1) ^ back(2) ^ back(3) ^ back(4) ^ back(5)
     return t
 
@@ -68,9 +69,9 @@ def main() -> int:
     os.makedirs(out, exist_ok=True)
     R = [json.loads(x) for x in open(os.path.join(src, "trials.jsonl")) if '"stream"' in x]
     v = R[0]["variant"]
-    res, s, _ = design4.VARIANTS[v]
-    sig = design4.signals(v)
-    wb = design4.word_bits(v)
+    res, s = rdesign.labels(v), rdesign.samples(v)
+    sig = rdesign.signals(v)
+    wb = rdesign.steps(v)
     first, reps = {}, {}
     for r in R:  # the first run of every sequence is the data; further runs measure repeatability
         if r["word"] in first:
@@ -95,8 +96,7 @@ def main() -> int:
         tr, te = f[:ntr].reshape(-1, f.shape[2]), f[ntr:].reshape(-1, f.shape[2])
         return {k: fit_test(tr, y[:ntr][:, pos].ravel(), te, y[ntr:][:, pos].ravel()) for k, y in tg.items()}
 
-    sets = {f"reservoir {r} ({c[0]}, {c[1]}; {c[2]}, {c[3]})": [i for i, (rr, _, _) in enumerate(sig) if rr == r]
-            for r, c in enumerate(res)}  # fmt: skip
+    sets = {c: [i for i, (rr, _, _) in enumerate(sig) if rr == r] for r, c in enumerate(res)}
     sets["all reservoirs"] = list(range(len(sig)))
     results = {k: score(features(cols)) for k, cols in sets.items()}
     base = np.stack([np.roll(u, k, axis=1)[:, pos] for k in range(KMAX + 1)], axis=2)
@@ -126,13 +126,17 @@ def main() -> int:
     nd /= max(1, sum(len(x) for x in reps.values()))
     end = wb + LAG
     for r, c in enumerate(res):
-        L.append(f"| {r} ({c[0]}, {c[1]}; {c[2]}, {c[3]}) | {nd[r, LAG:end].mean():.2%} | "
+        L.append(f"| {c} | {nd[r, LAG:end].mean():.2%} | "
                  f"{nd[r, end:end + 15].mean():.2%} | {nd[r, end + 15:].mean():.2%} |")  # fmt: skip
     open(os.path.join(out, name + ".md"), "w").write("\n".join(L) + "\n")
     print("\n".join(L))
 
     col = ["#2A78D6", "#EB6834", "#1B9E77", "#8E5BD1", "#14213D", "#9AA3B2"]
     fig, ax = plt.subplots(1, 3, figsize=(15, 4.6), dpi=150)
+    cap = lambda r: sum(r[f"recall {i}"][0] for i in range(KMAX + 1))  # noqa: E731
+    if len(res) > 4:  # a network: the figure shows the three nodes with the most memory, all together, the baseline
+        best = sorted(list(results)[: len(res)], key=lambda k: -cap(results[k]))[:3]
+        results = {k: v for k, v in results.items() if k in best or k in list(results)[len(res) :]}
     for c, (k, r) in zip(col, results.items()):
         ax[0].plot(range(KMAX + 1), [r[f"recall {i}"][0] for i in range(KMAX + 1)], "o-", ms=3.5, lw=1.6, color=c,
                    label=k)  # fmt: skip

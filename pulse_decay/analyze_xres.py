@@ -28,7 +28,7 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import design4  # noqa: E402
+import rdesign  # noqa: E402
 from frames4 import T_SAMPLE_NS  # noqa: E402
 
 TAU, CONVERGED, W, RIDGE = 5, 0.9, 24, 1e-2
@@ -74,8 +74,8 @@ def main() -> int:
     os.makedirs(out, exist_ok=True)
     R = [json.loads(x) for x in open(os.path.join(src, "trials.jsonl"))]
     v = R[0]["variant"]
-    res, s, k = design4.VARIANTS[v]
-    sig = design4.signals(v)
+    res, s = rdesign.labels(v), rdesign.samples(v)
+    sig = rdesign.signals(v)
     words = sorted({r["word"] for r in R})
     chance = 1 - 1 / len(words)
     ns = lambda i: (i - 1) * T_SAMPLE_NS  # noqa: E731  (sample index -> ns after the first word bit)
@@ -104,7 +104,7 @@ def main() -> int:
 
         at = lambda e, t_ns: e[min(len(e) - 1, int(round(t_ns / T_SAMPLE_NS)) + 1)]  # noqa: E731
         ones = np.mean([x.mean() for x in node.values()])
-        L.append(f"| {r}: {cfg[0]}, {cfg[1]}; {cfg[2]}, {cfg[3]} | {ones:.0%} | {same[0]:.3f} | "
+        L.append(f"| {cfg} | {ones:.0%} | {same[0]:.3f} | "
                  + (f"{ns(conv):.0f} ns" if conv is not None else f"> {ns(len(same)):.0f} ns")
                  + f" | {until(e1):.0f} ns | {until(e4):.0f} ns | {at(e4, 1000):.0%}, {at(e4, 2000):.0%} |"
                  )  # fmt: skip
@@ -115,8 +115,7 @@ def main() -> int:
         if conv is not None:
             a.axvline(ns(conv), color="#2A78D6", lw=1.2)
         a.set_ylim(8e-5, 1.2)
-        a.set_title(f"Reservoir {r} ({cfg[0]}, {cfg[1]} elements"
-                    + (f"; {cfg[2]}, {cfg[3]} buffer pairs" if cfg[2] or cfg[3] else "") + ")\nBoolean distance",
+        a.set_title(f"{cfg}\nBoolean distance",
                     loc="left", fontsize=10)  # fmt: skip
         b = ax[1, r]
         te = np.array([ns(i) for i in range(len(e1))])

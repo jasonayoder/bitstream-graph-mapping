@@ -13,6 +13,7 @@ backends and the lab rules. Plan approved by the user on 2026-12-22; done the sa
 |---|---|
 | `TASK.md` | the task as agreed with the user (the original request adapted to this lab; the user's decisions applied) |
 | `PLAN_RESERVOIR.md` | plan (WORKLOG item 26): can the pulse ring work as a reservoir? A feasibility probe on one board |
+| `design5.py`, `frames5.py`, `rdesign.py`, `analyze_xwalsh.py` | the second generation: networks of XOR nodes with block-RAM capture and a shell the tools can time (and generators for random, layered, systematic and aligned networks); its stream protocol; the selector that lets the runner and analyses serve both generations; processing capacity by order (parities of subsets of the last 8 input bits) |
 | `RESERVOIR_NOTES.md` | lab notes of the reservoir experiments on board C (night of 2026-12-30/31): the target paper, every experiment and its result, papers consulted |
 | `design4.py`, `frames4.py`, `xres.py`, `analyze_xres.py`, `analyze_xstream.py` | a reservoir after Haynes et al. 2015 — XOR nodes with two delay lines each, played and sampled by the chip's 48 MHz oscillator: design, stream protocol, board runner, analysis of isolated words (consistency window, word classification) and of running input sequences (memory curve, XOR and parity tasks, repeatability) |
 | `design3.py`, `frames3.py`, `reservoir.py`, `analyze_reservoir.py` | the reservoir probe: its design (input stream, per-step features), stream protocol, board runner (`--sim`: on the timing simulation) and analysis |

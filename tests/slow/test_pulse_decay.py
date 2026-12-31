@@ -207,3 +207,27 @@ def test_xor_delay_reservoir_plays_a_long_input_bit_by_bit(built4):
     r = built4.run4("y0", ["100000000000", "000100000000", "000000000000"], lut=1.7)
     assert r[0][0].startswith("001") and r[1][0].startswith("00000") and "1" in r[1][0]
     assert set(r[2][0]) == {"0"}
+
+
+def test_network_design_block_ram_shell_matches_the_first_design(built4):
+    """``design5`` (block-RAM capture, second clock buffer, direct links): its small variant is the same reservoir
+    as ``design4``'s ``y0`` and must return the same node samples; no input, nothing happens."""
+    r = subprocess.run([sys.executable, os.path.join(PD, "build.py"), "n0"], capture_output=True, text=True, cwd=ROOT)
+    assert r.returncode == 0 and "fixed cells in place, S3 ok, S4 ok" in r.stdout, r.stdout + r.stderr
+    words = ["100000000000", "110100100011", "000000000000"]
+    new, old = built4.run4("n0", words, lut=1.7), built4.run4("y0", words, lut=1.7)
+    assert [x[0] for x in new] == [x[0] for x in old]
+    assert all(set(sig) == {"0"} for sig in new[2])
+
+
+def test_network_generators_stay_within_three_sources_and_are_reproducible():
+    """Every node of the generated networks has at most three sources (the fourth table input is clear), links
+    name existing nodes, and the same seed gives the same network."""
+    sys.path.insert(0, PD)
+    import design5
+
+    for net in (design5.random_net(2), design5.layered_net(6), design5.systematic_net(), design5.aligned_net()):
+        for node in net:
+            assert (node["in"] is not None) + len(node["links"]) <= 3
+            assert all(0 <= lk[0] < len(net) for lk in node["links"])
+    assert design5.random_net(3) == design5.random_net(3) != design5.random_net(4)

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run the XOR time-delay reservoirs (``design4.py``) on a board through iCEFARM and log every trial.
+"""Run the XOR time-delay reservoirs (``design4.py``, ``design5.py``) on a board through iCEFARM and log every trial.
 
     .venv312/bin/python pulse_decay/xres.py words  <out> --variant x1 [--board C] [--bits 2] [--repeats 60]
     .venv312/bin/python pulse_decay/xres.py stream <out> --variant y1 [--board C] [--trials 2000]
@@ -13,7 +13,7 @@ word, no header; every 20th sequence is run five times (repeatability). Stage ``
 ``--trials`` pairs of sequences whose first halves differ and whose second halves are the same; the first of a pair
 is run twice (records carry ``pair`` and ``role`` a / a2 / b). One
 JSON line per trial in ``<out>/trials.jsonl``: variant, the word (data bits in play order), and per captured signal
-(``design4.signals``) its samples as a string of bits. Board handling as ``trial.py`` (only bitstreams of the checked
+(``rdesign.signals``) its samples as a string of bits. Board handling as ``trial.py`` (only bitstreams of the checked
 manifest; health check at the end)."""
 
 from __future__ import annotations
@@ -27,8 +27,7 @@ import time
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import design4  # noqa: E402
-import frames4  # noqa: E402
+import rdesign  # noqa: E402
 import trial  # noqa: E402
 
 BATCH = 6  # streams per upload batch
@@ -52,11 +51,12 @@ class Board(trial.Board):
         patch = self.pt.write(self.td, "reload.patch", rec)
         pline = bram.patch_line(data, data, rec)
         per_trial = list(each) if each else []
-        per = (trial.MAX_CYCLES - 2) // len(frames4.trial_bits(v, "1")[0])
+        fr = rdesign.get(v)[1]
+        per = (trial.MAX_CYCLES - 2) // len(fr.trial_bits(v, "1")[0])
         chunks = [words[i : i + per] for i in range(0, len(words), per)]
         out = []
         for i in range(0, len(chunks), BATCH):
-            built = [frames4.stream(v, [w + header for w in c]) for c in chunks[i : i + BATCH]]
+            built = [fr.stream(v, [w + header for w in c]) for c in chunks[i : i + BATCH]]
             res = self.pt.send(self.be, [(patch, stream_header([int(c) for c in bits], trial.HZ) + pline)
                                          for bits, _ in built], self.log, f"{v} {stage}")  # fmt: skip
             self.log.clear()
@@ -68,7 +68,7 @@ class Board(trial.Board):
                     extra = per_trial.pop(0) if per_trial else {}
                     out.append(dict(extra, **(meta or {}), stage=stage, board=self.board, variant=v,
                                     sha256=entry["sha256"][:16],
-                                    word=w, x=frames4.decode(v, sampled, a), time=time.time()))  # fmt: skip
+                                    word=w, x=fr.decode(v, sampled, a), time=time.time()))  # fmt: skip
         with open(os.path.join(self.out, "trials.jsonl"), "a") as f:
             for r in out:
                 f.write(json.dumps(r) + "\n")
@@ -89,11 +89,11 @@ def main() -> int:
     e = trial.manifest()[a.variant]
     rnd = random.Random(f"{a.variant} {a.bits} {a.what}")
     if a.what == "stream":  # random sequences as long as the variant's word; every 20th is repeated five times
-        wb = design4.word_bits(a.variant)
+        wb = rdesign.steps(a.variant) * rdesign.channels(a.variant)
         words = ["".join(rnd.choice("01") for _ in range(wb)) for _ in range(a.trials)]
         words += [w for w in words[::20] for _ in range(4)]
     elif a.what == "esp":  # pairs of sequences with different first halves and the same second half
-        half, words, each = design4.word_bits(a.variant) // 2, [], []
+        half, words, each = rdesign.steps(a.variant) * rdesign.channels(a.variant) // 2, [], []
         bits = lambda n: "".join(rnd.choice("01") for _ in range(n))  # noqa: E731
         for pair in range(a.trials):
             first, other, common = bits(half), bits(half), bits(half)
@@ -112,7 +112,7 @@ def main() -> int:
     try:
         t0 = time.time()
         recs = b.trials(a.what, e, words, {"bits": a.bits}, header="" if a.what != "words" else "1", each=each)
-        sig = design4.signals(a.variant)
+        sig = rdesign.signals(a.variant)
         print(f"{len(recs)} trials in {time.time() - t0:.0f} s; per reservoir: share of 1s in the node's samples, and "
               "of trials that end at 0 / at 1 / still changing in the last 16 samples", flush=True)  # fmt: skip
         for j, (r, name, _) in enumerate(sig):
@@ -122,8 +122,10 @@ def main() -> int:
             ones = sum(x.count("1") for x in xs) / sum(map(len, xs))
             end0 = sum(set(x[-16:]) == {"0"} for x in xs) / len(xs)
             end1 = sum(set(x[-16:]) == {"1"} for x in xs) / len(xs)
-            echo = sum(t["x"][j][:3] == "00" + (t["word"] + "1")[0] for t in recs) / len(recs)
-            print(f"  reservoir {r} {design4.VARIANTS[a.variant][0][r]}: ones {ones:.0%}; end at 0 {end0:.0%}, at 1 "
+            ch = rdesign.input_channel(a.variant, r)  # the node's first three samples must be 0, 0, first input
+            echo = (sum(t["x"][j][:3] == "00" + (t["word"] + "1")[ch] for t in recs) / len(recs)
+                    if ch is not None else float("nan"))  # fmt: skip
+            print(f"  {rdesign.labels(a.variant)[r]}: ones {ones:.0%}; end at 0 {end0:.0%}, at 1 "
                   f"{end1:.0%}, changing {1 - end0 - end1:.0%}; capture sane (starts 0, 0, first input bit) in "
                   f"{echo:.1%} of the trials", flush=True)  # fmt: skip
     finally:

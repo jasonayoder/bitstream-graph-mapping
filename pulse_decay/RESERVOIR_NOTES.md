@@ -1,5 +1,8 @@
 # Reservoir computing on the fabric: lab notes of the night of 2026-12-30/31 (WORKLOG item 26)
 
+(Clock times in this file are the times of the data files; an earlier version carried estimated times that were
+hours off — corrected on 2026-12-31.)
+
 What this file is: the running record the user asked for ("give incremental reports on each experiment … research
 more papers … be sure to record them"). Every experiment on board C, in order, with what was run, what came out and
 what was decided next; and the papers read. Results with figures: `results/2026-12-31_pulse_ring_reservoir/`.
@@ -32,7 +35,7 @@ Other papers consulted (abstracts and summaries only):
   parallel; the clocked shell around an unclocked reservoir.
 
 ## Experiment 1 — the Phase 1 ring as a reservoir at the stream's 1 µs step (design `r1`, `reservoir.py`)
-2026-12-31 00:02–00:25, board C, three health checks passed. Impulse stage (64 mixes × 2 polarities × 3 repeats),
+2026-12-30 23:55–23:58, board C, three health checks passed. Impulse stage (64 mixes × 2 polarities × 3 repeats),
 drive stage at input densities 0.5 and 0.2.
 - **Result: negative.** Perfectly repeatable (repeats disagree in 0.0 % of 2,000 steps) but no memory: on this board
   and bitstream a pulse dies within one step, fills the ring at once, or runs for ever (mixes 15, 29, 30, 40) —
@@ -46,7 +49,7 @@ drive stage at input densities 0.5 and 0.2.
 Per reservoir: node `x = clear ? 0 : in xor a xor b` (one lookup table) and two delay lines of delay elements (two
 lookup tables in consecutive logic cells each: inverter pair, or buffer pair). Several reservoirs side by side get
 the same input. A shell on the chip's 48 MHz oscillator plays the word (20.8 ns per bit: the paper's 2.5 ns scaled by
-the ratio of the gate delays, about 6) and captures per reservoir the node's output and three earlier points of
+the ratio of the gate delays, about 9: one bit is about 4 delay elements in both) and captures per reservoir the node's output and three earlier points of
 delay line 1 (about 5, 10, 15 ns earlier) for 128 cycles (2.7 µs); the stream firmware only delivers commands and
 fetches the captured bits. Checks: fixed cells and both feedback loops in place, firmware interlock rules, full pin
 check. Two things had to be designed around the pin check, without touching it: pin 35 is used only as a clock (of
@@ -56,19 +59,19 @@ nextpnr's "25 MHz" warning for the 48 MHz clock is the path through the unclocke
 shell. Simulated first (small variant `x0`): no input → nothing; each word → its own transient; repeatable.
 
 ## Experiment 2 — the paper's delay pairs, 2-bit words (variant `x1`)
-2026-12-31 00:50, 60 trials per word; repeated 01:15 with 100 per word (numbers below). Reservoirs (elements in line
+2026-12-31 00:00, 60 trials per word; repeated 00:05 with 100 per word (numbers below). Reservoirs (elements in line
 1, line 2): (20, 7) — the paper's best —, (8, 11) — its Fig. 3 —, (17, 18) — its Fig. 2 —, (13, 9).
 - All four are active (ones in 46–54 % of the samples) for the whole record: a sustained complex transient.
 - **Consistency window:** same-word distance 0.000 at first, converging to the different-word distance (about 0.5)
   after 1,000 / 646 / 1,458 / 1,021 ns. The paper: 30–300 ns — in units of the delay element (0.59 ns there, about
-  3.4 ns here) the same range.
+  5.2 ns here, measured in experiment 11) the same range.
 - **Classification (node only, 24-sample windows, half of the trials for training):** error below 10 % for classifiers
   starting up to 562 / 333 / 729 / 667 ns after the word's end (the word lasts 83 ns); then rising to chance.
   Figure: `x1_2bit_100.png`.
 - **Verdict:** the paper's two results (its Figs. 3 and 5) are reproduced on the iCE40.
 
 ## Experiment 3 — the rise/fall asymmetry as a knob (variant `x2`)
-2026-12-31 01:14, 100 trials per 2-bit word. Four reservoirs with (20, 7) elements; buffer pairs instead of inverter
+2026-12-31 00:04, 100 trials per 2-bit word. Four reservoirs with (20, 7) elements; buffer pairs instead of inverter
 pairs in 0 / 25 / 50 / 100 % of the elements.
 | Buffer pairs | Ones | Trials back at the fixed point at the end | Consistency window | Error < 10 % until (node; all signals) |
 |---|---|---|---|---|
@@ -89,7 +92,7 @@ pairs in 0 / 25 / 50 / 100 % of the elements.
   still separated here for about half a microsecond. Figures `x1_3bit.png`, `x1_4bit.png`.
 
 ## Experiment 5 — a running input (variant `y1`, `xres.py stream`, `analyze_xstream.py`)
-2026-12-31 02:05. The design was extended: a go frame can carry a whole input sequence (64 bits, played at 48 Mbit/s),
+2026-12-31 00:10. The design was extended: a go frame can carry a whole input sequence (64 bits, played at 48 Mbit/s),
 no header. 2,000 random sequences, 100 of them five times; reservoirs (20, 7; 5, 2 buffer pairs), (17, 18; 4, 4),
 (13, 9; 3, 2), (17, 18; none). Linear readout of the last three samples of the captured signals, fitted on 1,200
 sequences, tested on the other 800.
@@ -100,14 +103,14 @@ sequences, tested on the other 800.
 - **Decision:** more damping (more buffer pairs), and let the readout see points all along both delay lines.
 
 ## A failed measurement — variants `y2`, `y3` (4 reservoirs × 12 signals × 80 samples = 3,840 captured bits)
-2026-12-31 02:30. The captures came back corrupted (whole signals zero, long runs of equal bits). Found with a new
+2026-12-31 00:14. The captures came back corrupted (whole signals zero, long runs of equal bits). Found with a new
 sanity check in `xres.py`: the node's first three samples must be 0, 0 and the first input bit — true in 100 % of the
 trials of every earlier experiment (re-checked), in 30–50 % for `y2`. Cause not established (the capture memory is
 the only difference in size: 2,048 bits and 1,536 bits work, 3,840 do not; the chip is 81 % full). The data are
 discarded; the variants are split in halves (`y4`, `y5`: 1,920 bits), which pass the check in 100 % of the trials.
 
 ## Experiment 6 — a running input, stronger fading, 12 signals per reservoir (variants `y4`, `y5`)
-2026-12-31 02:50. Captured per reservoir: the node, 7 points along line 1, 4 along line 2. Same protocol as
+2026-12-31 00:20. Captured per reservoir: the node, 7 points along line 1, 4 along line 2. Same protocol as
 experiment 5.
 | Reservoir (elements; buffer pairs) | Repeats differ (input running) | Memory capacity | Recall 0 / 2 / 4 / 6 / 8 back | XOR of bits 1, 2 back | XOR of bits 3, 4 back | Parity of 3 |
 |---|---|---|---|---|---|---|
@@ -126,7 +129,7 @@ experiment 5.
 - Figures `y4_stream.png`, `y5_stream.png`.
 
 ## Experiment 7 — scan of delay pairs and fading on a running input (variants `y6`–`y9`)
-2026-12-31 03:20–03:45, 2,000 sequences each.
+2026-12-31 00:25–00:34, 2,000 sequences each.
 | Reservoir (elements; buffer pairs) | Repeats differ | Memory capacity | XOR 1, 2 / 3, 4 back |
 |---|---|---|---|
 | 17, 18; 13, 13 (76 %) | 2.2 % | 5.83 | 56 / 79 % |
@@ -145,7 +148,7 @@ experiment 5.
   likely explains `y2` and `y3`. Rule from here on: a build counts only if the sanity check is 100 %.
 
 ## Experiment 8 — the echo state property, directly (`xres.py esp`, `analyze_xesp.py`)
-2026-12-31 03:50 (variants `y4`, `y9`; 300 pairs each) and 04:20 (`y12`, 400 pairs). Pairs of sequences with
+2026-12-31 00:30 (variants `y4`, `y9`; 300 pairs each) and 00:40 (`y12`, 400 pairs). Pairs of sequences with
 different first 32 bits and the same last 32 bits; the first of a pair run twice (floor).
 | Reservoir | Differ before the inputs agree | 100–300 ns after | 300–600 ns after | Floor |
 |---|---|---|---|---|
@@ -160,7 +163,7 @@ different first 32 bits and the same last 32 bits; the first of a pair run twice
   and routing matter, as everywhere in this project.
 
 ## Experiment 9 — longer delays (variants `y10`, `y11`), and the final pair (`y12`)
-2026-12-31 04:00–04:25.
+2026-12-31 00:37–00:40.
 | Reservoir | Repeats differ | Memory capacity | Recall 8 back | XOR 1, 2 / 3, 4 back |
 |---|---|---|---|---|
 | 36, 37; 18, 18 | 1.5 % | 7.73 | 89 % | 50 / 50 % |
@@ -179,3 +182,72 @@ Open: the capture shell's placement sensitivity; other boards; drift with temper
 moved by a step a day); endless input instead of 64-bit sequences; a readout on the chip (as Canaday et al.);
 parity of three; and the project's own question — evolving the reservoir's wiring in the bitstream instead of
 writing it in Verilog.
+
+
+# Part 2 — foundations and benchmarks (WORKLOG item 27; 2026-12-31 from 01:00, board C)
+
+## Experiment 10 — the capture-shell fault, found and fixed (`design5.py`)
+- **Symptom pinned down:** a new shell with block-RAM capture lost the first input bit in the full-size build while
+  the small build was right on the board and both were right in simulation — so not logic but timing.
+- **Cause:** nextpnr cannot be told that a path is untimed. It took register → unclocked reservoir → capture
+  register for a 48 MHz path that fails hopelessly, and stopped optimising the shell's real paths. With the reservoir
+  paths out of the report, the first shell's logic reached only 36–45 MHz in the larger builds.
+- **Fix:** the two registers that drive the network sit on a second global buffer of the same oscillator (paths
+  between two clocks are not timed); block-RAM capture instead of a 3,840-flip-flop shift register; a flatter
+  command parser; `build.py` refuses a bitstream whose shell does not reach 48 MHz with 10 % margin.
+- **Evidence:** six placement seeds of variant `n1`: shell 68–73 MHz, capture check 100 % of 300 trials each.
+- **The same reservoir in six placements** (300 sequences each, so less training data than before): memory capacity
+  of both nodes together 6.5–8.0; repeats differ in 5.7–9.5 % (short node) and 0.8–2.0 % (long node); XOR of bits
+  1, 2 back between 50 % and 77 %. Placement changes performance, most of all for single nonlinear tasks.
+
+## Experiment 11 — the real delay of a lookup table
+From the points captured along the first night's delay lines (variant `y12`) and along a plain inverter-pair line
+(`n8`): the output appears one sample (20.8 ns) later every 8 lookup tables: **2.6 ns per lookup table, 5.2 ns per
+delay element, one input bit = 4 elements** (earlier notes assumed 3.4 ns per element). On half-buffer lines the
+signal is no longer recognisable after about 55 lookup tables (150 ns): the far half of the 48/49-element lines
+carried little.
+
+## Experiment 12 — random XOR networks of 12 nodes (variants `n2`–`n5`, 2,000 sequences each)
+Mostly feed-forward (a quarter of the links may go backwards), and one with 60 % backward links; half buffer pairs.
+- **Poor.** Repeats differ in 4–26 % of the samples (feedback without strong fading is chaotic); memory capacity
+  0.4–1.7; recall of the present bit only about 70 %.
+- **Why the memory is poor even where it is repeatable:** an XOR node scrambles its input with its other sources, and
+  recovering the input from that is itself an XOR — which a linear readout cannot do.
+- One network (`n4`) reads out the parity of three and of four bits at 73 %: the first design above chance there.
+
+## Experiment 13 — structured networks (variants `n6`, `n7`, then `n8`)
+A plain delay line with a captured point per bit (the memory), feed-forward XOR nodes on delayed copies of the
+input (cannot be chaotic), one damped feedback node.
+- `n6`, `n7` (ten XOR nodes with random delays): memory capacity 12.4 and 12.1 (the measure's maximum here is 13),
+  every one of the last seven bits recalled at 99.9–100 %; XOR of two earlier bits at 100 % where a matching node
+  exists, parity of three about 54 %: the readout can only use combinations the network wires up.
+- `n8` (every pair with a gap of 1–5 bits and every triple within 6 bits, each on its own delay lines): pairs 100 %,
+  parity of four 100 %, but parity of three only 72 %. Checked node by node: half of the triple nodes did not compute
+  the parity they were wired for — a line that runs on into the next logic column, or ends far from its node, arrives
+  a fraction of a bit late.
+
+## The benchmark: processing capacity by order (`analyze_xwalsh.py`)
+For a binary input every function of the last 8 bits is a weighted sum of the parities of the subsets of those bits,
+and for a random input these are uncorrelated. So the r² with which each subset's parity can be read out, summed, is
+the information processing capacity (J. Dambre, D. Verstraeten, B. Schrauwen, S. Massar, "Information processing
+capacity of dynamical systems", Sci. Rep. 2, 514, 2012 — cited from memory, to be checked), split by order: order 1
+is the memory capacity, orders 2–4 are nonlinear processing. Linear readout of the last 6 samples, unseen sequences.
+
+## Experiment 14 — the aligned network (variant `n9`)
+One chain carries the input: node k is node k − 1 one bit later (three inverter pairs and a buffer; with the node's
+own table eight lookup tables); every XOR node reads chain nodes by direct wires. 29 nodes, 197 fixed lookup tables
+(`n8`: 1,166).
+| Variant | Order 1 (8 bits) | Order 2 (28 pairs) | Order 3 (56 triples) | Order 4 (70 quadruples) | Total (of 162) |
+|---|---|---|---|---|---|
+| `y12`: two damped feedback nodes (first night's best) | 7.4 | 4.3 (2 at ≥ 90 %) | 0.3 (0) | 0.0 (0) | 12.0 |
+| `n4`: random network | 2.7 | 3.9 (0) | 3.3 (0) | 1.4 (0) | 11.3 |
+| `n6` / `n7`: delay line + random XOR nodes | 8.0 | 8.2 (7) / 10.5 (10) | 8.4 (6) / 7.5 (5) | 1.9 (1) / 0.9 (0) | 26.5 / 26.9 |
+| `n8`: systematic, separate delay lines | 8.0 | 16.9 (16) | 15.9 (9) | 7.7 (6) | 48.6 |
+| `n9`: systematic, one aligned chain | 8.0 | 20.1 (20) | 30.1 (30) | 4.0 (4) | 62.2 |
+- `n9` standard tasks: recall 100 % for all of the last eight bits; XOR of bits 1, 2 back 100 %; **parity of three,
+  four and five consecutive bits 100 %** (the target of this step); the feed-forward nodes' repeats differ in 0.00 %
+  of the samples, the feedback node's in 4.7 %.
+- What this is and is not: the feed-forward part is a fixed dictionary of XOR combinations — reliable, finite
+  memory, capacity bought node by node. The recurrent part (damped feedback) adds memory beyond the chain but
+  little nonlinear capacity so far. Getting both from recurrence is the open problem (and the natural target for
+  evolving the wiring).

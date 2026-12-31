@@ -130,6 +130,16 @@ def signals(variant: str) -> list[tuple]:
     return out
 
 
+def labels(variant: str) -> list[str]:
+    """One human-readable label per reservoir."""
+    return [f"reservoir {r} ({c[0]}, {c[1]} el.; {c[2]}, {c[3]} buf.)" for r, c in enumerate(VARIANTS[variant][0])]
+
+
+def samples(variant: str) -> int:
+    """Captured samples per signal."""
+    return VARIANTS[variant][1]
+
+
 def verilog(variant: str) -> str:
     """The Verilog of one variant (module ``pulse_ring``, the name the build expects)."""
     res, s, _ = VARIANTS[variant]
