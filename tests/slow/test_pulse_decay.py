@@ -179,3 +179,31 @@ def test_reservoir_probe_does_not_latch_under_a_stream_of_inputs(built3):
     u = "1101110111" * 4 + "0" * 40
     r = built3.run3("r1", u, features=("alive", "level"), ring_rise=1.004)
     assert "1" in r["alive"][:40] and set(r["alive"][-10:]) == {"0"} and set(r["level"][-10:]) == {"0"}
+
+
+@pytest.fixture(scope="module")
+def built4(built):
+    """Build the small XOR time-delay reservoirs (their checks raise on failure); returns the simulation module."""
+    r = subprocess.run([sys.executable, os.path.join(PD, "build.py"), "x0", "y0"], capture_output=True, text=True,
+                       cwd=ROOT)  # fmt: skip
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert r.stdout.count("fixed cells in place, S3 ok, S4 ok") == 2
+    return built
+
+
+def test_xor_delay_reservoir_words_give_repeatable_distinct_transients(built4):
+    """Haynes et al.'s circuit in simulation: without a 1 in the word nothing happens (fixed point 0); every word
+    starts its own transient; the same word gives the same samples again (the simulation has no noise)."""
+    words = ["000", "001", "011", "101", "001"]
+    r = built4.run4("x0", words)
+    assert all(set(x) == {"0"} for x in r[0])
+    assert r[1] == r[4] and len({tuple(x) for x in r[1:4]}) == 3
+    assert all("1" in x[0] for x in r[1:])
+
+
+def test_xor_delay_reservoir_plays_a_long_input_bit_by_bit(built4):
+    """The long-word variant: the first input bit is on the node's third sample (0, 0, bit), and an input that
+    starts later starts the transient later."""
+    r = built4.run4("y0", ["100000000000", "000100000000", "000000000000"], lut=1.7)
+    assert r[0][0].startswith("001") and r[1][0].startswith("00000") and "1" in r[1][0]
+    assert set(r[2][0]) == {"0"}

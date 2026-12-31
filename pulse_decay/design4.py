@@ -24,10 +24,11 @@ that circuit on the iCE40, scaled to this chip's speed:
   it stays a pure clock input as the pin check expects; the toggles mark the stream cycles). Command frame: start
   bit, then ``clear``, ``go``, ``read`` and the word bits (five, or as many as ``WORD_BITS_OF`` gives the variant:
   the ``y`` variants take a whole input sequence). ``go`` releases the node (if ``clear`` goes to 0 in the same
-  frame) and plays the word into the reservoirs, one per 48 MHz cycle (20.8 ns), first bit first, then 0 for ever — the paper's
-  non-return-to-zero word at 400 MHz, scaled by the ratio of the gate delays. From the first bit on, ``S`` samples of
-  ``K`` signals per reservoir are captured, one per 48 MHz cycle: the node's output and ``K`` − 1 earlier points of
-  delay line 1 (the output about 5, 10, 15 ns earlier — finer time resolution than the clock gives).
+  frame) and plays the word into the reservoirs, one per 48 MHz cycle (20.8 ns), first bit first, then 0 for ever
+  — the paper's non-return-to-zero word at 400 MHz, scaled by the ratio of the gate delays. From the first bit
+  on, ``S`` samples of ``K`` signals per reservoir are captured, one per 48 MHz cycle: the node's output and either
+  three early points of delay line 1 (the output about 5, 10, 15 ns earlier — finer time resolution than the clock
+  gives) or, for the variants in ``SPREAD``, points spread evenly along both delay lines.
 - **Readout:** ``read`` puts the captured bits on pin 27, one per stream cycle (``frames4.py`` has the order).
 
 The design drives only pin 27 (pins 26 and 35 are inputs)."""
@@ -38,14 +39,8 @@ import sys
 
 from design import lut
 
-WORD_BITS_OF = {
-    "y0": 12,
-    "y1": 64,
-    "y2": 64,
-    "y3": 64,
-    "y4": 64,
-    "y5": 64,
-}  # variants with a long input word (default: 5 bits)
+# variants with a long input word (default: 5 bits)
+WORD_BITS_OF = {"y0": 12, **{f"y{i}": 64 for i in range(1, 20)}}
 COLUMNS = (2, 4, 8, 10, 12, 14, 16, 20)  # a reservoir uses this logic column for line 1 and the next for line 2
 Y0 = 4  # first row of the delay lines; the node sits one row below
 VARIANTS = {  # name -> (reservoirs [(N1, N2, buffer pairs in line 1, in line 2)], samples S, signals K)
@@ -60,12 +55,16 @@ VARIANTS = {  # name -> (reservoirs [(N1, N2, buffer pairs in line 1, in line 2)
     # y2 and y3 returned corrupted captures (3,840 captured bits; see RESERVOIR_NOTES.md): the same in halves
     "y4": ([(17, 18, 4, 4), (17, 18, 9, 9)], 80, 12),
     "y5": ([(17, 18, 6, 6), (20, 7, 10, 4)], 80, 12),
+    "y6": ([(17, 18, 13, 13), (17, 18, 17, 18)], 80, 12),  # more fading still
+    "y7": ([(13, 9, 6, 4), (13, 9, 13, 9)], 80, 12),  # other delay pairs, half and all buffer pairs
+    "y8": ([(8, 11, 4, 5), (20, 19, 10, 10)], 80, 12),
+    "y9": ([(12, 13, 6, 6), (24, 25, 12, 12)], 80, 12),  # nearly equal delays, shorter and longer
+    "y10": ([(36, 37, 18, 18), (48, 49, 24, 24)], 80, 12),  # longer delays still: more memory?
+    "y11": ([(24, 25, 8, 8), (24, 25, 24, 25)], 80, 12),  # the best pair so far with less and with full fading
+    "y12": ([(17, 18, 9, 9), (48, 49, 24, 24)], 80, 12),  # the best short and the best long reservoir together
 }
 SPREAD = {
-    "y2": (7, 4),
-    "y3": (7, 4),
-    "y4": (7, 4),
-    "y5": (7, 4),
+    f"y{i}": (7, 4) for i in range(2, 20)
 }  # variants whose captured points are spread evenly: (on line 1, on line 2)
 TAP_CELLS = (3, 6, 9)  # captured points of line 1: the output of its 3rd, 6th, 9th lookup table
 

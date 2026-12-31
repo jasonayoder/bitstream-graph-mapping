@@ -3,12 +3,15 @@
 
     .venv312/bin/python pulse_decay/xres.py words  <out> --variant x1 [--board C] [--bits 2] [--repeats 60]
     .venv312/bin/python pulse_decay/xres.py stream <out> --variant y1 [--board C] [--trials 2000]
+    .venv312/bin/python pulse_decay/xres.py esp    <out> --variant y4 [--board C] [--trials 300]
 
 Why (WORKLOG item 26, ``RESERVOIR_NOTES.md``): the experiments of Haynes et al. 2015 on this chip. Stage ``words``:
 every input word of ``--bits`` data bits (played first bit first, followed by the header bit 1, as in the paper),
 ``--repeats`` times each, in random order; before every trial the reservoirs are forced into their fixed point.
 Stage ``stream`` (variants with a long word): ``--trials`` random input sequences, each as long as the variant's
-word, no header; every 20th sequence is run five times (repeatability). One
+word, no header; every 20th sequence is run five times (repeatability). Stage ``esp`` (the echo state property):
+``--trials`` pairs of sequences whose first halves differ and whose second halves are the same; the first of a pair
+is run twice (records carry ``pair`` and ``role`` a / a2 / b). One
 JSON line per trial in ``<out>/trials.jsonl``: variant, the word (data bits in play order), and per captured signal
 (``design4.signals``) its samples as a string of bits. Board handling as ``trial.py`` (only bitstreams of the checked
 manifest; health check at the end)."""
@@ -34,8 +37,9 @@ BATCH = 6  # streams per upload batch
 class Board(trial.Board):
     """``trial.Board`` with the XOR reservoirs' protocol."""
 
-    def trials(self, stage: str, entry: dict, words: list[str], meta: dict | None = None, header="1") -> list[dict]:
-        """Run one trial per word (data bits; ``header`` is appended here); log and return the records."""
+    def trials(self, stage, entry, words, meta=None, header="1", each=None) -> list[dict]:
+        """Run one trial per word (data bits; ``header`` is appended here); log and return the records. ``meta``:
+        fields for every record; ``each``: one dict of fields per word."""
         from bgm.backends.icefarm import stream_decode, stream_header
         from bgm.chip import bram
 
@@ -47,6 +51,7 @@ class Board(trial.Board):
         rec = (64).to_bytes(3, "big") + (1).to_bytes(2, "big") + data[64:65]  # rewrite one byte: reloads the FPGA
         patch = self.pt.write(self.td, "reload.patch", rec)
         pline = bram.patch_line(data, data, rec)
+        per_trial = list(each) if each else []
         per = (trial.MAX_CYCLES - 2) // len(frames4.trial_bits(v, "1")[0])
         chunks = [words[i : i + per] for i in range(0, len(words), per)]
         out = []
@@ -60,7 +65,9 @@ class Board(trial.Board):
                     raise RuntimeError(f"{v} {stage}: {r}")
                 sampled = "".join(map(str, stream_decode(str(r["out"]), len(bits))))
                 for w, a in zip(c, at):
-                    out.append(dict(meta or {}, stage=stage, board=self.board, variant=v, sha256=entry["sha256"][:16],
+                    extra = per_trial.pop(0) if per_trial else {}
+                    out.append(dict(extra, **(meta or {}), stage=stage, board=self.board, variant=v,
+                                    sha256=entry["sha256"][:16],
                                     word=w, x=frames4.decode(v, sampled, a), time=time.time()))  # fmt: skip
         with open(os.path.join(self.out, "trials.jsonl"), "a") as f:
             for r in out:
@@ -71,7 +78,7 @@ class Board(trial.Board):
 def main() -> int:
     """Run one stage on the board."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=("words", "stream"))
+    ap.add_argument("what", choices=("words", "stream", "esp"))
     ap.add_argument("--trials", type=int, default=2000, help="stream: number of random input sequences")
     ap.add_argument("out")
     ap.add_argument("--variant", default="x1")
@@ -85,13 +92,26 @@ def main() -> int:
         wb = design4.word_bits(a.variant)
         words = ["".join(rnd.choice("01") for _ in range(wb)) for _ in range(a.trials)]
         words += [w for w in words[::20] for _ in range(4)]
+    elif a.what == "esp":  # pairs of sequences with different first halves and the same second half
+        half, words, each = design4.word_bits(a.variant) // 2, [], []
+        bits = lambda n: "".join(rnd.choice("01") for _ in range(n))  # noqa: E731
+        for pair in range(a.trials):
+            first, other, common = bits(half), bits(half), bits(half)
+            for role, w in (("a", first + common), ("a2", first + common), ("b", other + common)):
+                words.append(w)
+                each.append({"pair": pair, "role": role})
+        order = list(range(len(words)))
+        rnd.shuffle(order)
+        words, each = [words[i] for i in order], [each[i] for i in order]
     else:
         words = [f"{i:0{a.bits}b}" for i in range(2**a.bits)] * a.repeats
-    rnd.shuffle(words)
+    if a.what != "esp":
+        rnd.shuffle(words)
+        each = None
     b, ok = Board(a.board, a.out), True
     try:
         t0 = time.time()
-        recs = b.trials(a.what, e, words, {"bits": a.bits}, header="" if a.what == "stream" else "1")
+        recs = b.trials(a.what, e, words, {"bits": a.bits}, header="" if a.what != "words" else "1", each=each)
         sig = design4.signals(a.variant)
         print(f"{len(recs)} trials in {time.time() - t0:.0f} s; per reservoir: share of 1s in the node's samples, and "
               "of trials that end at 0 / at 1 / still changing in the last 16 samples", flush=True)  # fmt: skip

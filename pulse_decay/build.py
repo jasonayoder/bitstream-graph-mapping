@@ -43,7 +43,7 @@ LISTED = {
 
 OUT = os.path.join(ROOT, "build", "pulse_decay")
 NEXTPNR = os.environ.get("NEXTPNR", os.path.join(ROOT, "ctrnn", "build", "tools", "nextpnr-ice40"))
-SEED = 1
+SEED = int(os.environ.get("PULSE_SEED", "1"))  # nextpnr's placement seed (another seed = other wires)
 
 
 def expected_cells(variant: str) -> dict:
@@ -108,8 +108,10 @@ def build(variant: str) -> dict:
     s3, s4 = firmware_check(data), verify_file(p + ".bin")
     if not (s3[0] and s4[0]):
         raise SystemExit(f"{variant}: REFUSED by the safety checks: S3 {s3}, S4 {s4}")
-    n, placement = ((design2.RING, "detours") if phase1 and variant not in design4.VARIANTS else
-                    (len(design4.VARIANTS[variant][0]), "xor-delay") if phase1 else design.VARIANTS[variant])  # fmt: skip
+    if variant in design4.VARIANTS:
+        n, placement = len(design4.VARIANTS[variant][0]), "xor-delay"
+    else:
+        n, placement = (design2.RING, "detours") if phase1 else design.VARIANTS[variant]
     print(f"{variant:5s} {n:2d} stages {placement:8s} {len(data)} bytes, {n_cells} fixed cells in place, S3 ok, S4 ok")
     return {"variant": variant, "ring_len": n, "placement": placement, "bin": os.path.relpath(p + ".bin", ROOT),
             "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "fixed_cells_checked": n_cells,

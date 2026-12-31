@@ -140,7 +140,7 @@ def main() -> int:
     ax[0].set_xlabel("k (steps of 20.8 ns back)")
     ax[0].legend(frameon=False, fontsize=8)
     wdt = 0.8 / len(results)
-    for n, (c, (k, r)) in enumerate(zip(col, results.items())):
+    for n, (c, r) in enumerate(zip(col, results.values())):
         ax[1].bar(np.arange(len(TASKS)) + n * wdt, [100 * r[t][1] for t in TASKS], width=wdt * 0.92, color=c)
     ax[1].axhline(50, color="#9AA3B2", lw=1, ls="--")
     ax[1].set_xticks(np.arange(len(TASKS)) + 0.4 - wdt / 2, TASKS)

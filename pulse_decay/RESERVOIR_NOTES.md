@@ -64,7 +64,7 @@ shell. Simulated first (small variant `x0`): no input → nothing; each word →
   3.4 ns here) the same range.
 - **Classification (node only, 24-sample windows, half of the trials for training):** error below 10 % for classifiers
   starting up to 562 / 333 / 729 / 667 ns after the word's end (the word lasts 83 ns); then rising to chance.
-  Figures: `x1_2bit.png` (60 trials), `x1_2bit_100.png`.
+  Figure: `x1_2bit_100.png`.
 - **Verdict:** the paper's two results (its Figs. 3 and 5) are reproduced on the iCE40.
 
 ## Experiment 3 — the rise/fall asymmetry as a knob (variant `x2`)
@@ -124,3 +124,58 @@ experiment 5.
   the particular triple asked for does not within the three-sample window.
 - The delay pair matters as in the paper: (20, 7) with the same share of buffers is much worse than (17, 18).
 - Figures `y4_stream.png`, `y5_stream.png`.
+
+## Experiment 7 — scan of delay pairs and fading on a running input (variants `y6`–`y9`)
+2026-12-31 03:20–03:45, 2,000 sequences each.
+| Reservoir (elements; buffer pairs) | Repeats differ | Memory capacity | XOR 1, 2 / 3, 4 back |
+|---|---|---|---|
+| 17, 18; 13, 13 (76 %) | 2.2 % | 5.83 | 56 / 79 % |
+| 17, 18; 17, 18 (100 %) | 1.7 % | 5.41 | 69 / 77 % |
+| 13, 9; 6, 4 (45 %) — second build | 17.8 % | 0.74 | 52 / 53 % |
+| 13, 9; 13, 9 (100 %) — second build | 5.4 % | 1.95 | 76 / 68 % |
+| 8, 11; 4, 5 (47 %) | 19.6 % | 0.63 | 69 / 53 % |
+| 20, 19; 10, 10 (51 %) | 2.8 % | 4.57 | 50 / 75 % |
+| 12, 13; 6, 6 (48 %) | 4.5 % | 4.11 | 80 / 77 % |
+| 24, 25; 12, 12 (49 %) | 1.7 % | 7.75 | 84 / 87 % |
+- Long, nearly equal delays with about half buffer pairs are best. Decision: longer still (experiment 9).
+- **The capture failure again, and its nature:** the first build of `y7` returned all zeros (sanity check 48.6 % =
+  coin flips). Rebuilt with nextpnr seed 2 (`PULSE_SEED=2`, new in `build.py`) the same design passes in 100 % of
+  the trials. So the failure depends on placement and routing: some placements break the 48 MHz capture shell
+  (which path is not found — nextpnr's timing report is dominated by the unclocked delay lines). The same very
+  likely explains `y2` and `y3`. Rule from here on: a build counts only if the sanity check is 100 %.
+
+## Experiment 8 — the echo state property, directly (`xres.py esp`, `analyze_xesp.py`)
+2026-12-31 03:50 (variants `y4`, `y9`; 300 pairs each) and 04:20 (`y12`, 400 pairs). Pairs of sequences with
+different first 32 bits and the same last 32 bits; the first of a pair run twice (floor).
+| Reservoir | Differ before the inputs agree | 100–300 ns after | 300–600 ns after | Floor |
+|---|---|---|---|---|
+| 17, 18; 4, 4 (`y4`) | 47 % | 46 % | 45 % | 34 % |
+| 17, 18; 9, 9 (`y4`) | 43 % | 14 % | 5.7 % | 2.5 % |
+| 12, 13; 6, 6 (`y9`) | 44 % | 18 % | 11 % | 5.9 % |
+| 24, 25; 12, 12 (`y9`) | 44 % | 15 % | 6.3 % | 1.8 % |
+| 17, 18; 9, 9 (`y12`) | 45 % | 22 % | 15 % | 7.1 % |
+| 48, 49; 24, 24 (`y12`) | 42 % | 20 % | 11 % | 1.6 % |
+- Damped reservoirs forget a different past (time constant some hundreds of nanoseconds); the lightly damped one
+  does not. The same nominal reservoir (17, 18; 9, 9) behaves differently in two builds (`y4`, `y12`): placement
+  and routing matter, as everywhere in this project.
+
+## Experiment 9 — longer delays (variants `y10`, `y11`), and the final pair (`y12`)
+2026-12-31 04:00–04:25.
+| Reservoir | Repeats differ | Memory capacity | Recall 8 back | XOR 1, 2 / 3, 4 back |
+|---|---|---|---|---|
+| 36, 37; 18, 18 | 1.5 % | 7.73 | 89 % | 50 / 50 % |
+| 48, 49; 24, 24 | 1.1 % | 8.98 | 89 % | 51 / 87 % |
+| both (`y10`) | — | 10.14 | 95 % | 51 / 90 % |
+| 24, 25; 8, 8 (33 %) | 7.1 % | 2.63 | 64 % | 50 / 71 % |
+| 24, 25; 24, 25 (100 %) | 0.9 % | 6.89 | 80 % | 52 / 80 % |
+| `y12`: 17, 18; 9, 9 and 48, 49; 24, 24, 4,000 sequences | 4.2 / 0.9 % | 9.38 | 91 % | 79 / 88 % |
+- Memory grows with the delay (the line simply holds more bits); the long lines lose the XOR of the two most recent
+  bits (their captured points are further apart), which the short reservoir supplies — hence the final pair.
+
+## Where this leaves the question
+Feasible, shown on one board in one night: the paper's results reproduced; a fading knob the paper did not have;
+the echo state property measured; nine bits of memory and XOR of earlier bits at 48 Mbit/s on unseen sequences.
+Open: the capture shell's placement sensitivity; other boards; drift with temperature (the pulse ring's balance
+moved by a step a day); endless input instead of 64-bit sequences; a readout on the chip (as Canaday et al.);
+parity of three; and the project's own question — evolving the reservoir's wiring in the bitstream instead of
+writing it in Verilog.

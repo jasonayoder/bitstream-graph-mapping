@@ -653,7 +653,7 @@ Production check: 48 circuits, patch and full both 44/48 equal to the simulator;
 every run either way). Parallel compiling 36.8 → 9.9 ms per circuit. Found and fixed: a USB receive hang for uploads
 whose length is a multiple of 64 bytes (bgm pads the header by one space). Health PASS after every step.
 
-### Item 26 — Reservoir computing with the pulse ring: a feasibility probe on one board, then a reservoir after Haynes et al. 2015 — `in progress (board C, night of 2026-12-30)`
+### Item 26 — Reservoir computing with the pulse ring: a feasibility probe on one board, then a reservoir after Haynes et al. 2015 — `review`
 
 **User (2026-12-30, verbatim):** "I was just thinking about the possibility of using the fabric in this way for
 reservoir computing. Now there are lots of ways we could do it for sure, but is the possibility of build networks
@@ -686,6 +686,16 @@ check passed; C's item 25 arm dropped). The paper (Haynes, Soriano, Rosin, Fisch
 with a single time-delay autonomous Boolean node", Phys. Rev. E 91, 020801, 2015; arXiv 1411.1398 — no uploaded file
 was found on yatima, so the arXiv copy was read) is summarised in `pulse_decay/RESERVOIR_NOTES.md`, which also keeps
 the log of every experiment of this night and of the papers consulted.
+**Done in the night (2026-12-31 00:00–04:30, board C, nine experiments, every health check passed; journal 40,
+`results/2026-12-31_pulse_ring_reservoir/`):** (1) the pulse ring at the 1 µs step: repeatable but memoryless;
+(2) the paper's circuit rebuilt (`design4.py`: XOR node, two delay lines, 48 MHz shell): word-specific transients,
+consistency windows 646–1,458 ns, 2-bit words classified below 10 % error for 333–729 ns after the word, 3- and 4-bit
+words too — the paper's results reproduced; (3) buffer pairs instead of inverter pairs as a fading knob; (4) a
+running 48 Mbit/s input: with about half buffer pairs and long delays the reservoir follows its input (repeats differ
+in 1–4 %), memory capacity 9.4, XOR of earlier bits 79–88 % on unseen sequences (linear memory 50 %), parity of three
+at chance; (5) the echo state property measured with pairs of sequences. Open points: some placements break the
+capture shell (two builds discarded; a per-run sanity check guards), one board only, no drift or temperature test,
+readout on the PC. Board C is idle again (not returned to item 25). Status: review.
 
 ### Item 25 — Pulse ring: which effect moves the balance (heat, trapped charge, wear, supply)? — `in progress`
 
