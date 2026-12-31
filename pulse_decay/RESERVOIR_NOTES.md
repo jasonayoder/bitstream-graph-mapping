@@ -322,3 +322,35 @@ present state. `analyze_xwalsh.py` now gives both:
 | `b3`, `b5`: random Boolean networks | 5.0, 5.7 | 11.0, 18.3 |
 | `s14b`: best of the scan | 5.3 / 4.0 / 1.0 / 0.1 = 10.4 | 25.5 |
 The order of the designs is the same either way; the numbers to quote for "the reservoir alone" are the strict ones.
+
+## Experiment 18 — channel equalisation (`channel.py`, `xres.py equal`, `analyze_xeq.py`; variants `q1`, `q2`)
+2026-12-31 03:04–03:21. The benchmark of Jaeger and Haas (Science 304, 78, 2004; coefficients as commonly quoted,
+from memory — to be checked against the source): symbols −3, −1, 1, 3 through a linear channel with ten echoes, a
+distortion (q + 0.036 q² − 0.011 q³) and noise; recover the symbol two steps back. The channel output is quantised to
+4 bits (uniform over ±5) and fed in as four parallel bits per step — the first use of several input channels.
+- **The network** (102 nodes, 326 lookup tables): per input bit an aligned chain of 8 bits; at each of the chain
+  positions 1–6, XOR nodes over all 11 subsets of two or more of the four bits. The parities of a sample's bits are
+  a complete basis for the functions of that sample, so a linear readout can apply any function to each of the last
+  six samples and add them up — the structure that inverts "linear filter, then distortion".
+- **First build (`q1`): worse than its own input bits** (24 dB: error rate 0.0068 against 0.0046). Checked node by
+  node: the fourth chain crossed a column boundary and ran a whole bit late from its third position on, and the
+  chains drifted late along their length (each hop went forward nine cells and back seven); 35 of the 66 XOR nodes
+  computed something else than wired. Fix (`q2`): every chain in its own column, and a node's table placed right
+  behind its delay line (new options `newcol`, `lines_first`); then all 36 chain nodes are exact and 64 of 66 XOR
+  nodes.
+- **Result (`q2`; 1,500 stretches of 64 symbols per noise level, 33,000 test symbols; readout of the present state
+  only):**
+| Equaliser | 16 dB | 20 dB | 24 dB | 28 dB | 32 dB |
+|---|---|---|---|---|---|
+| none | 0.138 | 0.108 | 0.094 | 0.089 | 0.087 |
+| linear, real-valued input, 8 taps | 0.0202 | 0.0055 | 0.0028 | 0.0022 | 0.0018 |
+| linear, input quantised to 4 bits | 0.0319 | 0.0095 | 0.0037 | 0.0020 | 0.0018 |
+| the input bits only | 0.0312 | 0.0091 | 0.0035 | 0.0018 | 0.0016 |
+| software bound for this structure | 0.0283 | 0.0062 | 0.0014 | 0.0001 | 0.0000 |
+| **reservoir on the chip** | 0.0287 | 0.0065 | 0.0014 | 0.0001 | 0.0000 |
+- The reservoir reaches the software bound of its structure at every noise level, and from 24 dB on it beats the
+  linear equaliser that sees the unquantised signal (2 times at 24 dB, about 20 times at 28 dB; at 32 dB no error
+  in 33,000 symbols against 0.18 %). At 16–20 dB the 4-bit quantisation costs more than the nonlinearity gains.
+- What it is: again a wired dictionary (chains and XOR nodes, no feedback), sized for the task; the benchmark shows
+  that the unclocked hardware computes it exactly and at 48 million samples per second, not that a random reservoir
+  would have found it.

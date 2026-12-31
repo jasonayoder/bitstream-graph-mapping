@@ -17,7 +17,9 @@ any node — with one or more **input channels**, longer input sequences and mor
   for ``nbuf`` of them spread evenly, a pair of buffers (the fading knob: buffers keep the difference between rising
   and falling edges, which erodes pulses).
 - **Placement**: nodes and lines are packed one after another down the logic columns (``COLUMNS``, rows
-  ``ROWS``), every lookup table at a fixed logic cell.
+  ``ROWS``), every lookup table at a fixed logic cell: a node's table and then its delay lines, or — variants with
+  ``"lines_first"`` — the lines and then the table, which keeps every hop of a chain between neighbouring cells; a
+  node with ``"newcol"`` starts at the top of the next column.
 - **Shell (the chip's 48 MHz oscillator)**: command frame = start bit, ``clear``, ``go``, ``read``, and — only if
   ``go`` — the input sequence, ``L`` steps of ``B`` bits (channel 0 first). ``go`` plays one step per 48 MHz cycle
   into the input channels, then zeros, and writes ``S`` samples of all captured signals into block RAM (the nodes'
@@ -167,6 +169,34 @@ def boolean_net(seed: int, n: int = 24, n_in: int = 4, functions=tuple(FUNCTIONS
     return nodes
 
 
+def equaliser_net(bits: int = 4, memory: int = 8, depth: int = 6, columns: bool = False) -> list:
+    """A network for an input of ``bits`` bits per step (one channel each), e.g. a quantised signal sample: per
+    channel an aligned chain of ``memory`` bits (as in ``aligned_net``); and at each of the positions 1 … ``depth``
+    of the chains, XOR nodes over every subset of two or more channels (direct wires). Why: the parities of the
+    subsets of a sample's bits are a complete basis for the functions of that sample, so a linear readout of this
+    network can apply ANY function to each of the last ``depth`` samples and add the results — the structure that
+    undoes a channel made of a linear filter followed by a distortion (WORKLOG item 27, channel equalisation)."""
+    import itertools
+
+    wire = lambda src: (src, 0, 0, 0, 0)  # noqa: E731
+    chain = lambda ch, k: ch * (memory + 1) + k  # noqa: E731  (node index of channel ch, k bits back)
+    nodes = []
+    for ch in range(bits):
+        nodes.append({"in": ch, "links": [], "newcol": columns})  # ``columns``: every chain in its own column
+        nodes += [{"in": None, "links": [(chain(ch, k - 1), 3, 0, 0, 1)]} for k in range(1, memory + 1)]
+    for k in range(1, depth + 1):
+        made = {}
+        for size in range(2, bits + 1):
+            for sub in itertools.combinations(range(bits), size):
+                if size <= 3:
+                    lks = [wire(chain(ch, k)) for ch in sub]
+                else:  # more than three inputs: a smaller subset's node plus the remaining channels
+                    lks = [wire(made[sub[: size - 2]])] + [wire(chain(ch, k)) for ch in sub[size - 2 :]]
+                made[sub] = len(nodes)
+                nodes.append({"in": None, "links": lks, "newcol": columns and k == 1 and not made})
+    return nodes
+
+
 # name -> nodes [{"in": input channel or None, "links": [link, …]}] (``link()`` explains a link), samples S, input
 # bits per step B, input steps L, captured points per delay line unless the link says otherwise
 VARIANTS = {
@@ -192,6 +222,10 @@ VARIANTS = {
 }
 
 
+VARIANTS["q1"] = {"nodes": equaliser_net(), "S": 68, "B": 4, "L": 64, "taps": 0}  # channel equalisation, 4-bit samples
+# the same with every chain in its own column and its hops between neighbouring cells (q1's chains ran late)
+VARIANTS["q2"] = {"nodes": equaliser_net(columns=True), "S": 68, "B": 4, "L": 64, "taps": 0, "lines_first": True}
+
 # a scan of random Boolean networks (experiment 17): sixteen draws, eight with all seven functions ("s<seed>a") and
 # eight without XOR and without the two copy functions ("s<seed>b")
 for _seed in range(10, 18):
@@ -205,12 +239,26 @@ def spec(variant: str) -> dict:
     return VARIANTS[variant]
 
 
-def cell_sites():
-    """All logic cells in packing order: down each column, eight per tile."""
-    for x in COLUMNS:
-        for y in ROWS:
-            for z in range(8):
-                yield f"X{x}/Y{y}/lc{z}"
+class Sites:
+    """Hands out logic cells in packing order: down each column, eight per tile; ``new_column`` skips to the top of
+    the next column (so that a chain does not run across a column boundary, which costs a fraction of a bit)."""
+
+    def __init__(self):
+        """Start at the top of the first column."""
+        self.col, self.k = 0, 0
+
+    def new_column(self):
+        """Continue at the top of the next column (unless already at a column's top)."""
+        if self.k:
+            self.col, self.k = self.col + 1, 0
+
+    def next(self) -> str:
+        """The next free logic cell."""
+        if self.k == len(ROWS) * 8:
+            self.col, self.k = self.col + 1, 0
+        site = f"X{COLUMNS[self.col]}/Y{ROWS[self.k // 8]}/lc{self.k % 8}"
+        self.k += 1
+        return site
 
 
 def link(lk: tuple) -> tuple:
@@ -244,9 +292,11 @@ def layout(variant: str) -> tuple[dict, list]:
     """({cell name: (logic cell, truth table, inputs, output)}, [(source cell, reading cell, port)]) of every fixed
     lookup table and of the connections that close the network. Names: node ``x<i>``; line cell ``l<i>_<k>_<c>`` =
     cell c of the line into source slot k of node i."""
-    sites = cell_sites()
+    sites, lines_first = Sites(), spec(variant).get("lines_first", False)
     cells, links = {}, []
     for i, node in enumerate(spec(variant)["nodes"]):
+        if node.get("newcol"):
+            sites.new_column()
         ins = [f"uin[{node['in']}]"] if node["in"] is not None else []
         first = len(ins)
         for k, lk in enumerate(node["links"]):
@@ -254,14 +304,18 @@ def layout(variant: str) -> tuple[dict, list]:
             ins.append(f"l{i}_{k}[{m - 1}]" if m else f"xo{lk[0]}")
         if len(ins) > 3:
             raise ValueError(f"node {i}: more than three sources")
-        cells[f"x{i}"] = (next(sites), node_table(node), ins + ["1'b0"] * (3 - len(ins)) + ["clear"], f"xo{i}")
+        table = (node_table(node), ins + ["1'b0"] * (3 - len(ins)) + ["clear"], f"xo{i}")
+        if not lines_first:  # the first variants: the node's table, then its delay lines
+            cells[f"x{i}"] = (sites.next(), *table)
         for k, lk in enumerate(node["links"]):
             src, kd = lk[0], line_kinds(lk)
             for c, kind in enumerate(kd):
                 prev = f"xo{src}" if c == 0 else f"l{i}_{k}[{c - 1}]"
-                cells[f"l{i}_{k}_{c}"] = (next(sites), 0xAAAA if kind == "b" else 0x5555, [prev], f"l{i}_{k}[{c}]")
+                cells[f"l{i}_{k}_{c}"] = (sites.next(), 0xAAAA if kind == "b" else 0x5555, [prev], f"l{i}_{k}[{c}]")
                 links.append((f"x{src}" if c == 0 else f"l{i}_{k}_{c - 1}", f"l{i}_{k}_{c}", "I0"))
             links.append((f"l{i}_{k}_{len(kd) - 1}" if kd else f"x{src}", f"x{i}", f"I{first + k}"))
+        if lines_first:  # the delay lines, then the table right behind them: a chain's hops stay between neighbours
+            cells[f"x{i}"] = (sites.next(), *table)
     return cells, links
 
 

@@ -5,6 +5,7 @@
     .venv312/bin/python pulse_decay/xres.py stream <out> --variant y1 [--board C] [--trials 2000]
     .venv312/bin/python pulse_decay/xres.py esp    <out> --variant y4 [--board C] [--trials 300]
     .venv312/bin/python pulse_decay/xres.py kernel <out> --variant n9 [--board C] [--trials 4] [--repeats 48]
+    .venv312/bin/python pulse_decay/xres.py equal  <out> --variant q1 [--board C] [--trials 2000] [--snr 24]
 
 Why (WORKLOG item 26, ``RESERVOIR_NOTES.md``): the experiments of Haynes et al. 2015 on this chip. Stage ``words``:
 every input word of ``--bits`` data bits (played first bit first, followed by the header bit 1, as in the paper),
@@ -15,7 +16,9 @@ word, no header; every 20th sequence is run five times (repeatability). Stage ``
 is run twice (records carry ``pair`` and ``role`` a / a2 / b). Stage ``kernel`` (the paper's kernel quality and
 generalisation): ``--trials`` draws; per draw ``--repeats`` sequences that share their first half and differ in the
 second (kind ``kernel``) and as many that differ in the first half and share the second (kind ``general``), each run
-three times. One
+three times. Stage ``equal`` (channel equalisation, ``channel.py``): ``--trials`` stretches of a 4-level symbol
+stream sent through a distorting, noisy channel; the channel's output, quantised to the variant's input bits per
+step, is the reservoir's input (records carry the symbols ``d`` and the channel output ``u``). One
 JSON line per trial in ``<out>/trials.jsonl``: variant, the word (data bits in play order), and per captured signal
 (``rdesign.signals``) its samples as a string of bits. Board handling as ``trial.py`` (only bitstreams of the checked
 manifest; health check at the end)."""
@@ -82,7 +85,8 @@ class Board(trial.Board):
 def main() -> int:
     """Run one stage on the board."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=("words", "stream", "esp", "kernel"))
+    ap.add_argument("what", choices=("words", "stream", "esp", "kernel", "equal"))
+    ap.add_argument("--snr", type=float, default=24.0, help="equal: signal-to-noise ratio of the channel in dB")
     ap.add_argument("--trials", type=int, default=2000, help="stream: number of random input sequences")
     ap.add_argument("out")
     ap.add_argument("--variant", default="x1")
@@ -107,6 +111,14 @@ def main() -> int:
         order = list(range(len(words)))
         rnd.shuffle(order)
         words, each = [words[i] for i in order], [each[i] for i in order]
+    elif a.what == "equal":  # channel equalisation: every trial is a stretch of the distorted, noisy channel output
+        import channel
+
+        words, each = [], []
+        for _ in range(a.trials):
+            dsym, u = channel.transmit(rdesign.steps(a.variant), a.snr, rnd)
+            words.append(channel.encode(u, rdesign.channels(a.variant)))
+            each.append({"d": dsym, "u": [round(x, 4) for x in u], "snr": a.snr})
     elif a.what == "kernel":  # the paper's kernel quality and generalisation: sets of M sequences, each run 3 times
         half, words, each = rdesign.steps(a.variant) // 2, [], []
         bits = lambda n: "".join(rnd.choice("01") for _ in range(n))  # noqa: E731
@@ -123,7 +135,7 @@ def main() -> int:
         words, each = [words[i] for i in order], [each[i] for i in order]
     else:
         words = [f"{i:0{a.bits}b}" for i in range(2**a.bits)] * a.repeats
-    if a.what not in ("esp", "kernel"):
+    if a.what not in ("esp", "kernel", "equal"):
         rnd.shuffle(words)
         each = None
     b, ok = Board(a.board, a.out), True

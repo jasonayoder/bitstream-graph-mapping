@@ -25,8 +25,22 @@ WORKLOG item 27 ("Continue on C and we can add the others after 01-02"), after j
    on it (8 / 20 / 30 / 4 by order) and does parity of three, four and five bits at 100 % on unseen sequences —
    the first night's best design reaches 12.
 
+## Later the same night (02:18–03:21, experiments 15–18)
+6. **The paper's own measure:** kernel quality 1.00 for all designs; generalisation rank 0.82 (damped feedback
+   nodes), 1.00 (random XOR network), 0.33 (`n9`).
+7. **Longer words:** `n9` classifies 64 six-bit words for 104 ns and 256 eight-bit words for 42 ns after the word.
+8. **Recurrence with nodes that lose information** (random Boolean networks with AND, OR, …): repeatable in 17 of 20
+   draws (XOR-only: chaotic), capacity 7–25 windowed, 5–10 strict — the baseline for a search over wirings.
+9. **Strict against windowed readout:** capacities quoted so far used a 6-sample window, which supplies memory
+   itself; with the present sample only `n9` has 24 of 162, not 62. Both are now reported.
+10. **Channel equalisation** (`channel.py`, network `q2`, 4-bit input on four channels): the chip reaches the
+    software bound of its structure at every noise level and beats the linear equaliser on the unquantised signal
+    from 24 dB on (28 dB: 0.0001 against 0.0022).
+
 ## Things to remember
 - The clock times first written into the notes of the first night were estimates and hours off; they were replaced
   by the data files' times. Look at the clock, do not estimate it.
 - `n9`'s capacity is a wired dictionary, not recurrence; rich and repeatable recurrence is the open problem.
-- A delay line that runs into the next logic column, or ends far from its node, is late by a fraction of a bit.
+- A delay line that runs into the next logic column, or ends far from its node, is late by a fraction of a bit —
+  it happened twice (`n8`, `q1`). Check every node against what it was wired for before trusting a network.
+- Do not edit a file that queued runs import; do not write down a time without looking at the clock.

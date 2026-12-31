@@ -63,9 +63,36 @@ window then supplies some memory itself (the first version of this report showed
 - **Measured on the way:** a lookup table of a delay line takes 2.6 ns on this chip (one input bit = 8 lookup tables
   = 4 delay elements); on half-buffer lines a signal is unrecognisable after about 55 lookup tables.
 
+## Result 3 — channel equalisation: the reservoir beats the linear equaliser
+![Symbol error rate against the channel's signal-to-noise ratio, log scale. Without an equaliser about 0.1 throughout. The linear equaliser on the real-valued signal falls from 0.02 at 16 dB to 0.0018 at 32 dB and flattens; the linear equalisers on the quantised input and on the bits alone are similar. The reservoir and the software bound of its structure lie on top of each other: 0.029 at 16 dB, 0.0065 at 20, 0.0014 at 24, 0.0001 at 28 and no error at 32 dB](equalisation.png)
+
+A standard reservoir benchmark with a digital flavour (after Jaeger and Haas 2004; `pulse_decay/channel.py`): symbols
+−3, −1, 1, 3 pass a linear channel with ten echoes, a distortion and noise; recover the symbol two steps back. The
+channel output is quantised to 4 bits and fed in as four parallel bits per step. Network `q2` (102 nodes, 326 lookup
+tables): an aligned 8-bit chain per input bit and, at six chain positions, XOR nodes over every subset of the four
+bits — which lets a linear readout apply any function to each of the last six samples. Readout of the present state
+only; 33,000 test symbols per noise level (`equalisation.md`).
+
+| Equaliser | 16 dB | 20 dB | 24 dB | 28 dB | 32 dB |
+|---|---|---|---|---|---|
+| none | 0.138 | 0.108 | 0.094 | 0.089 | 0.087 |
+| linear, real-valued input, 8 taps | 0.0202 | 0.0055 | 0.0028 | 0.0022 | 0.0018 |
+| linear, input quantised to 4 bits | 0.0319 | 0.0095 | 0.0037 | 0.0020 | 0.0018 |
+| software bound for the network's structure | 0.0283 | 0.0062 | 0.0014 | 0.0001 | 0.0000 |
+| **the reservoir on the chip** | 0.0287 | 0.0065 | 0.0014 | 0.0001 | 0.0000 |
+
+- The hardware reaches the software bound of its structure at every noise level; from 24 dB on it beats the linear
+  equaliser that sees the unquantised signal (about 20 times fewer errors at 28 dB; none in 33,000 symbols at 32 dB).
+  At 16–20 dB the 4-bit quantisation costs more than the nonlinearity gains.
+- The first build (`q1`) was worse than its own input bits: one chain crossed a column boundary and ran a bit late,
+  and all chains drifted late; 35 of 66 XOR nodes computed something else than wired
+  (`equalisation_first_build.md`). Every chain in its own column and each node's table right behind its delay line
+  fixed it (all chain nodes exact, 64 of 66 XOR nodes).
+
 **Conclusion.** The capture is now reliable, there is a complete yardstick for binary reservoirs, and a 197-table
 network reaches 24 of 162 on it with a strict readout (62 with a 6-sample window), including everything the first
-night could not do. **Limits, plainly:** the capacity
+night could not do; a 326-table network equalises a distorting channel at 48 million samples per second better than a
+linear equaliser. **Limits, plainly:** the capacity
 of `n9` is bought node by node — its feed-forward part is a fixed dictionary of XOR combinations with a memory as
 long as its chain, not a recurrent reservoir; the one recurrent node adds little. Recurrence that is both
 repeatable and rich (the paper's kind, and what evolving the wiring should look for) is still open: the random
@@ -76,6 +103,7 @@ recurrent networks failed. One board (C), one day; 64-bit sequences; readout on 
 | File | What |
 |---|---|
 | `capacity.png`, `capacity.md` | processing capacity by order, strict and windowed readout (`analyze_xwalsh.py`) |
+| `equalisation.png`, `.md`, `equalisation_first_build.md`, `trials_q*.jsonl.gz` | channel equalisation (`analyze_xeq.py`) |
 | `kernel.md` | kernel quality and generalisation rank (`analyze_xkernel.py`) |
 | `n1_4bit`–`n1_6bit`, `n9_4bit`, `n9_6bit`, `n9_8bit` `.md`, `.png` | word classification on the second-generation designs (`analyze_xres.py`) |
 | `b1`–`b5_stream.*`, `boolean_scan_summary.json` | the random Boolean networks and the scan of 16 more |

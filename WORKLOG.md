@@ -676,7 +676,13 @@ recurrence that is repeatable and rich; other boards after 2027-01-02.
 classified by `n9` for 104 and 42 ns after the word; recurrent random Boolean networks (AND, OR, … instead of XOR
 only) are repeatable in 17 of 20 draws but modest in capacity (7–25 windowed) — the baseline for a search over
 wirings. Two corrections made: capacities are now given for a strict readout too (`n9`: 24 strict, 62 with a 6-sample
-window), and the first night's 3- and 4-bit word durations were 21 and 42 ns too long. Next: channel equalisation.
+window), and the first night's 3- and 4-bit word durations were 21 and 42 ns too long.
+**2026-12-31 03:04–03:21 (experiment 18, step 3): channel equalisation.** `channel.py`, network `q2` (4-bit input on
+four channels, 102 nodes): the reservoir on the chip reaches the software bound of its structure at every noise
+level and beats the linear equaliser on the unquantised signal from 24 dB on (28 dB: error rate 0.0001 against
+0.0022; 32 dB: none in 33,000 symbols). The three steps agreed with the user are done on board C; open: recurrence
+that is rich (a search over wirings against the random baseline), the analog benchmarks (NARMA, Mackey-Glass), an
+endless input, a readout on the chip, and the other boards after 2027-01-02. Status: review.
 
 ### Item 26 — Reservoir computing with the pulse ring: a feasibility probe on one board, then a reservoir after Haynes et al. 2015 — `review`
 
