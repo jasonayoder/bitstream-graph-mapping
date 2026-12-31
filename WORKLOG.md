@@ -653,6 +653,16 @@ Production check: 48 circuits, patch and full both 44/48 equal to the simulator;
 every run either way). Parallel compiling 36.8 → 9.9 ms per circuit. Found and fixed: a USB receive hang for uploads
 whose length is a multiple of 64 bytes (bgm pads the header by one space). Health PASS after every step.
 
+### Item 28 — Searching over wirings: mutating random Boolean-network reservoirs on board C — `in progress`
+
+**User (2026-12-31, verbatim):** "Lets continue work on board C, mutating rand bns" (in answer to the proposed next
+step: a search over wirings — mutate the random Boolean networks with capacity as the score and see whether search
+beats the random baseline).
+
+**Paraphrase:** on board C, evolve the 24-node random Boolean-network reservoirs of item 27 (experiment 17) by
+mutation and selection, scored by processing capacity measured on the chip, and compare with what random wiring
+gives. Tool: `pulse_decay/evolve_res.py`; log in `pulse_decay/RESERVOIR_NOTES.md` (part 3).
+
 ### Item 27 — Reservoir computing: foundations and a ladder of benchmarks, on board C first — `in progress`
 
 **User (2026-12-31, verbatim):** "What could we do to further push forward the reservoir work now. What is a set of

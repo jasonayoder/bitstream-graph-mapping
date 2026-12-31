@@ -38,6 +38,8 @@ oscillator is taken through ordinary routing and an in-fabric global buffer, and
 
 from __future__ import annotations
 
+import json
+import os
 import sys
 
 from design import lut
@@ -232,6 +234,12 @@ for _seed in range(10, 18):
     VARIANTS[f"s{_seed}a"] = {"nodes": boolean_net(_seed), "S": 80, "B": 1, "L": 64, "taps": 0}
     VARIANTS[f"s{_seed}b"] = {"nodes": boolean_net(_seed, functions=("and", "or", "a&~b", "~a&b")), "S": 80, "B": 1,
                               "L": 64, "taps": 0}  # fmt: skip
+
+
+# further variants from a file (the search over wirings, ``evolve_res.py``): {name: {"nodes": …, "S": …, …}}
+if os.environ.get("PULSE_VARIANTS"):
+    with open(os.environ["PULSE_VARIANTS"]) as _f:
+        VARIANTS.update(json.load(_f))
 
 
 def spec(variant: str) -> dict:

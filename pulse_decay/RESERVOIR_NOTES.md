@@ -354,3 +354,17 @@ distortion (q + 0.036 q² − 0.011 q³) and noise; recover the symbol two steps
 - What it is: again a wired dictionary (chains and XOR nodes, no feedback), sized for the task; the benchmark shows
   that the unclocked hardware computes it exactly and at 48 million samples per second, not that a random reservoir
   would have found it.
+
+# Part 3 — searching over wirings (WORKLOG item 28; 2026-12-31 from 11:00, board C)
+
+## Experiment 19 — mutation and selection on random Boolean-network reservoirs (`evolve_res.py`)
+User: "Lets continue work on board C, mutating rand bns". The search: 24-node networks as in experiment 17; score =
+strict processing capacity (readout of the present sample; at most 24, the number of captured signals) measured on
+the chip with 700 fresh random sequences; four parents, children with one to three mutations (another source,
+another function, another delay, input on or off), three being built at any time, each measured when ready; the
+best is measured again every eight measurements; twelve random networks as the start and baseline.
+- Started 2026-12-31 11:10 for three hours (after three false starts within ten minutes, each ended with the board
+  released and its health check passed: the running process did not know the new network's name; a bookkeeping
+  slip dropped bitstreams waiting to be measured; a build worker read the list of networks while it was being
+  written). About 12 s per measurement.
+- First half hour: the twelve random networks score 1.6–7.3 (strict); after 34 measurements the best are at 8.0.
