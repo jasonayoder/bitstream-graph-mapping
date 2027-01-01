@@ -387,8 +387,8 @@ best is measured again every eight measurements; twelve random networks as the s
   5 hours (`runs/pulse_decay/evo_C48/`), then a second seed of the 24-node search for 3 hours
   (`runs/pulse_decay/evo_C_seed2/`). After 35 minutes the 48-node search stood at 18.1 (its twelve random networks:
   2.9–13.2; about 24 s per measurement).
-- **Groundwork written while they run** (all tested on simulated boards, `xres.SimBoard`; hardware tests planned for
-  the morning of 2027-01-01 on board C): `boardpool.py` (a worker process per board) under `evolve_res.py`
+- **Groundwork written while they run** (all tested on simulated boards, `xres.SimBoard`; on the chip since the
+  morning of 2027-01-01, experiments 21–24 below): `boardpool.py` (a worker process per board) under `evolve_res.py`
   (several boards with the worst board as the score; start networks from another search; scores `nonlinear`,
   `parity3`, `windowed`; a task as the score: channel equalisation with four input channels; `--qd`: a map of
   networks over memory and nonlinearity; `--vrc`: configurations of one bitstream) and `measure_res.py` (the
@@ -400,3 +400,68 @@ best is measured again every eight measurements; twelve random networks as the s
   first search stays valid on seven later measurements within 36 minutes (19.43–19.65 against 19.35–19.53 with
   their own readouts) — no drift on that scale; (2) a function mutation is a 4-bit patch of one logic tile of the
   bitstream, a source mutation changes 148 of 828 tiles (roadmap, step 13).
+
+## Experiment 20 — the two searches of item 29 (`evolve_res.py`; board C, 2026-12-31 23:08 to 2027-01-01 07:10)
+Results: `results/2027-01-01_reservoir_search_2/` (`nodes48.*`, `seed2.*`); journal 44.
+- **48 nodes, 5 hours:** 826 measurements of 775 networks; random start 2.9–13.2 (median 6.5); best so far 16.9
+  after 50, 25.2 after 200, 28.5 after 400, 30.94 at the end (limit 48), +1.0 in the last hour. Final parents
+  30.8–30.9; by order 5.8 / 12.0 / 9.5 / 3.6; windowed 65–67; repeats differ 0.1–0.3 %. Winners: 16 input nodes (of
+  16 allowed; start 8), 4.0 copy nodes (start 6.7), 36 of 48 nodes in loops (start 36.2) — recurrent, unlike the
+  24-node winners.
+- **24 nodes, seed 2, 3 hours:** 748 measurements of 702 networks; random start 1.4–13.7 (median 4.0; one lucky
+  network at 13.7, ancestor of all winners); best 17.2 after 50, 19.7 after 200, 20.83 at the end (limit 24). By
+  order 6.1 / 8.0–8.6 / 5.8–6.2 / 0.3–0.5; windowed 45.7. Winners: 8 inputs, 11.8 copies, 11 nodes in loops, no
+  XOR — the same kind of network as seed 1 (19.6).
+- 14 and 13 health checks passed, no failed measurement, no candidate refused by the build.
+
+## Experiment 21 — repeat measurements with the new tool (`measure_res.py`, first run on a chip; 07:31–07:50)
+Rebuilt from their descriptions, five measurements each with fresh sequences: the 48-node parents 30.68–31.10
+(e0688 31.01, e0771 30.90, e0744 30.85, e0727 30.72), two of its random networks 7.6 and 13.2; the seed-2 parents
+20.65–20.88, two random networks 4.8 and 13.7. Rebuilt bitstreams are bit-identical to the search's (SHA-256 of
+e0744 and e0771 compared).
+
+## A fault, found 2027-01-01 07:55 — the configuration reached only the first upload batch
+`xres.Board.trials` used the name `extra` for the configuration argument and, inside its loop, for the per-trial
+fields. After the first batch of 6 streams the configuration argument was an empty dictionary: the streams went
+out without a configuration frame. Seen as: node 0's share of ones per trial was about 60 % in the first 42 trials
+and exactly 0 in the other 158. With per-trial fields (the equalisation task) the second batch would have raised a
+`TypeError`. Introduced 2026-12-31 23:42 with the configuration argument; the overnight searches ran from a copy
+taken at 23:08. Fixed (two names), with a test that runs the runner against a stand-in for the upload
+(`test_board_runner_sends_the_configuration_with_every_stream_of_every_batch`; it fails on the old code).
+
+## Experiment 22 — calibration of the configurable bitstream (`xres.py chain --pattern …`, `analyze_chain.py`)
+Per node: the number of samples after which a rising and a falling step of the input show (found by trying all
+pairs), the overlap of the node's ones with that prediction, and the node's ones relative to the input's.
+- **`v1`, pattern `inputs`** (every node passes the input on; 100 trials): 18 of 24 exact at sample 2; nodes 0, 6,
+  7, 11 show the falling edge a sample late, node 16 both edges. These five are among the seven nodes with the
+  longest modelled path from input register to capture register (15.3–16.0 ns before the register's set-up time;
+  the others 12.8–15.0 ns): edges arrive about one sample period (20.8 ns) after they were launched.
+- **`v1`, `pairs`** (one hop): 9 of 12 copies exact; they arrive one sample later, or two for nodes 5, 11, 17, 23
+  (their hop crosses into the next column: 3.8–4.5 ns more wire in the model).
+- **`v1`, `chain`** (200 trials): ones relative to the input 95 % at node 5, 71 % at nodes 6–7, 56 % at 8, 45 % at
+  9, 21 % at 10, 13 % at 13, 2 % at 18, 0 at 22. No exact node. Rise lags 2, 4, 4, 6, 7, 8, … 17 at node 13: 1.15
+  samples (24.0 ns) per hop; the model says 25.0 ns (25.6 with the two longer hops).
+- **The same chain in the timing simulation** (2.3 ns per table, both edges alike): all 24 nodes keep about half
+  ones; nodes 0, 1, 3, 4, 5 exact, later nodes differ in single bits — the function cell's gap (`q` = `p` or both
+  inputs: when the second input falls while the first is 1, `p` rises one table later than the other half falls).
+- **`v2`** (every stage inverts; function side by side; 912 cells; placement seed 2, shell 58 MHz): `inputs` 23 of
+  24 exact (node 16: overlap 0.82); `pairs` 11 of 12 exact; `chain`: every node at 100–149 % of the input's ones,
+  nodes 0–2 and 5–9 exact, from node 16 on every pulse one sample longer (so pulses grow by roughly 1 ns per hop);
+  1.13 samples (23.5 ns) per hop over all 24 nodes.
+
+## Experiment 23 — the same networks on both configurable bitstreams (`measure_res.py --also-vrc v2`; 08:57–09:04)
+Twelve random networks (the start of the `v1` check) and the four final parents of that check, one measurement on
+each bitstream, turn and turn about. Random: mean 5.45 on `v1`, 5.21 on `v2` (medians 5.1 and 5.1; `v2` higher in
+4 of 12; single networks differ by up to 5.2). Evolved on `v1`: 11.4 on `v1`, 9.4 on `v2`. Repeats differ 2.2 % and
+2.5 %. Carrying signals further does not by itself raise a random network's capacity.
+
+## Experiment 24 — three 12-minute searches with the new options (`start_item29_checks.sh`; 08:15–08:54)
+Tests of the tools on a chip. `--vrc v1`: 60 measurements, random 0.9–8.9, best 11.4, 69 % of the mutants above
+the best random one. `--qd`: 47 measurements, 18 cells, best total 9.5. `--task equal` (24 nodes, 24 dB): 64
+measurements, random error rates 0.59–0.74, best 0.31 (input bits alone 0.004, linear equaliser 0.003, software
+bound 0.0015); 11 of 75 candidates refused by the build (shell 51.6–52.2 MHz with both seeds; 48-node random
+networks with four channels: 9 of 9 built).
+
+## Item 30 (started 2027-01-01 09:06 on board C, `start_item30.sh`)
+A 6-hour search for a channel equaliser (48 nodes, 24 dB, 700 sequences per measurement), then a 2-hour search on
+each configurable bitstream (`v2`, then `v1`) from the same twelve random networks. Ends about 19:15.

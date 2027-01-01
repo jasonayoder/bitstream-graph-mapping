@@ -50,6 +50,7 @@ quoted in entries before 2026-12-11 refer to the old layout (research code at th
 | 41 | reservoir benchmarks on board C: the capture fault found (a timing failure the place-and-route tool hid) and fixed; random recurrent XOR networks are poor; processing capacity by order as the yardstick; an aligned 197-table network reaches 62 of 162 and does parity of three to five bits |
 | 42 | searching over the wiring of a reservoir, judged on the chip: mutation and selection take 24-node Boolean networks from a processing capacity of 1.6–7.3 (random) to 19.6 of 24 in three hours on board C |
 | 43 | the pulse ring's drift is caused by use but not through the temperature: heavily used boards drift for 48 hours and warm by 1.3–1.9 °C in half an hour, lightly used boards stay; the balance's temperature coefficient (+0.2 per °C) explains only the first part; a valid way to read the on-board thermometer |
+| 44 | two more reservoir searches on board C (a second seed: 20.8 of 24; 48 nodes: 30.9 of 48, a recurrent kind of network) and the tools for the next steps on the chip for the first time: one real fault found and fixed in the board runner, and a second generation of the configurable one-bitstream reservoir that carries a copied signal through all 24 nodes (the first lost it after about 15, because eight lookup tables in a row all pass a rising edge more slowly than a falling one) |
 
 The planning checklist used until 2026-12-11 is archived as [TODO_ARCHIVE_2026-12-11](history/TODO_ARCHIVE_2026-12-11.md).
 

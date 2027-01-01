@@ -6,7 +6,7 @@
     .venv312/bin/python pulse_decay/xres.py esp    <out> --variant y4 [--board C] [--trials 300]
     .venv312/bin/python pulse_decay/xres.py kernel <out> --variant n9 [--board C] [--trials 4] [--repeats 48]
     .venv312/bin/python pulse_decay/xres.py equal  <out> --variant q1 [--board C] [--trials 2000] [--snr 24]
-    .venv312/bin/python pulse_decay/xres.py chain  <out> --variant v1 [--board C] [--trials 200]
+    .venv312/bin/python pulse_decay/xres.py chain  <out> --variant v1 [--board C] [--trials 200] [--pattern chain]
 
 Why (WORKLOG item 26, ``RESERVOIR_NOTES.md``): the experiments of Haynes et al. 2015 on this chip. Stage ``words``:
 every input word of ``--bits`` data bits (played first bit first, followed by the header bit 1, as in the paper),
@@ -20,10 +20,13 @@ second (kind ``kernel``) and as many that differ in the first half and share the
 three times. Stage ``equal`` (channel equalisation, ``channel.py``): ``--trials`` stretches of a 4-level symbol
 stream sent through a distorting, noisy channel; the channel's output, quantised to the variant's input bits per
 step, is the reservoir's input (records carry the symbols ``d`` and the channel output ``u``). Stage ``chain``
-(the configurable bitstream, ``design6.py``): the network is configured as one chain — node 0 passes the input on,
-every other node copies the node before it — and random sequences are played; printed per node: after how many
-samples it shows the input, and how exactly. That calibrates the delay of one hop on the chip (it should be one
-sample) and shows how far along a chain the signal stays in step. One
+(the configurable bitstream, ``design6.py``): the network is configured as a test pattern (``chain_net``) and random
+sequences are played; printed per node (``analyze_chain.py``): after how many samples a rising and a falling step
+of the input show, and how exactly. Pattern ``chain``: node 0 passes the input on, every other node copies the node
+before it — the time of one hop on the chip (it should be one sample) and how far a signal stays in step.
+Pattern ``inputs``: every node passes the input on itself — no hop at all, only the registers that launch the
+input and capture the nodes. Pattern ``pairs``: even nodes pass the input on, odd nodes copy the node before — one
+hop each. One
 JSON line per trial in ``<out>/trials.jsonl``: variant, the word (data bits in play order), and per captured signal
 (``rdesign.signals``) its samples as a string of bits. Board handling as ``trial.py`` (only bitstreams of the checked
 manifest; health check at the end)."""
@@ -65,12 +68,12 @@ class Board(trial.Board):
         pline = bram.patch_line(data, data, rec)
         per_trial = list(each) if each else []
         fr = rdesign.get(v)[1]
-        extra = {"config": config} if config is not None else {}
-        per = (trial.MAX_CYCLES - len(fr.stream(v, [], **extra)[0])) // len(fr.trial_bits(v, "1")[0])
+        cfg_args = {"config": config} if config is not None else {}  # goes to every stream of every batch
+        per = (trial.MAX_CYCLES - len(fr.stream(v, [], **cfg_args)[0])) // len(fr.trial_bits(v, "1")[0])
         chunks = [words[i : i + per] for i in range(0, len(words), per)]
         out = []
         for i in range(0, len(chunks), BATCH):
-            built = [fr.stream(v, [w + header for w in c], **extra) for c in chunks[i : i + BATCH]]
+            built = [fr.stream(v, [w + header for w in c], **cfg_args) for c in chunks[i : i + BATCH]]
             res = self.pt.send(self.be, [(patch, stream_header([int(c) for c in bits], trial.HZ) + pline)
                                          for bits, _ in built], self.log, f"{v} {stage}")  # fmt: skip
             self.log.clear()
@@ -79,8 +82,8 @@ class Board(trial.Board):
                     raise RuntimeError(f"{v} {stage}: {r}")
                 sampled = "".join(map(str, stream_decode(str(r["out"]), len(bits))))
                 for w, a in zip(c, at):
-                    extra = per_trial.pop(0) if per_trial else {}
-                    out.append(dict(extra, **(meta or {}), stage=stage, board=self.board, variant=v,
+                    fields = per_trial.pop(0) if per_trial else {}
+                    out.append(dict(fields, **(meta or {}), stage=stage, board=self.board, variant=v,
                                     sha256=entry["sha256"][:16],
                                     word=w, x=fr.decode(v, sampled, a), time=time.time()))  # fmt: skip
         with open(os.path.join(self.out, "trials.jsonl"), "a") as f:
@@ -89,19 +92,17 @@ class Board(trial.Board):
         return out
 
 
-def chain_report(recs: list[dict]) -> str:
-    """For the ``chain`` stage: per node the number of samples after which it shows the input best, and the share of
-    samples that then agree with the input (1.000 = an exact, delayed copy)."""
-    steps = len(recs[0]["word"])
-    lines = ["node: samples after the input (agreement)"]
-    row = []
-    for j in range(len(recs[0]["x"])):
-        best = (0.0, 0)
-        for lag in range(len(recs[0]["x"][j]) - steps + 1):
-            same = sum(r["x"][j][lag + i] == r["word"][i] for r in recs for i in range(steps))
-            best = max(best, (same / (len(recs) * steps), lag))
-        row.append(f"{j}: {best[1]} ({best[0]:.3f})")
-    return "\n".join(lines + ["  ".join(row[i : i + 8]) for i in range(0, len(row), 8)])
+def chain_net(variant: str, pattern: str) -> list[dict]:
+    """The test networks of the ``chain`` stage for a ``design6`` variant (as ``design6.config_bits`` takes them):
+    ``chain`` — node 0 passes the input on, node i copies node i - 1; ``inputs`` — every node passes the input on;
+    ``pairs`` — even nodes pass the input on, odd nodes copy the node before. A node that passes the input on has
+    the function constant 0 and its input switch on, so its two sources do not matter."""
+    import design6
+
+    n, cand = design6.spec(variant)["N"], design6.candidates(variant)
+    feeds = {"chain": lambda i: i == 0, "inputs": lambda i: True, "pairs": lambda i: i % 2 == 0}[pattern]
+    return [{"in": 0 if feeds(i) else None, "fn": "zero" if feeds(i) else "a",
+             "links": [[cand[i][0][0], 3], [cand[i][1][0], 3]]} for i in range(n)]  # fmt: skip
 
 
 class SimBoard:
@@ -146,6 +147,7 @@ def main() -> int:
     ap.add_argument("--board", default="C")
     ap.add_argument("--bits", type=int, default=2)
     ap.add_argument("--repeats", type=int, default=60)
+    ap.add_argument("--pattern", choices=("chain", "inputs", "pairs"), default="chain", help="chain: the test network")
     a = ap.parse_args()
     e = trial.manifest()[a.variant]
     rnd = random.Random(f"{a.variant} {a.bits} {a.what}")
@@ -175,9 +177,7 @@ def main() -> int:
     elif a.what == "chain":  # calibration of the configurable bitstream: one chain through all nodes
         import design6
 
-        n, cand = design6.spec(a.variant)["N"], design6.candidates(a.variant)
-        net = [{"in": 0, "fn": "zero", "links": [[cand[0][0][0], 3], [cand[0][1][0], 3]]}]
-        net += [{"in": None, "fn": "a", "links": [[i - 1, 3], [cand[i][1][0], 3]]} for i in range(1, n)]
+        net = chain_net(a.variant, a.pattern)
         words = ["".join(rnd.choice("01") for _ in range(rdesign.steps(a.variant))) for _ in range(a.trials)]
         each = None
     elif a.what == "kernel":  # the paper's kernel quality and generalisation: sets of M sequences, each run 3 times
@@ -203,10 +203,12 @@ def main() -> int:
     try:
         t0 = time.time()
         config = design6.config_bits(a.variant, net) if a.what == "chain" else None
-        recs = b.trials(a.what, e, words, {"bits": a.bits}, header="" if a.what != "words" else "1", each=each,
-                        config=config)  # fmt: skip
+        meta = {"bits": a.bits, "pattern": a.pattern} if a.what == "chain" else {"bits": a.bits}
+        recs = b.trials(a.what, e, words, meta, header="" if a.what != "words" else "1", each=each, config=config)
         if a.what == "chain":
-            print(chain_report(recs), flush=True)
+            import analyze_chain
+
+            print(analyze_chain.report(recs), flush=True)
         sig = rdesign.signals(a.variant)
         print(f"{len(recs)} trials in {time.time() - t0:.0f} s; per reservoir: share of 1s in the node's samples, and "
               "of trials that end at 0 / at 1 / still changing in the last 16 samples", flush=True)  # fmt: skip

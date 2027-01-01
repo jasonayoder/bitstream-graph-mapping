@@ -52,6 +52,10 @@ tasks is not tested; the search was still improving slowly when it stopped; the 
 description, and the toolchain builds each candidate (about 40 s) — not yet on the bitstream as in bgm proper.
 Journal [42](../../docs/history/42_RESERVOIR_SEARCH.md).
 
+**Later (added 2027-01-01, nothing above changed):** a second seed and a 48-node search are in
+[`2027-01-01_reservoir_search_2`](../2027-01-01_reservoir_search_2/README.md) — the second seed ends at 20.8 of 24
+with the same kind of network; 48 nodes reach 30.9 of 48.
+
 ## Files
 | File | What |
 |---|---|

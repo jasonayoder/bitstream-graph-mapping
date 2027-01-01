@@ -2,34 +2,42 @@
 
 What this file is: the user asked (2026-12-31) to "set up future ideas and code for other future work". It lists the
 next steps of the reservoir work with, for each, why it matters, what already exists, how to start it and what has
-to be decided first. The experiments so far are in `RESERVOIR_NOTES.md` (log) and in `results/2026-12-31_*` (reports).
+to be decided first. The experiments so far are in `RESERVOIR_NOTES.md` (log) and in `results/2026-12-31_*` and
+`results/2027-01-01_*` (reports).
 
-## Where it stands (2026-12-31)
+## Where it stands (2027-01-01, 09:30)
 - **The substrate works.** Unclocked networks of lookup tables with delay lines, played and sampled by the chip's
   48 MHz oscillator (`design5.py`), reproduce the reservoir of Haynes et al. 2015, compute every parity of up to
   five recent bits when wired for it, equalise a distorting channel better than a linear equaliser, and — as
   random Boolean networks — are repeatable when their functions lose information.
-- **Search works.** Mutation and selection judged on the chip took 24-node Boolean networks from a processing
-  capacity of 7.3 (best random) to 19.6 of 24 in three hours (`evolve_res.py`).
+- **Search works, repeatably, and scales.** Mutation and selection judged on the chip took 24-node Boolean
+  networks from a processing capacity of 7.3 (best random) to 19.6 of 24 in three hours, a second run to 20.8, and
+  48-node networks to 30.9 of 48 in five hours, still rising (`evolve_res.py`; journals 42 and 44).
+- **The tools below have all run on a chip** (2027-01-01 morning), and the configurable bitstream has a second
+  generation whose signals survive all 24 nodes (step 12).
 - **Open:** everything was measured on one board (C, the abnormal one); nothing is known about transfer to other
-  chips, about drift over hours, or about tasks other than the yardstick the search optimised.
+  chips, about drift over hours, or about tasks other than the yardstick the search optimised (a search on the
+  equalisation task is running, step 4).
 
 ## Tools that exist (all in `pulse_decay/`)
 | Tool | What it does | Tested |
 |---|---|---|
-| `evolve_res.py` | the search: network size, score (`strict`, `windowed`, `nonlinear`, `parity3`), a task instead of a score (`--task equal`), several boards at once with the lowest or mean board as the score (`--boards`, `--across`), start from networks of another search (`--seed-from`), a map of networks instead of one winner (`--qd`, see 7), configurations of one bitstream instead of builds (`--vrc`, see 12) | single board: on hardware (2026-12-31); everything else: on simulated boards (`--sim`), hardware test planned for 2027-01-01 on board C |
-| `measure_res.py` | named networks of a search, rebuilt and measured again on one or several boards: confirmation and transfer | simulated boards; hardware test planned with the confirmation of item 29's searches |
+| `evolve_res.py` | the search: network size, score (`strict`, `windowed`, `nonlinear`, `parity3`), a task instead of a score (`--task equal`), several boards at once with the lowest or mean board as the score (`--boards`, `--across`), start from networks of another search (`--seed-from`), a map of networks instead of one winner (`--qd`, see 7), configurations of one bitstream instead of builds (`--vrc`, see 12) | on hardware, one board: the plain search (three long runs), `--vrc`, `--qd`, `--task equal` (12-minute checks, 2027-01-01; a 6-hour `--task equal` run and two 2-hour `--vrc` runs under way). Only on simulated boards so far: `--boards` (several boards), `--seed-from` on built networks |
+| `measure_res.py` | named networks of a search, rebuilt and measured again on one or several boards: confirmation and transfer | on hardware, one board (2027-01-01: the confirmations of item 29's searches; `--also-vrc`: the same networks on two configurable bitstreams); several boards: simulated only |
 | `boardpool.py` | one worker process per board, shared by both tools; the one measurement both use (capacity, or the equalisation task) | as above |
+| `xres.py chain`, `analyze_chain.py` | calibration of a configurable bitstream: test networks `inputs`, `pairs`, `chain`; per node the lags of rising and falling edges, how exact, how much of the input is left | on hardware (2027-01-01) |
 | `xres.py` (`SimBoard`) | a stand-in board on the timing simulation, so that the tools above can be run end to end without hardware | slow tests `test_reservoir_search_*` |
 | `snapshot_run.sh` | runs a long job from a frozen copy of this folder | on hardware (item 29) |
 | `analyze_evolve.py` | progress of a search, line of descent, composition, repeat measurements, the map of a `--qd` search | on the first search |
-| `design6.py`, `frames6.py`, `evolve_res.py --vrc`, `xres.py chain` | one configurable bitstream instead of a build per candidate (step 12) | built and checked; simulated; not yet on the chip |
+| `design6.py`, `frames6.py` | one configurable bitstream instead of a build per candidate (step 12): `v1`, and the second generation `v2` | built, checked, simulated, calibrated on the chip (2027-01-01) |
 
 ## Next steps, nearest first
 
-### 1. Is the first result typical, and does it scale? (running)
-Item 29: a 48-node search (5 h) and a second seed of the 24-node search (3 h) on board C, until about 07:15 on
-2027-01-01; then confirmation on rebuilt bitstreams. Nothing to decide.
+### 1. Is the first result typical, and does it scale? (done, 2027-01-01)
+Yes and yes: a second seed reached 20.8 of 24 (first: 19.6) with the same kind of network; 48 nodes reached 30.9 of
+48 in five hours and were still rising, as a different, recurrent kind of network. Confirmed on rebuilt bitstreams.
+`results/2027-01-01_reservoir_search_2/`, journal 44. Open from it: a longer 48-node run (does it pass 35?), and
+why large winners keep their loops while small ones become delay lines.
 
 ### 2. Transfer: does a network found on board C work on the other boards?
 **Why:** a network is tuned to its chip's delays (Phase 1: the same bitstream balances differently on every board).
@@ -52,10 +60,13 @@ robust in an hour, starting from a specialist?). **Decision:** go-ahead, and whi
 software bound (error rate 0.0014 at 24 dB); the input bits alone give 0.0035, a linear equaliser on the real signal
 0.0028. Can a search find, in 48 nodes, a network that beats the bits alone — that is, invents useful nonlinear
 combinations?
-**How:** `evolve_res.py <out> --board C --task equal --snr 24 --nodes 48 --trials 1000 --hours 6`. The networks get
+**How:** `evolve_res.py <out> --board C --task equal --snr 24 --nodes 48 --hours 6`. The networks get
 four input channels (the sample's bits); the score is −log10 of the symbol error rate.
-**Decision:** none needed for board C (the user's standing instruction is to continue there); planned as the next
-run on C after item 29 unless the user prefers step 7.
+**Status:** running on board C since 2027-01-01 09:06 (WORKLOG item 30, `start_item30.sh`; 700 sequences per
+measurement). The 12-minute check at 24 nodes showed where it starts: random networks are near chance (error rate
+0.59–0.74; the best after 12 minutes 0.31) — a readout of the present state needs the recent samples kept in the
+network, which random wiring does not do. About one candidate in seven was refused by the build at 24 nodes (the
+four-channel shell misses its speed with both placement seeds); nine of nine random 48-node networks built.
 
 ### 5. Does a trained readout stay valid? Drift
 **Why:** the pulse ring's balance moved with use (journal 43). A reservoir whose delays creep needs its readout
@@ -85,8 +96,9 @@ real experiment, not a formality — a candidate for a night on board C.
 informative than one best network, and it is this project's own method (MAP-Elites, as in the oscillator studies).
 **How:** `evolve_res.py <out> --qd --hours 8`: an archive over (order-1 capacity, capacity of orders 2–4) in steps
 of one; each cell keeps its best network (by total capacity); parents are drawn from the cells.
-**Status:** coded and tested on simulated boards. **Decision:** none for board C; a candidate for the run after
-item 29 instead of step 4.
+**Status:** ran on the chip for 12 minutes (2027-01-01): 47 measurements, 18 cells, map and picture come out
+(`results/2027-01-01_reservoir_search_2/check_qd_map.png`). A real run (8 hours) is a candidate for board C after
+item 30.
 
 ### 8. Larger yardsticks
 The yardstick asks for parities of up to four of the last eight bits (162 functions) — for 48 signals and more it
@@ -123,11 +135,21 @@ multiplexers are part of the delay (3 + 1 + 3 tables and one buffer = 8 = one bi
 fixed lookup tables, 288 configuration bits, built and checked (fixed cells and connections, firmware interlock
 rules, full pin check, shell 54 MHz). In simulation the small variant does exactly what its configuration says
 (copy, two-bit delay, XOR), and `evolve_res.py --vrc` runs a search with one build.
-**Still to do, on the chip:** (1) calibration — `xres.py chain <out> --variant v1`: is one hop one sample, and how
-far does a chain stay in step? The wires between nodes are longer than inside a `design5` delay line; the number of
-buffers per node (`pad`) may need changing. (2) A search: `evolve_res.py <out> --vrc v1 --hours 2` against the
-same two hours of the build-based search (per candidate: about 12 s instead of about 16; with fewer input sequences
-per measurement the gap grows, because no build has to keep up). (3) The same bitstream on other boards.
+**On the chip (2027-01-01, journal 44):** (1) Calibration with three test networks (`xres.py chain --pattern
+inputs | pairs | chain`, `analyze_chain.py`). `v1` copies a signal exactly over one hop (one sample later), but a
+signal copied from node to node thins out — half gone after 8 hops, all after 22: its eight tables per hop all pass
+a rising edge more slowly than a falling one, and its function cell has a gap when the second input falls. (2) A
+**second generation, `v2`**: every stage inverts (the asymmetry cancels, as in inverter pairs) and the function is
+computed side by side (no gap); same configuration bits and candidate lists, 912 tables. On the chip a copied
+signal reaches the last of 24 nodes whole (pulses grow by about 1 ns per hop). (3) The search without the
+toolchain runs (`--vrc v1`, 12 minutes: 60 measurements, 5 per minute, 8.9 → 11.4). (4) Twelve random networks
+have the same capacity on both bitstreams (5.45 and 5.21).
+**Running (item 30):** a 2-hour search on `v2` and one on `v1` from the same twelve random networks — does the
+search get further where signals survive, and how far are both from built networks (19.6 and 20.8)?
+**Still to do:** the same bitstream on other boards (the point of one bitstream: no build, identical wires);
+capture registers placed next to their nodes (five of 24 nodes of `v1`, one of `v2`, have capture wires so long
+that their edges arrive just as the register looks); trimming `v2`'s small growth of pulses; fewer input sequences
+per measurement (the measurement, about 12 s, is now the whole cost of a candidate).
 **Limits of the idea:** a node can only choose among its 8 + 8 candidates; a multiplexer costs tables (36 per node
 instead of about 23) and every signal passes four of them.
 
@@ -161,7 +183,11 @@ between chips. A reservoir whose memory length is a physical, ageing quantity is
 project's starting point — step 5 (drift) and step 2 (transfer) are its first measurements.
 
 ## Proposed order
-1. 2027-01-01 morning: analyse item 29's searches; confirm winners (first hardware run of `measure_res.py`).
-2. 2027-01-01 on board C: step 4 (evolve an equaliser) or step 7 (the map) — six to eight hours.
-3. 2027-01-02 evening, when item 25 ends: step 2 (transfer test, 10 minutes, all boards), then step 3 overnight.
-4. Then, by interest: step 5 (drift), step 12 (one bitstream), step 13 (bgm mode).
+1. ~~2027-01-01 morning: analyse item 29's searches; confirm winners~~ — done (step 1).
+2. 2027-01-01 on board C, running until about 19:15: step 4 (evolve an equaliser, 6 hours), then the two
+   configurable bitstreams compared by a 2-hour search each (step 12).
+3. 2027-01-01 night on board C (to be proposed with the evening's results): a longer search on the better
+   configurable bitstream, or step 7 (the map).
+4. 2027-01-02 evening, when item 25 ends (needs the user's go-ahead for the other boards): step 2 (transfer test,
+   10 minutes, all boards — built networks and the configurable bitstream), then step 3 overnight.
+5. Then, by interest: step 5 (drift), step 13 (bgm mode).

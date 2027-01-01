@@ -277,12 +277,15 @@ def test_reservoir_search_on_a_task_runs_in_simulation(tmp_path):
     assert {n["in"] for n in nets[log[0]["name"]]["nodes"] if n["in"] is not None} <= {0, 1, 2, 3}
 
 
-def test_configurable_reservoir_is_the_network_its_configuration_says(built):
-    """``design6`` (one bitstream, many networks), small variant in simulation with one-bit hops: node 0 passes the
-    input on, node 1 copies it one sample later, node 2 copies node 1 two samples later (the long delay), node 3 is
-    the XOR of nodes 1 and 0 a sample earlier; without a configuration every node stays 0; a source that is not
-    among a node's candidates is refused."""
-    r = subprocess.run([sys.executable, os.path.join(PD, "build.py"), "v0"], capture_output=True, text=True, cwd=ROOT)
+@pytest.mark.parametrize("variant", ["v0", "v2s"])
+def test_configurable_reservoir_is_the_network_its_configuration_says(built, variant):
+    """``design6`` (one bitstream, many networks), the small variants in simulation with one-bit hops: node 0
+    passes the input on, node 1 copies it one sample later, node 2 copies node 1 two samples later (the long delay),
+    node 3 is the XOR of nodes 1 and 0 a sample earlier; without a configuration every node stays 0; a source that
+    is not among a node's candidates is refused. ``v0`` is the first generation of the cell, ``v2s`` the second
+    (every stage inverts, the function computed side by side): the same configuration must give the same network."""
+    cmd = [sys.executable, os.path.join(PD, "build.py"), variant]
+    r = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT)
     assert r.returncode == 0 and "fixed cells in place, S3 ok, S4 ok" in r.stdout, r.stdout + r.stderr
     import design6
 
@@ -293,12 +296,36 @@ def test_configurable_reservoir_is_the_network_its_configuration_says(built):
         {"in": None, "fn": "xor", "links": [[1, 3], [0, 3]]},
     ]
     word = "1101001110001011"
-    n0, n1, n2, n3 = built.run4("v0", [word], config=design6.config_bits("v0", net), lut=2.6)[0]
+    n0, n1, n2, n3 = built.run4(variant, [word], config=design6.config_bits(variant, net), lut=2.6)[0]
     assert n0[2:18] == word and n1[1:] == n0[:-1] and n2[2:] == n1[:-2]
     assert n3[1:] == "".join(str(int(a) ^ int(b)) for a, b in zip(n1, n0))[:-1]
-    assert all(set(x) == {"0"} for x in built.run4("v0", [word], lut=2.6)[0])
+    assert all(set(x) == {"0"} for x in built.run4(variant, [word], lut=2.6)[0])
     with pytest.raises(ValueError):
-        design6.config_bits("v0", [dict(net[0], links=[[0, 3], [3, 3]])] + net[1:])
+        design6.config_bits(variant, [dict(net[0], links=[[0, 3], [3, 3]])] + net[1:])
+
+
+def test_both_generations_of_the_configurable_cell_compute_the_same_function():
+    """The truth tables of the two function cells of ``design6`` agree for every configuration and every input (64
+    cases), the inverting multiplexer is the plain one inverted, and the 24-node variants share their candidate
+    lists — so a network found on one bitstream can be configured on the other. Needs no toolchain."""
+    sys.path.insert(0, PD)
+    import itertools
+
+    import design6 as d
+
+    for f10, f01, f11, a, b, ue in itertools.product((0, 1), repeat=6):
+        p = d.T_P >> (a + 2 * b + 4 * f10 + 8 * f01) & 1
+        first = d.T_X >> ((d.T_Q >> (p + 2 * a + 4 * b + 8 * f11) & 1) + 2 * ue) & 1
+        lo, hi = d.T_LO_N >> (a + 2 * f10) & 1, d.T_HI_N >> (a + 2 * f01 + 4 * f11) & 1
+        assert first == d.T_XN >> (lo + 2 * hi + 4 * (1 - b) + 8 * ue) & 1
+    assert all((d.MUX >> i & 1) != (d.MUX_N >> i & 1) for i in range(8))
+    assert d.candidates("v2") == d.candidates("v1") and d.config_len("v2") == d.config_len("v1")
+    with pytest.raises(ValueError):  # an even number of multiplexer levels cannot come out the right way up
+        d.VARIANTS["bad"] = dict(d.VARIANTS["v2s"], K=4)
+        try:
+            d.layout("bad")
+        finally:
+            del d.VARIANTS["bad"]
 
 
 def test_search_without_the_toolchain_runs_in_simulation(tmp_path):
@@ -316,3 +343,51 @@ def test_search_without_the_toolchain_runs_in_simulation(tmp_path):
     log = [json.loads(x) for x in open(os.path.join(out, "log.jsonl"))]
     nets = json.load(open(os.path.join(out, "genomes.json")))
     assert len(log) >= 2 and all(nets[rec["name"]]["vrc"] == "v0" for rec in log)
+
+
+def test_board_runner_sends_the_configuration_with_every_stream_of_every_batch(tmp_path):
+    """Regression test for the board runner (``xres.Board.trials``), with a stand-in for the board: when the trials
+    need more than one upload batch, every stream still starts with the configuration frame, and the per-trial
+    fields end up on their own trials. Why: on 2027-01-01 the first chain calibration on a chip showed that only
+    the first batch (42 of 200 trials) had been configured — one variable was used for both the configuration
+    argument and the per-trial fields, so later batches ran the all-zero network (and a run with per-trial fields,
+    such as the equalisation task, would have stopped with an error at its second batch). Needs no toolchain."""
+    sys.path.insert(0, PD)
+    import random
+
+    import design6
+    import xres
+
+    from bgm.backends.icefarm import stream_decode
+
+    class Upload:
+        """Stands in for the upload module: remembers the input bits of every stream, answers all-zero samples."""
+
+        def __init__(self):
+            self.streams = []
+
+        def write(self, td, name, data):
+            """No file is needed; the name is enough."""
+            return os.path.join(td, name)
+
+        def send(self, be, jobs, log, label):
+            """One fake result per stream."""
+            res = []
+            for _, header in jobs:
+                first = header.split("\n")[0]
+                n = int(first.split(" n=")[1].split()[0])
+                self.streams.append("".join(map(str, stream_decode(first.split("bits=")[1].split()[0], n))))
+                res.append({"status": "ok", "out": "0" * ((n + 3) // 4)})
+            return res
+
+    b = xres.Board.__new__(xres.Board)  # no reservation: only the stream logic is exercised
+    b.pt, b.be, b.td, b.log, b.loaded, b.out, b.board = Upload(), None, str(tmp_path), [], None, str(tmp_path), "X"
+    rnd = random.Random(1)
+    words = ["".join(rnd.choice("01") for _ in range(design6.word_bits("v1"))) for _ in range(100)]
+    config = design6.config_bits("v1", design6.random_net("v1", 3))
+    entry = {"data": bytes(range(200)), "variant": "v1", "sha256": "0" * 64}
+    recs = b.trials("stream", entry, words, header="", each=[{"number": i} for i in range(100)], config=config)
+    streams = b.pt.streams[1:]  # the first upload is the full bitstream with an idle stream
+    assert len(streams) > xres.BATCH  # more than one batch, or the test shows nothing
+    assert all(s[:7] == "0011001" and s[7 : 7 + len(config)] == config for s in streams)
+    assert [r["number"] for r in recs] == list(range(100)) and [r["word"] for r in recs] == words

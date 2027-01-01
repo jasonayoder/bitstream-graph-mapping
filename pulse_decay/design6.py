@@ -17,10 +17,21 @@ for every candidate, the same bitstream on every board.
   through all nodes can be configured for calibration); then the signal either goes on directly or through eight
   more lookup tables (one more input bit of delay), chosen by a second multiplexer.
 - **Function**: three configuration bits f10, f01, f11 give the function's value for the inputs (1, 0), (0, 1),
-  (1, 1); for (0, 0) it is 0 — the seven functions of ``design5.FUNCTIONS`` and the constant 0. Three lookup tables.
-- **Delay**: multiplexer tree (log2 K tables), delay choice (1), function (3) and ``pad`` buffers — with K = 8 and
-  one buffer eight lookup tables per hop, one input bit on this chip (2.6 ns per table, measured); whether the
-  wires between nodes keep that is what calibration on the chip has to show.
+  (1, 1); for (0, 0) it is 0 — the seven functions of ``design5.FUNCTIONS`` and the constant 0.
+- **Delay**: multiplexer tree (log2 K tables), delay choice (1), function and ``pad`` cells — eight lookup tables
+  per hop, about one input bit on this chip (2.6 ns per table, measured).
+- **Two generations of the cell.** *First* (``v0``, ``v1``): plain multiplexers and buffers, and the function in
+  three tables one after the other (``p`` = the part where exactly one input is 1, ``q`` = ``p`` or both inputs,
+  ``x`` = XOR with the input bit). On the chip (calibration of 2027-01-01, ``analyze_chain.py``) one hop copies a
+  signal exactly, but a signal copied from node to node thins out and is gone after about fifteen hops: eight
+  tables in a row that all pass a rising edge more slowly than a falling one make every pulse shorter (the effect
+  of journal 37), and ``q`` drops to 0 for a moment whenever the second input falls while the first is 1 (its two
+  halves switch one table apart). *Second* (``v2``, ``v2s``; ``"balanced"`` in the variant): **every stage
+  inverts** — multiplexers, delay choice, function, pad cells — so an edge travels alternately as a rising and as a
+  falling one and the difference cancels, as in the inverter pairs of the delay lines; and the function is computed
+  **side by side**: ``lo`` = its value if the second input is 0, ``hi`` = its value if it is 1 (both from the first
+  input alone), and one table picks between them by the second input (which passes one inverter, ``n``, so that
+  both inputs have the same depth) and XORs the input bit. Nothing switches one table apart any more.
 - **Configuration register**: per node ``2 × (log2 K + 1) + 4`` bits — first input: source number (lowest bit
   first), delay; second input: the same; f10, f01, f11; input switch (``config_bits`` makes them from a network
   description). Loaded by a frame with the ``cfg`` flag while ``clear`` is 1; ``clear`` holds every function at
@@ -39,9 +50,15 @@ from design import lut
 from design5 import FUNCTIONS, Sites
 
 FUNCS = dict(FUNCTIONS, zero=0b0000)  # the node functions: truth tables indexed by a + 2 b
-VARIANTS = {  # name -> nodes N, candidates per input K (a power of two), pad buffers, samples S, input steps L
-    "v0": {"N": 4, "K": 2, "pad": 3, "S": 24, "L": 16},  # small, for the simulation (1 + 1 + 3 + 3 tables per hop)
-    "v1": {"N": 24, "K": 8, "pad": 1, "S": 80, "L": 64},
+VARIANTS = {  # name -> nodes N, candidates per input K (a power of two), pad cells, samples S, input steps L;
+    # "balanced": the second generation of the cell; "ring": candidates are ring neighbours (predictable, for the
+    # tests); "candidates": use the candidate lists of this other variant (the same networks fit both); "seed": the
+    # placement seed the build uses for this variant (v2: with seed 2 the shell reaches 58 MHz, with seed 1 only
+    # the 52.8 MHz that the build asks for at least). Tables per hop: multiplexers + delay choice + function + pads.
+    "v0": {"N": 4, "K": 2, "pad": 3, "S": 24, "L": 16, "ring": True},  # small, for the simulation: 1 + 1 + 3 + 3
+    "v1": {"N": 24, "K": 8, "pad": 1, "S": 80, "L": 64},  # 3 + 1 + 3 + 1
+    "v2s": {"N": 4, "K": 2, "pad": 4, "S": 24, "L": 16, "ring": True, "balanced": True},  # small: 1 + 1 + 2 + 4
+    "v2": {"N": 24, "K": 8, "pad": 2, "S": 80, "L": 64, "balanced": True, "candidates": "v1", "seed": 2},
 }
 
 
@@ -50,14 +67,20 @@ def spec(variant: str) -> dict:
     return VARIANTS[variant]
 
 
+def seed(variant: str) -> int | None:
+    """The placement seed this variant is built with, if it names one (``build.py`` then uses it, so that every
+    tool that builds the variant gets the identical bitstream)."""
+    return spec(variant).get("seed")
+
+
 def candidates(variant: str) -> list[list[list[int]]]:
     """Per node and input the K candidate source nodes. The small variant: neighbours on a ring (predictable, for
     the tests); otherwise drawn at random (the same for the same variant), candidate 0 of the first input being the
     node before."""
     n, k = spec(variant)["N"], spec(variant)["K"]
-    if variant == "v0":
+    if spec(variant).get("ring"):
         return [[[(i - 1) % n, (i - 2) % n], [(i - 1) % n, (i - 3) % n]] for i in range(n)]
-    rnd = random.Random(f"candidates {variant}")
+    rnd = random.Random(f"candidates {spec(variant).get('candidates', variant)}")
     out = []
     for i in range(n):
         first = [(i - 1) % n] + rnd.sample([j for j in range(n) if j != (i - 1) % n], k - 1)
@@ -122,15 +145,26 @@ MUX = 0x00CA  # inputs (d0, d1, s): s ? d1 : d0
 T_P = table(lambda a, b, f10, f01: (a and not b and f10) or (not a and b and f01), 4)
 T_Q = table(lambda p, a, b, f11: p or (a and b and f11), 4)
 T_X = table(lambda q, ue: q != ue, 2)
+# the second generation: every table inverts (a name ending in _N: the signal is carried inverted)
+MUX_N = 0x0035  # inputs (d0, d1, s): not (s ? d1 : d0)
+INV = 0x5555
+T_LO_N = table(lambda a, f10: not (a and f10), 2)  # the function's value if the second input is 0, inverted
+T_HI_N = table(lambda a, f01, f11: not (f11 if a else f01), 3)  # … if the second input is 1, inverted
+T_XN = table(lambda lo_n, hi_n, b_n, ue: ((not lo_n) if b_n else (not hi_n)) != ue, 4)  # pick by b, XOR the input
 
 
 def layout(variant: str) -> tuple[dict, list]:
     """({cell name: (logic cell, truth table, inputs, output)}, [(source cell, reading cell, port)]) of every fixed
     lookup table. Per node, in this order down the columns: per input the multiplexer tree (``m<i>_<k>_<level>_<j>``),
-    the eight delay tables (``d<i>_<k>_<c>``) and the delay choice (``s<i>_<k>``); then the function (``p<i>``,
-    ``q<i>``, ``x<i>``) and the pad buffers (``b<i>_<c>``). A node's output is its last table's."""
+    the eight delay tables (``d<i>_<k>_<c>``) and the delay choice (``s<i>_<k>``); then the function (first
+    generation ``p<i>``, ``q<i>``, ``x<i>``; second ``lo<i>``, ``hi<i>``, ``n<i>``, ``x<i>``) and the pad cells
+    (``b<i>_<c>``). A node's output is its last table's. In the second generation every table inverts; that needs
+    an odd number of multiplexer levels (K = 2 or 8) and an even number of pad cells to come out the right way up."""
     sp, cand, lk = spec(variant), candidates(variant), sel_bits(variant)
-    n, pad, nb = sp["N"], sp["pad"], node_bits(variant)
+    n, pad, nb, bal = sp["N"], sp["pad"], node_bits(variant), bool(sp.get("balanced"))
+    if bal and (lk % 2 == 0 or pad % 2):
+        raise ValueError("a balanced variant needs an odd number of multiplexer levels and an even number of pads")
+    mux = MUX_N if bal else MUX
     last = lambda i: f"b{i}_{pad - 1}" if pad else f"x{i}"  # noqa: E731  (the cell that drives node i's output)
     sites, cells, links = Sites(), {}, []
     for i in range(n):
@@ -144,7 +178,7 @@ def layout(variant: str) -> tuple[dict, list]:
                 for j in range(len(level) // 2):
                     name = f"m{i}_{k}_{lv}_{j}"
                     (s0, c0), (s1, c1) = level[2 * j], level[2 * j + 1]
-                    cells[name] = (sites.next(), MUX, [s0, s1, f"cfgb[{cb + lv}]"], f"w_{name}")
+                    cells[name] = (sites.next(), mux, [s0, s1, f"cfgb[{cb + lv}]"], f"w_{name}")
                     links += [(c0, name, "I0"), (c1, name, "I1")]
                     nxt.append((f"w_{name}", name))
                 level = nxt
@@ -155,20 +189,30 @@ def layout(variant: str) -> tuple[dict, list]:
                 links.append((prev[1], name, "I0"))
                 prev = (f"w_{name}", name)
             name = f"s{i}_{k}"
-            cells[name] = (sites.next(), MUX, [msig, prev[0], f"cfgb[{cb + lk}]"], f"w_{name}")
+            cells[name] = (sites.next(), mux, [msig, prev[0], f"cfgb[{cb + lk}]"], f"w_{name}")
             links += [(mcell, name, "I0"), (prev[1], name, "I1")]
             ins.append((f"w_{name}", name))
         fb = base + 2 * (lk + 1)  # f10, f01, f11, input switch
         (a, ca), (b, cbb) = ins
-        cells[f"p{i}"] = (sites.next(), T_P, [a, b, f"cfgb[{fb}]", f"cfgb[{fb + 1}]"], f"w_p{i}")
-        cells[f"q{i}"] = (sites.next(), T_Q, [f"w_p{i}", a, b, f"cfgb[{fb + 2}]"], f"w_q{i}")
-        cells[f"x{i}"] = (sites.next(), T_X, [f"w_q{i}", f"ue[{i}]"], f"w_x{i}" if pad else f"no[{i}]")
-        links += [(ca, f"p{i}", "I0"), (cbb, f"p{i}", "I1"), (f"p{i}", f"q{i}", "I0"), (ca, f"q{i}", "I1"),
-                  (cbb, f"q{i}", "I2"), (f"q{i}", f"x{i}", "I0")]  # fmt: skip
+        xout = f"w_x{i}" if pad else f"no[{i}]"
+        if bal:  # lo, hi and the inverted second input side by side, then one table that picks and XORs
+            cells[f"lo{i}"] = (sites.next(), T_LO_N, [a, f"cfgb[{fb}]"], f"w_lo{i}")
+            cells[f"hi{i}"] = (sites.next(), T_HI_N, [a, f"cfgb[{fb + 1}]", f"cfgb[{fb + 2}]"], f"w_hi{i}")
+            cells[f"n{i}"] = (sites.next(), INV, [b], f"w_n{i}")
+            cells[f"x{i}"] = (sites.next(), T_XN, [f"w_lo{i}", f"w_hi{i}", f"w_n{i}", f"ue[{i}]"], xout)
+            links += [(ca, f"lo{i}", "I0"), (ca, f"hi{i}", "I0"), (cbb, f"n{i}", "I0"), (f"lo{i}", f"x{i}", "I0"),
+                      (f"hi{i}", f"x{i}", "I1"), (f"n{i}", f"x{i}", "I2")]  # fmt: skip
+        else:
+            cells[f"p{i}"] = (sites.next(), T_P, [a, b, f"cfgb[{fb}]", f"cfgb[{fb + 1}]"], f"w_p{i}")
+            cells[f"q{i}"] = (sites.next(), T_Q, [f"w_p{i}", a, b, f"cfgb[{fb + 2}]"], f"w_q{i}")
+            cells[f"x{i}"] = (sites.next(), T_X, [f"w_q{i}", f"ue[{i}]"], xout)
+            links += [(ca, f"p{i}", "I0"), (cbb, f"p{i}", "I1"), (f"p{i}", f"q{i}", "I0"), (ca, f"q{i}", "I1"),
+                      (cbb, f"q{i}", "I2"), (f"q{i}", f"x{i}", "I0")]  # fmt: skip
         prev = (f"w_x{i}", f"x{i}")
         for c in range(pad):
             name = f"b{i}_{c}"
-            cells[name] = (sites.next(), 0xAAAA, [prev[0]], f"no[{i}]" if c == pad - 1 else f"w_{name}")
+            cells[name] = (sites.next(), INV if bal else 0xAAAA, [prev[0]],
+                           f"no[{i}]" if c == pad - 1 else f"w_{name}")  # fmt: skip
             links.append((prev[1], name, "I0"))
             prev = (f"w_{name}", name)
     return cells, links

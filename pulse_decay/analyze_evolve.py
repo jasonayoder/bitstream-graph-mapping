@@ -116,7 +116,7 @@ def main() -> int:
           "Mutations on the way: " + ", ".join(f"{v} × {k}" for k, v in kinds.most_common()) + ".", "",
           "## What the networks are made of", "",
           "| | Input nodes | Copy functions | AND / OR types | XOR | Nodes in feedback loops | "
-          "Two-bit delays (of 48) |",
+          f"Two-bit delays (of {2 * n_nodes}) |",
           "|---|---|---|---|---|---|---|"]  # fmt: skip
 
     def made(names):

@@ -653,7 +653,25 @@ Production check: 48 circuits, patch and full both 44/48 equal to the simulator;
 every run either way). Parallel compiling 36.8 → 9.9 ms per circuit. Found and fixed: a USB receive hang for uploads
 whose length is a multiple of 64 bytes (bgm pads the header by one space). Health PASS after every step.
 
-### Item 29 — Reservoir search: a second seed, a 48-node network, and groundwork for what comes next — `in progress`
+### Item 30 — Next long runs on board C: a search for a channel equaliser; the two configurable bitstreams compared by a search each — `in progress`
+
+**User:** no new message. Basis: the standing instructions for board C ("Continue on C and we can add the others
+after 01-02", 2026-12-31; "Lets continue work on board C, mutating rand bns"; item 29's "set up future ideas and code
+for other future work as well, go go go"), and the equaliser search announced to the user on 2026-12-31 as the next
+run on board C after item 29 (roadmap step 4). The user can redirect at any time; only board C is used.
+
+**Paraphrase:** (1) instead of the general yardstick, score the networks by a task: 48-node Boolean-network
+reservoirs equalising the distorting, noisy channel of `channel.py` at 24 dB, judged by the symbol error rate of a
+linear readout (6 hours); (2) find out whether the second-generation configurable bitstream (`v2`, item 29) is a
+better substrate for a search than the first (`v1`): a 2-hour search on each, without the toolchain, from the same
+twelve random networks.
+**Started 2027-01-01 09:06** (`pulse_decay/start_item30.sh` through `snapshot_run.sh`, frozen copy
+`runs/snapshots/item30/`): `runs/pulse_decay/evo_C_equal/` until about 15:06, then `evo_C_vrc2/` and `evo_C_vrc1/`
+until about 19:15. One change against the announcement: 700 input sequences per measurement instead of 1,000 (175
+uploads and 21 s per measurement instead of 250 and 30 s; 15,400 test symbols). Analysis scheduled for 15:20 and
+19:25. Status: running.
+
+### Item 29 — Reservoir search: a second seed, a 48-node network, and groundwork for what comes next — `review`
 
 **User (2026-12-31, verbatim):** "Yes, do that set up future ideas and code for other future work as well, go go go"
 (in answer to: "shall I start a second seed and a 48-node search on board C?").
@@ -676,6 +694,22 @@ simulation tests. First findings without the board: a trained readout stays vali
 mutation is a 4-bit patch of the bitstream, a source mutation re-lays 148 of 828 tiles. Next on board C (announced
 as the default): analysis and confirmation of the two searches, hardware tests of the new tools, then a search
 for an equaliser (roadmap step 4).
+**Done 2027-01-01 07:30–09:05 (journal 44, `results/2027-01-01_reservoir_search_2/`):** both searches ended cleanly
+(14 and 13 health checks passed). **48 nodes:** 826 measurements, random 2.9–13.2, final parents 30.8–30.9 of 48,
+rebuilt and measured five more times 30.68–31.10; still rising at the end; the winners stay recurrent. **24 nodes,
+seed 2:** 748 measurements, final parents 20.83 of 24 (first search: 19.6), rebuilt 20.65–20.88; the same kind of
+network as the first time. **Tools on the chip:** the repeat measurement worked first time; the first calibration
+of the configurable bitstream exposed a fault in the board runner (the configuration reached only the first upload
+batch; it would also have stopped the equaliser search) — fixed, with a test that fails on the old code;
+calibration with three test networks showed that the first configurable cell copies exactly over one hop but loses
+a copied signal after about 15 nodes (eight tables in a row that all pass a rising edge more slowly than a falling
+one; a gap in the function cell); a **second generation (`v2`)** — every stage inverts, function computed side by
+side — was written, simulated, built, checked and calibrated: the signal reaches all 24 nodes. Twelve random
+networks have the same capacity on both (5.45, 5.21). The three new search options each ran for 12 minutes on the
+chip (`--vrc`, `--qd`, `--task equal`). Not tested: several boards at once (the boards are busy until 2027-01-02);
+whether a search gets further on `v2` (item 30). Also found while checking before the push: the GitHub `ci` check
+had been failing since 2026-12-26 (item 22's descriptor `loop_tangle11` had no row in `configs/README.md`), unseen
+because the full fast suite did not run on yatima (two test files with one name); both fixed. Status: review.
 
 ### Item 28 — Searching over wirings: mutating random Boolean-network reservoirs on board C — `review`
 

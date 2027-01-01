@@ -2,7 +2,7 @@
 """Measure given reservoir networks on one or more boards, several times each: the transfer test.
 
     .venv312/bin/python pulse_decay/measure_res.py <genomes.json> <out> --names e0643,e0633 [--boards C | A,B,D]
-        [--repeats 5] [--trials 700] [--task equal [--snr 24]] [--sim]
+        [--repeats 5] [--trials 700] [--task equal [--snr 24]] [--also-vrc v2] [--sim]
 
 Why (WORKLOG item 29): a network found by the search on one board (``evolve_res.py``) is tuned to that chip's
 delays. Does it work on another? And is a score real — does the network, built again from its description, give it
@@ -10,7 +10,9 @@ again with fresh input sequences? This builds every named network of a search's 
 toolchain and checks as everywhere in this folder), then measures each ``--repeats`` times on every board, all
 boards at once with the same input sequences (``boardpool.py``), with the search's own measurement (processing
 capacity, strict and windowed, and repeatability; or, with ``--task equal``, the symbol error rate of channel
-equalisation).
+equalisation). ``--also-vrc <variant>``: every named network that is a configuration of a configurable bitstream
+(``design6``) is measured on that other configurable bitstream as well, as ``<name>@<variant>``, turn and turn
+about with the original — the same network on two bitstreams (their candidate lists must be the same).
 
 Writes ``<out>/measure.jsonl`` (one line per network, board and repeat), ``<out>/measure.md`` (per network and board:
 mean and range of the strict capacity; the last column is the lowest board mean divided by the highest — 1 means
@@ -77,6 +79,7 @@ def main() -> int:
     ap.add_argument("--trials", type=int, default=evolve_res.TRIALS)
     ap.add_argument("--task", choices=("capacity", "equal"), default="capacity")
     ap.add_argument("--snr", type=float, default=24.0, help="--task equal: the channel's signal-to-noise ratio (dB)")
+    ap.add_argument("--also-vrc", default="", help="measure configurations on this design6 variant as well")
     ap.add_argument("--sim", action="store_true", help="no board: the timing simulation (a test of this tool)")
     a = ap.parse_args()
     task = {"kind": "equal", "snr": a.snr} if a.task == "equal" else None
@@ -88,6 +91,14 @@ def main() -> int:
     from boardpool import Workers
 
     genomes = json.load(open(gpath))
+    if a.also_vrc:  # the same networks as configurations of another bitstream, next to their originals
+        both = []
+        for n in names:
+            both.append(n)
+            if "vrc" in genomes[n]:
+                genomes[f"{n}@{a.also_vrc}"] = dict(genomes[n], vrc=a.also_vrc)
+                both.append(f"{n}@{a.also_vrc}")
+        names = both
     design5.VARIANTS.update(genomes)
     say = lambda *x: print(time.strftime("%H:%M:%S"), *x, flush=True)  # noqa: E731
     to_build = sorted({genomes[n].get("vrc", n) for n in names})  # a configurable bitstream is built once

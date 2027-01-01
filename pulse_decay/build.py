@@ -102,9 +102,12 @@ def build(variant: str) -> dict:
     subprocess.run(["yosys", "-q", "-l", p + ".yosys.log", "-p",
                     f"read_verilog {p}.v; synth_ice40 -top pulse_ring -json {p}.json"], check=True,
                    capture_output=True)  # fmt: skip
+    seed = SEED  # a variant may name its own placement seed (design6); PULSE_SEED in the environment overrides it
+    if "PULSE_SEED" not in os.environ and hasattr(XOR.get(variant), "seed"):
+        seed = XOR[variant].seed(variant) or SEED
     r = subprocess.run([NEXTPNR, "--up5k", "--package", "sg48", "--json", p + ".json", "--pcf",
                         os.path.join(HERE, "pulse_ring.pcf"), "--asc", p + ".asc", "--write", p + ".routed.json",
-                        "--freq", "48" if variant in XOR else "12", "--seed", str(SEED),
+                        "--freq", "48" if variant in XOR else "12", "--seed", str(seed),
                         "--ignore-loops", "--timing-allow-fail",
                         "--report", p + ".report.json", "-q", "-l", p + ".nextpnr.log"],
                        capture_output=True, text=True)  # fmt: skip
@@ -130,7 +133,7 @@ def build(variant: str) -> dict:
     print(f"{variant:5s} {n:2d} stages {placement:8s} {len(data)} bytes, {n_cells} fixed cells in place, S3 ok, S4 ok")
     return {"variant": variant, "ring_len": n, "placement": placement, "bin": os.path.relpath(p + ".bin", ROOT),
             "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest(), "fixed_cells_checked": n_cells,
-            "seed": SEED, "s3": True, "s4": True}  # fmt: skip
+            "seed": seed, "s3": True, "s4": True}  # fmt: skip
 
 
 def main() -> int:
