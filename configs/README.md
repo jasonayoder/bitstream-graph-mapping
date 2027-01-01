@@ -419,6 +419,7 @@ archive axis). Some need data only the simulator has ("needs").
 | `freq_bin_slow` | 0–34 | task metrics | Frequency bin with fine bins at the slow end (use `dims` 34): 1–10 kHz in 0.05-decade bins, 10–100 kHz in 0.1-decade bins, 100 kHz–3.16 MHz in 0.5-decade bins, one bin above. |
 | `freq_bin_slow56` | 0–56 | task metrics | Frequency bin, fine at the slow end and stepped all the way up (use `dims` 56): 1–10 kHz in 0.05-decade bins, 10 kHz–40 MHz in 0.1-decade bins. |
 | `loop_tangle` | 0–8 | genome | Size of the output's loop tangle (largest set of nodes in the output's cone that all feed back to each other) in 8 doubling bins (use `dims` 8): 0, 1, 2, 3–4, 5–8, 9–16, 17–32, 33–64 nodes. |
+| `loop_tangle11` | 0–11 | genome | `loop_tangle` for large fabrics (the full 22 × 30 grid has 660 nodes): the size of the output's loop tangle in 11 doubling bins (use `dims` 11): 0, 1, 2, 3–4, 5–8, 9–16, 17–32, 33–64, 65–128, 129–256, 257 and more nodes. Used by `configs/fullfab/` (WORKLOG item 22). |
 
 ## Allowed combinations
 The checker refuses, before anything runs:

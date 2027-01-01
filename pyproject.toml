@@ -46,7 +46,9 @@ ignore = ["E741", "B905"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-ra"
+# importlib: two test files may share a name (tests/unit/test_safety_mask.py, tests/slow/test_safety_mask.py);
+# with pytest's older default the full run stopped at collection wherever both import (any machine with IceStorm)
+addopts = "-ra --import-mode=importlib"
 markers = [
     "slow: offline checks that need IceStorm/yosys and take seconds to minutes",
     "hw: hardware tests (iCEFARM boards); never run automatically",
