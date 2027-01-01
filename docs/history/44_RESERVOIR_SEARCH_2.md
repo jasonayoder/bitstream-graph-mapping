@@ -68,6 +68,9 @@ WORKLOG item 29 ("Yes, do that set up future ideas and code for other future wor
   stopped at collecting them — so only parts of it were run before pushing, and the result on GitHub was not
   looked at. Fixed in this commit: the row, and pytest's import mode (`pyproject.toml`) so that
   `pytest -m "not slow and not hw"` runs here exactly as in CI. Rule from now on: after every push, look at the
-  result of the run (`gh run list --limit 3`).
+  result of the run (`gh run list --limit 3`). Running the whole slow suite in one go then showed a second clash
+  of names: `pulse_decay/frames.py` and `timing/bram/loader/frames.py` — whichever a test imported first won, so
+  19 pulse-decay tests failed after the loader's test (never seen: CI skips them for lack of the rebuilt nextpnr,
+  and here they had only been run alone). The test file now loads its own folder's modules.
 - **A number in a launcher is a claim.** The announced equaliser search said 1,000 sequences per measurement;
   working out the uploads (250 against 175) made 700 the better choice. Written into the launcher with the reason.

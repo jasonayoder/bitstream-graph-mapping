@@ -22,6 +22,23 @@ HAVE = bool(shutil.which("yosys") and shutil.which("icepack")) and os.path.exist
 )
 
 
+@pytest.fixture(scope="module", autouse=True)
+def pulse_decay_modules():
+    """Make ``import frames`` (and ``design``, ``trial``, ``sim`` …) mean the files of ``pulse_decay/`` while this
+    file's tests run. Why: that folder is a set of scripts with plain names, and another slow test loads a different
+    module called ``frames`` (``timing/bram/loader``); whichever was imported first would win for the rest of the
+    test run (found on 2027-01-01, the first time the whole slow suite ran in one go on a machine that has the
+    rebuilt nextpnr — CI skips these tests). Modules of the same names loaded before are put back afterwards."""
+    names = [f[:-3] for f in os.listdir(PD) if f.endswith(".py")]
+    saved = {n: sys.modules.pop(n) for n in names if n in sys.modules}
+    sys.path.insert(0, PD)
+    yield
+    for n in names:
+        sys.modules.pop(n, None)
+    sys.modules.update(saved)
+    sys.path.remove(PD)
+
+
 @pytest.fixture(scope="module")
 def built():
     """Build the 9-stage compact ring (its checks raise on failure) and return the simulation module."""
