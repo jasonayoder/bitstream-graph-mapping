@@ -257,3 +257,21 @@ def test_reservoir_search_and_transfer_tools_run_end_to_end_in_simulation(tmp_pa
                        capture_output=True, text=True, cwd=ROOT)  # fmt: skip
     assert r.returncode == 0, r.stdout[-2000:] + r.stderr[-2000:]
     assert name in open(os.path.join(out2, "measure.md")).read()
+
+
+def test_reservoir_search_on_a_task_runs_in_simulation(tmp_path):
+    """``evolve_res.py --task equal --sim``: networks with four input channels, measured on the channel-equalisation
+    task (a symbol error rate per measurement, with the reference equalisers beside it). Plumbing only."""
+    if not HAVE:
+        pytest.skip("needs yosys, IceStorm and the rebuilt nextpnr")
+    import json
+
+    out = str(tmp_path / "equal")
+    r = subprocess.run([sys.executable, os.path.join(PD, "evolve_res.py"), out, "--sim", "--nodes", "6", "--random",
+                        "2", "--trials", "8", "--hours", "0.004", "--task", "equal"], capture_output=True, text=True,
+                       cwd=ROOT)  # fmt: skip
+    assert r.returncode == 0, r.stdout[-2000:] + r.stderr[-2000:]
+    log = [json.loads(x) for x in open(os.path.join(out, "log.jsonl"))]
+    assert len(log) >= 2 and all(0 <= rec["ser"] <= 1 and "ser_bound" in rec for rec in log)
+    nets = json.load(open(os.path.join(out, "genomes.json")))
+    assert {n["in"] for n in nets[log[0]["name"]]["nodes"] if n["in"] is not None} <= {0, 1, 2, 3}

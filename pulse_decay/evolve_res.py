@@ -4,7 +4,7 @@ keep the best.
 
     .venv312/bin/python pulse_decay/evolve_res.py <out> [--board C | --boards A,B,C [--across min|mean]]
         [--hours 3] [--seed 1] [--nodes 24] [--score strict|windowed|nonlinear] [--random 12] [--trials 700]
-        [--seed-from genomes.json --seed-names e0643,e0633] [--sim]
+        [--seed-from genomes.json --seed-names e0643,e0633] [--task equal [--snr 24]] [--sim]
 
 Why (WORKLOG items 28 and 29): random Boolean networks in unclocked logic (``design5.boolean_net``) are repeatable
 but have a modest processing capacity. This asks whether a search over wirings does better than drawing at random.
@@ -19,7 +19,12 @@ bitstream of this folder; nothing unchecked reaches a board).
   over all subsets of up to four of the last eight input bits of the r² with which a linear readout gives the
   subset's parity, on unseen sequences), measured on the chip with ``--trials`` fresh random input sequences. A
   network measured more than once scores the mean. ``--score windowed`` uses the 6-sample readout instead,
-  ``--score nonlinear`` only the orders 2 to 4 of the strict one (processing without plain memory).
+  ``--score nonlinear`` only the orders 2 to 4 of the strict one (processing without plain memory), ``--score
+  parity3`` the r² of one function: the parity of the bits 1, 2 and 3 steps back.
+- **A task instead** (``--task equal``): the network gets the 4-bit samples of the distorting channel of
+  ``channel.py`` on four input channels (an input node XORs one of them on; which one can mutate) and scores
+  −log10 of the symbol error rate of a linear readout of its present state (2 = one error in a hundred, 3 = one in
+  a thousand; it cannot read better than half an error in the test set).
 - **Several boards** (``--boards``): every candidate is measured on all of them with the same input sequences
   (``boardpool.py``: one worker process per board) and scores the **lowest** of its boards (``--across min``; or
   their mean) — a search for networks that work on every chip, not only on the one they were found on.
@@ -46,6 +51,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import multiprocessing
 import os
 import random
@@ -60,11 +66,13 @@ MU, WORKERS, TRIALS, RECHECK, HEALTH_EVERY, MAX_FAILS = 4, 3, 700, 8, 60, 5
 SHAPE = {"S": 80, "B": 1, "L": 64, "taps": 0}
 SIM_SHAPE = {"S": 24, "B": 1, "L": 16, "taps": 0}  # --sim: short input sequences, or the simulation takes for ever
 SCORES = {"strict": lambda m: sum(m["strict"]), "windowed": lambda m: sum(m["windowed"]),
-          "nonlinear": lambda m: sum(m["strict"][1:])}  # fmt: skip
+          "nonlinear": lambda m: sum(m["strict"][1:]), "parity3": lambda m: m["named"]["parity3"],
+          "ser": lambda m: -math.log10(max(m["ser"], 0.5 / m["n_test"]))}  # fmt: skip
 
 
-def mutate(nodes: list, rnd: random.Random) -> tuple[list, list[str]]:
-    """A copy of ``nodes`` with one to three random changes; returns it and a description of the changes."""
+def mutate(nodes: list, rnd: random.Random, channels: int = 1) -> tuple[list, list[str]]:
+    """A copy of ``nodes`` with one to three random changes; returns it and a description of the changes.
+    ``channels``: the number of input channels an input node can choose from."""
     import design5
 
     nodes = json.loads(json.dumps(nodes))
@@ -83,13 +91,15 @@ def mutate(nodes: list, rnd: random.Random) -> tuple[list, list[str]]:
             k = rnd.randrange(2)
             node["links"][k][1] = 7 if node["links"][k][1] == 3 else 3
             notes.append(f"node {i} source {k} delay {1 if node['links'][k][1] == 3 else 2} bit")
-        else:  # input on or off: between 2 input nodes and a third of the nodes
+        else:  # input on, off or (several channels) on another channel: 2 input nodes … a third of the nodes
             n_in = sum(n["in"] is not None for n in nodes)
             if node["in"] is None and n_in < max(3, len(nodes) // 3):
-                node["in"] = 0
+                node["in"] = rnd.randrange(channels)
+            elif node["in"] is not None and channels > 1 and rnd.random() < 0.5:
+                node["in"] = rnd.choice([c for c in range(channels) if c != node["in"]])
             elif node["in"] is not None and n_in > 2:
                 node["in"] = None
-            notes.append(f"node {i} input {'on' if node['in'] is not None else 'off'}")
+            notes.append(f"node {i} input " + ("off" if node["in"] is None else f"on (channel {node['in']})"))
     return nodes, notes
 
 
@@ -133,12 +143,29 @@ def load_entry(e: dict) -> dict:
 
 def combine(res: dict, score, across: str) -> dict:
     """One record from the boards' measurements of a network: the score (lowest or mean over the boards), the means
-    over the boards of the capacities and of the repeatability, and the boards' own results."""
-    vals = [score(m) for m in res.values()]
-    mean = lambda key: [sum(x) / len(res) for x in zip(*(m[key] for m in res.values()))]  # noqa: E731
-    return {"score": min(vals) if across == "min" else sum(vals) / len(vals), "strict": mean("strict"),
-            "windowed": mean("windowed"), "differ": sum(m["differ"] for m in res.values()) / len(res),
-            "per_board": res}  # fmt: skip
+    over the boards of every measured number (lists and named values element by element), and the boards' own
+    results."""
+    vals, ms = [score(m) for m in res.values()], list(res.values())
+    avg = lambda xs: sum(xs) / len(xs)  # noqa: E731
+    out = {"score": min(vals) if across == "min" else avg(vals), "per_board": res}
+    for key, v in ms[0].items():
+        if isinstance(v, list):
+            out[key] = [avg(x) for x in zip(*(m[key] for m in ms))]
+        elif isinstance(v, dict):
+            out[key] = {k: avg([m[key][k] for m in ms]) for k in v}
+        elif isinstance(v, (int, float)):
+            out[key] = avg([m[key] for m in ms])
+    return out
+
+
+def describe(rec: dict) -> str:
+    """The measured numbers of one record, for the progress log."""
+    if "ser" in rec:
+        return (f"error rate {rec['ser']:.4f} (input bits alone {rec['ser_bits']:.4f}, software bound "
+                f"{rec['ser_bound']:.4f}, linear equaliser {rec['ser_linear']:.4f})")  # fmt: skip
+    by = " ".join(f"{x:.1f}" for x in rec["strict"])
+    return (f"strict {sum(rec['strict']):5.2f} ({by}) windowed {sum(rec['windowed']):5.1f} differ "
+            f"{100 * rec['differ']:4.1f}%")  # fmt: skip
 
 
 def main() -> int:
@@ -156,10 +183,17 @@ def main() -> int:
     ap.add_argument("--trials", type=int, default=TRIALS, help="input sequences per measurement")
     ap.add_argument("--seed-from", default="", help="a genomes.json of another search")
     ap.add_argument("--seed-names", default="", help="networks of --seed-from to start from, comma-separated")
+    ap.add_argument("--task", choices=("capacity", "equal"), default="capacity")
+    ap.add_argument("--snr", type=float, default=24.0, help="--task equal: the channel's signal-to-noise ratio (dB)")
     ap.add_argument("--sim", action="store_true", help="no board: the timing simulation (a test of this tool)")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
-    score, shape = SCORES[a.score], (SIM_SHAPE if a.sim else SHAPE)
+    shape = dict(SIM_SHAPE if a.sim else SHAPE)
+    task = {"kind": "capacity"}
+    if a.task == "equal":  # four input bits per step; the samples beyond the input are not needed
+        a.score, task = "ser", {"kind": "equal", "snr": a.snr}
+        shape.update(B=4, S=shape["L"] + 4)
+    score, channels = SCORES[a.score], shape["B"]
     boards = a.boards.split(",") if a.boards else [a.board]
     json.dump(vars(a), open(os.path.join(a.out, "config.json"), "w"), indent=1)
     gpath, lpath = os.path.join(a.out, "genomes.json"), os.path.join(a.out, "log.jsonl")
@@ -195,7 +229,8 @@ def main() -> int:
                 queue.append(add(other[nm]["nodes"], None, [f"from {a.seed_from}: {nm}"]))
         for i in range(a.random):
             fns = tuple(design5.FUNCTIONS) if i % 2 == 0 else ("and", "or", "a&~b", "~a&b")
-            net = design5.boolean_net(1000 * a.seed + i, n=a.nodes, n_in=max(2, a.nodes // 6), functions=fns)
+            net = design5.boolean_net(1000 * a.seed + i, n=a.nodes, n_in=max(2, a.nodes // 6, channels),
+                                      functions=fns, channels=channels)  # fmt: skip
             queue.append(add(json.loads(json.dumps(net)), None,
                              [f"random, functions: {'all' if i % 2 == 0 else 'AND/OR types'}"]))  # fmt: skip
     mean = lambda n: sum(scores[n]) / len(scores[n])  # noqa: E731
@@ -203,7 +238,7 @@ def main() -> int:
 
     def child() -> str:
         p = rnd.choice(parents())
-        nodes, notes = mutate(genomes[p]["nodes"], rnd)
+        nodes, notes = mutate(genomes[p]["nodes"], rnd, channels)
         return add(nodes, p, notes)
 
     pool = multiprocessing.Pool(WORKERS)
@@ -235,7 +270,7 @@ def main() -> int:
                 time.sleep(2)
                 continue
             for n in todo:
-                res = workers.measure(n, genomes[n], entries[n], rnd.randrange(1 << 30), a.trials)
+                res = workers.measure(n, genomes[n], entries[n], rnd.randrange(1 << 30), a.trials, task)
                 bad = {b: m["error"] for b, m in res.items() if "error" in m}
                 if bad or set(res) != set(boards):
                     fails += 1
@@ -254,10 +289,8 @@ def main() -> int:
                                             time=time.time())) + "\n")  # fmt: skip
                 done += 1
                 best = parents()[0]
-                by = " ".join(f"{x:.1f}" for x in rec["strict"])
-                each = "" if len(boards) == 1 else "  boards " + " ".join(f"{b}:{score(m):.1f}" for b, m in res.items())
-                say(f"{done:4d} {n} score {rec['score']:5.2f} strict {sum(rec['strict']):5.2f} ({by}) windowed "
-                    f"{sum(rec['windowed']):5.1f} differ {100 * rec['differ']:4.1f}%{each}  from {meta[n][0]}  | best "
+                each = "" if len(boards) == 1 else "  boards " + " ".join(f"{b}:{score(m):.2f}" for b, m in res.items())
+                say(f"{done:4d} {n} score {rec['score']:5.2f} {describe(rec)}{each}  from {meta[n][0]}  | best "
                     f"{best} {mean(best):.2f} (n={len(scores[best])})")  # fmt: skip
                 keep = set(parents()) | set(pending) | set(todo)
                 for old in [k for k in entries if k not in keep]:  # forget bitstreams that are out of the race

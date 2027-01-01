@@ -55,7 +55,8 @@ def main() -> int:
     start = sorted({r["name"] for r in L if r["parent"] is None})
     sc, run, ys = collections.defaultdict(list), [], []
     for r in L:
-        r["score"] = r.get("score", sum(r["strict"]))  # the first search's log has no score field: strict capacity
+        if "score" not in r:  # the first search's log has no score field: its score was the strict capacity
+            r["score"] = sum(r["strict"])
         sc[r["name"]].append(r["score"])
         ys.append(r["score"])
         run.append(max(np.mean(v) for v in sc.values()))
@@ -69,24 +70,37 @@ def main() -> int:
         "strict": "strict processing capacity",
         "windowed": "windowed processing capacity",
         "nonlinear": "strict processing capacity of orders 2 to 4",
+        "parity3": "r² of the parity of the bits 1, 2, 3 steps back",
+        "ser": "−log10 of the symbol error rate",
     }[cfg.get("score", "strict")]
+    equal = "ser" in L[0]
     n_nodes = len(G[parents[0]]["nodes"])
     by = lambda n, key: np.mean([r[key] for r in L if r["name"] == n], axis=0)  # noqa: E731
     T = ["# Search over reservoir wirings: summary", "",
          f"{len(L)} measurements of {len(sc)} networks of {n_nodes} nodes in {hours:.1f} hours"
          + (f", boards {cfg['boards']} (score: the {cfg['across']} over the boards)" if cfg.get("boards") else "")
-         + f". Score: {what} (a strict capacity is at most {n_nodes}, the number of signals).", "",
+         + f". Score: {what}"
+         + ("" if equal else f" (a strict capacity is at most {n_nodes}, the number of signals)") + ".", "",
          f"- Random start ({len(rand)} networks): lowest {min(rand):.2f}, median {np.median(rand):.2f}, highest "
          f"{max(rand):.2f}.",
          "- Best so far (mean of a network's measurements) after "
          + ", ".join(f"{k}: {run[k - 1]:.1f}" for k in (25, 50, 100, 200, 400) if k <= len(run))
          + f", at the end: {run[-1]:.2f}.",
          f"- Mutated networks scoring above the best random one: {np.mean(np.array(ys[len(start):]) > max(rand)):.0%}.",
-         "", "| Final parent | Measurements | Score (mean; range) | Strict capacity by order 1 / 2 / 3 / 4 | "
-         "Windowed | Repeats differ |", "|---|---|---|---|---|---|"]  # fmt: skip
+         ""]  # fmt: skip
+    if equal:
+        T += ["| Final parent | Measurements | Score (mean; range) | Symbol error rate | Input bits alone | "
+              "Software bound | Linear equaliser, real input |", "|---|---|---|---|---|---|---|"]  # fmt: skip
+    else:
+        T += ["| Final parent | Measurements | Score (mean; range) | Strict capacity by order 1 / 2 / 3 / 4 | "
+              "Windowed | Repeats differ |", "|---|---|---|---|---|---|"]  # fmt: skip
     for n in parents:
-        o = by(n, "strict")
         rng = f"{mean[n]:.2f} ({min(sc[n]):.2f}–{max(sc[n]):.2f})"
+        if equal:
+            cells = " | ".join(f"{by(n, k):.4f}" for k in ("ser", "ser_bits", "ser_bound", "ser_linear"))
+            T.append(f"| {n} | {len(sc[n])} | {rng} | {cells} |")
+            continue
+        o = by(n, "strict")
         T.append(f"| {n} | {len(sc[n])} | {rng} | "
                  + " / ".join(f"{x:.1f}" for x in o) + f" | {by(n, 'windowed').sum():.1f} | "
                  f"{100 * np.mean([r['differ'] for r in L if r['name'] == n]):.2f} % |")  # fmt: skip
@@ -153,7 +167,7 @@ def main() -> int:
             color="#5F6878")  # fmt: skip
     ax.plot(k, ys, ".", ms=3.5, color="#9AA3B2", label="every measurement")
     ax.plot(k, run, "-", lw=2.2, color="#2A78D6", label="best network so far (mean of its measurements)")
-    if cfg.get("score", "strict") != "windowed":  # a strict capacity cannot exceed the number of signals
+    if cfg.get("score", "strict") in ("strict", "nonlinear"):  # these cannot exceed the number of signals
         ax.set_ylim(0, n_nodes * 1.03)
         ax.axhline(n_nodes, color="#14213D", lw=1, ls="--")
         ax.text(2, n_nodes * 0.955, f"the most a readout of {n_nodes} signals can have", fontsize=8.5,

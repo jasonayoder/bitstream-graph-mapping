@@ -153,11 +153,13 @@ def aligned_net(span: int = 5, memory_bits: int = 10) -> list:
     return nodes
 
 
-def boolean_net(seed: int, n: int = 24, n_in: int = 4, functions=tuple(FUNCTIONS), two_bit: float = 0.3) -> list:
+def boolean_net(seed: int, n: int = 24, n_in: int = 4, functions=tuple(FUNCTIONS), two_bit: float = 0.3,
+                channels: int = 1) -> list:  # fmt: skip
     """A random Boolean network in unclocked logic (the same for the same ``seed``): every node computes a random
     two-input function (from ``functions``) of two random nodes, each arriving one input bit later (three inverter
     pairs, a buffer and the node's own table = 8 lookup tables) or, with probability ``two_bit``, two bits later;
-    the first ``n_in`` nodes XOR the input onto their function. Why: XOR passes every change on (maximal
+    the first ``n_in`` nodes XOR the input onto their function (with several input ``channels``, node i takes
+    channel i modulo the number of channels). Why: XOR passes every change on (maximal
     sensitivity: the random XOR networks were chaotic); AND and OR lose changes, and random Boolean networks with
     two inputs per node sit near the border between order and chaos (cf. Snyder, Goudarzi and Teuscher 2012, 2013,
     cited by Haynes et al.). Nothing re-times the signals: they stay aligned to the input only as far as the delays
@@ -167,7 +169,7 @@ def boolean_net(seed: int, n: int = 24, n_in: int = 4, functions=tuple(FUNCTIONS
     rnd, nodes = random.Random(f"boolean {seed}"), []
     for i in range(n):
         lks = [(rnd.randrange(n), 7 if rnd.random() < two_bit else 3, 0, 0, 1) for _ in range(2)]
-        nodes.append({"in": 0 if i < n_in else None, "links": lks, "fn": rnd.choice(functions)})
+        nodes.append({"in": i % channels if i < n_in else None, "links": lks, "fn": rnd.choice(functions)})
     return nodes
 
 

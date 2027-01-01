@@ -7,8 +7,8 @@ process (the board client is not shared between threads); the caller hands every
 the answers. A worker that hits a hiccup of the board server releases its board (which runs the health check),
 waits and reserves it again; a failed health check ends that worker and is reported — the caller must stop.
 
-``measure`` is the one measurement all these tools use: fresh random input sequences, every 20th twice, and the
-processing capacity from ``analyze_xwalsh``."""
+``measure`` is the one measurement all these tools use: fresh random inputs and either the processing capacity
+(``analyze_xwalsh``) or, as a task, the error rate of channel equalisation (``analyze_xeq``)."""
 
 from __future__ import annotations
 
@@ -22,34 +22,60 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
 
-def measure(board, entry: dict, name: str, out: str, rnd: random.Random, trials: int) -> dict:
-    """Run ``trials`` random input sequences (every 20th twice) on network ``name`` on ``board``; returns its
-    scores: strict and windowed processing capacity by order, the share of samples in which repeats differ, the
-    share of trials that pass the capture check, and the folder with the raw trials (relative to ``out``)."""
-    import analyze_xwalsh
+def measure(board, entry: dict, name: str, out: str, rnd: random.Random, trials: int, task: dict | None = None) -> dict:
+    """Measure network ``name`` on ``board`` with ``trials`` fresh random inputs; returns its scores, the share of
+    trials that pass the capture check (``sane``) and the folder with the raw trials (relative to ``out``).
+
+    ``task`` None or {"kind": "capacity"}: random bit sequences (every 20th twice); strict and windowed processing
+    capacity by order (``analyze_xwalsh``), the strict r² of a few named parities (``named``), and the share of
+    samples in which repeats differ. {"kind": "equal", "snr": dB}: stretches of the distorting channel
+    (``channel.py``); the symbol error rate of a linear readout of the present state (``ser``), of the input bits
+    alone, of the software bound and of the linear equaliser on the real signal (``analyze_xeq``)."""
     import design5
     import numpy as np
 
-    steps = design5.VARIANTS[name]["L"]
-    words = ["".join(rnd.choice("01") for _ in range(steps)) for _ in range(trials)]
-    words += words[::20]
-    rnd.shuffle(words)
+    task = task or {"kind": "capacity"}
+    spec = design5.VARIANTS[name]
     board.out = os.path.join(out, name, f"{time.time():.0f}")
     os.makedirs(board.out, exist_ok=True)
-    recs = board.trials("stream", entry, words, {"bits": 0}, header="")
-    first, diffs = {}, []
-    for r in recs:
-        if r["word"] in first:
-            a = first[r["word"]]
-            diffs.append(np.mean([c1 != c2 for x1, x2 in zip(a["x"], r["x"]) for c1, c2 in zip(x1[2:], x2[2:])]))
-        else:
-            first[r["word"]] = r
-    sane = sum(r["x"][0][:2] == "00" for r in recs) / len(recs)
-    _, strict, _ = analyze_xwalsh.capacity(board.out, 1)
-    _, wide, _ = analyze_xwalsh.capacity(board.out)
-    return {"strict": [strict[k][1] for k in strict], "windowed": [wide[k][1] for k in wide],
-            "differ": float(np.mean(diffs)) if diffs else 0.0, "sane": sane,
-            "folder": os.path.relpath(board.out, out)}  # fmt: skip
+    if task["kind"] == "equal":
+        import analyze_xeq
+        import channel
+
+        words, each = [], []
+        for _ in range(trials):
+            d, u = channel.transmit(spec["L"], task["snr"], rnd)
+            words.append(channel.encode(u, spec["B"]))
+            each.append({"d": d, "u": [round(x, 4) for x in u], "snr": task["snr"]})
+        recs = board.trials("equal", entry, words, {"bits": 0}, header="", each=each)
+        _, _, n_test, sers = analyze_xeq.analyse(board.out)
+        pick = lambda word: next(v for k, v in sers.items() if word in k)  # noqa: E731
+        res = {"ser": pick("RESERVOIR"), "ser_bits": pick("bits only"), "ser_bound": pick("software bound"),
+               "ser_linear": pick("real input"), "n_test": n_test, "differ": 0.0}  # fmt: skip
+    else:
+        import analyze_xwalsh
+
+        words = ["".join(rnd.choice("01") for _ in range(spec["L"])) for _ in range(trials)]
+        words += words[::20]
+        rnd.shuffle(words)
+        recs = board.trials("stream", entry, words, {"bits": 0}, header="")
+        first, diffs = {}, []
+        for r in recs:
+            if r["word"] in first:
+                a = first[r["word"]]
+                pairs = [(c1, c2) for x1, x2 in zip(a["x"], r["x"]) for c1, c2 in zip(x1[2:], x2[2:])]
+                diffs.append(np.mean([c1 != c2 for c1, c2 in pairs]))
+            else:
+                first[r["word"]] = r
+        _, strict, r2 = analyze_xwalsh.capacity(board.out, 1)
+        _, wide, _ = analyze_xwalsh.capacity(board.out)
+        named = {"xor12": (1, 2), "xor34": (3, 4), "parity3": (1, 2, 3), "parity4": (1, 2, 3, 4)}
+        res = {"strict": [strict[k][1] for k in strict], "windowed": [wide[k][1] for k in wide],
+               "named": {k: r2[c] for k, c in named.items()},
+               "differ": float(np.mean(diffs)) if diffs else 0.0}  # fmt: skip
+    res["sane"] = sum(r["x"][0][:2] == "00" for r in recs) / len(recs)
+    res["folder"] = os.path.relpath(board.out, out)
+    return res
 
 
 def _serve(letter: str, out: str, tasks, results, sim: bool):
@@ -73,10 +99,10 @@ def _serve(letter: str, out: str, tasks, results, sim: bool):
                     return
                 board = make()
                 continue
-            _, name, spec, entry, seed, trials = task
+            _, name, spec, entry, seed, trials, what = task
             design5.VARIANTS[name] = spec
             try:
-                results.put((letter, "result", measure(board, entry, name, out, random.Random(seed), trials)))
+                results.put((letter, "result", measure(board, entry, name, out, random.Random(seed), trials, what)))
             except Exception as ex:  # a hiccup: release, check, wait, reserve again
                 err = f"{type(ex).__name__}: {str(ex)[:200]}"
                 try:
@@ -134,10 +160,10 @@ class Workers:
         """Boards whose worker is still serving."""
         return [b for b in self.boards if b not in self.left]
 
-    def measure(self, name: str, spec: dict, entry: dict, seed: int, trials: int) -> dict:
-        """Measure network ``name`` on every board with the same input sequences; {board: scores or {"error": …}}."""
+    def measure(self, name: str, spec: dict, entry: dict, seed: int, trials: int, task: dict | None = None) -> dict:
+        """Measure network ``name`` on every board with the same inputs; {board: scores or {"error": …}}."""
         for b in self.alive():
-            self.tasks[b].put(("measure", name, spec, entry, seed, trials))
+            self.tasks[b].put(("measure", name, spec, entry, seed, trials, task))
         return self._collect("result")
 
     def health(self) -> dict:
