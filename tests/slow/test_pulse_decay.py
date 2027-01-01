@@ -231,3 +231,29 @@ def test_network_generators_stay_within_three_sources_and_are_reproducible():
             assert (node["in"] is not None) + len(node["links"]) <= 3
             assert all(0 <= lk[0] < len(net) for lk in node["links"])
     assert design5.random_net(3) == design5.random_net(3) != design5.random_net(4)
+
+
+def test_reservoir_search_and_transfer_tools_run_end_to_end_in_simulation(tmp_path):
+    """``evolve_res.py`` and ``measure_res.py`` without a board (``--sim``: simulated boards, tiny networks): the
+    search builds its start networks and children, measures them on two simulated boards, logs a score per
+    measurement and releases the boards; the transfer tool rebuilds a network of that search and measures it again.
+    A test of the tools' plumbing (build workers, board workers, files), not of reservoirs."""
+    if not HAVE:
+        pytest.skip("needs yosys, IceStorm and the rebuilt nextpnr")
+    import json
+
+    out = str(tmp_path / "search")
+    r = subprocess.run([sys.executable, os.path.join(PD, "evolve_res.py"), out, "--sim", "--nodes", "4", "--random",
+                        "2", "--trials", "6", "--hours", "0.004", "--boards", "A,B"], capture_output=True, text=True,
+                       cwd=ROOT)  # fmt: skip
+    assert r.returncode == 0, r.stdout[-2000:] + r.stderr[-2000:]
+    assert "search done" in r.stdout and "health: " in r.stdout and "FAIL" not in r.stdout
+    log = [json.loads(x) for x in open(os.path.join(out, "log.jsonl"))]
+    assert len(log) >= 2 and all(set(rec["per_board"]) == {"A", "B"} and "score" in rec for rec in log)
+    name = log[0]["name"]
+    out2 = str(tmp_path / "measure")
+    r = subprocess.run([sys.executable, os.path.join(PD, "measure_res.py"), os.path.join(out, "genomes.json"), out2,
+                        "--names", name, "--boards", "A", "--repeats", "1", "--trials", "6", "--sim"],
+                       capture_output=True, text=True, cwd=ROOT)  # fmt: skip
+    assert r.returncode == 0, r.stdout[-2000:] + r.stderr[-2000:]
+    assert name in open(os.path.join(out2, "measure.md")).read()

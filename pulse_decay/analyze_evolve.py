@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Analyse a search over reservoir wirings (``evolve_res.py``): search.md and search.png (no board needed).
 
-    .venv312/bin/python pulse_decay/analyze_evolve.py <search folder> <results folder>
+    .venv312/bin/python pulse_decay/analyze_evolve.py <search folder> <results folder> [name]
 
 Why (WORKLOG item 28): shows whether mutation and selection found better reservoirs than random wiring. From
 ``log.jsonl`` and ``genomes.json``: every measurement's score (strict processing capacity) in the order of
@@ -9,7 +9,8 @@ measurement, the best network so far (by the mean of its measurements), the rand
 the best network's line of descent; and how the final parents differ from the random start in what they are made
 of — functions, input nodes, how many nodes sit in feedback loops (a copy function counts only the source it
 copies). If ``<search folder>/confirm/confirm.json`` exists (repeat measurements of rebuilt networks), it is
-tabulated too."""
+tabulated too, as is ``confirm/measure.jsonl`` (``measure_res.py``). Output files: ``<name>.md`` and ``<name>.png``
+(default name: ``search``)."""
 
 from __future__ import annotations
 
@@ -47,34 +48,46 @@ def main() -> int:
     import matplotlib.pyplot as plt
 
     src, out = sys.argv[1], sys.argv[2]
+    name = sys.argv[3] if len(sys.argv) > 3 else "search"
     os.makedirs(out, exist_ok=True)
     L = [json.loads(x) for x in open(os.path.join(src, "log.jsonl"))]
     G = json.load(open(os.path.join(src, "genomes.json")))
     start = sorted({r["name"] for r in L if r["parent"] is None})
     sc, run, ys = collections.defaultdict(list), [], []
     for r in L:
-        sc[r["name"]].append(sum(r["strict"]))
-        ys.append(sum(r["strict"]))
+        r["score"] = r.get("score", sum(r["strict"]))  # the first search's log has no score field: strict capacity
+        sc[r["name"]].append(r["score"])
+        ys.append(r["score"])
         run.append(max(np.mean(v) for v in sc.values()))
     mean = {n: float(np.mean(v)) for n, v in sc.items()}
     parents = sorted(mean, key=mean.get, reverse=True)[:MU]
     rand = [mean[n] for n in start]
     hours = (L[-1]["time"] - L[0]["time"]) / 3600
+    cfg_path = os.path.join(src, "config.json")
+    cfg = json.load(open(cfg_path)) if os.path.exists(cfg_path) else {}
+    what = {
+        "strict": "strict processing capacity",
+        "windowed": "windowed processing capacity",
+        "nonlinear": "strict processing capacity of orders 2 to 4",
+    }[cfg.get("score", "strict")]
+    n_nodes = len(G[parents[0]]["nodes"])
     by = lambda n, key: np.mean([r[key] for r in L if r["name"] == n], axis=0)  # noqa: E731
     T = ["# Search over reservoir wirings: summary", "",
-         f"{len(L)} measurements of {len(sc)} networks in {hours:.1f} hours. Score: strict processing capacity (at "
-         f"most {len(G[parents[0]]['nodes'])}).", "",
+         f"{len(L)} measurements of {len(sc)} networks of {n_nodes} nodes in {hours:.1f} hours"
+         + (f", boards {cfg['boards']} (score: the {cfg['across']} over the boards)" if cfg.get("boards") else "")
+         + f". Score: {what} (a strict capacity is at most {n_nodes}, the number of signals).", "",
          f"- Random start ({len(rand)} networks): lowest {min(rand):.2f}, median {np.median(rand):.2f}, highest "
          f"{max(rand):.2f}.",
          "- Best so far (mean of a network's measurements) after "
          + ", ".join(f"{k}: {run[k - 1]:.1f}" for k in (25, 50, 100, 200, 400) if k <= len(run))
          + f", at the end: {run[-1]:.2f}.",
          f"- Mutated networks scoring above the best random one: {np.mean(np.array(ys[len(start):]) > max(rand)):.0%}.",
-         "", "| Final parent | Measurements | Strict capacity (mean; range) | By order 1 / 2 / 3 / 4 | Windowed | "
-         "Repeats differ |", "|---|---|---|---|---|---|"]  # fmt: skip
+         "", "| Final parent | Measurements | Score (mean; range) | Strict capacity by order 1 / 2 / 3 / 4 | "
+         "Windowed | Repeats differ |", "|---|---|---|---|---|---|"]  # fmt: skip
     for n in parents:
         o = by(n, "strict")
-        T.append(f"| {n} | {len(sc[n])} | {mean[n]:.2f} ({min(sc[n]):.2f}–{max(sc[n]):.2f}) | "
+        rng = f"{mean[n]:.2f} ({min(sc[n]):.2f}–{max(sc[n]):.2f})"
+        T.append(f"| {n} | {len(sc[n])} | {rng} | "
                  + " / ".join(f"{x:.1f}" for x in o) + f" | {by(n, 'windowed').sum():.1f} | "
                  f"{100 * np.mean([r['differ'] for r in L if r['name'] == n]):.2f} % |")  # fmt: skip
     chain, x = [], parents[0]
@@ -106,6 +119,19 @@ def main() -> int:
         f"| random start (mean of {len(start)}) | {made(start)} |",
         f"| final parents (mean of {MU}) | {made(parents)} |",
     ]
+    mpath = os.path.join(src, "confirm", "measure.jsonl")
+    if os.path.exists(mpath):  # repeat measurements made with measure_res.py
+        M = [json.loads(x) for x in open(mpath)]
+        T += ["", "## Repeat measurements of rebuilt networks (fresh sequences, `measure_res.py`)", "",
+              "| Network | Kind | Board | Measurements | Strict capacity: mean (range) | Windowed | Repeats differ |",
+              "|---|---|---|---|---|---|---|"]  # fmt: skip
+        for n, b in sorted({(m["name"], m["board"]) for m in M}):
+            ms = [m for m in M if (m["name"], m["board"]) == (n, b)]
+            v = [sum(m["strict"]) for m in ms]
+            T.append(f"| {n} | {'random start' if n in start else 'final parent' if n in parents else 'other'} | {b} "
+                     f"| {len(v)} | {np.mean(v):.2f} ({min(v):.2f}–{max(v):.2f}) | "
+                     f"{np.mean([sum(m['windowed']) for m in ms]):.1f} | "
+                     f"{100 * np.mean([m['differ'] for m in ms]):.2f} % |")  # fmt: skip
     cpath = os.path.join(src, "confirm", "confirm.json")
     if os.path.exists(cpath):
         C = json.load(open(cpath))
@@ -117,7 +143,7 @@ def main() -> int:
             T.append(f"| {n} | {'random start' if n in start else 'final parent'} | {len(v)} | {np.mean(v):.2f} "
                      f"({min(v):.2f}–{max(v):.2f}) | {np.mean([sum(m['windowed']) for m in ms]):.1f} | "
                      f"{100 * np.mean([m['differ'] for m in ms]):.2f} % |")  # fmt: skip
-    open(os.path.join(out, "search.md"), "w").write("\n".join(T) + "\n")
+    open(os.path.join(out, name + ".md"), "w").write("\n".join(T) + "\n")
     print("\n".join(T))
 
     fig, ax = plt.subplots(figsize=(9.5, 4.8), dpi=150)
@@ -127,19 +153,20 @@ def main() -> int:
             color="#5F6878")  # fmt: skip
     ax.plot(k, ys, ".", ms=3.5, color="#9AA3B2", label="every measurement")
     ax.plot(k, run, "-", lw=2.2, color="#2A78D6", label="best network so far (mean of its measurements)")
-    ax.set_ylim(0, len(G[parents[0]]["nodes"]) + 0.5)
-    ax.axhline(len(G[parents[0]]["nodes"]), color="#14213D", lw=1, ls="--")
-    ax.text(2, len(G[parents[0]]["nodes"]) - 0.9, "the most a readout of 24 signals can have", fontsize=8.5,
-            color="#14213D")  # fmt: skip
+    if cfg.get("score", "strict") != "windowed":  # a strict capacity cannot exceed the number of signals
+        ax.set_ylim(0, n_nodes * 1.03)
+        ax.axhline(n_nodes, color="#14213D", lw=1, ls="--")
+        ax.text(2, n_nodes * 0.955, f"the most a readout of {n_nodes} signals can have", fontsize=8.5,
+                color="#14213D")  # fmt: skip
     ax.set_xlabel("measurements on the chip")
-    ax.set_ylabel("strict processing capacity")
-    ax.set_title("Search over the wiring of a 24-node Boolean-network reservoir", loc="left", fontsize=10)
+    ax.set_ylabel(what)
+    ax.set_title(f"Search over the wiring of a {n_nodes}-node Boolean-network reservoir", loc="left", fontsize=10)
     ax.legend(frameon=False, fontsize=9, loc="lower right")
     ax.grid(axis="y", color="#E3E6EB", lw=0.8)
     for sp in ("top", "right"):
         ax.spines[sp].set_visible(False)
     fig.tight_layout()
-    fig.savefig(os.path.join(out, "search.png"))
+    fig.savefig(os.path.join(out, name + ".png"))
     return 0
 
 

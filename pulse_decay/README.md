@@ -14,7 +14,8 @@ backends and the lab rules. Plan approved by the user on 2026-12-22; done the sa
 | `TASK.md` | the task as agreed with the user (the original request adapted to this lab; the user's decisions applied) |
 | `PLAN_RESERVOIR.md` | plan (WORKLOG item 26): can the pulse ring work as a reservoir? A feasibility probe on one board |
 | `snapshot_run.sh`, `start_item29.sh` | run a long job from a frozen copy of this folder (so that editing it meanwhile cannot break the job); the chain of two searches of WORKLOG item 29 |
-| `evolve_res.py`, `analyze_evolve.py` | the search over reservoir wirings on a board (mutate a Boolean network, build, measure its processing capacity on the chip, keep the best) and its analysis |
+| `evolve_res.py`, `analyze_evolve.py` | the search over reservoir wirings on one or several boards (mutate a Boolean network, build, measure its processing capacity on the chip, keep the best; `--sim`: a dry run on simulated boards) and its analysis |
+| `boardpool.py`, `measure_res.py` | one worker process per board (reserve, measure a network, health check, release) and the measurement all search tools share; the transfer test: named networks of a search measured again on one or several boards |
 | `channel.py`, `analyze_xeq.py` | the channel-equalisation benchmark: the distorting, noisy channel and its quantisation; symbol error rates of the reservoir and of reference equalisers |
 | `analyze_xkernel.py` | kernel quality and generalisation rank of a reservoir, the figure of merit of Haynes et al. |
 | `design5.py`, `frames5.py`, `rdesign.py`, `analyze_xwalsh.py` | the second generation: networks of XOR nodes with block-RAM capture and a shell the tools can time (and generators for random, layered, systematic and aligned networks); its stream protocol; the selector that lets the runner and analyses serve both generations; processing capacity by order (parities of subsets of the last 8 input bits) |
