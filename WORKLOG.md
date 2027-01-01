@@ -653,6 +653,20 @@ Production check: 48 circuits, patch and full both 44/48 equal to the simulator;
 every run either way). Parallel compiling 36.8 → 9.9 ms per circuit. Found and fixed: a USB receive hang for uploads
 whose length is a multiple of 64 bytes (bgm pads the header by one space). Health PASS after every step.
 
+### Item 29 — Reservoir search: a second seed, a 48-node network, and groundwork for what comes next — `in progress`
+
+**User (2026-12-31, verbatim):** "Yes, do that set up future ideas and code for other future work as well, go go go"
+(in answer to: "shall I start a second seed and a 48-node search on board C?").
+
+**Paraphrase:** (1) run on board C a 48-node search and a second seed of the 24-node search; (2) write down the ideas
+for the next steps of the reservoir work and prepare the code they need, so that they can start quickly — in
+particular when the other boards become free after item 25 (2027-01-02).
+**Started 2026-12-31 23:08:** `pulse_decay/start_item29.sh` through `pulse_decay/snapshot_run.sh` (a frozen copy of
+the code, so that work on the tools cannot break the running searches): 48 nodes for 5 hours
+(`runs/pulse_decay/evo_C48/`), then 24 nodes, seed 2, for 3 hours (`runs/pulse_decay/evo_C_seed2/`); ends about
+07:15 on 2027-01-01. `evolve_res.py` now takes the network size, the score, start networks from another search, and
+survives hiccups of the board server. Groundwork: see `pulse_decay/RESERVOIR_ROADMAP.md` (being written).
+
 ### Item 28 — Searching over wirings: mutating random Boolean-network reservoirs on board C — `review`
 
 **User (2026-12-31, verbatim):** "Lets continue work on board C, mutating rand bns" (in answer to the proposed next

@@ -13,6 +13,7 @@ backends and the lab rules. Plan approved by the user on 2026-12-22; done the sa
 |---|---|
 | `TASK.md` | the task as agreed with the user (the original request adapted to this lab; the user's decisions applied) |
 | `PLAN_RESERVOIR.md` | plan (WORKLOG item 26): can the pulse ring work as a reservoir? A feasibility probe on one board |
+| `snapshot_run.sh`, `start_item29.sh` | run a long job from a frozen copy of this folder (so that editing it meanwhile cannot break the job); the chain of two searches of WORKLOG item 29 |
 | `evolve_res.py`, `analyze_evolve.py` | the search over reservoir wirings on a board (mutate a Boolean network, build, measure its processing capacity on the chip, keep the best) and its analysis |
 | `channel.py`, `analyze_xeq.py` | the channel-equalisation benchmark: the distorting, noisy channel and its quantisation; symbol error rates of the reservoir and of reference equalisers |
 | `analyze_xkernel.py` | kernel quality and generalisation rank of a reservoir, the figure of merit of Haynes et al. |

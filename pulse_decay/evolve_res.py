@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Search over the wiring of a Boolean-network reservoir on a board: mutate, build, measure on the chip, keep the best.
 
-    .venv312/bin/python pulse_decay/evolve_res.py <out> [--board C] [--hours 3] [--seed 1]
+    .venv312/bin/python pulse_decay/evolve_res.py <out> [--board C] [--hours 3] [--seed 1] [--nodes 24]
+        [--score strict|windowed|nonlinear] [--random 12] [--seed-from genomes.json --seed-names e0643,e0633]
 
 Why (WORKLOG item 28): random Boolean networks in unclocked logic (``design5.boolean_net``) are repeatable but have
 a modest processing capacity (item 27, experiment 17). This asks whether a search over wirings does better than
@@ -9,18 +10,23 @@ drawing at random. It is the project's own method — the circuit is changed, th
 reservoir, here at the level of the network description (every candidate is built by the toolchain and passes the
 same checks as every other bitstream of this folder; nothing unchecked reaches the board).
 
-- **A network** ("genome"): 24 nodes; per node a two-input function (one of ``design5.FUNCTIONS``), two source
-  nodes, per source a delay of one or two input bits, and whether the node XORs the input on.
+- **A network** ("genome"): ``--nodes`` nodes (24); per node a two-input function (one of
+  ``design5.FUNCTIONS``), two source nodes, per source a delay of one or two input bits, and whether the node XORs
+  the input on.
 - **Score**: the strict processing capacity (``analyze_xwalsh.capacity``, readout of the present sample: the sum
   over all subsets of up to four of the last eight input bits of the r² with which a linear readout gives the
   subset's parity, on unseen sequences), measured on the chip with ``TRIALS`` fresh random input sequences. A
-  network measured more than once scores the mean.
+  network measured more than once scores the mean. ``--score windowed`` uses the 6-sample readout instead,
+  ``--score nonlinear`` only the orders 2 to 4 of the strict one (processing without plain memory).
 - **Search**: steady state. ``MU`` best networks are the parents; a child is a parent with one to three mutations
   (another source, another function, another delay, input on or off). Up to ``WORKERS`` children are being built
   at any time; each finished one is measured and enters the population if it beats the worst parent. Every
   ``RECHECK`` measurements the best network is measured again, so that a lucky score does not stay on top.
-- **Start**: ``START`` random networks (half with all functions, half without XOR and copies), measured the same
-  way — they are also the random baseline the search is compared with.
+- **Start**: ``--random`` random networks (half with all functions, half without XOR and copies), measured the
+  same way — they are also the random baseline the search is compared with — and, with ``--seed-from`` /
+  ``--seed-names``, networks taken from another search (to continue it, or to adapt its winners to another board).
+- **Staying alive:** a measurement that fails (a hiccup of the board server) is logged, the board is released,
+  health-checked and reserved again, and the search goes on; after ``MAX_FAILS`` failures in a row it stops.
 
 Files in ``<out>``: ``genomes.json`` (every network by name), ``log.jsonl`` (one line per measurement: name, parent,
 mutations, capacity by order strict and windowed, repeatability, time), ``<name>/trials.jsonl`` (the raw trials),
@@ -40,9 +46,10 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 sys.path.insert(0, HERE)
 
-MU, WORKERS, START, TRIALS, RECHECK, HEALTH_EVERY = 4, 3, 12, 700, 8, 60
-N_NODES = 24
+MU, WORKERS, TRIALS, RECHECK, HEALTH_EVERY, MAX_FAILS = 4, 3, 700, 8, 60, 5
 SHAPE = {"S": 80, "B": 1, "L": 64, "taps": 0}
+SCORES = {"strict": lambda m: sum(m["strict"]), "windowed": lambda m: sum(m["windowed"]),
+          "nonlinear": lambda m: sum(m["strict"][1:])}  # fmt: skip
 
 
 def mutate(nodes: list, rnd: random.Random) -> tuple[list, list[str]]:
@@ -65,9 +72,9 @@ def mutate(nodes: list, rnd: random.Random) -> tuple[list, list[str]]:
             k = rnd.randrange(2)
             node["links"][k][1] = 7 if node["links"][k][1] == 3 else 3
             notes.append(f"node {i} source {k} delay {1 if node['links'][k][1] == 3 else 2} bit")
-        else:
+        else:  # input on or off: between 2 input nodes and a third of the nodes
             n_in = sum(n["in"] is not None for n in nodes)
-            if node["in"] is None and n_in < 8:
+            if node["in"] is None and n_in < max(3, len(nodes) // 3):
                 node["in"] = 0
             elif node["in"] is not None and n_in > 2:
                 node["in"] = None
@@ -140,8 +147,15 @@ def main() -> int:
     ap.add_argument("--board", default="C")
     ap.add_argument("--hours", type=float, default=3.0)
     ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--nodes", type=int, default=24)
+    ap.add_argument("--score", choices=tuple(SCORES), default="strict")
+    ap.add_argument("--random", type=int, default=12, help="random networks at the start")
+    ap.add_argument("--seed-from", default="", help="a genomes.json of another search")
+    ap.add_argument("--seed-names", default="", help="networks of --seed-from to start from, comma-separated")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
+    score = SCORES[a.score]
+    json.dump(vars(a), open(os.path.join(a.out, "config.json"), "w"), indent=1)
     gpath, lpath = os.path.join(a.out, "genomes.json"), os.path.join(a.out, "log.jsonl")
     os.environ["PULSE_VARIANTS"] = gpath
     genomes = json.load(open(gpath)) if os.path.exists(gpath) else {}
@@ -154,7 +168,7 @@ def main() -> int:
     if os.path.exists(lpath):  # resume: take up the measurements made so far
         for line in open(lpath):
             r = json.loads(line)
-            scores.setdefault(r["name"], []).append(sum(r["strict"]))
+            scores.setdefault(r["name"], []).append(score(r))
             meta[r["name"]] = (r["parent"], r["mutations"])
     say = lambda *x: print(time.strftime("%H:%M:%S"), *x, flush=True)  # noqa: E731
 
@@ -168,11 +182,16 @@ def main() -> int:
         return name
 
     queue = []
-    if not genomes:  # the random start
-        for i in range(START):
+    if not genomes:  # the start: networks from another search, and random ones
+        if a.seed_from:
+            other = json.load(open(a.seed_from))
+            for nm in a.seed_names.split(","):
+                queue.append(add(other[nm]["nodes"], None, [f"from {a.seed_from}: {nm}"]))
+        for i in range(a.random):
             fns = tuple(design5.FUNCTIONS) if i % 2 == 0 else ("and", "or", "a&~b", "~a&b")
-            nodes = json.loads(json.dumps(design5.boolean_net(1000 * a.seed + i, n=N_NODES, functions=fns)))
-            queue.append(add(nodes, None, [f"random, functions: {'all' if i % 2 == 0 else 'AND/OR types'}"]))
+            net = design5.boolean_net(1000 * a.seed + i, n=a.nodes, n_in=max(2, a.nodes // 6), functions=fns)
+            queue.append(add(json.loads(json.dumps(net)), None,
+                             [f"random, functions: {'all' if i % 2 == 0 else 'AND/OR types'}"]))  # fmt: skip
     mean = lambda n: sum(scores[n]) / len(scores[n])  # noqa: E731
     parents = lambda: sorted(scores, key=mean, reverse=True)[:MU]  # noqa: E731
 
@@ -184,7 +203,7 @@ def main() -> int:
     pool = multiprocessing.Pool(WORKERS)
     pending = {}  # name -> async result
     board, done, t_end = Board(a.board, a.out), 0, time.time() + a.hours * 3600
-    entries, ok = {}, True
+    entries, ok, fails = {}, True, 0
     try:
         while time.time() < t_end or pending:
             while len(pending) < WORKERS and time.time() < t_end:
@@ -211,11 +230,25 @@ def main() -> int:
                 time.sleep(2)
                 continue
             for n in todo:
-                m = measure(board, entries[n], n, a.out, rnd)
+                try:
+                    m = measure(board, entries[n], n, a.out, rnd)
+                    fails = 0
+                except Exception as ex:  # a hiccup of the board server: release, check, reserve again, go on
+                    fails += 1
+                    say(f"{n}: measurement failed ({type(ex).__name__}: {str(ex)[:120]}); failure {fails} in a row")
+                    try:
+                        ok = board.close() and ok
+                    except Exception as ex2:
+                        say(f"closing the board failed too: {ex2}")
+                    if fails >= MAX_FAILS or not ok:
+                        raise
+                    time.sleep(60)
+                    board = Board(a.board, a.out)
+                    continue
                 if m["sane"] < 0.999:
                     say(f"{n}: capture check failed ({m['sane']:.1%}) — not scored")
                     continue
-                scores.setdefault(n, []).append(sum(m["strict"]))
+                scores.setdefault(n, []).append(score(m))
                 with open(lpath, "a") as f:
                     f.write(
                         json.dumps(dict(m, name=n, parent=meta[n][0], mutations=meta[n][1], time=time.time())) + "\n"
@@ -223,7 +256,7 @@ def main() -> int:
                 done += 1
                 best = parents()[0]
                 by = " ".join(f"{x:.1f}" for x in m["strict"])
-                say(f"{done:4d} {n} strict {sum(m['strict']):5.2f} ({by}) windowed "
+                say(f"{done:4d} {n} score {score(m):5.2f} strict {sum(m['strict']):5.2f} ({by}) windowed "
                     f"{sum(m['windowed']):5.1f} differ {100 * m['differ']:4.1f}%  from {meta[n][0]}  | best {best} "
                     f"{mean(best):.2f} (n={len(scores[best])})")  # fmt: skip
                 keep = set(parents()) | set(pending) | set(todo)
