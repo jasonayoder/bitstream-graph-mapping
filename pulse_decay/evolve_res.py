@@ -4,7 +4,7 @@ keep the best.
 
     .venv312/bin/python pulse_decay/evolve_res.py <out> [--board C | --boards A,B,C [--across min|mean]]
         [--hours 3] [--seed 1] [--nodes 24] [--score strict|windowed|nonlinear] [--random 12] [--trials 700]
-        [--seed-from genomes.json --seed-names e0643,e0633] [--task equal [--snr 24]] [--qd] [--sim]
+        [--seed-from genomes.json --seed-names e0643,e0633] [--task equal [--snr 24]] [--qd] [--vrc v1] [--sim]
 
 Why (WORKLOG items 28 and 29): random Boolean networks in unclocked logic (``design5.boolean_net``) are repeatable
 but have a modest processing capacity. This asks whether a search over wirings does better than drawing at random.
@@ -38,6 +38,9 @@ bitstream of this folder; nothing unchecked reaches a board).
   parents are drawn from all cells alike. The result is the frontier between memory and nonlinearity that this
   substrate can reach, not one network. The network with the fewest measurements among the cell-holders is the
   one measured again.
+- **Without the toolchain** (``--vrc v1``): the candidates are configurations of ONE bitstream (``design6.py``,
+  built and checked once); a candidate costs its measurement only. A node's sources can then only be chosen among
+  that bitstream's candidates for the node.
 - **Start**: ``--random`` random networks (half with all functions, half without XOR and copies), measured the
   same way — they are also the random baseline the search is compared with — and, with ``--seed-from`` /
   ``--seed-names``, networks taken from another search (to continue it, or to adapt its winners to another board).
@@ -76,9 +79,10 @@ SCORES = {"strict": lambda m: sum(m["strict"]), "windowed": lambda m: sum(m["win
           "ser": lambda m: -math.log10(max(m["ser"], 0.5 / m["n_test"]))}  # fmt: skip
 
 
-def mutate(nodes: list, rnd: random.Random, channels: int = 1) -> tuple[list, list[str]]:
+def mutate(nodes: list, rnd: random.Random, channels: int = 1, cand: list | None = None) -> tuple[list, list[str]]:
     """A copy of ``nodes`` with one to three random changes; returns it and a description of the changes.
-    ``channels``: the number of input channels an input node can choose from."""
+    ``channels``: the number of input channels an input node can choose from; ``cand``: per node and input the
+    sources that can be chosen (the configurable bitstream; default: every node)."""
     import design5
 
     nodes = json.loads(json.dumps(nodes))
@@ -88,7 +92,7 @@ def mutate(nodes: list, rnd: random.Random, channels: int = 1) -> tuple[list, li
         node = nodes[i]
         if kind == "source":
             k = rnd.randrange(2)
-            node["links"][k][0] = rnd.randrange(len(nodes))
+            node["links"][k][0] = rnd.choice(cand[i][k]) if cand else rnd.randrange(len(nodes))
             notes.append(f"node {i} source {k} <- node {node['links'][k][0]}")
         elif kind == "function":
             node["fn"] = rnd.choice([f for f in design5.FUNCTIONS if f != node["fn"]])
@@ -190,6 +194,7 @@ def main() -> int:
     ap.add_argument("--seed-from", default="", help="a genomes.json of another search")
     ap.add_argument("--seed-names", default="", help="networks of --seed-from to start from, comma-separated")
     ap.add_argument("--qd", action="store_true", help="keep a map of networks (memory × nonlinearity), not 4 parents")
+    ap.add_argument("--vrc", default="", help="a design6 variant: candidates are its configurations, no builds")
     ap.add_argument("--task", choices=("capacity", "equal"), default="capacity")
     ap.add_argument("--snr", type=float, default=24.0, help="--task equal: the channel's signal-to-noise ratio (dB)")
     ap.add_argument("--sim", action="store_true", help="no board: the timing simulation (a test of this tool)")
@@ -202,7 +207,15 @@ def main() -> int:
             raise SystemExit("--qd sorts networks by their capacities: not with --task equal")
         a.score, task = "ser", {"kind": "equal", "snr": a.snr}
         shape.update(B=4, S=shape["L"] + 4)
-    score, channels = SCORES[a.score], shape["B"]
+    score, channels, cand = SCORES[a.score], shape["B"], None
+    if a.vrc:  # the configurable bitstream fixes the network's size, the sequence length and the candidate sources
+        import design6
+
+        if a.task == "equal":
+            raise SystemExit("--vrc has one input channel: not with --task equal")
+        v = design6.spec(a.vrc)
+        shape.update(S=v["S"], L=v["L"], vrc=a.vrc)
+        a.nodes, cand = v["N"], design6.candidates(a.vrc)
     boards = a.boards.split(",") if a.boards else [a.board]
     json.dump(vars(a), open(os.path.join(a.out, "config.json"), "w"), indent=1)
     gpath, lpath = os.path.join(a.out, "genomes.json"), os.path.join(a.out, "log.jsonl")
@@ -240,8 +253,11 @@ def main() -> int:
                 queue.append(add(other[nm]["nodes"], None, [f"from {a.seed_from}: {nm}"]))
         for i in range(a.random):
             fns = tuple(design5.FUNCTIONS) if i % 2 == 0 else ("and", "or", "a&~b", "~a&b")
-            net = design5.boolean_net(1000 * a.seed + i, n=a.nodes, n_in=max(2, a.nodes // 6, channels),
-                                      functions=fns, channels=channels)  # fmt: skip
+            if a.vrc:
+                net = design6.random_net(a.vrc, 1000 * a.seed + i, functions=fns)
+            else:
+                net = design5.boolean_net(1000 * a.seed + i, n=a.nodes, n_in=max(2, a.nodes // 6, channels),
+                                          functions=fns, channels=channels)  # fmt: skip
             queue.append(add(json.loads(json.dumps(net)), None,
                              [f"random, functions: {'all' if i % 2 == 0 else 'AND/OR types'}"]))  # fmt: skip
     mean = lambda n: sum(scores[n]) / len(scores[n])  # noqa: E731
@@ -264,22 +280,32 @@ def main() -> int:
 
     def child() -> str:
         p = rnd.choice(parents())
-        nodes, notes = mutate(genomes[p]["nodes"], rnd, channels)
+        nodes, notes = mutate(genomes[p]["nodes"], rnd, channels, cand)
         return add(nodes, p, notes)
 
     pool = multiprocessing.Pool(WORKERS)
     pending = {}  # name -> async result of its build
+    base = None
+    if a.vrc:  # the one bitstream of this search: built and checked now
+        _, base, reason = pool.apply(build_one, ((a.vrc, gpath, a.sim),))
+        if base is None:
+            raise SystemExit(f"{a.vrc}: not built ({reason})")
+        base = base if a.sim else load_entry(base)
     workers = Workers(boards, a.out, sim=a.sim)
     done, fails, t_end = 0, 0, time.time() + a.hours * 3600
     entries, ok = {}, True
     try:
         while time.time() < t_end or pending:
-            while len(pending) < WORKERS and time.time() < t_end:
+            todo = []
+            while len(pending) < WORKERS and time.time() < t_end and not (base and todo):
                 name = queue.pop(0) if queue else (child() if len(scores) >= 2 else None)
                 if name is None:
                     break
-                pending[name] = pool.apply_async(build_one, ((name, gpath, a.sim),))
-            todo = []
+                if base:  # a configuration of the one bitstream: nothing to build
+                    entries[name] = base
+                    todo.append(name)
+                else:
+                    pending[name] = pool.apply_async(build_one, ((name, gpath, a.sim),))
             for n in [n for n, r in pending.items() if r.ready()]:
                 try:
                     _, e, reason = pending.pop(n).get()

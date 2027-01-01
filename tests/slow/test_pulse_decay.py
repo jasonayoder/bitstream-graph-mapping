@@ -275,3 +275,44 @@ def test_reservoir_search_on_a_task_runs_in_simulation(tmp_path):
     assert len(log) >= 2 and all(0 <= rec["ser"] <= 1 and "ser_bound" in rec for rec in log)
     nets = json.load(open(os.path.join(out, "genomes.json")))
     assert {n["in"] for n in nets[log[0]["name"]]["nodes"] if n["in"] is not None} <= {0, 1, 2, 3}
+
+
+def test_configurable_reservoir_is_the_network_its_configuration_says(built):
+    """``design6`` (one bitstream, many networks), small variant in simulation with one-bit hops: node 0 passes the
+    input on, node 1 copies it one sample later, node 2 copies node 1 two samples later (the long delay), node 3 is
+    the XOR of nodes 1 and 0 a sample earlier; without a configuration every node stays 0; a source that is not
+    among a node's candidates is refused."""
+    r = subprocess.run([sys.executable, os.path.join(PD, "build.py"), "v0"], capture_output=True, text=True, cwd=ROOT)
+    assert r.returncode == 0 and "fixed cells in place, S3 ok, S4 ok" in r.stdout, r.stdout + r.stderr
+    import design6
+
+    net = [
+        {"in": 0, "fn": "zero", "links": [[3, 3], [3, 3]]},
+        {"in": None, "fn": "a", "links": [[0, 3], [0, 3]]},
+        {"in": None, "fn": "a", "links": [[1, 7], [1, 3]]},
+        {"in": None, "fn": "xor", "links": [[1, 3], [0, 3]]},
+    ]
+    word = "1101001110001011"
+    n0, n1, n2, n3 = built.run4("v0", [word], config=design6.config_bits("v0", net), lut=2.6)[0]
+    assert n0[2:18] == word and n1[1:] == n0[:-1] and n2[2:] == n1[:-2]
+    assert n3[1:] == "".join(str(int(a) ^ int(b)) for a, b in zip(n1, n0))[:-1]
+    assert all(set(x) == {"0"} for x in built.run4("v0", [word], lut=2.6)[0])
+    with pytest.raises(ValueError):
+        design6.config_bits("v0", [dict(net[0], links=[[0, 3], [3, 3]])] + net[1:])
+
+
+def test_search_without_the_toolchain_runs_in_simulation(tmp_path):
+    """``evolve_res.py --vrc v0 --sim``: the candidates are configurations of one bitstream — built once, then
+    only measured; the networks in the genomes file carry the bitstream's name."""
+    if not HAVE:
+        pytest.skip("needs yosys, IceStorm and the rebuilt nextpnr")
+    import json
+
+    out = str(tmp_path / "vrc")
+    cmd = [sys.executable, os.path.join(PD, "evolve_res.py"), out, "--sim", "--vrc", "v0", "--random", "2"]
+    r = subprocess.run(cmd + ["--trials", "6", "--hours", "0.012"], capture_output=True, text=True, cwd=ROOT)
+    assert r.returncode == 0, r.stdout[-2000:] + r.stderr[-2000:]
+    assert r.stdout.count("fixed cells in place") == 1  # one build for the whole search
+    log = [json.loads(x) for x in open(os.path.join(out, "log.jsonl"))]
+    nets = json.load(open(os.path.join(out, "genomes.json")))
+    assert len(log) >= 2 and all(nets[rec["name"]]["vrc"] == "v0" for rec in log)

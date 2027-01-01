@@ -35,14 +35,21 @@ import design2  # noqa: E402
 import design3  # noqa: E402
 import design4  # noqa: E402
 import design5  # noqa: E402
+import design6  # noqa: E402
 
 LISTED = {
     **dict.fromkeys(design2.VARIANTS, design2),
     **dict.fromkeys(design3.VARIANTS, design3),
     **dict.fromkeys(design4.VARIANTS, design4),
     **dict.fromkeys(design5.VARIANTS, design5),
-}  # designs that list their fixed cells themselves (Phase 1, the reservoir probe, the XOR reservoirs)
-XOR = {**dict.fromkeys(design4.VARIANTS, design4), **dict.fromkeys(design5.VARIANTS, design5)}  # the XOR reservoirs
+    **dict.fromkeys(design6.VARIANTS, design6),
+}  # designs that list their fixed cells themselves (Phase 1, the reservoir probe, the reservoirs)
+XOR = {
+    **dict.fromkeys(design4.VARIANTS, design4),
+    **dict.fromkeys(design5.VARIANTS, design5),
+    **dict.fromkeys(design6.VARIANTS, design6),
+}  # the reservoirs with a 48 MHz shell
+TIMED = {**dict.fromkeys(design5.VARIANTS, design5), **dict.fromkeys(design6.VARIANTS, design6)}  # shell speed checked
 
 OUT = os.path.join(ROOT, "build", "pulse_decay")
 NEXTPNR = os.environ.get("NEXTPNR", os.path.join(ROOT, "ctrnn", "build", "tools", "nextpnr-ice40"))
@@ -103,7 +110,7 @@ def build(variant: str) -> dict:
                        capture_output=True, text=True)  # fmt: skip
     if r.returncode != 0:
         raise SystemExit(f"{variant}: nextpnr failed, see {p}.nextpnr.log\n{r.stderr[-800:]}")
-    if variant in design5.VARIANTS:  # the clocked shell must meet its 48 MHz (design5 makes the report meaningful)
+    if variant in TIMED:  # the clocked shell must meet its 48 MHz (these designs make the report meaningful)
         fmax = re.findall(r"Max frequency for clock\s+'clk48': ([0-9.]+) MHz", open(p + ".nextpnr.log").read())
         if not fmax or float(fmax[-1]) < 1.1 * 48:
             raise SystemExit(f"{variant}: the 48 MHz shell reaches only {fmax[-1:]} MHz (needs 10 % margin) — "

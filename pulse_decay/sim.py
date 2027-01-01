@@ -209,13 +209,14 @@ def run3(variant: str, u: str, features=("alive",), period: float = 400.0, pol=0
     return out
 
 
-def run4(variant: str, words: list[str], period: float = 1000.0, **delays) -> list[list[str]]:
+def run4(variant: str, words: list[str], period: float = 1000.0, config: str | None = None, **delays) -> list:
     """Simulate trials of the XOR time-delay reservoirs (``design4.py``): per trial, per captured signal, its
-    samples. ``period``: the stream cycle in ns (the board: 1000); the oscillator runs at 48 MHz."""
+    samples. ``period``: the stream cycle in ns (the board: 1000); the oscillator runs at 48 MHz. ``config``: the
+    configuration of a ``design6`` variant (which network it is)."""
     import rdesign
 
     fr = rdesign.get(variant)[1]
-    bits, at = fr.stream(variant, words)
+    bits, at = fr.stream(variant, words, **({"config": config} if config is not None else {}))
     out = netlist(variant, **delays).stream(bits, period)
     return [fr.decode(variant, out, a) for a in at]
 

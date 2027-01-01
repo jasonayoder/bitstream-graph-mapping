@@ -90,13 +90,15 @@ def main() -> int:
     genomes = json.load(open(gpath))
     design5.VARIANTS.update(genomes)
     say = lambda *x: print(time.strftime("%H:%M:%S"), *x, flush=True)  # noqa: E731
+    to_build = sorted({genomes[n].get("vrc", n) for n in names})  # a configurable bitstream is built once
     with multiprocessing.Pool(evolve_res.WORKERS) as pool:
-        built = pool.map(build_named, [(n, gpath, a.sim) for n in names])
-    entries = {}
+        built = pool.map(build_named, [(n, gpath, a.sim) for n in to_build])
+    bitstreams = {}
     for n, e, reason in built:
         if e is None:
             raise SystemExit(f"{n}: not built ({reason})")
-        entries[n] = e if a.sim else evolve_res.load_entry(e)
+        bitstreams[n] = e if a.sim else evolve_res.load_entry(e)
+    entries = {n: bitstreams[genomes[n].get("vrc", n)] for n in names}
     workers, rows, ok = Workers(boards, a.out, sim=a.sim), [], True
     try:
         for rep in range(a.repeats):

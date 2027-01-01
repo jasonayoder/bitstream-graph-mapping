@@ -30,12 +30,20 @@ def measure(board, entry: dict, name: str, out: str, rnd: random.Random, trials:
     capacity by order (``analyze_xwalsh``), the strict r² of a few named parities (``named``), and the share of
     samples in which repeats differ. {"kind": "equal", "snr": dB}: stretches of the distorting channel
     (``channel.py``); the symbol error rate of a linear readout of the present state (``ser``), of the input bits
-    alone, of the software bound and of the linear equaliser on the real signal (``analyze_xeq``)."""
+    alone, of the software bound and of the linear equaliser on the real signal (``analyze_xeq``).
+
+    A network whose description carries ``"vrc": variant`` is not a bitstream of its own: ``entry`` is the
+    configurable bitstream (``design6``) and the network goes along as configuration bits."""
     import design5
     import numpy as np
 
     task = task or {"kind": "capacity"}
     spec = design5.VARIANTS[name]
+    extra = {}
+    if "vrc" in spec:  # a network of the configurable bitstream: sent as configuration bits with every stream
+        import design6
+
+        extra["config"] = design6.config_bits(spec["vrc"], spec["nodes"])
     board.out = os.path.join(out, name, f"{time.time():.0f}")
     os.makedirs(board.out, exist_ok=True)
     if task["kind"] == "equal":
@@ -47,7 +55,7 @@ def measure(board, entry: dict, name: str, out: str, rnd: random.Random, trials:
             d, u = channel.transmit(spec["L"], task["snr"], rnd)
             words.append(channel.encode(u, spec["B"]))
             each.append({"d": d, "u": [round(x, 4) for x in u], "snr": task["snr"]})
-        recs = board.trials("equal", entry, words, {"bits": 0}, header="", each=each)
+        recs = board.trials("equal", entry, words, {"bits": 0}, header="", each=each, **extra)
         _, _, n_test, sers = analyze_xeq.analyse(board.out)
         pick = lambda word: next(v for k, v in sers.items() if word in k)  # noqa: E731
         res = {"ser": pick("RESERVOIR"), "ser_bits": pick("bits only"), "ser_bound": pick("software bound"),
@@ -58,7 +66,7 @@ def measure(board, entry: dict, name: str, out: str, rnd: random.Random, trials:
         words = ["".join(rnd.choice("01") for _ in range(spec["L"])) for _ in range(trials)]
         words += words[::20]
         rnd.shuffle(words)
-        recs = board.trials("stream", entry, words, {"bits": 0}, header="")
+        recs = board.trials("stream", entry, words, {"bits": 0}, header="", **extra)
         first, diffs = {}, []
         for r in recs:
             if r["word"] in first:

@@ -17,12 +17,13 @@ to be decided first. The experiments so far are in `RESERVOIR_NOTES.md` (log) an
 ## Tools that exist (all in `pulse_decay/`)
 | Tool | What it does | Tested |
 |---|---|---|
-| `evolve_res.py` | the search: network size, score (`strict`, `windowed`, `nonlinear`, `parity3`), a task instead of a score (`--task equal`), several boards at once with the lowest or mean board as the score (`--boards`, `--across`), start from networks of another search (`--seed-from`), a map of networks instead of one winner (`--qd`, see 7) | single board: on hardware (2026-12-31); everything else: on simulated boards (`--sim`), hardware test planned for 2027-01-01 on board C |
+| `evolve_res.py` | the search: network size, score (`strict`, `windowed`, `nonlinear`, `parity3`), a task instead of a score (`--task equal`), several boards at once with the lowest or mean board as the score (`--boards`, `--across`), start from networks of another search (`--seed-from`), a map of networks instead of one winner (`--qd`, see 7), configurations of one bitstream instead of builds (`--vrc`, see 12) | single board: on hardware (2026-12-31); everything else: on simulated boards (`--sim`), hardware test planned for 2027-01-01 on board C |
 | `measure_res.py` | named networks of a search, rebuilt and measured again on one or several boards: confirmation and transfer | simulated boards; hardware test planned with the confirmation of item 29's searches |
 | `boardpool.py` | one worker process per board, shared by both tools; the one measurement both use (capacity, or the equalisation task) | as above |
 | `xres.py` (`SimBoard`) | a stand-in board on the timing simulation, so that the tools above can be run end to end without hardware | slow tests `test_reservoir_search_*` |
 | `snapshot_run.sh` | runs a long job from a frozen copy of this folder | on hardware (item 29) |
-| `analyze_evolve.py` | progress of a search, line of descent, composition, repeat measurements | on the first search |
+| `analyze_evolve.py` | progress of a search, line of descent, composition, repeat measurements, the map of a `--qd` search | on the first search |
+| `design6.py`, `frames6.py`, `evolve_res.py --vrc`, `xres.py chain` | one configurable bitstream instead of a build per candidate (step 12) | built and checked; simulated; not yet on the chip |
 
 ## Next steps, nearest first
 
@@ -105,9 +106,20 @@ between nodes anew. With the network's choices — each node's sources, delays, 
 and a configuration register inside ONE checked bitstream, a candidate is a few hundred configuration bits sent at
 the start of a stream: no toolchain in the loop, identical wires for all candidates, one bitstream for all boards,
 and a step towards a circuit that adapts itself.
-**Design sketch:** per node input a tree of multiplexers over K candidate sources and a choice of one or two bits
-of delay; the function from three configuration bits (the seven functions used now); the multiplexers are part of
-the delay. The node outputs are captured as now. **Status:** see "Prototype" below if present; otherwise to do.
+**Prototype (2026-12-31, `design6.py`, `frames6.py`):** per node input a tree of multiplexers over K = 8 candidate
+sources (fixed lists; the first candidate of a node's first input is the node before it) and a choice of one or two
+bits of delay; the function from three configuration bits (the seven functions used now, and constant 0); the
+multiplexers are part of the delay (3 + 1 + 3 tables and one buffer = 8 = one bit). Variant `v1`: 24 nodes, 864
+fixed lookup tables, 288 configuration bits, built and checked (fixed cells and connections, firmware interlock
+rules, full pin check, shell 54 MHz). In simulation the small variant does exactly what its configuration says
+(copy, two-bit delay, XOR), and `evolve_res.py --vrc` runs a search with one build.
+**Still to do, on the chip:** (1) calibration — `xres.py chain <out> --variant v1`: is one hop one sample, and how
+far does a chain stay in step? The wires between nodes are longer than inside a `design5` delay line; the number of
+buffers per node (`pad`) may need changing. (2) A search: `evolve_res.py <out> --vrc v1 --hours 2` against the
+same two hours of the build-based search (per candidate: about 12 s instead of about 16; with fewer input sequences
+per measurement the gap grows, because no build has to keep up). (3) The same bitstream on other boards.
+**Limits of the idea:** a node can only choose among its 8 + 8 candidates; a multiplexer costs tables (36 per node
+instead of about 23) and every signal passes four of them.
 
 ### 13. The reservoir as a mode of bgm itself
 **Why:** the point of the project is evolution in the bitstream. Here the search still mutates a description and

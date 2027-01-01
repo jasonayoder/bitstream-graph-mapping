@@ -1,4 +1,5 @@
-"""Which design and protocol a reservoir variant belongs to (``design4`` = first night, ``design5`` = networks).
+"""Which design and protocol a reservoir variant belongs to (``design4`` = first night, ``design5`` = networks,
+``design6`` = one configurable bitstream).
 
 Why: the runner (``xres.py``) and the analyses work on both generations; they ask here for a variant's signals,
 labels, sizes and stream functions instead of importing one design."""
@@ -7,12 +8,16 @@ from __future__ import annotations
 
 import design4
 import design5
+import design6
 import frames4
 import frames5
+import frames6
 
 
 def get(variant: str):
     """(design module, frames module) of ``variant``."""
+    if variant in design6.VARIANTS:
+        return design6, frames6
     return (design5, frames5) if variant in design5.VARIANTS else (design4, frames4)
 
 

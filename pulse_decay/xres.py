@@ -6,6 +6,7 @@
     .venv312/bin/python pulse_decay/xres.py esp    <out> --variant y4 [--board C] [--trials 300]
     .venv312/bin/python pulse_decay/xres.py kernel <out> --variant n9 [--board C] [--trials 4] [--repeats 48]
     .venv312/bin/python pulse_decay/xres.py equal  <out> --variant q1 [--board C] [--trials 2000] [--snr 24]
+    .venv312/bin/python pulse_decay/xres.py chain  <out> --variant v1 [--board C] [--trials 200]
 
 Why (WORKLOG item 26, ``RESERVOIR_NOTES.md``): the experiments of Haynes et al. 2015 on this chip. Stage ``words``:
 every input word of ``--bits`` data bits (played first bit first, followed by the header bit 1, as in the paper),
@@ -18,7 +19,11 @@ generalisation): ``--trials`` draws; per draw ``--repeats`` sequences that share
 second (kind ``kernel``) and as many that differ in the first half and share the second (kind ``general``), each run
 three times. Stage ``equal`` (channel equalisation, ``channel.py``): ``--trials`` stretches of a 4-level symbol
 stream sent through a distorting, noisy channel; the channel's output, quantised to the variant's input bits per
-step, is the reservoir's input (records carry the symbols ``d`` and the channel output ``u``). One
+step, is the reservoir's input (records carry the symbols ``d`` and the channel output ``u``). Stage ``chain``
+(the configurable bitstream, ``design6.py``): the network is configured as one chain — node 0 passes the input on,
+every other node copies the node before it — and random sequences are played; printed per node: after how many
+samples it shows the input, and how exactly. That calibrates the delay of one hop on the chip (it should be one
+sample) and shows how far along a chain the signal stays in step. One
 JSON line per trial in ``<out>/trials.jsonl``: variant, the word (data bits in play order), and per captured signal
 (``rdesign.signals``) its samples as a string of bits. Board handling as ``trial.py`` (only bitstreams of the checked
 manifest; health check at the end)."""
@@ -43,9 +48,10 @@ BATCH = 6  # streams per upload batch
 class Board(trial.Board):
     """``trial.Board`` with the XOR reservoirs' protocol."""
 
-    def trials(self, stage, entry, words, meta=None, header="1", each=None) -> list[dict]:
+    def trials(self, stage, entry, words, meta=None, header="1", each=None, config=None) -> list[dict]:
         """Run one trial per word (data bits; ``header`` is appended here); log and return the records. ``meta``:
-        fields for every record; ``each``: one dict of fields per word."""
+        fields for every record; ``each``: one dict of fields per word; ``config``: the configuration of a
+        ``design6`` variant, sent at the start of every stream."""
         from bgm.backends.icefarm import stream_decode, stream_header
         from bgm.chip import bram
 
@@ -59,11 +65,12 @@ class Board(trial.Board):
         pline = bram.patch_line(data, data, rec)
         per_trial = list(each) if each else []
         fr = rdesign.get(v)[1]
-        per = (trial.MAX_CYCLES - 2) // len(fr.trial_bits(v, "1")[0])
+        extra = {"config": config} if config is not None else {}
+        per = (trial.MAX_CYCLES - len(fr.stream(v, [], **extra)[0])) // len(fr.trial_bits(v, "1")[0])
         chunks = [words[i : i + per] for i in range(0, len(words), per)]
         out = []
         for i in range(0, len(chunks), BATCH):
-            built = [fr.stream(v, [w + header for w in c]) for c in chunks[i : i + BATCH]]
+            built = [fr.stream(v, [w + header for w in c], **extra) for c in chunks[i : i + BATCH]]
             res = self.pt.send(self.be, [(patch, stream_header([int(c) for c in bits], trial.HZ) + pline)
                                          for bits, _ in built], self.log, f"{v} {stage}")  # fmt: skip
             self.log.clear()
@@ -82,6 +89,21 @@ class Board(trial.Board):
         return out
 
 
+def chain_report(recs: list[dict]) -> str:
+    """For the ``chain`` stage: per node the number of samples after which it shows the input best, and the share of
+    samples that then agree with the input (1.000 = an exact, delayed copy)."""
+    steps = len(recs[0]["word"])
+    lines = ["node: samples after the input (agreement)"]
+    row = []
+    for j in range(len(recs[0]["x"])):
+        best = (0.0, 0)
+        for lag in range(len(recs[0]["x"][j]) - steps + 1):
+            same = sum(r["x"][j][lag + i] == r["word"][i] for r in recs for i in range(steps))
+            best = max(best, (same / (len(recs) * steps), lag))
+        row.append(f"{j}: {best[1]} ({best[0]:.3f})")
+    return "\n".join(lines + ["  ".join(row[i : i + 8]) for i in range(0, len(row), 8)])
+
+
 class SimBoard:
     """Stands in for ``Board`` without hardware: the timing simulation (``sim.py``) of the built netlist, with a
     lookup-table delay of about 2.6 ns as measured on the chip and a little different for every board letter. For
@@ -94,12 +116,12 @@ class SimBoard:
         self.lut = 2.55 + 0.03 * (sum(map(ord, board)) % 5)
         os.makedirs(out, exist_ok=True)
 
-    def trials(self, stage, entry, words, meta=None, header="1", each=None) -> list[dict]:
+    def trials(self, stage, entry, words, meta=None, header="1", each=None, config=None) -> list[dict]:
         """As ``Board.trials``, simulated (all trials in one simulated stream)."""
         import sim
 
         v = entry["variant"]
-        res = sim.run4(v, [w + header for w in words], lut=self.lut)
+        res = sim.run4(v, [w + header for w in words], config=config, lut=self.lut)
         out = [dict(each[i] if each else {}, **(meta or {}), stage=stage, board=self.board, variant=v,
                     sha256=str(entry.get("sha256", "simulation"))[:16], word=w, x=x, time=time.time())
                for i, (w, x) in enumerate(zip(words, res))]  # fmt: skip
@@ -116,7 +138,7 @@ class SimBoard:
 def main() -> int:
     """Run one stage on the board."""
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("what", choices=("words", "stream", "esp", "kernel", "equal"))
+    ap.add_argument("what", choices=("words", "stream", "esp", "kernel", "equal", "chain"))
     ap.add_argument("--snr", type=float, default=24.0, help="equal: signal-to-noise ratio of the channel in dB")
     ap.add_argument("--trials", type=int, default=2000, help="stream: number of random input sequences")
     ap.add_argument("out")
@@ -150,6 +172,14 @@ def main() -> int:
             dsym, u = channel.transmit(rdesign.steps(a.variant), a.snr, rnd)
             words.append(channel.encode(u, rdesign.channels(a.variant)))
             each.append({"d": dsym, "u": [round(x, 4) for x in u], "snr": a.snr})
+    elif a.what == "chain":  # calibration of the configurable bitstream: one chain through all nodes
+        import design6
+
+        n, cand = design6.spec(a.variant)["N"], design6.candidates(a.variant)
+        net = [{"in": 0, "fn": "zero", "links": [[cand[0][0][0], 3], [cand[0][1][0], 3]]}]
+        net += [{"in": None, "fn": "a", "links": [[i - 1, 3], [cand[i][1][0], 3]]} for i in range(1, n)]
+        words = ["".join(rnd.choice("01") for _ in range(rdesign.steps(a.variant))) for _ in range(a.trials)]
+        each = None
     elif a.what == "kernel":  # the paper's kernel quality and generalisation: sets of M sequences, each run 3 times
         half, words, each = rdesign.steps(a.variant) // 2, [], []
         bits = lambda n: "".join(rnd.choice("01") for _ in range(n))  # noqa: E731
@@ -166,13 +196,17 @@ def main() -> int:
         words, each = [words[i] for i in order], [each[i] for i in order]
     else:
         words = [f"{i:0{a.bits}b}" for i in range(2**a.bits)] * a.repeats
-    if a.what not in ("esp", "kernel", "equal"):
+    if a.what not in ("esp", "kernel", "equal", "chain"):
         rnd.shuffle(words)
         each = None
     b, ok = Board(a.board, a.out), True
     try:
         t0 = time.time()
-        recs = b.trials(a.what, e, words, {"bits": a.bits}, header="" if a.what != "words" else "1", each=each)
+        config = design6.config_bits(a.variant, net) if a.what == "chain" else None
+        recs = b.trials(a.what, e, words, {"bits": a.bits}, header="" if a.what != "words" else "1", each=each,
+                        config=config)  # fmt: skip
+        if a.what == "chain":
+            print(chain_report(recs), flush=True)
         sig = rdesign.signals(a.variant)
         print(f"{len(recs)} trials in {time.time() - t0:.0f} s; per reservoir: share of 1s in the node's samples, and "
               "of trials that end at 0 / at 1 / still changing in the last 16 samples", flush=True)  # fmt: skip
