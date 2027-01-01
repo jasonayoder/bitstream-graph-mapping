@@ -381,3 +381,22 @@ best is measured again every eight measurements; twelve random networks as the s
 - **Next candidates:** a second seed and a longer run (it was still creeping up); a larger network or more captured
   signals (the limit is the number of signals); other scores (windowed, a task such as equalisation); the other
   boards after 2027-01-02 (does a network evolved on C work on A?); mutating the bitstream directly.
+
+## Item 29 (2026-12-31 23:08 onward): two more searches, and groundwork
+- **Running on board C** from a frozen copy of the code (`snapshot_run.sh`, `start_item29.sh`): a 48-node search for
+  5 hours (`runs/pulse_decay/evo_C48/`), then a second seed of the 24-node search for 3 hours
+  (`runs/pulse_decay/evo_C_seed2/`). After 35 minutes the 48-node search stood at 18.1 (its twelve random networks:
+  2.9–13.2; about 24 s per measurement).
+- **Groundwork written while they run** (all tested on simulated boards, `xres.SimBoard`; hardware tests planned for
+  the morning of 2027-01-01 on board C): `boardpool.py` (a worker process per board) under `evolve_res.py`
+  (several boards with the worst board as the score; start networks from another search; scores `nonlinear`,
+  `parity3`, `windowed`; a task as the score: channel equalisation with four input channels; `--qd`: a map of
+  networks over memory and nonlinearity; `--vrc`: configurations of one bitstream) and `measure_res.py` (the
+  transfer test); `design6.py` / `frames6.py` (one bitstream, many networks: built, checked, simulated);
+  `rescore_res.py` (a finished search under other yardsticks; a fixed readout on later measurements);
+  `analyze_xwalsh.py` with span and order as options. Plan and status of every next step:
+  `RESERVOIR_ROADMAP.md`.
+- **Two things learnt without the board:** (1) a readout trained on the first measurement of a final parent of the
+  first search stays valid on seven later measurements within 36 minutes (19.43–19.65 against 19.35–19.53 with
+  their own readouts) — no drift on that scale; (2) a function mutation is a 4-bit patch of one logic tile of the
+  bitstream, a source mutation changes 148 of 828 tiles (roadmap, step 13).

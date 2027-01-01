@@ -665,7 +665,17 @@ particular when the other boards become free after item 25 (2027-01-02).
 the code, so that work on the tools cannot break the running searches): 48 nodes for 5 hours
 (`runs/pulse_decay/evo_C48/`), then 24 nodes, seed 2, for 3 hours (`runs/pulse_decay/evo_C_seed2/`); ends about
 07:15 on 2027-01-01. `evolve_res.py` now takes the network size, the score, start networks from another search, and
-survives hiccups of the board server. Groundwork: see `pulse_decay/RESERVOIR_ROADMAP.md` (being written).
+survives hiccups of the board server.
+**Groundwork done 2026-12-31 23:15–23:50 (no board; all of it tested on simulated boards, hardware tests planned for
+the morning of 2027-01-01):** `pulse_decay/RESERVOIR_ROADMAP.md` (fourteen next steps, each with why, what exists,
+how to start, what to decide); `boardpool.py` + `evolve_res.py` (several boards at once with the worst board as the
+score, start from another search's networks, more scores, a task as the score — channel equalisation —, a map of
+networks `--qd`, configurations of one bitstream `--vrc`); `measure_res.py` (transfer test); `design6.py` /
+`frames6.py` (one configurable bitstream: 24 nodes, built and checked, simulated); `rescore_res.py`; five more
+simulation tests. First findings without the board: a trained readout stays valid over 36 minutes; a function
+mutation is a 4-bit patch of the bitstream, a source mutation re-lays 148 of 828 tiles. Next on board C (announced
+as the default): analysis and confirmation of the two searches, hardware tests of the new tools, then a search
+for an equaliser (roadmap step 4).
 
 ### Item 28 — Searching over wirings: mutating random Boolean-network reservoirs on board C — `review`
 

@@ -36,36 +36,72 @@ import rdesign  # noqa: E402
 SPAN, MAXDEG, WIN, RIDGE, FLOOR = 8, 4, 6, 1e-1, 0.02
 
 
-def capacity(src: str, win: int | None = None) -> tuple[str, dict, dict]:
-    """(variant, {order: (subsets, capacity, subsets read out with at least 90 % correct)}, {subset: r²})."""
+def load(src: str, win: int, span: int) -> tuple[str, np.ndarray, np.ndarray]:
+    """(variant, readout inputs, input bits) of a trials folder: per distinct sequence and position the last ``win``
+    samples of every captured signal (sequences × positions × features), and the sequences' bits."""
     R = [json.loads(x) for x in open(os.path.join(src, "trials.jsonl")) if '"stream"' in x]
-    v = R[0]["variant"]
-    lag = 2  # the node's sample that shows input step 0 (both designs)
+    lag = 2  # the node's sample that shows input step 0 (all designs)
     first = {}
     for r in R:
         first.setdefault(r["word"], r)
     words = list(first)
     u = np.array([[int(c) for c in w] for w in words])
     X = np.array([[[int(c) for c in first[w]["x"][j]] for j in range(len(first[w]["x"]))] for w in words])
-    pos = np.arange(SPAN, u.shape[1])
-    f = np.concatenate([X[:, :, pos + lag - d] for d in range(win or WIN)], axis=1).transpose(0, 2, 1)
-    ntr = int(0.6 * len(words))
-    tr, te = f[:ntr].reshape(-1, f.shape[2]), f[ntr:].reshape(-1, f.shape[2])
-    subsets = [c for k in range(1, MAXDEG + 1) for c in itertools.combinations(range(SPAN), k)]
-    back = [np.roll(u, k, axis=1)[:, pos] for k in range(SPAN)]
-    Y = np.stack([np.bitwise_xor.reduce([back[k] for k in c]) for c in subsets], axis=2).astype(float)
-    ytr, yte = Y[:ntr].reshape(-1, len(subsets)), Y[ntr:].reshape(-1, len(subsets))
-    a = np.hstack([tr, np.ones((len(tr), 1))])
-    w = np.linalg.solve(a.T @ a + RIDGE * np.eye(a.shape[1]), a.T @ ytr)
-    p = np.hstack([te, np.ones((len(te), 1))]) @ w
+    pos = np.arange(span, u.shape[1])
+    f = np.concatenate([X[:, :, pos + lag - d] for d in range(win)], axis=1).transpose(0, 2, 1)
+    return R[0]["variant"], f, u
+
+
+def targets(u: np.ndarray, span: int, maxdeg: int) -> tuple[list, np.ndarray]:
+    """(subsets, their parities per sequence and position): all subsets of up to ``maxdeg`` of the last ``span``
+    bits."""
+    pos = np.arange(span, u.shape[1])
+    subsets = [c for k in range(1, maxdeg + 1) for c in itertools.combinations(range(span), k)]
+    back = [np.roll(u, k, axis=1)[:, pos] for k in range(span)]
+    return subsets, np.stack([np.bitwise_xor.reduce([back[k] for k in c]) for c in subsets], axis=2).astype(float)
+
+
+def fit(f: np.ndarray, y: np.ndarray) -> np.ndarray:
+    """Ridge readout weights (with a constant) for all targets at once."""
+    a = np.hstack([f.reshape(-1, f.shape[2]), np.ones((f.shape[0] * f.shape[1], 1))])
+    return np.linalg.solve(a.T @ a + RIDGE * np.eye(a.shape[1]), a.T @ y.reshape(-1, y.shape[2]))
+
+
+def judge(weights: np.ndarray, f: np.ndarray, y: np.ndarray, subsets: list) -> tuple[dict, dict, dict]:
+    """({order: (subsets, capacity, subsets read out with at least 90 % correct)}, {subset: r²}, {subset: share
+    correct}) of a readout on the given data."""
+    p = np.hstack([f.reshape(-1, f.shape[2]), np.ones((f.shape[0] * f.shape[1], 1))]) @ weights
+    yt = y.reshape(-1, y.shape[2])
     r2, acc = {}, {}
     for i, c in enumerate(subsets):
         sd = p[:, i].std()
-        r2[c] = 0.0 if sd == 0 else float(np.corrcoef(p[:, i], yte[:, i])[0, 1] ** 2)
-        acc[c] = float(np.mean((p[:, i] > 0.5) == (yte[:, i] > 0.5)))
+        r2[c] = 0.0 if sd == 0 or yt[:, i].std() == 0 else float(np.corrcoef(p[:, i], yt[:, i])[0, 1] ** 2)
+        acc[c] = float(np.mean((p[:, i] > 0.5) == (yt[:, i] > 0.5)))
+    orders = sorted({len(c) for c in subsets})
     by = {k: (sum(len(c) == k for c in subsets), sum(r2[c] for c in subsets if len(c) == k and r2[c] > FLOOR),
-              sum(acc[c] >= 0.9 for c in subsets if len(c) == k)) for k in range(1, MAXDEG + 1)}  # fmt: skip
+              sum(acc[c] >= 0.9 for c in subsets if len(c) == k)) for k in orders}  # fmt: skip
+    return by, r2, acc
+
+
+def capacity(src: str, win: int | None = None, span: int = SPAN, maxdeg: int = MAXDEG) -> tuple[str, dict, dict]:
+    """(variant, {order: (subsets, capacity, subsets read out with at least 90 % correct)}, {subset: r²}): the
+    readout is fitted on the first 60 % of the folder's sequences and judged on the rest."""
+    v, f, u = load(src, win or WIN, span)
+    subsets, y = targets(u, span, maxdeg)
+    ntr = int(0.6 * len(f))
+    by, r2, _ = judge(fit(f[:ntr], y[:ntr]), f[ntr:], y[ntr:], subsets)
     return v, by, r2
+
+
+def capacity_fixed(train: str, test: str, win: int = 1, span: int = SPAN, maxdeg: int = MAXDEG) -> tuple[dict, dict]:
+    """The same with a readout fitted on ALL of folder ``train`` and judged on ALL of folder ``test`` — another
+    measurement of the same network (later, or on another board): does a trained readout stay valid?"""
+    _, f, u = load(train, win, span)
+    subsets, y = targets(u, span, maxdeg)
+    weights = fit(f, y)
+    _, f2, u2 = load(test, win, span)
+    by, r2, _ = judge(weights, f2, targets(u2, span, maxdeg)[1], subsets)
+    return by, r2
 
 
 def main() -> int:

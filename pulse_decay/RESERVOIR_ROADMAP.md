@@ -61,15 +61,19 @@ run on C after item 29 unless the user prefers step 7.
 **Why:** the pulse ring's balance moved with use (journal 43). A reservoir whose delays creep needs its readout
 retrained; how often decides whether it is practical.
 **How:** measure one network (an evolved one and the hand-made `n9`) every 10 minutes for a day with
-`measure_res.py` in a loop; train the readout on the first measurement, apply it to the later ones. **To do:** a
-small analysis (`train on folder A, test on folder B`); the raw trials of every measurement are kept, so it can also
-be run on the existing searches (the best network was measured many times over three hours).
+`measure_res.py` in a loop; train the readout on the first measurement, apply it to the later ones:
+`rescore_res.py drift <out.md> <first folder> <later folders …>`.
+**First look (existing data, no new run):** a final parent of the first search (`e0571`) measured eight times within
+36 minutes, the last five on a rebuilt bitstream: the readout of the first measurement gives 19.43–19.65 on the
+later ones, their own readouts 19.35–19.53 (`results/2026-12-31_reservoir_search/drift_e0571.md`) — nothing moves
+within half an hour. Hours and days, and a heavily used chip, are the open part.
 
 ### 6. Other scores, and looking again at searches already run
 `--score nonlinear` (orders 2–4 only: processing without plain memory), `--score parity3` (one function the first
 search's winner could not do: 62 %), `--score windowed`. Because every measurement's raw trials are kept
 (`runs/pulse_decay/evo_*/`), any score can be computed afterwards for every network of a finished search —
-**to do:** a `rescore` tool (which of the 645 networks of the first search was best at parity of three?).
+`rescore_res.py scores <search folder> <results folder>` does that (the first search:
+`results/2026-12-31_reservoir_search/rescored.md`).
 
 ### 7. A map instead of a winner: memory against nonlinearity (`--qd`)
 **Why:** reservoirs trade memory for nonlinear processing; where this substrate's frontier lies is more
@@ -81,8 +85,9 @@ item 29 instead of step 4.
 
 ### 8. Larger yardsticks
 The yardstick asks for parities of up to four of the last eight bits (162 functions) — for 48 signals and more it
-saturates in what it can tell. **To do:** span and order as options of `analyze_xwalsh.capacity` (10–12 bits,
-order 5), and longer input sequences for memory beyond ten bits.
+saturates in what it can tell. `analyze_xwalsh.capacity` now takes the span and the highest order as options;
+**to do:** use them in the search's score for large networks, and longer input sequences for memory beyond ten
+bits.
 
 ### 9. The standard analog benchmarks (NARMA-10, Mackey-Glass)
 **Why:** comparison with published reservoirs (Canaday et al. predict Mackey-Glass with an FPGA Boolean network).
@@ -132,6 +137,18 @@ task in `src/bgm/tasks` that sends the input sequences and scores capacity from 
 mask for the new template, validated as `docs/guide/safety-checks.md` requires, and the user's approval of it** —
 or the full pin check on every candidate (about 3 s each). **Decision:** whether to go this way at all; it is the
 largest step on this list.
+**First evidence (2026-12-31, no board):** three bitstreams of an 8-node network were built — the network, the same
+with one node's function changed (AND → OR), the same with one source changed — and compared bit by bit.
+- The function change differs in **one logic tile by 4 bits** (3 bytes of the file, two of them its checksum): a
+  function mutation IS a small patch of the bitstream. But the stored table is not the written one: the
+  place-and-route tool reorders a lookup table's inputs (0x0088 was stored as 0x0808), and it has no option to stop
+  that. The order can be recovered per table by building the same network once more with a table that has no
+  symmetry (0x0123 gives 24 different tables under the 24 input orders) — routing does not depend on the tables.
+- The source change differs in **148 of 828 tiles, 8,188 bits**: the router lays everything anew. Rewiring by
+  patching therefore needs wires that are there beforehand — which is either step 12 (multiplexers in the design) or
+  bgm's own way (a template with the local wiring tables of `src/bgm/chip/tables.py`).
+So a cheap half-step exists: function-only mutations of a `design5` network as bitstream patches (each checked by
+the full pin check), no toolchain; rewiring stays with the toolchain or step 12 until the template exists.
 
 ### 14. Back to the project's question: mortality
 The reservoir forgets because pulses erode; the pulse ring showed that this erosion drifts with use and differs
