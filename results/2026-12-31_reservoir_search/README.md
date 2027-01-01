@@ -59,4 +59,6 @@ Journal [42](../../docs/history/42_RESERVOIR_SEARCH.md).
 | `log.jsonl` | every measurement: network, parent, mutations, capacity by order (strict and windowed), repeatability |
 | `genomes.json` | every network (`e0000`–`e0644`) as a `design5` variant: build with `PULSE_VARIANTS=<this file>` |
 | `confirm.json` | the repeat measurements of rebuilt networks |
+| `rescored.md`, `rescored.jsonl` | every measurement of the search under other yardsticks (`pulse_decay/rescore_res.py scores`; added 2026-12-31 evening): e.g. the parity of three bits is read out best by a random start network (r² 0.52), not by an evolved one |
+| `drift_e0571.md` | a readout trained on a final parent's first measurement, judged on seven later ones within 36 minutes (`rescore_res.py drift`): it stays valid |
 | `e0643_stream.md`, `.png`, `trials_e0643_stream.jsonl.gz` | the best network on 2,000 sequences: standard tasks |

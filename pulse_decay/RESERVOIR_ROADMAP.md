@@ -74,6 +74,11 @@ search's winner could not do: 62 %), `--score windowed`. Because every measureme
 (`runs/pulse_decay/evo_*/`), any score can be computed afterwards for every network of a finished search —
 `rescore_res.py scores <search folder> <results folder>` does that (the first search:
 `results/2026-12-31_reservoir_search/rescored.md`).
+**What it shows for the first search:** selecting for total capacity did not select for everything. The parity of
+the bits 1, 2, 3 back is read out best (r² 0.52) by one of the twelve *random* start networks; the best evolved
+network reaches 0.36, the winner far less. XOR of two neighbouring bits is exact in many early networks and was
+partly given up later. So a search with `--score parity3` (or a score that adds such functions to the total) is a
+real experiment, not a formality — a candidate for a night on board C.
 
 ### 7. A map instead of a winner: memory against nonlinearity (`--qd`)
 **Why:** reservoirs trade memory for nonlinear processing; where this substrate's frontier lies is more
