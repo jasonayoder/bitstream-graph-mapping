@@ -21,6 +21,7 @@ backends and the lab rules. Plan approved by the user on 2026-12-22; done the sa
 | `design4.py`, `frames4.py`, `xres.py`, `analyze_xres.py`, `analyze_xstream.py` | a reservoir after Haynes et al. 2015 — XOR nodes with two delay lines each, played and sampled by the chip's 48 MHz oscillator: design, stream protocol, board runner, analysis of isolated words (consistency window, word classification) and of running input sequences (memory curve, XOR and parity tasks, repeatability) |
 | `design3.py`, `frames3.py`, `reservoir.py`, `analyze_reservoir.py` | the reservoir probe: its design (input stream, per-step features), stream protocol, board runner (`--sim`: on the timing simulation) and analysis |
 | `PLAN_MECHANISMS.md`, `start_item25.sh` | plan (WORKLOG item 25, approved): which effect moves the balance — heat, trapped charge, wear or supply; and the script that starts each board's run when its item 24 run has ended cleanly |
+| `analyze_warm.py` | analysis of the warm-up experiment (WORKLOG item 24): balance score and quiet temperature by dose of use and start time |
 | `PLAN_TEMPERATURE.md` | plan (WORKLOG item 24, awaiting approval): is the drift of the balance a warm-up with use? Quiet temperature reads, two start times, two doses of use |
 | `PLAN_PHASE1.md` | the plan for Phase 1 (balance point, dependence on conditions, the shrinking pulse): awaiting approval |
 | `PLAN.md` | the plan to approve: design, checks before hardware, trials, analysis, stop conditions |

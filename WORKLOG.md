@@ -763,7 +763,7 @@ their item 25 runs started by themselves (A: parked at 1 → ring slow; D: far b
 blocks each so far. Group 2 (B, E, G) is at block 219 of item 24 and hands over about 20:40. Board C is not part of
 item 25 (taken for the reservoir work, items 26 and 27). Status: running.
 
-### Item 24 — Pulse ring: does the balance drift because the boards warm up with use? Quiet temperature reads — `in progress`
+### Item 24 — Pulse ring: does the balance drift because the boards warm up with use? Quiet temperature reads — `review`
 
 **User (2026-12-29, verbatim):** "There is a thermometer on board I believe. You can use that between runs when the
 evolved circuits are not running in a way that would interfere, right? My strong hypothesis is that they warm up with
@@ -791,6 +791,13 @@ the start. So the exception to the rule is in effect.
 I, F (heavy), running 48 h; group 2 = B, E (light), G, C (heavy), waiting unused for 12 h, then 48 h (ends about
 2026-12-31 20:35). Note: I and A had just been used for stage 0 (25 minutes), the other boards had rested since
 05:05. Status: running.
+**Stage 1 finished 2026-12-31 20:35, analysed 21:30 (journal 43, `results/2026-12-31_pulse_ring_temperature/`):**
+seven boards complete (288 blocks, health passed; C left after 164 blocks for items 26–28). Heavy use: balance
++0.7 to +1.5 in 48 hours and still rising; light use: −0.3 to −0.1 (E: +0.5 early); the late group the same from its
+own start — not the room. Heavy use warms the boards by 1.3–1.9 °C within half an hour (the user's hypothesis is
+right about the warming), but the balance's temperature coefficient (about +0.2 per °C, from the lightly used boards
+following the room) explains only the first 0.3–0.4: the rest accumulates with use — the plan's "ageing under use".
+Item 25 (running) tests recovery and where the activity has to be. Status: review.
 
 ### Item 23 — Pulse decay, Phase 1: balance point, dependence on conditions, the shrinking pulse — `review`
 **Request (2026-12-26/27, verbatim):** "I am interested in the pulse decay further exploration. Do you have any next
