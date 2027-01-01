@@ -9,8 +9,8 @@ measurement, the best network so far (by the mean of its measurements), the rand
 the best network's line of descent; and how the final parents differ from the random start in what they are made
 of — functions, input nodes, how many nodes sit in feedback loops (a copy function counts only the source it
 copies). If ``<search folder>/confirm/confirm.json`` exists (repeat measurements of rebuilt networks), it is
-tabulated too, as is ``confirm/measure.jsonl`` (``measure_res.py``). Output files: ``<name>.md`` and ``<name>.png``
-(default name: ``search``)."""
+tabulated too, as is ``confirm/measure.jsonl`` (``measure_res.py``). For a search with ``--qd`` the map of cells is
+added (``<name>_map.png`` and a table). Output files: ``<name>.md`` and ``<name>.png`` (default name: ``search``)."""
 
 from __future__ import annotations
 
@@ -146,6 +146,36 @@ def main() -> int:
                      f"| {len(v)} | {np.mean(v):.2f} ({min(v):.2f}–{max(v):.2f}) | "
                      f"{np.mean([sum(m['windowed']) for m in ms]):.1f} | "
                      f"{100 * np.mean([m['differ'] for m in ms]):.2f} % |")  # fmt: skip
+    if cfg.get("qd"):  # the map: per cell (memory, nonlinear capacity, both rounded down) its best network
+        kind = collections.defaultdict(list)
+        for r in L:
+            kind[r["name"]].append((r["strict"][0], sum(r["strict"][1:])))
+        cells = {}
+        for n in sorted(mean, key=mean.get, reverse=True):
+            k = np.mean(kind[n], axis=0)
+            cells.setdefault((int(k[0]), int(k[1])), n)
+        T += ["", "## The map (MAP-Elites): memory against nonlinear processing", "",
+              f"{len(cells)} cells filled. Per value of the memory capacity (order 1, rounded down): the highest "
+              "nonlinear capacity (orders 2 to 4) reached, and that cell's network.", "",
+              "| Memory capacity | Highest nonlinear capacity | Network | Total |", "|---|---|---|---|"]  # fmt: skip
+        for m in sorted({c[0] for c in cells}):
+            top = max(c[1] for c in cells if c[0] == m)
+            T.append(f"| {m}–{m + 1} | {top}–{top + 1} | {cells[(m, top)]} | {mean[cells[(m, top)]]:.1f} |")
+        fm, am = plt.subplots(figsize=(7.2, 5.2), dpi=150)
+        grid = np.full((max(c[1] for c in cells) + 1, max(c[0] for c in cells) + 1), np.nan)
+        for (m, q), n in cells.items():
+            grid[q, m] = mean[n]
+        im = am.imshow(grid, origin="lower", cmap="Blues", aspect="auto")
+        for (m, q), n in cells.items():
+            am.text(m, q, f"{mean[n]:.0f}", ha="center", va="center", fontsize=7,
+                    color="white" if mean[n] > np.nanmax(grid) * 0.6 else "#14213D")  # fmt: skip
+        am.set_xlabel("memory: capacity of order 1 (rounded down)")
+        am.set_ylabel("nonlinear processing: capacity of orders 2–4 (rounded down)")
+        am.set_title(f"Map of {n_nodes}-node reservoirs: the best total capacity in every cell", loc="left",
+                     fontsize=10)  # fmt: skip
+        fm.colorbar(im, label="total strict capacity")
+        fm.tight_layout()
+        fm.savefig(os.path.join(out, name + "_map.png"))
     cpath = os.path.join(src, "confirm", "confirm.json")
     if os.path.exists(cpath):
         C = json.load(open(cpath))

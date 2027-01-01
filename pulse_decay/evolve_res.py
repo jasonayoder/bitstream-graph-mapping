@@ -4,7 +4,7 @@ keep the best.
 
     .venv312/bin/python pulse_decay/evolve_res.py <out> [--board C | --boards A,B,C [--across min|mean]]
         [--hours 3] [--seed 1] [--nodes 24] [--score strict|windowed|nonlinear] [--random 12] [--trials 700]
-        [--seed-from genomes.json --seed-names e0643,e0633] [--task equal [--snr 24]] [--sim]
+        [--seed-from genomes.json --seed-names e0643,e0633] [--task equal [--snr 24]] [--qd] [--sim]
 
 Why (WORKLOG items 28 and 29): random Boolean networks in unclocked logic (``design5.boolean_net``) are repeatable
 but have a modest processing capacity. This asks whether a search over wirings does better than drawing at random.
@@ -32,6 +32,12 @@ bitstream of this folder; nothing unchecked reaches a board).
   (another source, another function, another delay, input on or off). Up to ``WORKERS`` children are being built
   at any time; each finished one is measured and enters the population if it beats the worst parent. Every
   ``RECHECK`` measurements the best network is measured again, so that a lucky score does not stay on top.
+- **A map instead of a winner** (``--qd``, MAP-Elites as in the project's oscillator studies): the networks are
+  sorted into cells by what kind of reservoir they are — (memory: capacity of order 1, rounded down; nonlinear
+  processing: capacity of orders 2 to 4, rounded down) — each cell keeps its best network (by the score), and
+  parents are drawn from all cells alike. The result is the frontier between memory and nonlinearity that this
+  substrate can reach, not one network. The network with the fewest measurements among the cell-holders is the
+  one measured again.
 - **Start**: ``--random`` random networks (half with all functions, half without XOR and copies), measured the
   same way — they are also the random baseline the search is compared with — and, with ``--seed-from`` /
   ``--seed-names``, networks taken from another search (to continue it, or to adapt its winners to another board).
@@ -183,6 +189,7 @@ def main() -> int:
     ap.add_argument("--trials", type=int, default=TRIALS, help="input sequences per measurement")
     ap.add_argument("--seed-from", default="", help="a genomes.json of another search")
     ap.add_argument("--seed-names", default="", help="networks of --seed-from to start from, comma-separated")
+    ap.add_argument("--qd", action="store_true", help="keep a map of networks (memory × nonlinearity), not 4 parents")
     ap.add_argument("--task", choices=("capacity", "equal"), default="capacity")
     ap.add_argument("--snr", type=float, default=24.0, help="--task equal: the channel's signal-to-noise ratio (dB)")
     ap.add_argument("--sim", action="store_true", help="no board: the timing simulation (a test of this tool)")
@@ -191,6 +198,8 @@ def main() -> int:
     shape = dict(SIM_SHAPE if a.sim else SHAPE)
     task = {"kind": "capacity"}
     if a.task == "equal":  # four input bits per step; the samples beyond the input are not needed
+        if a.qd:
+            raise SystemExit("--qd sorts networks by their capacities: not with --task equal")
         a.score, task = "ser", {"kind": "equal", "snr": a.snr}
         shape.update(B=4, S=shape["L"] + 4)
     score, channels = SCORES[a.score], shape["B"]
@@ -204,12 +213,14 @@ def main() -> int:
     from boardpool import Workers
 
     rnd = random.Random(f"evolve {a.seed} {len(genomes)}")
-    scores, meta = {}, {}  # name -> [scores]; name -> (parent, mutations)
+    scores, meta, kinds = {}, {}, {}  # name -> [scores]; -> (parent, mutations); -> [(memory, nonlinear capacity)]
     if os.path.exists(lpath):  # resume: take up the measurements made so far
         for line in open(lpath):
             r = json.loads(line)
             scores.setdefault(r["name"], []).append(r.get("score", score(r)))
             meta[r["name"]] = (r["parent"], r["mutations"])
+            if "strict" in r:
+                kinds.setdefault(r["name"], []).append((r["strict"][0], sum(r["strict"][1:])))
     say = lambda *x: print(time.strftime("%H:%M:%S"), *x, flush=True)  # noqa: E731
 
     def add(nodes, parent, notes) -> str:
@@ -234,7 +245,22 @@ def main() -> int:
             queue.append(add(json.loads(json.dumps(net)), None,
                              [f"random, functions: {'all' if i % 2 == 0 else 'AND/OR types'}"]))  # fmt: skip
     mean = lambda n: sum(scores[n]) / len(scores[n])  # noqa: E731
-    parents = lambda: sorted(scores, key=mean, reverse=True)[:MU]  # noqa: E731
+
+    def parents() -> list[str]:
+        """The networks children are made from, best first: the MU best, or (--qd) the best of every cell."""
+        ranked = sorted(scores, key=mean, reverse=True)
+        if not a.qd:
+            return ranked[:MU]
+        cells = {}
+        for n in ranked:  # best first, so the first network to claim a cell keeps it
+            k = kinds[n]
+            cells.setdefault((int(sum(x[0] for x in k) / len(k)), int(sum(x[1] for x in k) / len(k))), n)
+        return list(cells.values())
+
+    def again() -> str:
+        """The network to measure once more: the best, or (--qd) the cell-holder measured least often."""
+        ps = parents()
+        return min(ps, key=lambda n: len(scores[n])) if a.qd else ps[0]
 
     def child() -> str:
         p = rnd.choice(parents())
@@ -264,8 +290,8 @@ def main() -> int:
                     continue
                 entries[n] = e if a.sim else load_entry(e)
                 todo.append(n)
-            if done and done % RECHECK == 0 and scores and parents()[0] in entries and parents()[0] not in todo:
-                todo.append(parents()[0])  # measure the best again
+            if done and done % RECHECK == 0 and scores and again() in entries and again() not in todo:
+                todo.append(again())  # measure the best (or a little-measured cell-holder) again
             if not todo:
                 time.sleep(2)
                 continue
@@ -284,14 +310,17 @@ def main() -> int:
                     continue
                 rec = combine(res, score, a.across)
                 scores.setdefault(n, []).append(rec["score"])
+                if "strict" in rec:
+                    kinds.setdefault(n, []).append((rec["strict"][0], sum(rec["strict"][1:])))
                 with open(lpath, "a") as f:
                     f.write(json.dumps(dict(rec, name=n, parent=meta[n][0], mutations=meta[n][1],
                                             time=time.time())) + "\n")  # fmt: skip
                 done += 1
                 best = parents()[0]
                 each = "" if len(boards) == 1 else "  boards " + " ".join(f"{b}:{score(m):.2f}" for b, m in res.items())
+                cells = f", {len(parents())} cells" if a.qd else ""
                 say(f"{done:4d} {n} score {rec['score']:5.2f} {describe(rec)}{each}  from {meta[n][0]}  | best "
-                    f"{best} {mean(best):.2f} (n={len(scores[best])})")  # fmt: skip
+                    f"{best} {mean(best):.2f} (n={len(scores[best])}){cells}")  # fmt: skip
                 keep = set(parents()) | set(pending) | set(todo)
                 for old in [k for k in entries if k not in keep]:  # forget bitstreams that are out of the race
                     del entries[old]
@@ -299,7 +328,7 @@ def main() -> int:
                     health = workers.health()
                     if workers.left or not all(health.values()):
                         raise RuntimeError(f"health check failed: {health} {workers.left}")
-        say("search done; parents:", ", ".join(f"{p} {mean(p):.2f} (n={len(scores[p])})" for p in parents()))
+        say("search done; parents:", ", ".join(f"{p} {mean(p):.2f} (n={len(scores[p])})" for p in parents()[:12]))
     finally:
         pool.terminate()
         left = workers.close()
