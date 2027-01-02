@@ -26,6 +26,10 @@ One chain on board C from a frozen copy of the code (`start_item30.sh`), 09:06�
   The network family has no node that just passes an input bit on — an input node XORs its bit onto a function of
   two other nodes, which a linear readout cannot undo — so every plain bit had to be made by finding an AND-type
   function that stays silent.
+  *(Correction, 2027-01-02: this is not why the search was slow. In software, on a model in which every link takes
+  exactly one or two input bits, the same search with the same building blocks reaches 0.5–1.4 % wrong symbols, and a
+  pass-through node makes no clear difference. On the chip the links take about 3 ns longer than one input bit, because
+  their delay lines were sized without the wire that leads to them. WORKLOG item 33.)*
 - **Configurable bitstreams:** the search on `v1` ended at 18.4 of 24, on `v2` at 16.7 (582 measurements each, both
   still rising); built networks reached 19.6 and 20.8. The better wires did not win — and the `v1` winners, moved
   to `v2` unchanged, score 17.0 there, more than the `v2` search found. One run each: no ranking.
@@ -39,6 +43,8 @@ One chain on board C from a frozen copy of the code (`start_item30.sh`), 09:06�
 - **Check what the search space contains before asking a search for it.** The equaliser's plain solution (delay
   lines of the input bits) was not directly expressible: no pass-through node. Six hours went into inventing one.
   The hand-made network has such nodes (`{"in": ch, "links": []}`); the random-network generator does not.
+  *(2027-01-02: the advice stands, the example does not — see the correction above. What was wrong was the length of
+  the links, not the set of nodes.)*
 - **A first explanation in a report is a hypothesis.** In the afternoon I wrote that the winners' AND/OR nodes
   "mix the samples rather than store them". Measuring which bits the nodes hold (`analyze_taps.py`) showed the
   opposite role: the AND-type input nodes are how the network stores plain bits. Corrected in the evening report.

@@ -4,14 +4,40 @@ The ONE current-status page. Update it whenever something changes; the dated det
 (`docs/history/NN_*.md`). Local machine, boards and iCEFARM: [`lab/yatima/README.md`](lab/yatima/README.md).
 The old checklist is archived (read-only) in [`docs/history/TODO_ARCHIVE_2026-12-11.md`](docs/history/TODO_ARCHIVE_2026-12-11.md).
 
-## Now (2026-12-12)
+## Now (2027-01-02)
 - **Hardware:** 8 pico2-ice boards (A–G and I; H removed 2026-12-18) in iCEFARM on yatima, worker image `bmc/icefarm:bgm-v4-1` (since
   2026-12-15: clocked-digital-stream **v4** with patch uploads in production, timed-analog-measurement v5 as the patch
   option, disarmed twins for interlock tests; journal 31): states and firmware **timed-analog-measurement** (analog tone, frequency, variance tasks; formerly
   tone), **clocked-digital-stream** (digital tasks; formerly stream), **edge-counter-10ch** (formerly pulsecount_v2) —
   all with the USB hang fix — plus the observation-only raw-line log. Default override of `lab/yatima/icefarm_up.sh`.
-- **Running until about 2027-01-02 20:45:** item 25 (`pulse_decay/PLAN_MECHANISMS.md`) on boards A, D, I, F (since 2026-12-31 08:40) and B, E, G (since 20:40), data in `runs/pulse_decay/mech_<board>/` — start no other hardware work on these seven boards. Item 24 finished 2026-12-31 20:35 (journal 43). Exception: **board C** was taken out of items 24 and 25 on 2026-12-30 23:54 (user) for item 26's reservoir experiments (journal 40); since 2026-12-31 it is used for the reservoir work (items 27–30; `pulse_decay/RESERVOIR_NOTES.md`). **Running on board C until about 2027-01-02 07:55 (item 31, `pulse_decay/start_item31.sh`, from the frozen code copy `runs/snapshots/item31/`: do not edit):** a map of 24-node reservoirs over memory and nonlinear processing (`runs/pulse_decay/evo_C_qd/`, 8 hours), then a second pair of 2-hour searches on the two configurable reservoir bitstreams (`evo_C_vrc1_s2/`, `evo_C_vrc2_s2/`). Item 30 finished 2027-01-01 19:47 (journal 45): a 6-hour search for a channel equaliser reached an error rate of 3.4 % (random networks 35–74 %; plain delay lines would give 0.42 %), and searches without the toolchain reached 18.4 and 16.7 of 24 on the two configurable bitstreams. Waiting for the user: how to give the equaliser search a second attempt (`pulse_decay/RESERVOIR_ROADMAP.md`, step 4). Item 29 finished 2027-01-01 09:05 (journal 44): two more searches (24 nodes, second seed: 20.8 of 24; 48 nodes: 30.9 of 48), every new search tool run on a chip, one fault in the board runner found and fixed, and a second generation of the configurable bitstream (`design6` variant `v2`). What can come next, and the state of every tool: `pulse_decay/RESERVOIR_ROADMAP.md`.
-- **Nothing running.** Item 23's 24-hour drift run of the pulse ring on all 8 boards finished 2026-12-29 05:02 (journal 39; health 8/8 PASS); all boards idle. Item 22 arm D finished 2026-12-26 23:52 (journal 38): all 8 boards idle. Safety masks are
+- **Running now (written 2027-01-02, 10:15):**
+  - **Boards A, B, D, E, F, G, I — item 25** (which physical effect moves the pulse ring's balance;
+    `pulse_decay/PLAN_MECHANISMS.md`), 48 hours per board, data in `runs/pulse_decay/mech_<board>/`. A, D, F, I have
+    ended (health checks passed), B, E, G run until about 20:40. **Start no other hardware work on any of the seven
+    boards before all of them have ended (about 20:45):** they share one USB supply, and effects of the supply are
+    part of the test.
+  - **Board C — item 33** (`pulse_decay/start_item33b.sh`, from the frozen code copy `runs/snapshots/item33_search/`:
+    do not edit): the 48-node reservoir search continued from its four best networks
+    (`runs/pulse_decay/evo_C48_more/`, until about 12:20), then a second one from other random networks
+    (`evo_C48_s2/`, until about 17:25).
+- **Next: item 32, all eight boards**, go-ahead given by the user on 2027-01-02 for the time after item 25 (about
+  20:45): do the networks found on board C work on other chips, then searches judged on several boards overnight.
+- **Waiting for the user:** item 20 (the GLaDOS trial: which downloads are allowed). Open to a veto: the
+  equaliser's second attempt (item 33) is planned with links that take the time they are meant to take, not with the
+  pass-through node recommended on 2027-01-01; it starts only after a second check of such links on the chip has
+  passed (the first, on 2027-01-02, missed its rule by one point).
+- **Finished lately:** item 31 on 2027-01-02 08:44 (journal 46: a map of 24-node reservoirs, memory against nonlinear
+  processing, 90 combinations, totals up to 18 of 24; a second pair of searches on the configurable bitstreams, 16.2
+  and 14.1 of 24, whose winners lose between nothing and 57 % on the other bitstream); item 30 on 2027-01-01 19:47
+  (journal 45: an equaliser found by search reaches an error rate of 3.4 %, where plain delay lines would give 0.42 %;
+  searches without the toolchain reach 18.4 and 16.7 of 24 on the two configurable bitstreams); item 29 on 2027-01-01
+  09:05 (journal 44: 24-node networks at 20.8 of 24, 48-node networks at 30.9 of 48; a fault in the board runner found
+  and fixed; second generation of the configurable bitstream); item 24 on 2026-12-31 20:35 (journal 43: the pulse
+  ring's balance moves with use). Board C was taken out of items 24 and 25 on 2026-12-30 (user) for the reservoir work
+  (items 26 to 33; log `pulse_decay/RESERVOIR_NOTES.md`, journals 40–46). What can come next, and the state of every
+  tool: `pulse_decay/RESERVOIR_ROADMAP.md`.
+- **Before that:** item 23's 24-hour drift run of the pulse ring on all eight boards finished 2026-12-29 05:02
+  (journal 39), item 22's arm D on 2026-12-26 23:52 (journal 38); health 8/8 PASS after both. Safety masks are
   version 4 (all rebuilt and validated on 2026-12-26).
 - **Board H was taken out of the lab on 2026-12-18** (user): marked `removed` in `lab/yatima/boards.yaml` (entry kept for
   old results); `all` in configs/tools now means the 8 boards A–G and I; iCEFARM sees 8 boards; health 8/8 PASS.
@@ -37,7 +63,8 @@ The old checklist is archived (read-only) in [`docs/history/TODO_ARCHIVE_2026-12
 | 12-12 | Firmware, worker states and backends renamed after what they do (old names still accepted in configs) | [30](docs/history/30_FIRMWARE_AND_STATE_NAMES.md) |
 | 12-15 | Patch uploads (digital default, analog option), BRAM layout and run-time writes, RP2350-only loop, parallel compiling, USB receive fix | [31](docs/history/31_PATCH_UPLOADS_AND_BRAM.md) |
 | 12-15 | Node probe of the VarMax circuits: the signal at each node and what the reading wire changes (≈ 1 % vs up to a third) | [32](docs/history/32_NODE_PROBE_VARMAX.md) |
-| 01-01 | A search judged by a task, and a search without the toolchain (item 30): the evolved 48-node equaliser reaches 3.4 % symbol errors (random 35–74 %, plain delay lines 0.42 %) — it was assembling delay lines from a building set without a pass-through node; searches over configurations of one bitstream reach 18.4 and 16.7 of 24, and the bitstream with the better wires did not win | [45](docs/history/45_EQUALISER_SEARCH_AND_CONFIGURABLE_SEARCH.md) |
+| 01-02 | Map of reservoirs and a second configurable pair (item 31): 24-node networks sorted by memory and nonlinear processing fill 90 cells; both grow together up to a memory of about 3, beyond it one costs the other, totals 17–18 of 24; on the two configurable bitstreams the first generation is ahead again (16.2 and 14.1), and a move to the other one costs a network between nothing and 57 % | [46](docs/history/46_RESERVOIR_MAP_AND_CONFIGURABLE_SEARCH_2.md) |
+| 01-01 | A search judged by a task, and a search without the toolchain (item 30): the evolved 48-node equaliser reaches 3.4 % symbol errors (random 35–74 %, plain delay lines 0.42 %) — it was assembling delay lines, slowly because the links take longer than they are meant to (found 2027-01-02); searches over configurations of one bitstream reach 18.4 and 16.7 of 24, and the bitstream with the better wires did not win | [45](docs/history/45_EQUALISER_SEARCH_AND_CONFIGURABLE_SEARCH.md) |
 | 01-01 | Reservoir search 2 (item 29): a second seed reaches 20.8 of 24, 48 nodes reach 30.9 of 48 (still rising, a recurrent kind of network); repeat-measurement tool, configurable bitstream, map of networks and task score all run on the chip; a second-generation configurable cell carries a copied signal through all 24 nodes where the first lost it after about 15 | [44](docs/history/44_RESERVOIR_SEARCH_2.md) |
 | 12-31 | Pulse ring warm-up experiment (item 24): use causes the drift, not the room; boards warm 1.3–1.9 °C with heavy use, but temperature explains only a first part (+0.2 per °C) — ageing under use | [43](docs/history/43_PULSE_RING_TEMPERATURE.md) |
 | 12-31 | Reservoir search (item 28): mutation and selection on the chip raise a 24-node Boolean network's processing capacity from 7.3 (best random) to 19.6 of 24 | [42](docs/history/42_RESERVOIR_SEARCH.md) |

@@ -653,7 +653,84 @@ Production check: 48 circuits, patch and full both 44/48 equal to the simulator;
 every run either way). Parallel compiling 36.8 → 9.9 ms per circuit. Found and fixed: a USB receive hang for uploads
 whose length is a multiple of 64 bytes (bgm pads the header by one space). Health PASS after every step.
 
-### Item 31 — The night's runs on board C: a map of reservoirs (memory against nonlinear processing); a second pair of configurable-bitstream searches — `in progress`
+### Item 33 — Board C during the day of 2027-01-02: links that take the time they are meant to take, checked on the chip, then searches with them — `in progress`
+
+**User:** no new message. Basis: the standing instructions for board C (as items 30 and 31). The user can redirect at
+any time; only board C is used, and it must be free again before item 32 needs it (about 20:45).
+
+**Why the plan changed during the night.** The equaliser search of item 30 ended eight times worse than plain delay
+lines. I had explained that with a missing building block (a node that only passes its input bit on) and had
+recommended to add it. Checked in software, that explanation does not hold: on an idealised model of the networks —
+every link takes exactly the one or two input bits it is meant to take — the same search with the same building blocks
+reaches 0.5 to 1.4 % wrong symbols, and the extra node makes no clear difference. What differs on the chip is the
+**length of the links**: the delay line of a link was sized without the wire that leads to it, so a link takes about
+24 ns on average instead of the 20.8 ns of one input bit, and a signal falls further behind with every node.
+
+**Paraphrase:** (1) give every link the number of line cells with which it takes its one or two bits, wire included
+(**matched links**, `pulse_decay/design5.py`), and check on the chip that the networks then do what their wiring
+says; (2) if they do, repeat the two long searches with such links: the 48-node search of item 29 and the equaliser
+search of item 30, same start networks; (3) if they do not, continue the 48-node search as it was.
+
+**Written down before the check (2027-01-02, 08:41).** The check measures networks with today's links and with matched
+links for chips of several speeds (factor 1.00 = the delays fitted on board C; 1.02 = 2 % slower …).
+- *Rule for the factor:* the one whose samples agree best with the idealised model, averaged over the two networks
+  that are measured at all factors (the random network `e0000` and the searched network `e0985` of item 30).
+- *Rule for the searches:* they start with matched links only if, at that factor, `e0985` agrees with the model in at
+  least 99 % of the samples (today's links: 89 %) and `e0000` in at least 85 % (66 %; it is the more sensitive one).
+- *Predictions, if the explanation is right* (from the model with the delays fitted on board C):
+
+| Network | Today's links | Matched links |
+|---|---|---|
+| `e0985` of item 30 (wrong symbols) | 10.2 % (measured) | 2.0–2.1 % |
+| `e0925`, the winner of item 30 | 3.4 % (measured) | **worse:** 6.1 % — it was selected for the lags it had |
+| four equaliser networks found in software | 11.0 / 1.1 / 6.7 / 1.6 % | 0.81 / 0.84 / 0.78 / 1.24 % |
+| four 48-node networks found in software (capacity, of 48) | 32.6 / 31.1 / 32.4 / 34.1 | 37.0 / 35.6 / 37.6 / 37.8 |
+| `e0744`, the 48-node winner of item 29 | 30.9 (measured) | **worse:** 28.8 |
+| `e0561`, the 24-node winner of item 29 | 20.8 (measured) | **worse:** 18.1 |
+
+**A choice I made for the user:** the report of 2027-01-01 asked how to give the equaliser a second attempt (a
+pass-through node; a start from ready-made delay lines; a readout over several samples). It is not answered yet, and
+the option I recommended there is overtaken by the finding above; I take matched links instead. That search starts
+only after a check of such links on the chip has passed; another choice before then costs nothing.
+
+**Outcome of the check (2027-01-02, 08:41–09:16, health check passed): the rule was not met, by one point.** Seven
+speed factors, two measurements each. The best factor is 1.06 (samples as in the model, mean of the two networks: 91.9 %;
+at 1.00 86.7 %; today's links 77.4 %). There the searched network `e0985` does exactly what its wiring says (100.0 % of
+the samples, needed 99 %; 2.06 % wrong symbols, as predicted, instead of 10.3 % with today's links), but the random
+network `e0000` only in 83.9 % (needed 85 %). So part (3) of the plan applies: the 48-node search continues as it was
+(`start_item33b.sh`: from 09:16 for three hours from its four best networks, then five hours from twelve other random
+networks). The other networks, measured with matched links at factor 1.00 only (not this chip's best):
+
+| Network | Predicted for matched links | Measured with them (with today's links) | |
+|---|---|---|---|
+| `e0925`, winner of item 30 | worse, 6.1 % | 5.8 % (3.6 %) | holds |
+| four equaliser networks found in software | 0.81 / 0.84 / 0.78 / 1.24 % | 2.1 / 8.6 / 6.9 / 1.3 % (20.8 / 3.3 / 65.3 / 3.6 %) | only the fourth holds |
+| four 48-node networks found in software | 37.0 / 35.6 / 37.6 / 37.8 | **33.2 / 32.7** / 23.8 / 29.1 (30.5 / 28.6 / 31.0 / 30.5) | does not hold |
+| `e0744`, 48-node winner | worse, 28.8 | 28.2 (30.9) | holds |
+| `e0561`, 24-node winner | worse, 18.1 | 18.7 (20.8) | the direction holds |
+
+Matched links bring every network closer to what its wiring says, but a few nodes that still arrive a sample late can
+spoil a network. Two networks that were found purely in software score 33.2 and 32.7 of 48 on the chip, more than the
+best of the chip's own 48-node search (30.9) — two measurements each, one board.
+
+**Added after seeing these data, written down before it runs:** the delays behind the matched links are fitted again
+from the samples of this check, and a second version of matched links gets a second check on board C with the same two
+thresholds (99 % and 85 %), again with the software winners, now at the best factor. Only if it passes does a search
+with matched links start. Status: the 48-node search is running; the second version is being written.
+
+### Item 32 — The other boards join the reservoir work: do the networks found on board C work on other chips, and searches judged on several boards — `in progress`
+
+**User (2027-01-02, verbatim):** "Other boards go ahead permission granted once ite 25 ends" (in answer to the evening
+report's "Other boards: go-ahead for the transfer test once item 25 ends (2027-01-02, about 20:45)").
+
+**Paraphrase:** when item 25 has ended, use the other seven boards for the reservoir work as well: first the transfer
+test (roadmap step 2), then searches that use all boards (step 3).
+**How I read the go-ahead:** "item 25 ends" means its last board (about 20:45), not each board as it gets free —
+all boards hang on the same USB supply, and effects of the supply are among the things item 25 tests. And it covers
+the searches of step 3, not only the transfer test, because of the user's words of 2026-12-31: "Continue on C and we
+can add the others after 01-02". If either is not what the user meant, one word stops it.
+
+### Item 31 — The night's runs on board C: a map of reservoirs (memory against nonlinear processing); a second pair of configurable-bitstream searches — `review`
 
 **User:** no new message. Basis: the standing instructions for board C (as item 30). The map was listed in the
 roadmap (step 7) since 2026-12-31 as the alternative to the equaliser search and, on 2027-01-01, as a candidate for
@@ -665,7 +742,16 @@ networks by memory (capacity of order 1) and nonlinear processing (orders 2 to 4
 configurable bitstreams with other start networks and in the other order, because one run each ranked nothing.
 **Started 2027-01-01 19:52** (`pulse_decay/start_item31.sh` through `snapshot_run.sh`, frozen copy
 `runs/snapshots/item31/`): `runs/pulse_decay/evo_C_qd/` until about 03:52, then `evo_C_vrc1_s2/` and
-`evo_C_vrc2_s2/` until about 07:55 on 2027-01-02. Analysis scheduled for 08:15. Status: running.
+`evo_C_vrc2_s2/` until about 07:55 on 2027-01-02. Analysis scheduled for 08:15.
+**Done 2027-01-01 19:52 to 2027-01-02 08:44 (journal 46):** the chain ended cleanly (57 health checks passed during the
+searches, no failed measurement). **Map** (`results/2027-01-02_reservoir_map/`): 2,196 measurements fill 90 cells;
+nonlinear capacity rises with memory up to a memory of about 3 (to 14) and falls beyond it (to 10 at memory 7), the
+total stays at 17–18 of 24, confirmed on rebuilt networks; the plain search of item 29 (seed 2) had passed better
+networks at memory 3 to 7 with a third of the measurements. **Second pair**
+(`results/2027-01-02_configurable_search_2/`): 16.2 of 24 on `v1`, 14.1 on `v2` (first pair 18.4 and 16.7): `v1` ahead
+in both pairs, which is no proof yet. The `v1` winners keep 43 % of their capacity on `v2` (first pair 92 %), the `v2`
+winners all of it on `v1` (84 %): networks are fitted to the delays of the cells they were found on.
+Status: review.
 
 ### Item 30 — Next long runs on board C: a search for a channel equaliser; the two configurable bitstreams compared by a search each — `review`
 
@@ -690,11 +776,14 @@ measurement). **Equaliser** (`results/2027-01-01_equaliser_search/`): 1,090 meas
 better than random wiring, eight times worse than the input bits of the last steps alone (0.42 %; linear equaliser
 0.30 %, software bound 0.15 %, hand-made network 0.14 %). The best network holds 9 of the 32 plain delayed input
 bits: the search was assembling delay lines, with a building set that has no node that just passes an input bit on.
+*(Corrected 2027-01-02, item 33: the missing node is not why the search was slow; the links take longer than the one
+or two input bits they are meant to take.)*
 **Configurable bitstreams** (`results/2027-01-01_configurable_bitstream_search/`): 2 hours and 582 measurements
 each from the same twelve networks: 18.4 of 24 on `v1`, 16.7 on `v2` (built networks: 19.6, 20.8); the `v1`
 winners score 17.0 on `v2`, more than the `v2` search found — no ranking from one run each; moving a network between
 the two costs 8–16 %. **Open, for the user:** how to give the equaliser search a fair second attempt (roadmap step
 4: a pass-through input node — recommended —, a start from delay lines, or a readout over several samples).
+*(2027-01-02: the recommendation is overtaken; item 33 takes links of the right length instead, open to a veto.)*
 Status: review.
 
 ### Item 29 — Reservoir search: a second seed, a 48-node network, and groundwork for what comes next — `review`

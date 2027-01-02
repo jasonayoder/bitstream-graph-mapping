@@ -61,6 +61,10 @@ candidate lists restrict every node to eight sources per input, the built networ
 measured between two bitstreams on one chip, not between chips. Journal
 [45](../../docs/history/45_EQUALISER_SEARCH_AND_CONFIGURABLE_SEARCH.md).
 
+**Later (added 2027-01-02, nothing above changed):** a [second pair of searches](../2027-01-02_configurable_search_2/README.md)
+from other random networks ended at 16.2 on `v1` and 14.1 on `v2`: `v1` ahead again. There a move to the other
+bitstream cost the networks between nothing and 57 %, so the 8–16 % measured here is not a general figure.
+
 ## Files
 | File | What |
 |---|---|

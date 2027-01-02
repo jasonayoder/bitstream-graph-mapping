@@ -7,10 +7,13 @@ Why (WORKLOG item 28): shows whether mutation and selection found better reservo
 ``log.jsonl`` and ``genomes.json``: every measurement's score (strict processing capacity) in the order of
 measurement, the best network so far (by the mean of its measurements), the random start networks as the baseline;
 the best network's line of descent; and how the final parents differ from the random start in what they are made
-of — functions, input nodes, how many nodes sit in feedback loops (a copy function counts only the source it
-copies). If ``<search folder>/confirm/confirm.json`` exists (repeat measurements of rebuilt networks), it is
-tabulated too, as is ``confirm/measure.jsonl`` (``measure_res.py``). For a search with ``--qd`` the map of cells is
-added (``<name>_map.png`` and a table). Output files: ``<name>.md`` and ``<name>.png`` (default name: ``search``)."""
+of — functions, input nodes (and how many of them only pass their input bit on, possible with ``--pass-nodes``),
+how many nodes sit in feedback loops (a copy function counts only the source it copies). If
+``<search folder>/confirm/confirm.json`` exists (repeat measurements of rebuilt networks), it is tabulated too, as
+is ``confirm/measure.jsonl`` (``measure_res.py``). For a search with ``--qd`` the map of cells is added
+(``<name>_map.png`` and two
+tables: the highest cells, and what the networks in them are made of). Output files: ``<name>.md`` and
+``<name>.png`` (default name: ``search``)."""
 
 from __future__ import annotations
 
@@ -119,21 +122,21 @@ def main() -> int:
         chain.append(x)
         x = par[x][0]
     kinds = collections.Counter(m.split()[2] for c in chain[:-1] for m in par[c][1])
+    head = ("| | Input nodes | of these plain (only pass the input bit on) | Copy functions | AND / OR types | XOR | "
+            f"Nodes in feedback loops | Two-bit delays (of {2 * n_nodes}) |")  # fmt: skip
     T += ["", f"## Line of descent of {parents[0]}", "",
           f"{len(chain) - 1} steps from the random network {chain[-1]} ({mean[chain[-1]]:.2f}): "
           + " → ".join(f"{mean[c]:.1f}" for c in chain[::-1]) + ".",
           "Mutations on the way: " + ", ".join(f"{v} × {k}" for k, v in kinds.most_common()) + ".", "",
-          "## What the networks are made of", "",
-          "| | Input nodes | Copy functions | AND / OR types | XOR | Nodes in feedback loops | "
-          f"Two-bit delays (of {2 * n_nodes}) |",
-          "|---|---|---|---|---|---|---|"]  # fmt: skip
+          "## What the networks are made of", "", head, "|---|---|---|---|---|---|---|---|"]  # fmt: skip
 
     def made(names):
+        """The table row for these networks: what they are made of, as means over the networks."""
         rows = []
         for n in names:
             nd = G[n]["nodes"]
-            f = collections.Counter(q["fn"] for q in nd)
-            rows.append([sum(q["in"] is not None for q in nd), f["a"] + f["b"],
+            f = collections.Counter(q.get("fn") for q in nd)  # a plain input node has no function
+            rows.append([sum(q["in"] is not None for q in nd), f[None], f["a"] + f["b"],
                          f["and"] + f["or"] + f["a&~b"] + f["~a&b"], f["xor"], in_loops(nd),
                          sum(lk[1] == 7 for q in nd for lk in q["links"])])  # fmt: skip
         return " | ".join(f"{a:.1f}" for a in np.mean(rows, axis=0))
@@ -179,6 +182,11 @@ def main() -> int:
         for m in sorted({c[0] for c in cells}):
             top = max(c[1] for c in cells if c[0] == m)
             T.append(f"| {m}–{m + 1} | {top}–{top + 1} | {cells[(m, top)]} | {mean[cells[(m, top)]]:.1f} |")
+        T += ["", "What these networks are made of:", "", "| Network (memory capacity)" + head[1:],
+              "|---|---|---|---|---|---|---|---|"]  # fmt: skip
+        for m in sorted({c[0] for c in cells}):
+            n = cells[(m, max(c[1] for c in cells if c[0] == m))]
+            T.append(f"| {n} ({m}–{m + 1}) | {made([n])} |")
         fm, am = plt.subplots(figsize=(7.2, 5.2), dpi=150)
         grid = np.full((max(c[1] for c in cells) + 1, max(c[0] for c in cells) + 1), np.nan)
         for (m, q), n in cells.items():
@@ -226,7 +234,7 @@ def main() -> int:
         what = "symbol error rate (up = fewer errors)"
     span = ax.get_ylim()[1] - ax.get_ylim()[0]
     ax.text(len(ys) * 0.99, max(rand) + 0.012 * span, "range of the random start networks", ha="right",
-            fontsize=8.5, color="#5F6878")  # fmt: skip
+            fontsize=8.5, color="#3E4656", bbox={"fc": "white", "ec": "none", "alpha": 0.85, "pad": 1.5})  # fmt: skip
     if cfg.get("score", "strict") in ("strict", "nonlinear"):  # these cannot exceed the number of signals
         ax.set_ylim(0, n_nodes * 1.03)
         ax.axhline(n_nodes, color="#14213D", lw=1, ls="--")
@@ -234,8 +242,9 @@ def main() -> int:
                 color="#14213D")  # fmt: skip
     ax.set_xlabel("measurements on the chip")
     ax.set_ylabel(what)
-    ax.set_title(f"Search over the wiring of a {n_nodes}-node Boolean-network reservoir", loc="left", fontsize=10)
-    ax.legend(frameon=False, fontsize=9, loc="center right" if equal else "lower right")
+    ax.set_title(f"Search over the wiring of a {n_nodes}-node Boolean-network reservoir", loc="left", fontsize=10,
+                 pad=24)  # fmt: skip
+    ax.legend(frameon=False, fontsize=9, loc="lower left", bbox_to_anchor=(-0.01, 1.0), ncol=2)  # clear of the points
     ax.grid(axis="y", color="#E3E6EB", lw=0.8)
     for sp in ("top", "right"):
         ax.spines[sp].set_visible(False)

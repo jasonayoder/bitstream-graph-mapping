@@ -49,13 +49,18 @@ stretches (`measure_res.py --task equal`).
   network has an AND-type function (AND, or "a and not b") whose two sources keep it at 0; XOR nodes vanished from
   the winners (0.2 per network, 3.8 at the start), and all 16 allowed input nodes are in use. Every further plain
   bit costs several mutations that each have to pay off.
+  *(Correction, 2027-01-02: this is not why the search was slow. In software, on a model in which every link takes
+  exactly one or two input bits, the same search with the same building blocks reaches 0.5–1.4 % wrong symbols, and a
+  pass-through node makes no clear difference. On the chip the links take about 3 ns longer than one input bit, because
+  their delay lines were sized without the wire that leads to them. WORKLOG item 33.)*
 
 **Conclusion.** Judged by a task, mutation and selection on the chip improve steadily and repeatably, but in six
 hours they were still assembling the delay lines that a designer writes down at once, with a building set that
 lacks the obvious piece. The question behind the experiment — can search add useful combinations beyond the plain
 bits? — was therefore not reached. The fair second attempt gives the search that piece (an input node that only
 passes its bit on, or a start from ready-made delay lines) and then asks again; alternatively a readout over
-several samples takes the memory out of the network's hands. **Limits:** one run, one seed, one board (C), one noise
+several samples takes the memory out of the network's hands. *(Overtaken, see the correction above: the second
+attempt gets links of the right length instead.)* **Limits:** one run, one seed, one board (C), one noise
 level; the readout sees the present sample only; error rates from 15,400 test symbols (one error = 0.006 %); the
 explanation of the slowness is read from the winners' nodes and the network family's definition, not tested by a
 second run. Journal [45](../../docs/history/45_EQUALISER_SEARCH_AND_CONFIGURABLE_SEARCH.md).

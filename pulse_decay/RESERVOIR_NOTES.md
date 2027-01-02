@@ -503,4 +503,46 @@ Three measurements each. Found on `v1`: 18.35–18.45 on `v1`, 16.94–17.08 on 
 ## Item 31 (started 2027-01-01 19:52 on board C, `start_item31.sh`)
 A map of 24-node built networks over memory and nonlinear processing (`--qd`, 8 hours), then a second pair of
 configurable-bitstream searches (`v1` with seed 2, then `v2` from the same twelve start networks; 2 hours each).
-Ends about 07:55 on 2027-01-02.
+Ended 07:53:45 on 2027-01-02, all health checks passed: experiments 28–30 below.
+
+## Experiment 28 — a map of 24-node networks (`evolve_res.py --qd`; 2027-01-01 19:52 to 2027-01-02 03:52)
+2,196 measurements of 2,075 networks (121 repeats) in 8.0 hours; 37 health checks passed, no failed measurement. Cells:
+memory (capacity of order 1) × nonlinear processing (orders 2–4), both rounded down; 90 cells filled.
+- Random start (12 networks): lowest 1.69, median 4.20, highest 7.22. Best so far after 50 / 200 / 400 / 1,000
+  measurements and at the end: 9.4 / 15.0 / 15.9 / 17.3 / 18.04. 66 % of the mutated networks beat the best random one.
+- Best network e2032: 11 steps from the random network e0001 (4.49); the big jump, 6.0 → 14.4, came in one step.
+- Highest nonlinear cell per memory value 0 to 7: 4, 8, 14, 13, 13, 11, 11, 10. The plain search with seed 2
+  (experiment 20) had passed networks of 15.6 / 15.4 / 15.3 / 14.7 / 12.6 at memory 3 to 7.
+- Nine networks rebuilt and measured five times with fresh inputs (08:24–08:33): e0582 5.52, e1213 10.99, e2067 16.77,
+  e2047 17.34, e1823 17.87, e1781 17.02, e2032 18.09, e1999 17.37, e1457 18.02; every range at most 0.24 wide.
+- Repeatability goes with the score: the two recordings of the same input differ in more than 1 % of the samples in
+  72 % of the measurements below a capacity of 4, in 35 % between 4 and 12, in 0.7 % between 12 and 16, in none above.
+
+## Experiment 29 — a second search on each configurable bitstream (`evolve_res.py --vrc`; 2027-01-02 03:52–07:54)
+Two hours each from the same twelve new random networks, `v1` first; ten health checks passed in each.
+- `v1`: 582 measurements; start 2.55 / 5.29 / 8.24 (lowest / median / highest), end 16.22 (windowed 39.0–40.1,
+  repeats differ 0.08–0.14 %); best network 39 steps from e0011 (8.24). Winners: 6.2 input nodes, 3.0 copies, 2.2 XOR,
+  18.0 nodes in loops.
+- `v2`: 584 measurements; start 1.05 / 4.22 / 8.19, end 14.08 (windowed 28.4–29.5, repeats 0.00 %); best network 45
+  steps from e0011 (8.19). Winners: 4.5 input nodes, 5.0 copies, 2.0 XOR, 18.5 nodes in loops. (Random start of both:
+  4.0 / 3.6 / 0.8 / 17.5.)
+- First pair (experiment 26) 18.4 and 16.7: `v1` ahead again, both ends about 2.4 lower.
+
+## Experiment 30 — the winners on both bitstreams, and the clocked model (`measure_res.py --also-vrc`, `model_res.py`; 08:34–08:44)
+Three measurements each; capacity by order 1 / 2 / 3 / 4, means over four networks, own bitstream → the other one:
+
+| Winners of | Own bitstream | The other one | Windowed |
+|---|---|---|---|
+| `v1`, second pair | 5.21 / 7.23 / 2.93 / 0.79 | 3.58 / 2.70 / 0.53 / 0.09 | 39.3 → 19.0 |
+| `v2`, second pair | 6.50 / 6.62 / 0.87 / 0.00 | 6.29 / 6.00 / 1.56 / 0.14 | 28.9 → 30.0 |
+| `v1`, first pair | 6.14 / 8.68 / 3.33 / 0.24 | 5.95 / 9.39 / 1.64 / 0.00 | 44.1 → 34.1 |
+| `v2`, first pair | 5.92 / 8.16 / 1.82 / 0.64 | 4.92 / 6.64 / 1.73 / 0.58 | 35.6 → 33.8 |
+
+Against the clocked model (every link exactly one or two samples long) on the same inputs: 78–88 % of the samples are
+as in the model. Chip / model on the own bitstream: `v1` second pair 16.1–16.2 / 9.8–14.7, `v2` second pair 14.0 / 12.0,
+`v1` first pair 18.4 / 14.0–15.0, `v2` first pair 16.4–16.7 / 15.8–15.9. On the other bitstream the chip falls below
+the model for the `v1` winners of the second pair (6.6–7.1) and the `v2` winners of the first (13.8–14.1).
+
+## Item 33 (2027-01-02 from 08:41 on board C, `start_item33.sh`, `start_item33b.sh`)
+Links that take the time they are meant to take ("matched links"): a check on the chip (08:41–09:16), then the 48-node
+search continued. Plan, rule and predictions written down beforehand, and the outcome: WORKLOG item 33.
