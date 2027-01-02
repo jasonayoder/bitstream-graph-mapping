@@ -5,7 +5,7 @@ next steps of the reservoir work with, for each, why it matters, what already ex
 to be decided first. The experiments so far are in `RESERVOIR_NOTES.md` (log) and in `results/2026-12-31_*` and
 `results/2027-01-01_*` (reports).
 
-## Where it stands (2027-01-01, 09:30)
+## Where it stands (2027-01-01, 20:00)
 - **The substrate works.** Unclocked networks of lookup tables with delay lines, played and sampled by the chip's
   48 MHz oscillator (`design5.py`), reproduce the reservoir of Haynes et al. 2015, compute every parity of up to
   five recent bits when wired for it, equalise a distorting channel better than a linear equaliser, and — as
@@ -15,9 +15,13 @@ to be decided first. The experiments so far are in `RESERVOIR_NOTES.md` (log) an
   48-node networks to 30.9 of 48 in five hours, still rising (`evolve_res.py`; journals 42 and 44).
 - **The tools below have all run on a chip** (2027-01-01 morning), and the configurable bitstream has a second
   generation whose signals survive all 24 nodes (step 12).
+- **A search judged by a task improves steadily but slowly** (step 4): six hours took the equaliser's error rate
+  from 36 % to 3.4 %, still eight times the error of plain delay lines — the network family lacks a node that just
+  passes an input bit on, and the search spent its time inventing one.
+- **A search without the toolchain works** (step 12): 18.4 and 16.7 of 24 on the two configurable bitstreams in
+  two hours, against 19.6 and 20.8 for built networks; which bitstream is the better ground is open.
 - **Open:** everything was measured on one board (C, the abnormal one); nothing is known about transfer to other
-  chips, about drift over hours, or about tasks other than the yardstick the search optimised (a search on the
-  equalisation task is running, step 4).
+  chips or about drift over hours.
 
 ## Tools that exist (all in `pulse_decay/`)
 | Tool | What it does | Tested |
@@ -28,7 +32,9 @@ to be decided first. The experiments so far are in `RESERVOIR_NOTES.md` (log) an
 | `xres.py chain`, `analyze_chain.py` | calibration of a configurable bitstream: test networks `inputs`, `pairs`, `chain`; per node the lags of rising and falling edges, how exact, how much of the input is left | on hardware (2027-01-01) |
 | `xres.py` (`SimBoard`) | a stand-in board on the timing simulation, so that the tools above can be run end to end without hardware | slow tests `test_reservoir_search_*` |
 | `snapshot_run.sh` | runs a long job from a frozen copy of this folder | on hardware (item 29) |
-| `analyze_evolve.py` | progress of a search, line of descent, composition, repeat measurements, the map of a `--qd` search | on the first search |
+| `analyze_evolve.py` | progress of a search, line of descent, composition, repeat measurements, the map of a `--qd` search; a task search in error rates with its yardsticks | on every search so far |
+| `analyze_taps.py` | which recent input bits a network holds plainly (what a linear readout can use directly) | on the equaliser search |
+| `compare_evolve.py` | several searches in one picture, at equal numbers of measurements | on the configurable and the built 24-node searches |
 | `design6.py`, `frames6.py` | one configurable bitstream instead of a build per candidate (step 12): `v1`, and the second generation `v2` | built, checked, simulated, calibrated on the chip (2027-01-01) |
 
 ## Next steps, nearest first
@@ -62,11 +68,22 @@ software bound (error rate 0.0014 at 24 dB); the input bits alone give 0.0035, a
 combinations?
 **How:** `evolve_res.py <out> --board C --task equal --snr 24 --nodes 48 --hours 6`. The networks get
 four input channels (the sample's bits); the score is −log10 of the symbol error rate.
-**Status:** running on board C since 2027-01-01 09:06 (WORKLOG item 30, `start_item30.sh`; 700 sequences per
-measurement). The 12-minute check at 24 nodes showed where it starts: random networks are near chance (error rate
-0.59–0.74; the best after 12 minutes 0.31) — a readout of the present state needs the recent samples kept in the
-network, which random wiring does not do. About one candidate in seven was refused by the build at 24 nodes (the
-four-channel shell misses its speed with both placement seeds); nine of nine random 48-node networks built.
+**Done once (2027-01-01, journal 45, `results/2027-01-01_equaliser_search/`):** 1,090 measurements in six hours;
+error rate 35–74 % (random) → 3.4 % (confirmed), flat in the last hour; yardsticks on the same data: bits alone
+0.42 %, linear equaliser 0.30 %, software bound 0.15 %. The best network holds 9 of the 32 plain delayed input bits
+(the three most significant bits, up to two steps back) — it was assembling the delay lines.
+**Why it was slow, and the second attempt:** an input node of `boolean_net` XORs its bit onto a function of two
+other nodes; a linear readout cannot undo that, so a plain bit exists only where that function is silent. Three
+ways to ask the original question (can search add useful combinations beyond the plain bits?) fairly:
+(a) give the search a node that only passes its input bit on — the constant-0 function for input nodes (it exists
+in the configurable cell and in the hand-made network; for `boolean_net` and the mutations it is an option to
+write: a few lines, plus a simulation test);
+(b) start from ready-made delay lines (`--seed-from` a network made of `equaliser_net`'s chains and random rest)
+and let the search spend its time on the combinations;
+(c) score with a readout over several samples (as the windowed capacity does): the memory then sits in the
+readout, and the network is asked for the combinations only.
+**Decision (the user's):** which of these, or leave the task line and go on with capacity, the map and transfer.
+Recommendation: (a) — it removes an accident of the building set without putting the answer in.
 
 ### 5. Does a trained readout stay valid? Drift
 **Why:** the pulse ring's balance moved with use (journal 43). A reservoir whose delays creep needs its readout
@@ -97,8 +114,8 @@ informative than one best network, and it is this project's own method (MAP-Elit
 **How:** `evolve_res.py <out> --qd --hours 8`: an archive over (order-1 capacity, capacity of orders 2–4) in steps
 of one; each cell keeps its best network (by total capacity); parents are drawn from the cells.
 **Status:** ran on the chip for 12 minutes (2027-01-01): 47 measurements, 18 cells, map and picture come out
-(`results/2027-01-01_reservoir_search_2/check_qd_map.png`). A real run (8 hours) is a candidate for board C after
-item 30.
+(`results/2027-01-01_reservoir_search_2/check_qd_map.png`). The real run — 8 hours, 24 nodes — is running on board
+C since 2027-01-01 19:52 (WORKLOG item 31, `start_item31.sh`).
 
 ### 8. Larger yardsticks
 The yardstick asks for parities of up to four of the last eight bits (162 functions) — for 48 signals and more it
@@ -144,8 +161,12 @@ computed side by side (no gap); same configuration bits and candidate lists, 912
 signal reaches the last of 24 nodes whole (pulses grow by about 1 ns per hop). (3) The search without the
 toolchain runs (`--vrc v1`, 12 minutes: 60 measurements, 5 per minute, 8.9 → 11.4). (4) Twelve random networks
 have the same capacity on both bitstreams (5.45 and 5.21).
-**Running (item 30):** a 2-hour search on `v2` and one on `v1` from the same twelve random networks — does the
-search get further where signals survive, and how far are both from built networks (19.6 and 20.8)?
+**Searches (2027-01-01 afternoon, journal 45, `results/2027-01-01_configurable_bitstream_search/`):** two hours
+each from the same twelve random networks: `v1` 18.4, `v2` 16.7 (both still rising; built networks: 19.6 and 20.8).
+The `v1` winners score 17.0 on `v2` unchanged — more than the `v2` search found there — so the two bitstreams are
+not ranked by one run each. Moving a network from one to the other costs 8–16 %. A candidate costs 12.4 s against
+14.5–15.7 s with builds: the measurement, not the toolchain, is the cost at 24 nodes.
+**Running (item 31):** a second pair (`v1` with other random networks, then `v2` from the same ones), 2 hours each.
 **Still to do:** the same bitstream on other boards (the point of one bitstream: no build, identical wires);
 capture registers placed next to their nodes (five of 24 nodes of `v1`, one of `v2`, have capture wires so long
 that their edges arrive just as the register looks); trimming `v2`'s small growth of pulses; fewer input sequences
@@ -184,10 +205,12 @@ project's starting point — step 5 (drift) and step 2 (transfer) are its first 
 
 ## Proposed order
 1. ~~2027-01-01 morning: analyse item 29's searches; confirm winners~~ — done (step 1).
-2. 2027-01-01 on board C, running until about 19:15: step 4 (evolve an equaliser, 6 hours), then the two
-   configurable bitstreams compared by a 2-hour search each (step 12).
-3. 2027-01-01 night on board C (to be proposed with the evening's results): a longer search on the better
-   configurable bitstream, or step 7 (the map).
-4. 2027-01-02 evening, when item 25 ends (needs the user's go-ahead for the other boards): step 2 (transfer test,
+2. ~~2027-01-01 on board C: step 4 (evolve an equaliser), then the two configurable bitstreams compared by a
+   search each (step 12)~~ — done (journal 45).
+3. 2027-01-01 night on board C, running until about 07:55 (item 31): step 7 (the map, 8 hours), then a second pair
+   of configurable-bitstream searches.
+4. 2027-01-02 during the day on board C: the 48-node search continued from its winners (does it pass 35?), or the
+   equaliser's second attempt (step 4) once the user has chosen how.
+5. 2027-01-02 evening, when item 25 ends (needs the user's go-ahead for the other boards): step 2 (transfer test,
    10 minutes, all boards — built networks and the configurable bitstream), then step 3 overnight.
-5. Then, by interest: step 5 (drift), step 13 (bgm mode).
+6. Then, by interest: step 5 (drift), step 13 (bgm mode).

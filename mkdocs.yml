@@ -115,6 +115,7 @@ nav:
       - "42 Reservoir search on the chip": history/42_RESERVOIR_SEARCH.md
       - "43 Pulse ring: use, not temperature": history/43_PULSE_RING_TEMPERATURE.md
       - "44 Reservoir search 2, tools on the chip": history/44_RESERVOIR_SEARCH_2.md
+      - "45 Equaliser search; search without the toolchain": history/45_EQUALISER_SEARCH_AND_CONFIGURABLE_SEARCH.md
       - "Checklist archive (to 2026-12-11)": history/TODO_ARCHIVE_2026-12-11.md
       - "References index": history/REFERENCES_INDEX.md
       - "User task suite": references/user/BENCHMARKS_task_suite_2026-12-01.md

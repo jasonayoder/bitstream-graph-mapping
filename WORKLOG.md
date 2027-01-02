@@ -653,7 +653,21 @@ Production check: 48 circuits, patch and full both 44/48 equal to the simulator;
 every run either way). Parallel compiling 36.8 → 9.9 ms per circuit. Found and fixed: a USB receive hang for uploads
 whose length is a multiple of 64 bytes (bgm pads the header by one space). Health PASS after every step.
 
-### Item 30 — Next long runs on board C: a search for a channel equaliser; the two configurable bitstreams compared by a search each — `in progress`
+### Item 31 — The night's runs on board C: a map of reservoirs (memory against nonlinear processing); a second pair of configurable-bitstream searches — `in progress`
+
+**User:** no new message. Basis: the standing instructions for board C (as item 30). The map was listed in the
+roadmap (step 7) since 2026-12-31 as the alternative to the equaliser search and, on 2027-01-01, as a candidate for
+the run after item 30. The user can redirect at any time; only board C is used.
+
+**Paraphrase:** (1) instead of one winner, find what kinds of reservoir this substrate can be: sort 24-node
+networks by memory (capacity of order 1) and nonlinear processing (orders 2 to 4) and keep the best of every cell
+(MAP-Elites, the method of the project's oscillator studies), 8 hours; (2) repeat item 30's comparison of the two
+configurable bitstreams with other start networks and in the other order, because one run each ranked nothing.
+**Started 2027-01-01 19:52** (`pulse_decay/start_item31.sh` through `snapshot_run.sh`, frozen copy
+`runs/snapshots/item31/`): `runs/pulse_decay/evo_C_qd/` until about 03:52, then `evo_C_vrc1_s2/` and
+`evo_C_vrc2_s2/` until about 07:55 on 2027-01-02. Analysis scheduled for 08:15. Status: running.
+
+### Item 30 — Next long runs on board C: a search for a channel equaliser; the two configurable bitstreams compared by a search each — `review`
 
 **User:** no new message. Basis: the standing instructions for board C ("Continue on C and we can add the others
 after 01-02", 2026-12-31; "Lets continue work on board C, mutating rand bns"; item 29's "set up future ideas and code
@@ -669,7 +683,19 @@ twelve random networks.
 `runs/snapshots/item30/`): `runs/pulse_decay/evo_C_equal/` until about 15:06, then `evo_C_vrc2/` and `evo_C_vrc1/`
 until about 19:15. One change against the announcement: 700 input sequences per measurement instead of 1,000 (175
 uploads and 21 s per measurement instead of 250 and 30 s; 15,400 test symbols). Analysis scheduled for 15:20 and
-19:25. Status: running.
+19:25.
+**Done 2027-01-01 09:06–19:47 (journal 45):** the chain ended cleanly (39 health checks passed, no failed
+measurement). **Equaliser** (`results/2027-01-01_equaliser_search/`): 1,090 measurements; error rate from 35–74 %
+(random networks) to 3.4 %, confirmed 3.4–3.6 % on rebuilt bitstreams, nothing gained in the last hour — ten times
+better than random wiring, eight times worse than the input bits of the last steps alone (0.42 %; linear equaliser
+0.30 %, software bound 0.15 %, hand-made network 0.14 %). The best network holds 9 of the 32 plain delayed input
+bits: the search was assembling delay lines, with a building set that has no node that just passes an input bit on.
+**Configurable bitstreams** (`results/2027-01-01_configurable_bitstream_search/`): 2 hours and 582 measurements
+each from the same twelve networks: 18.4 of 24 on `v1`, 16.7 on `v2` (built networks: 19.6, 20.8); the `v1`
+winners score 17.0 on `v2`, more than the `v2` search found — no ranking from one run each; moving a network between
+the two costs 8–16 %. **Open, for the user:** how to give the equaliser search a fair second attempt (roadmap step
+4: a pass-through input node — recommended —, a start from delay lines, or a readout over several samples).
+Status: review.
 
 ### Item 29 — Reservoir search: a second seed, a 48-node network, and groundwork for what comes next — `review`
 

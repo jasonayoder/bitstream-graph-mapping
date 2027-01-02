@@ -88,7 +88,16 @@ def main() -> int:
          + f", at the end: {run[-1]:.2f}.",
          f"- Mutated networks scoring above the best random one: {np.mean(np.array(ys[len(start):]) > max(rand)):.0%}.",
          ""]  # fmt: skip
-    if equal:
+    if equal:  # the same in error rates (score 1 = 10 %, 2 = 1 %), next to the yardsticks measured on the same data
+        rate = lambda score: f"{100 * 10**-score:.1f} %"  # noqa: E731
+        yard = {k: float(np.mean([r[k] for r in L])) for k in ("ser_bits", "ser_linear", "ser_bound")}
+        T[-1:] = [f"- As symbol error rates: random start {rate(max(rand))} to {rate(min(rand))}; best so far after "
+                  + ", ".join(f"{k}: {rate(run[k - 1])}" for k in (25, 50, 100, 200, 400, 800) if k <= len(run))
+                  + f", at the end: {rate(run[-1])}.",
+                  f"- Yardsticks on the same input stretches (means over all measurements): the input bits of the "
+                  f"last steps alone {100 * yard['ser_bits']:.2f} %, a linear equaliser on the unquantised signal "
+                  f"{100 * yard['ser_linear']:.2f} %, the software bound {100 * yard['ser_bound']:.2f} %.",
+                  ""]  # fmt: skip
         T += ["| Final parent | Measurements | Score (mean; range) | Symbol error rate | Input bits alone | "
               "Software bound | Linear equaliser, real input |", "|---|---|---|---|---|---|---|"]  # fmt: skip
     else:
@@ -137,10 +146,19 @@ def main() -> int:
     if os.path.exists(mpath):  # repeat measurements made with measure_res.py
         M = [json.loads(x) for x in open(mpath)]
         T += ["", "## Repeat measurements of rebuilt networks (fresh sequences, `measure_res.py`)", "",
+              "| Network | Kind | Board | Measurements | Symbol error rate: mean (range) | Input bits alone | "
+              "Software bound | Linear equaliser, real input |" if equal else
               "| Network | Kind | Board | Measurements | Strict capacity: mean (range) | Windowed | Repeats differ |",
-              "|---|---|---|---|---|---|---|"]  # fmt: skip
+              "|---|---|---|---|---|---|---|" + ("---|" if equal else "")]  # fmt: skip
         for n, b in sorted({(m["name"], m["board"]) for m in M}):
             ms = [m for m in M if (m["name"], m["board"]) == (n, b)]
+            if equal:
+                v = [m["ser"] for m in ms]
+                T.append(f"| {n} | {'random start' if n in start else 'final parent' if n in parents else 'other'} | "
+                         f"{b} | {len(v)} | {np.mean(v):.4f} ({min(v):.4f}–{max(v):.4f}) | "
+                         + " | ".join(f"{np.mean([m[k] for m in ms]):.4f}"
+                                      for k in ("ser_bits", "ser_bound", "ser_linear")) + " |")  # fmt: skip
+                continue
             v = [sum(m["strict"]) for m in ms]
             T.append(f"| {n} | {'random start' if n in start else 'final parent' if n in parents else 'other'} | {b} "
                      f"| {len(v)} | {np.mean(v):.2f} ({min(v):.2f}–{max(v):.2f}) | "
@@ -193,10 +211,22 @@ def main() -> int:
     fig, ax = plt.subplots(figsize=(9.5, 4.8), dpi=150)
     k = np.arange(1, len(ys) + 1)
     ax.axhspan(min(rand), max(rand), color="#EEF0F3", lw=0)
-    ax.text(len(ys) * 0.99, max(rand) + 0.25, "range of the random start networks", ha="right", fontsize=8.5,
-            color="#5F6878")  # fmt: skip
     ax.plot(k, ys, ".", ms=3.5, color="#9AA3B2", label="every measurement")
     ax.plot(k, run, "-", lw=2.2, color="#2A78D6", label="best network so far (mean of its measurements)")
+    if equal:  # the axis reads as an error rate (up = fewer errors), with the yardsticks the networks are up against
+        for key, label in (("ser_bits", "the input bits of the last steps alone"),
+                           ("ser_linear", "linear equaliser on the unquantised signal"),
+                           ("ser_bound", "software bound")):  # fmt: skip
+            y = -np.log10(yard[key])
+            ax.axhline(y, color="#14213D", lw=1, ls="--")
+            ax.text(len(ys) * 0.01, y + 0.03, f"{label}: {100 * yard[key]:.2f} %", fontsize=8.5, color="#14213D")
+        rates = [r for r in (0.5, 0.2, 0.1, 0.05, 0.02, 0.01, 0.005, 0.002, 0.001) if r > yard["ser_bound"] / 2]
+        ax.set_yticks([-np.log10(r) for r in rates], [f"{100 * r:g} %" for r in rates])
+        ax.set_ylim(0, -np.log10(yard["ser_bound"]) + 0.25)
+        what = "symbol error rate (up = fewer errors)"
+    span = ax.get_ylim()[1] - ax.get_ylim()[0]
+    ax.text(len(ys) * 0.99, max(rand) + 0.012 * span, "range of the random start networks", ha="right",
+            fontsize=8.5, color="#5F6878")  # fmt: skip
     if cfg.get("score", "strict") in ("strict", "nonlinear"):  # these cannot exceed the number of signals
         ax.set_ylim(0, n_nodes * 1.03)
         ax.axhline(n_nodes, color="#14213D", lw=1, ls="--")
@@ -205,7 +235,7 @@ def main() -> int:
     ax.set_xlabel("measurements on the chip")
     ax.set_ylabel(what)
     ax.set_title(f"Search over the wiring of a {n_nodes}-node Boolean-network reservoir", loc="left", fontsize=10)
-    ax.legend(frameon=False, fontsize=9, loc="lower right")
+    ax.legend(frameon=False, fontsize=9, loc="center right" if equal else "lower right")
     ax.grid(axis="y", color="#E3E6EB", lw=0.8)
     for sp in ("top", "right"):
         ax.spines[sp].set_visible(False)

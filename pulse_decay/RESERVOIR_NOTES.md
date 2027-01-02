@@ -462,6 +462,45 @@ measurements, random error rates 0.59–0.74, best 0.31 (input bits alone 0.004,
 bound 0.0015); 11 of 75 candidates refused by the build (shell 51.6–52.2 MHz with both seeds; 48-node random
 networks with four channels: 9 of 9 built).
 
-## Item 30 (started 2027-01-01 09:06 on board C, `start_item30.sh`)
+## Item 30 (2027-01-01 09:06–19:08 on board C, `start_item30.sh`)
 A 6-hour search for a channel equaliser (48 nodes, 24 dB, 700 sequences per measurement), then a 2-hour search on
-each configurable bitstream (`v2`, then `v1`) from the same twelve random networks. Ends about 19:15.
+each configurable bitstream (`v2`, then `v1`) from the same twelve random networks: experiments 25–27 below.
+
+## Experiment 25 — a search judged by a task: channel equalisation (`evolve_res.py --task equal`; 09:06–15:06)
+Results: `results/2027-01-01_equaliser_search/`; journal 45.
+- 48 nodes, 24 dB, 700 stretches per measurement (15,400 test symbols); 1,090 measurements of 1,023 networks, 19
+  health checks passed, no candidate refused by the build.
+- Error rate: random start 35–74 % (median 68 %); best so far 21 % after 50 measurements, 8.2 % after 200, 6.7 %
+  after 400, 4.2 % after 800, 3.4 % from measurement 900 to the end. By the hour: 9.8 / 6.8 / 6.0 / 4.6 / 3.4 /
+  3.4 %. Rebuilt and measured five more times: 3.4–3.6 % (random networks 36 % and 66 %).
+- Yardsticks on the same stretches (means over the run): input bits of the last 8 steps alone 0.42 %, linear
+  equaliser on the unquantised signal 0.30 %, software bound 0.15 %. Hand-made `q2` (102 nodes): 0.14 %.
+- Winners: 16 input nodes (start 8), 6 copies, 32 AND-type and 10 OR nodes (start: 29 and 9), XOR 0.2 (start 3.8),
+  37 nodes in loops.
+- **Which bits the best network holds plainly** (`analyze_taps.py`, share of samples in which some node equals the
+  bit; channel 0 = most significant): channels 0, 1, 2 at 0, 1, 2 steps back: 1.00; three steps back 0.94, 0.70,
+  0.99; further back 0.58–0.75; channel 3: 0.85 at the present step, 0.52–0.71 otherwise. 9 of 32 plain copies;
+  the best random network has 1 (channel 1, present step).
+- Reading: an input node of `boolean_net` outputs (function of two other nodes) XOR (input bit); plain only if
+  the function is silent. All five plain input nodes of the best network have AND-type functions.
+
+## Experiment 26 — a search on each configurable bitstream (`evolve_res.py --vrc`; 15:07–19:08)
+Results: `results/2027-01-01_configurable_bitstream_search/`; journal 45. Both from the twelve random networks of
+the morning's check (`--seed-from … --random 0`), 2 hours, 582 measurements each (291 per hour).
+- `v2`: start 1.5–8.1; best 11.6 after 50, 13.0 after 200, 15.8 after 400, 16.67 at the end; final parents
+  16.5–16.7 (5.8–6.2 / 8.1–8.2 / 1.7–1.9 / 0.5–0.8; windowed 35).
+- `v1`: start 0.9–8.9; best 11.4 / 15.2 / 17.9, 18.44 at the end; final parents 18.4 (6.0–6.3 / 8.5–8.8 / 3.1–3.6
+  / 0.2–0.3; windowed 43–45).
+- Built networks for comparison (best after 50 / 200 / 400; end): 12.2 / 17.2 / 19.2; 19.7 (first search) and
+  17.2 / 19.7 / 20.4; 20.8 (second seed).
+
+## Experiment 27 — each search's winners on both bitstreams (`measure_res.py --also-vrc`; 19:37–19:47)
+Three measurements each. Found on `v1`: 18.35–18.45 on `v1`, 16.94–17.08 on `v2` (by order on `v1` 6.1 / 8.7 / 3.3 /
+0.2, on `v2` 6.0 / 9.4 / 1.6 / 0.0; windowed 44 → 34). Found on `v2`: 16.41–16.71 on `v2`, 13.78–14.07 on `v1` (on
+`v2` 5.9 / 8.2 / 1.8 / 0.6, on `v1` 4.9 / 6.6 / 1.7 / 0.6; windowed 36 → 34). The `v1` networks on `v2` beat what the
+`v2` search found.
+
+## Item 31 (started 2027-01-01 19:52 on board C, `start_item31.sh`)
+A map of 24-node built networks over memory and nonlinear processing (`--qd`, 8 hours), then a second pair of
+configurable-bitstream searches (`v1` with seed 2, then `v2` from the same twelve start networks; 2 hours each).
+Ends about 07:55 on 2027-01-02.

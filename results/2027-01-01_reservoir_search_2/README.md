@@ -109,6 +109,12 @@ measured once each; whether `v2` is the better substrate for a search is open. R
 6-hour search for a channel equaliser, then a 2-hour search on each configurable bitstream. Journal
 [44](../../docs/history/44_RESERVOIR_SEARCH_2.md).
 
+**Later (added 2027-01-01 evening, nothing above changed):** the runs announced here are done — the equaliser
+search in [`2027-01-01_equaliser_search`](../2027-01-01_equaliser_search/README.md) (error rate 3.4 %; plain delay
+lines would give 0.42 %), the two configurable bitstreams compared by a search each in
+[`2027-01-01_configurable_bitstream_search`](../2027-01-01_configurable_bitstream_search/README.md) (18.4 of 24 on
+`v1`, 16.7 on `v2`).
+
 ## Files
 | File | What |
 |---|---|
