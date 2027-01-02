@@ -294,6 +294,95 @@ def test_reservoir_search_on_a_task_runs_in_simulation(tmp_path):
     assert {n["in"] for n in nets[log[0]["name"]]["nodes"] if n["in"] is not None} <= {0, 1, 2, 3}
 
 
+def test_mutations_without_the_pass_node_option_draw_what_they_always_drew():
+    """``evolve_res.mutate`` without ``--pass-nodes``: 400 mutations in a row from a fixed random state give exactly
+    the networks and notes of the version the published searches ran with (fingerprints recorded from it, for one
+    and for four input channels and for the configurable bitstream). Why: a search is repeatable only as long as
+    the same seed draws the same changes; an option that is off must not shift the draws. Needs no toolchain."""
+    sys.path.insert(0, PD)
+    import hashlib
+    import json
+    import random
+
+    import design5
+    import design6
+    import evolve_res
+
+    def fingerprint(channels, cand, nodes):
+        """Hash over the 400 networks and their notes."""
+        rnd, h = random.Random(5), hashlib.sha256()
+        for _ in range(400):
+            nodes, notes = evolve_res.mutate(nodes, rnd, channels, cand)
+            h.update(json.dumps([nodes, notes]).encode())
+        return h.hexdigest()[:16]
+
+    assert fingerprint(1, None, design5.boolean_net(1)) == "8ed37fed02583862"
+    assert fingerprint(4, None, design5.boolean_net(1001, n=48, n_in=8, channels=4)) == "1a997399fba5f25f"
+    assert fingerprint(1, design6.candidates("v1"), design6.random_net("v1", 3)) == "9e226a1e28bce08b"
+
+
+@pytest.mark.parametrize("n,n_in,channels", [(48, 8, 4), (24, 4, 1), (6, 4, 4), (4, 2, 1)])
+def test_mutations_with_pass_nodes_keep_every_network_valid(n, n_in, channels):
+    """``evolve_res.mutate`` with ``--pass-nodes``: over 1,500 mutations in a row every network stays one the
+    generator can build — a plain node has an input channel, no sources and no function; every other node has two
+    sources and a function; the number of input nodes stays within its limits — and plain nodes both appear and
+    disappear. A plain node's truth table gives its input bit when its other table inputs, which the generator ties
+    to 0, are 0. Needs no toolchain."""
+    sys.path.insert(0, PD)
+    import random
+
+    import design5
+    import evolve_res
+
+    nodes, rnd, plain = design5.boolean_net(1, n=n, n_in=n_in, channels=channels), random.Random(7), []
+    for _ in range(1500):
+        nodes, notes = evolve_res.mutate(nodes, rnd, channels, None, True)
+        assert len(nodes) == n and all(x.startswith("node ") for x in notes)
+        for q in nodes:
+            assert q["in"] is None or 0 <= q["in"] < channels
+            if q["links"]:
+                assert len(q["links"]) == 2 and q["fn"] in design5.FUNCTIONS
+                assert all(0 <= lk[0] < n and lk[1] in (3, 7) for lk in q["links"])
+            else:
+                assert q["in"] is not None and "fn" not in q
+        assert 2 <= sum(q["in"] is not None for q in nodes) <= max(3, n // 3, n_in)
+        plain.append(sum(not q["links"] for q in nodes))
+    assert max(plain) > 0 and any(a > b for a, b in zip(plain, plain[1:]))
+    table = design5.node_table({"in": 0, "links": []})
+    assert all(table >> i & 1 == i & 1 for i in (0, 1))
+
+
+def test_search_with_pass_nodes_runs_in_simulation(tmp_path):
+    """``evolve_res.py --pass-nodes --sim``, continued from a genomes file that holds a hand-made network with a
+    plain node: the toolchain builds it, the simulation shows the plain node passing its input bit on two samples
+    later and its copy one sample after that, and the search analysis (``analyze_evolve.py``) copes with a node
+    that has no function."""
+    if not HAVE:
+        pytest.skip("needs yosys, IceStorm and the rebuilt nextpnr")
+    import glob
+    import json
+
+    link = lambda source: [source, 3, 0, 0, 1]  # noqa: E731
+    net = [
+        {"in": 0, "links": []},
+        {"in": None, "links": [link(0), link(0)], "fn": "a"},
+        {"in": 0, "links": [link(1), link(3)], "fn": "and"},
+        {"in": None, "links": [link(2), link(1)], "fn": "or"},
+    ]
+    genomes, out = str(tmp_path / "start.json"), str(tmp_path / "pass")
+    json.dump({"h0": {"nodes": net}}, open(genomes, "w"))
+    cmd = [sys.executable, os.path.join(PD, "evolve_res.py"), out, "--sim", "--nodes", "4", "--random", "1"]
+    cmd += ["--trials", "6", "--hours", "0.004", "--pass-nodes", "--seed-from", genomes, "--seed-names", "h0"]
+    r = subprocess.run(cmd, capture_output=True, text=True, cwd=ROOT)
+    assert r.returncode == 0, r.stdout[-2000:] + r.stderr[-2000:]
+    trials = glob.glob(os.path.join(out, "board_C", "e0000", "*", "trials.jsonl"))
+    for t in (json.loads(x) for x in open(trials[0])):
+        assert t["x"][0][2 : 2 + len(t["word"])] == t["word"] and t["x"][1][1:] == t["x"][0][:-1]
+    r = subprocess.run([sys.executable, os.path.join(PD, "analyze_evolve.py"), out, str(tmp_path / "res")],
+                       capture_output=True, text=True, cwd=ROOT)  # fmt: skip
+    assert r.returncode == 0 and "of these plain" in r.stdout, r.stdout[-2000:] + r.stderr[-2000:]
+
+
 @pytest.mark.parametrize("variant", ["v0", "v2s"])
 def test_configurable_reservoir_is_the_network_its_configuration_says(built, variant):
     """``design6`` (one bitstream, many networks), the small variants in simulation with one-bit hops: node 0

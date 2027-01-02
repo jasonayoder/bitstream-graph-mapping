@@ -8,11 +8,13 @@ Why (WORKLOG item 29): a network found by the search on one board (``evolve_res.
 delays. Does it work on another? And is a score real — does the network, built again from its description, give it
 again with fresh input sequences? This builds every named network of a search's ``genomes.json`` once (same
 toolchain and checks as everywhere in this folder), then measures each ``--repeats`` times on every board, all
-boards at once with the same input sequences (``boardpool.py``), with the search's own measurement (processing
-capacity, strict and windowed, and repeatability; or, with ``--task equal``, the symbol error rate of channel
-equalisation). ``--also-vrc <variant>``: every named network that is a configuration of a configurable bitstream
-(``design6``) is measured on that other configurable bitstream as well, as ``<name>@<variant>``, turn and turn
-about with the original — the same network on two bitstreams (their candidate lists must be the same).
+boards at once (``boardpool.py``), with the search's own measurement (processing capacity, strict and windowed, and
+repeatability; or, with ``--task equal``, the symbol error rate of channel equalisation). Within one repeat every
+network on every board gets the same input sequences, and every repeat brings new ones: two networks are compared
+on equal terms, repeat by repeat. Networks of several searches go into one file first (``collect_nets.py``, also for
+copies with matched links). ``--also-vrc <variant>``: every named network that is a configuration of a configurable
+bitstream (``design6``) is measured on that other configurable bitstream as well, as ``<name>@<variant>``, turn and
+turn about with the original — the same network on two bitstreams (their candidate lists must be the same).
 
 Writes ``<out>/measure.jsonl`` (one line per network, board and repeat), ``<out>/measure.md`` (per network and board:
 mean and range of the strict capacity; the last column is the lowest board mean divided by the highest — 1 means
@@ -114,7 +116,7 @@ def main() -> int:
     try:
         for rep in range(a.repeats):
             for n in names:
-                res = workers.measure(n, genomes[n], entries[n], 1000 * rep + names.index(n), a.trials, task)
+                res = workers.measure(n, genomes[n], entries[n], rep, a.trials, task)  # one seed per repeat
                 for b, m in res.items():
                     if "error" in m:
                         say(f"{n} on board {b}: failed ({m['error']})")

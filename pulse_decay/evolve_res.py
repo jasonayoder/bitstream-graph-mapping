@@ -4,7 +4,8 @@ keep the best.
 
     .venv312/bin/python pulse_decay/evolve_res.py <out> [--board C | --boards A,B,C [--across min|mean]]
         [--hours 3] [--seed 1] [--nodes 24] [--score strict|windowed|nonlinear] [--random 12] [--trials 700]
-        [--seed-from genomes.json --seed-names e0643,e0633] [--task equal [--snr 24]] [--qd] [--vrc v1] [--sim]
+        [--seed-from genomes.json --seed-names e0643,e0633] [--task equal [--snr 24]] [--matched 1.0]
+        [--pass-nodes] [--qd] [--vrc v1] [--sim]
 
 Why (WORKLOG items 28 and 29): random Boolean networks in unclocked logic (``design5.boolean_net``) are repeatable
 but have a modest processing capacity. This asks whether a search over wirings does better than drawing at random.
@@ -14,7 +15,13 @@ bitstream of this folder; nothing unchecked reaches a board).
 
 - **A network** ("genome"): ``--nodes`` nodes (24); per node a two-input function (one of
   ``design5.FUNCTIONS``), two source nodes, per source a delay of one or two input bits, and whether the node XORs
-  the input on.
+  the input on. With ``--pass-nodes`` a node can also be a plain one that only passes its input bit on (in
+  searches on the clocked model of a network this made no clear difference, journal 47).
+- **Matched links** (``--matched 1.0``): a link is meant to take one or two input bits. Without this option it is a
+  line of a fixed number of cells, and the wire from its source comes on top, so that almost every signal arrives too
+  late and falls further behind the input clock with every node it passes. With it every link gets the number of cells
+  with which it takes the intended time, its wire included (``design5.py``, "Matched links"). The number is the speed
+  the links are made for: 1 = the delays measured on board C, 1.02 = a chip whose delays are 2 % longer.
 - **Score**: the strict processing capacity (``analyze_xwalsh.capacity``, readout of the present sample: the sum
   over all subsets of up to four of the last eight input bits of the r² with which a linear readout gives the
   subset's parity, on unseen sequences), measured on the chip with ``--trials`` fresh random input sequences. A
@@ -79,21 +86,43 @@ SCORES = {"strict": lambda m: sum(m["strict"]), "windowed": lambda m: sum(m["win
           "ser": lambda m: -math.log10(max(m["ser"], 0.5 / m["n_test"]))}  # fmt: skip
 
 
-def mutate(nodes: list, rnd: random.Random, channels: int = 1, cand: list | None = None) -> tuple[list, list[str]]:
+def mutate(nodes: list, rnd: random.Random, channels: int = 1, cand: list | None = None,
+           plain: bool = False) -> tuple[list, list[str]]:  # fmt: skip
     """A copy of ``nodes`` with one to three random changes; returns it and a description of the changes.
     ``channels``: the number of input channels an input node can choose from; ``cand``: per node and input the
-    sources that can be chosen (the configurable bitstream; default: every node)."""
+    sources that can be chosen (the configurable bitstream; default: every node). ``plain`` (``--pass-nodes``): an
+    input node can also become a plain one, which only passes its input bit on and has neither function nor sources:
+    half of the nodes whose input is switched on do, and half of the function changes of an input node. A plain node
+    that changes its function or loses its input gets a random function of two random nodes again."""
     import design5
 
     nodes = json.loads(json.dumps(nodes))
     notes = []
+
+    def make_plain(i: int) -> None:
+        """Node ``i`` only passes its input bit on from now on."""
+        nodes[i] = {"in": nodes[i]["in"], "links": []}
+        notes.append(f"node {i} plain input of channel {nodes[i]['in']}")
+
+    def make_function(node: dict) -> None:
+        """A node without sources gets a random function of two random nodes (drawn as in design5.boolean_net)."""
+        node["links"] = [[rnd.randrange(len(nodes)), 7 if rnd.random() < 0.3 else 3, 0, 0, 1] for _ in range(2)]
+        node["fn"] = rnd.choice(tuple(design5.FUNCTIONS))
+
     for _ in range(rnd.choice((1, 1, 2, 3))):
         i, kind = rnd.randrange(len(nodes)), rnd.choice(("source", "source", "function", "delay", "input"))
+        if kind in ("source", "delay") and not nodes[i]["links"]:  # a plain node has no sources: take another node
+            i = rnd.choice([j for j, q in enumerate(nodes) if q["links"]])
         node = nodes[i]
         if kind == "source":
             k = rnd.randrange(2)
             node["links"][k][0] = rnd.choice(cand[i][k]) if cand else rnd.randrange(len(nodes))
             notes.append(f"node {i} source {k} <- node {node['links'][k][0]}")
+        elif kind == "function" and not node["links"]:
+            make_function(node)
+            notes.append(f"node {i} function {node['fn']} (no longer plain)")
+        elif kind == "function" and plain and node["in"] is not None and rnd.random() < 0.5:
+            make_plain(i)
         elif kind == "function":
             node["fn"] = rnd.choice([f for f in design5.FUNCTIONS if f != node["fn"]])
             notes.append(f"node {i} function {node['fn']}")
@@ -105,10 +134,15 @@ def mutate(nodes: list, rnd: random.Random, channels: int = 1, cand: list | None
             n_in = sum(n["in"] is not None for n in nodes)
             if node["in"] is None and n_in < max(3, len(nodes) // 3):
                 node["in"] = rnd.randrange(channels)
+                if plain and rnd.random() < 0.5:
+                    make_plain(i)
+                    continue
             elif node["in"] is not None and channels > 1 and rnd.random() < 0.5:
                 node["in"] = rnd.choice([c for c in range(channels) if c != node["in"]])
             elif node["in"] is not None and n_in > 2:
                 node["in"] = None
+                if not node["links"]:
+                    make_function(node)
             notes.append(f"node {i} input " + ("off" if node["in"] is None else f"on (channel {node['in']})"))
     return nodes, notes
 
@@ -193,6 +227,10 @@ def main() -> int:
     ap.add_argument("--trials", type=int, default=TRIALS, help="input sequences per measurement")
     ap.add_argument("--seed-from", default="", help="a genomes.json of another search")
     ap.add_argument("--seed-names", default="", help="networks of --seed-from to start from, comma-separated")
+    ap.add_argument("--matched", type=float, default=0.0,
+                    help="make every link take its one or two input bits, wire included, on a chip whose delays are so "
+                         "many times board C's (1 = board C; default: lines of a fixed length)")  # fmt: skip
+    ap.add_argument("--pass-nodes", action="store_true", help="a node may also just pass its input bit on")
     ap.add_argument("--qd", action="store_true", help="keep a map of networks (memory × nonlinearity), not 4 parents")
     ap.add_argument("--vrc", default="", help="a design6 variant: candidates are its configurations, no builds")
     ap.add_argument("--task", choices=("capacity", "equal"), default="capacity")
@@ -207,12 +245,18 @@ def main() -> int:
             raise SystemExit("--qd sorts networks by their capacities: not with --task equal")
         a.score, task = "ser", {"kind": "equal", "snr": a.snr}
         shape.update(B=4, S=shape["L"] + 4)
+    if a.matched:
+        shape["matched"] = a.matched
     score, channels, cand = SCORES[a.score], shape["B"], None
     if a.vrc:  # the configurable bitstream fixes the network's size, the sequence length and the candidate sources
         import design6
 
         if a.task == "equal":
             raise SystemExit("--vrc has one input channel: not with --task equal")
+        if a.pass_nodes:
+            raise SystemExit("--vrc: every node of that bitstream has two sources: not with --pass-nodes")
+        if a.matched:
+            raise SystemExit("--vrc: the links of that bitstream are fixed: not with --matched")
         v = design6.spec(a.vrc)
         shape.update(S=v["S"], L=v["L"], vrc=a.vrc)
         a.nodes, cand = v["N"], design6.candidates(a.vrc)
@@ -280,7 +324,7 @@ def main() -> int:
 
     def child() -> str:
         p = rnd.choice(parents())
-        nodes, notes = mutate(genomes[p]["nodes"], rnd, channels, cand)
+        nodes, notes = mutate(genomes[p]["nodes"], rnd, channels, cand, a.pass_nodes)
         return add(nodes, p, notes)
 
     pool = multiprocessing.Pool(WORKERS)

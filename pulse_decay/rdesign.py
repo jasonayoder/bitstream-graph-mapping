@@ -47,6 +47,13 @@ def channels(variant: str) -> int:
     return d.channels(variant) if d is design5 else 1
 
 
+def wire_delays(variant: str, lut: float) -> list[tuple]:
+    """For the timing simulation, whose wires take no time: the cells that stand in for the long wires of a network
+    with matched links (``design5.wire_delays``); the other designs leave their wires out."""
+    d = get(variant)[0]
+    return d.wire_delays(variant, lut) if d is design5 else []
+
+
 def input_channel(variant: str, r: int):
     """The input channel that reservoir / node ``r`` reads (None: it has no input of its own)."""
     d = get(variant)[0]

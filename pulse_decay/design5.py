@@ -20,6 +20,16 @@ any node — with one or more **input channels**, longer input sequences and mor
   ``ROWS``), every lookup table at a fixed logic cell: a node's table and then its delay lines, or — variants with
   ``"lines_first"`` — the lines and then the table, which keeps every hop of a chain between neighbouring cells; a
   node with ``"newcol"`` starts at the top of the next column.
+- **Matched links** (``"matched": f`` in a variant's description; WORKLOG item 33): a link of a random Boolean
+  network stands for a delay of one or two input bits. The fixed line of 7 or 15 cells takes that long only if its
+  source node is a close neighbour: it leaves out the wire from the source to the line, which can cross the whole
+  chip. So almost every link of the networks searched until 2027-01-01 is several nanoseconds too long, and the
+  signals fall further behind the input with every node they pass. In a matched network the number of cells of every
+  line is chosen so that its expected time, that wire included, comes closest to one or two bits (``hop_ns``).
+  ``f`` = 1 uses the delays measured on board C; another ``f`` is for a chip on which everything takes ``f`` times
+  as long. Every node has its own block of 32 logic cells — its table in the middle, one line from below, one from
+  above — so changing one link moves nothing else. The description of the network itself does not change: its links
+  still say 3 or 7 elements for one or two bits.
 - **Shell (the chip's 48 MHz oscillator)**: command frame = start bit, ``clear``, ``go``, ``read``, and — only if
   ``go`` — the input sequence, ``L`` steps of ``B`` bits (channel 0 first). ``go`` plays one step per 48 MHz cycle
   into the input channels, then zeros, and writes ``S`` samples of all captured signals into block RAM (the nodes'
@@ -49,6 +59,13 @@ COLUMNS = (1, 2, 3, 4, 5, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 20, 21, 2
 ROWS = range(3, 29)
 FUNCTIONS = {"and": 0b1000, "a&~b": 0b0010, "a": 0b1010, "~a&b": 0b0100, "b": 0b1100, "xor": 0b0110, "or": 0b1110}
 # the two-input functions that give 0 for (0, 0): with them the all-zero state stays a fixed point
+
+# Matched links (module docstring, "Matched links"): times in nanoseconds
+BIT_NS = 1000 / 48  # one input bit = one period of the 48 MHz clock
+TABLE_NS, SHORT_NS, LONG = 1.111, 1.550, 1.03  # measured on board C: a lookup table; the wire between two neighbouring
+# cells of a line; the chip's delay of a longer wire relative to what the place-and-route tool states
+NODE_CELL, BLOCK_ROWS, BLOCKS = 15, 4, len(ROWS) // 4  # a matched node's block of logic cells: the cell of the node's
+# table, the block's height in tiles (of eight cells), blocks per column
 
 
 def haynes(n1: int, n2: int, b1: int = 0, b2: int = 0, i: int = 0, ch: int = 0) -> dict:
@@ -298,13 +315,84 @@ def node_table(node: dict) -> int:
     return table
 
 
+def block(i: int, c: int) -> tuple[int, int, int]:
+    """(Column, row, cell in the tile) of cell ``c`` (0 … 31) of the block that belongs to node ``i`` of a matched
+    network: four tiles on top of each other, six blocks per column. Every node has its own block, so changing one
+    link moves no other node (in the packed placement it shifts everything behind it)."""
+    return COLUMNS[i // BLOCKS], ROWS[BLOCK_ROWS * (i % BLOCKS) + c // 8], c % 8
+
+
+def line_cell(k: int, m: int, c: int) -> int:
+    """The block cell of line cell ``c`` of a matched line with ``m`` cells into the node's source slot ``k``: the
+    first line comes up to the node's table from below, the second from above, each ending right next to it."""
+    return NODE_CELL - m + c if k == 0 else NODE_CELL + m - c
+
+
+def wire_ns(a: tuple, b: tuple) -> float:
+    """What the place-and-route tool states for a wire between two logic cells, from their distance in columns and
+    rows: a formula fitted to 1,008 routed wires (error 0.24 ns rms, at most 1 ns)."""
+    dx, dy = abs(a[0] - b[0]), abs(a[1] - b[1])
+    return 1.76 if max(dx, dy) <= 1 else 2.14 + 0.161 * dx + 0.154 * dy
+
+
+def hop_ns(src: int, i: int, k: int, m: int) -> float:
+    """The expected time from the output of node ``src`` to the output of node ``i`` on board C, through a matched
+    line of ``m`` cells into source slot ``k``: the wire to the line, the line, the node's own table."""
+    wire = wire_ns(block(src, NODE_CELL), block(i, line_cell(k, m, 0)))
+    return LONG * wire + m * (TABLE_NS + SHORT_NS) + TABLE_NS
+
+
+def nodes(variant: str) -> list[dict]:
+    """The nodes as they are built: as described or, in a matched network, with every link's line replaced by the
+    number of cells (2 … 15) whose expected time, times the variant's factor, comes closest to the one or two input
+    bits the link stands for. A cell is about 2.7 ns, so a hop is at most about 1.3 ns off."""
+    sp = spec(variant)
+    if not sp.get("matched"):
+        return sp["nodes"]
+    if len(sp["nodes"]) > BLOCKS * len(COLUMNS):
+        raise ValueError(f"{variant}: a matched network has at most {BLOCKS * len(COLUMNS)} nodes")
+    out = []
+    for i, node in enumerate(sp["nodes"]):
+        if len(node["links"]) > 2:
+            raise ValueError(f"{variant}: node {i}: a matched node has at most two links")
+        built = []
+        for k, lk in enumerate(node["links"]):
+            src, n, nbuf, taps, extra = link(lk)
+            if (n, nbuf, extra) not in ((3, 0, 1), (7, 0, 1)):
+                raise ValueError(f"{variant}: node {i}: matched links are one or two input bits long, not {lk}")
+            want = (1 if n == 3 else 2) * BIT_NS / sp["matched"]
+            m = min(range(2, NODE_CELL + 1), key=lambda m, s=src, i=i, k=k, want=want: abs(hop_ns(s, i, k, m) - want))
+            built.append((src, m // 2, 0, taps, m % 2))
+        out.append(dict(node, links=built))
+    return out
+
+
+def wire_delays(variant: str, lut: float) -> list[tuple]:
+    """For the timing simulation (``sim.py``), which knows lookup tables of ``lut`` ns but no wires: (cell name, rise,
+    fall) of the first cell of every matched line, so much slower that the long wire in front of it is included.
+    Without this a matched line, which is shorter because of that wire, would be too fast in the simulation."""
+    if not spec(variant).get("matched"):
+        return []
+    out = []
+    for i, node in enumerate(nodes(variant)):
+        for k, lk in enumerate(node["links"]):
+            wire = wire_ns(block(lk[0], NODE_CELL), block(i, line_cell(k, len(line_kinds(lk)), 0)))
+            out.append((f"l{i}_{k}_0", lut + LONG * wire - SHORT_NS, lut + LONG * wire - SHORT_NS))
+    return out
+
+
 def layout(variant: str) -> tuple[dict, list]:
     """({cell name: (logic cell, truth table, inputs, output)}, [(source cell, reading cell, port)]) of every fixed
     lookup table and of the connections that close the network. Names: node ``x<i>``; line cell ``l<i>_<k>_<c>`` =
     cell c of the line into source slot k of node i."""
-    sites, lines_first = Sites(), spec(variant).get("lines_first", False)
+    sites, lines_first, matched = Sites(), spec(variant).get("lines_first", False), spec(variant).get("matched")
+
+    def site(i: int, c: int) -> str:
+        """Cell ``c`` of node ``i``'s block in a matched network, otherwise the next cell in packing order."""
+        return "X{}/Y{}/lc{}".format(*block(i, c)) if matched else sites.next()
+
     cells, links = {}, []
-    for i, node in enumerate(spec(variant)["nodes"]):
+    for i, node in enumerate(nodes(variant)):
         if node.get("newcol"):
             sites.new_column()
         ins = [f"uin[{node['in']}]"] if node["in"] is not None else []
@@ -316,16 +404,16 @@ def layout(variant: str) -> tuple[dict, list]:
             raise ValueError(f"node {i}: more than three sources")
         table = (node_table(node), ins + ["1'b0"] * (3 - len(ins)) + ["clear"], f"xo{i}")
         if not lines_first:  # the first variants: the node's table, then its delay lines
-            cells[f"x{i}"] = (sites.next(), *table)
+            cells[f"x{i}"] = (site(i, NODE_CELL), *table)
         for k, lk in enumerate(node["links"]):
             src, kd = lk[0], line_kinds(lk)
             for c, kind in enumerate(kd):
-                prev = f"xo{src}" if c == 0 else f"l{i}_{k}[{c - 1}]"
-                cells[f"l{i}_{k}_{c}"] = (sites.next(), 0xAAAA if kind == "b" else 0x5555, [prev], f"l{i}_{k}[{c}]")
+                prev, at = f"xo{src}" if c == 0 else f"l{i}_{k}[{c - 1}]", site(i, line_cell(k, len(kd), c))
+                cells[f"l{i}_{k}_{c}"] = (at, 0xAAAA if kind == "b" else 0x5555, [prev], f"l{i}_{k}[{c}]")
                 links.append((f"x{src}" if c == 0 else f"l{i}_{k}_{c - 1}", f"l{i}_{k}_{c}", "I0"))
             links.append((f"l{i}_{k}_{len(kd) - 1}" if kd else f"x{src}", f"x{i}", f"I{first + k}"))
         if lines_first:  # the delay lines, then the table right behind them: a chain's hops stay between neighbours
-            cells[f"x{i}"] = (sites.next(), *table)
+            cells[f"x{i}"] = (site(i, NODE_CELL), *table)
     return cells, links
 
 
@@ -343,7 +431,7 @@ def signals(variant: str) -> list[tuple]:
     """The captured signals in capture order: (node, name, Verilog expression); an expression undoes the inversion
     of a point that lies after an odd number of inverters."""
     out = []
-    for i, node in enumerate(spec(variant)["nodes"]):
+    for i, node in enumerate(nodes(variant)):
         out.append((i, "x", f"xo{i}"))
         for k, lk in enumerate(node["links"]):
             kd, own = line_kinds(lk), link(lk)[3]
@@ -357,13 +445,17 @@ def signals(variant: str) -> list[tuple]:
 
 def labels(variant: str) -> list[str]:
     """One human-readable label per node."""
-    out = []
+    out, built = [], nodes(variant)
     for i, node in enumerate(spec(variant)["nodes"]):
         src = ""
         if node["in"] is not None:
             src = "input" + (f" {node['in']}" if spec(variant)["B"] > 1 else "") + " + "
         parts = [("own" if q == i else f"node {q}") + (f" after {n} el. ({nb} buf.)" if n else " directly")
                  for q, n, nb, *_ in node["links"]]  # fmt: skip
+        if spec(variant).get("matched"):  # what a link stands for, and the length of the line chosen for it
+            lengths = [len(line_kinds(lk)) for lk in built[i]["links"]]
+            parts = [("own" if q == i else f"node {q}") + f" after {'1 bit' if n == 3 else '2 bits'} ({m} cells)"
+                     for (q, n, *_), m in zip(node["links"], lengths)]  # fmt: skip
         out.append(f"node {i}: " + src + (f"{node['fn']}(" if "fn" in node else "") + ", ".join(parts)
                    + (")" if "fn" in node else ""))  # fmt: skip
     return out
@@ -480,7 +572,7 @@ def verilog(variant: str) -> str:
          "    end",
          "    assign dout = rdata[rj];",
          ""]  # fmt: skip
-    for i, node in enumerate(sp["nodes"]):
+    for i, node in enumerate(nodes(variant)):
         L.append(f"    wire xo{i};")
         L += [f"    wire [{len(line_kinds(lk)) - 1}:0] l{i}_{q};" for q, lk in enumerate(node["links"])
               if line_kinds(lk)]  # fmt: skip

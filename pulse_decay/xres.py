@@ -107,9 +107,10 @@ def chain_net(variant: str, pattern: str) -> list[dict]:
 
 class SimBoard:
     """Stands in for ``Board`` without hardware: the timing simulation (``sim.py``) of the built netlist, with a
-    lookup-table delay of about 2.6 ns as measured on the chip and a little different for every board letter. For
-    testing the tools that drive boards (``evolve_res.py``, ``measure_res.py``) end to end; far too slow for real
-    work, and no prediction of the chip. Needs the netlist the build leaves in ``build/pulse_decay/<variant>.json``."""
+    lookup-table delay of about 2.6 ns as measured on the chip and a little different for every board letter; the
+    long wires of a network with matched links are included, all other wires take no time. For testing the tools that
+    drive boards (``evolve_res.py``, ``measure_res.py``) end to end; far too slow for real work, and no prediction of
+    the chip. Needs the netlist the build leaves in ``build/pulse_decay/<variant>.json``."""
 
     def __init__(self, board: str, out: str):
         """Only remembers the letter and where to log."""
@@ -122,7 +123,8 @@ class SimBoard:
         import sim
 
         v = entry["variant"]
-        res = sim.run4(v, [w + header for w in words], config=config, lut=self.lut)
+        wires = rdesign.wire_delays(v, self.lut)
+        res = sim.run4(v, [w + header for w in words], config=config, lut=self.lut, delays=wires)
         out = [dict(each[i] if each else {}, **(meta or {}), stage=stage, board=self.board, variant=v,
                     sha256=str(entry.get("sha256", "simulation"))[:16], word=w, x=x, time=time.time())
                for i, (w, x) in enumerate(zip(words, res))]  # fmt: skip
